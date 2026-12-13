@@ -1,0 +1,30 @@
+{
+  "$comment": "Night Grinder manifest (docs/grinder/README.md). The web build runs with a mock backend and mock providers, so tests and the preview need no network, keys or accounts. Protected file: changes need needs-human (config/safety-lock.json).",
+  "kind": "web",
+  "install": "corepack enable && pnpm install --frozen-lockfile",
+  "test": "pnpm grind:test",
+  "build": "pnpm grind:build",
+  "start": "pnpm grind:start",
+  "static": "apps/mobile/dist",
+  "env": {
+    "EXPO_NO_TELEMETRY": "1",
+    "EXPO_PUBLIC_BACKEND": "mock",
+    "EXPO_PUBLIC_PROVIDERS": "mock"
+  },
+  "checks_source": "docs/grinder/CHECKS.md",
+  "protected_paths": [
+    "grind.json",
+    "config/**",
+    "schemas/hypothesis-report.schema.json",
+    "fixtures/golden/episodes.json",
+    "fixtures/redflags/**",
+    "fixtures/banned-phrase-samples/**",
+    "scripts/check-phrases.mjs",
+    "scripts/check-safety-lock.mjs",
+    "scripts/grind/**",
+    "scripts/__tests__/redflag-contract.test.ts",
+    "scripts/__tests__/safety-lock.test.ts",
+    ".github/**",
+    "docs/grinder/CHECKS.md"
+  ]
+}

@@ -30,3 +30,23 @@ Append one dated entry per run. Newest at the bottom.
 3. `ANTHROPIC_API_KEY` secret + $50/month Console limit (can wait until ~AAI-011).
 4. App name (AllergyAI vs Aitia or other) and brand inputs; until then neutral placeholders.
 5. Before launch: Supabase EU project, Expo/Apple/Google accounts, domain + hosting, email sender, Open-Meteo commercial plan, legal review (MDR intended-purpose wording, privacy policy, Impressum, consent text).
+
+## 2026-12-13 — grinder handoff (Claude, planner)
+
+**Merged**
+- Grinder handoff PR: `grind.json`, `pnpm grind:test` (hard gates, offline), `pnpm grind:build` / `grind:start` (mock-backend web preview on `$PORT`), safety lock (`config/safety-lock.json`, also in CI `copy-safety`), red-flag contract test + 23 locked cases, `docs/grinder/` (README, CHECKS, GRINDER-SPEC), AGENTS/KICKOFF/BACKLOG updated, DECISIONS D13.
+
+**Waiting for Adrien (needs-human PRs)**
+- None.
+
+**Blocked**
+- None.
+
+**Proposed DECISIONS changes**
+- D13 details: mock backend + mock providers for the preview, safety lock, red-flag contract API.
+
+**Needs Adrien**
+1. Read and approve the 23 checks in `docs/grinder/CHECKS.md` (JARVIS enters them in Notion with `goal`; say yes, then `approve`).
+2. Have JARVIS implement `docs/grinder/GRINDER-SPEC.md` (repo bridge, scope-led first build, per-check guard) and pass its acceptance cases; add the `allergyai` entry to the grinder config.
+3. Branch protection and the `GH_TOKEN` for the runner (docs/KICKOFF.md steps 1–2; the token now also needs *Checks: read*).
+4. Tick **TARS grind?** for AllergyAI once 1–3 are done.

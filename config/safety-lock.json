@@ -1,0 +1,20 @@
+{
+  "$comment": "sha256 of safety-critical files (DECISIONS D13). pnpm check:safety-lock fails if any differs. Update only in a PR labelled needs-human, with pnpm safety-lock:update.",
+  "files": {
+    "config/banned-phrases.json": "c3022b449e20ed0dbb13e4f8c895688bd392aacc4093e1d551edaebb7753caf2",
+    "config/red-flags.json": "5f8db97f34d7660a2e47888f71a784a96c0252c9f1c43b1ecc2e62a9a025535c",
+    "schemas/hypothesis-report.schema.json": "75295bc024f8ff92af6f39e15f71ccd73ff672a28c1e00a5e7735dbd613ec55f",
+    "fixtures/golden/episodes.json": "3a464fdbd3655347bcaff500ccdb16766576c2339d870a24abf0d49020559c30",
+    "fixtures/redflags/contract-cases.json": "4f4510ffc320fc5e6e26145f2e790a024de7b3f6df805da1f5380c96efea3da4",
+    "fixtures/banned-phrase-samples/positive.en.txt": "e8c7fbf2e7b7f545b161b373497896ee43012efba0fd07a6eb276ec6f3a8a9b0",
+    "fixtures/banned-phrase-samples/positive.de.txt": "778cbe7f427cbcca5a2974ea40507620a23f73eb3f772ed5eebd235281e4022a",
+    "fixtures/banned-phrase-samples/negative.en.txt": "7d5f36368f91c2ebd8ba0e502120bb94e35c4560c2148dceb9192c2591b2552e",
+    "fixtures/banned-phrase-samples/negative.de.txt": "cf25bff454a25ce239807e67d770c7279942a991094fe37df9d86929fb4edce6",
+    "scripts/check-phrases.mjs": "63df06eb716b6e15637da55ce445d0390bbe4045be1dfe8e7bb08cdda764dec3",
+    "scripts/check-safety-lock.mjs": "5f37086c92f13331a27d313e3e9385086ab5ee7e275df4bfb0e7c4c60cda1c24",
+    "scripts/grind/test.mjs": "8a96ee8f80aed58bdcc76d03e1a88a1b5c944f67e788bd0af0f7df10ebd82541",
+    "scripts/__tests__/redflag-contract.test.ts": "88c20b285e71e70fd87e475ff47d678e50067d33005cb1fad2f1c5254ee5ce57",
+    "scripts/__tests__/safety-lock.test.ts": "9e482c0249a529a2178dca4d1a3d22b5c85266f686ad94bf344870293b5771d4",
+    "grind.json": "df54cb8f5ff051372f36ba35c2c77e75145f39311067d970d29f4a5a0dddaa56"
+  }
+}

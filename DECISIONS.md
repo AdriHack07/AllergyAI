@@ -88,6 +88,18 @@ Status legend: `Proposed` = default the agent builds against until Adrien says o
 - Claude is the planner and reviewer: it maintains BACKLOG/DECISIONS, reviews `needs-human` PRs and design questions when Adrien asks, and does not write the bulk of the code.
 - Repo docs stay vendor-neutral: rules live in `AGENTS.md`; `CLAUDE.md` only points to it.
 
+## D13. Build loop — JARVIS's Night Grinder on a clone — Decided (Adrien), 2026-12-13
+
+Adrien agreed to these points on 2026-12-13; the details are the planner's engineering choices (Proposed).
+
+- **Loop.** The default build loop is JARVIS's Night Grinder (`docs/grinder/README.md`), not the one-issue-per-PR nightly prompt. The grinder works from a clone of this repo and pushes kept rounds to `grind/allergyai` with one PR to `main`; GitHub CI stays the gate for `main`, and D9's merge policy applies to that PR. The runner changes this needs are in `docs/grinder/GRINDER-SPEC.md`.
+- **Checks.** The judge grades the approved checks in `docs/grinder/CHECKS.md` (V0 + V1, 23 checks). BACKLOG.md stays the map of how to get there and the source of acceptance criteria that CI enforces.
+- **Manifest.** `grind.json`: `kind: web` via the Expo web export, `install`/`test`/`build`/`start`, `static: apps/mobile/dist`, served by a zero-dependency server on `127.0.0.1:$PORT`.
+- **Mock backend (Proposed).** The app talks to data through a `Backend` interface in `apps/mobile/src/backend/` with two implementations chosen at build time by `EXPO_PUBLIC_BACKEND`: `supabase` (default, real) and `mock` (in-browser storage per user, demo sign-in code `000000`, a visible "Demo mode" marker, simulated sync that respects `navigator.onLine`). `EXPO_PUBLIC_PROVIDERS=mock` makes weather and place search use recorded fixtures (at least Vienna, Graz, Munich, Berlin, London, New York). The mock is a test double for the grinder preview and offline E2E; it is never shipped: once `eas.json` exists, a test asserts no build profile sets `EXPO_PUBLIC_BACKEND=mock`.
+- **Hard safety gates (Proposed).** `pnpm grind:test` runs the safety lock, banned phrases, i18n, docs, lint, typecheck, format and all unit tests, then the golden mock eval, the V0 spike and mock E2E once they exist; any failure blocks the round whatever the judge says. `config/safety-lock.json` pins sha256 hashes of the safety files; the runner separately rejects candidates that touch `grind.json` `protected_paths`.
+- **Red-flag contract (Proposed).** AAI-018 must export `detectRedFlags({ symptoms, severity, onset_to_peak_minutes, notes }) → { red_flag, rule_ids }` from `packages/core/src/redflags.ts`, matching keywords in both languages whatever the UI locale and normalising umlauts to `ae/oe/ue/ss`. `fixtures/redflags/contract-cases.json` (23 cases, locked) is run by `scripts/__tests__/redflag-contract.test.ts` from the moment the module exists.
+- **Regression guard.** A candidate never replaces the incumbent if it loses any check the incumbent passes in the same judgement (GRINDER-SPEC §3).
+
 ---
 
 ## What only Adrien supplies
