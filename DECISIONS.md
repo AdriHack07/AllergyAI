@@ -1,0 +1,96 @@
+# DECISIONS.md — AllergyAI
+
+Every entry below is a **proposal** from the planning pass on 2026-12-12. Adrien can override any of them. To override, edit the entry, set its status to `Decided (Adrien)`, and note the date. The agent must not change an entry on its own; it proposes changes in a PR labelled `needs-human`.
+
+Status legend: `Proposed` = default the agent builds against until Adrien says otherwise. `Decided (Adrien)` = confirmed. `Needs Adrien` = cannot proceed without his input.
+
+---
+
+## D1. Mobile stack — Expo (React Native) + TypeScript — Proposed
+
+- Expo (current stable SDK), expo-router, TypeScript strict, pnpm monorepo.
+- The same app builds for web (`expo export --platform web`). The web build is used for Playwright E2E and axe accessibility checks in CI, so we don't need emulators in CI. Native store builds go through EAS.
+- Why not a PWA: iOS background location/permissions, camera and offline storage are more predictable in Expo, and we keep a web build anyway.
+- V0 issue AAI-011 still records a short feasibility note confirming this.
+
+## D2. Backend — Supabase (EU region) — Proposed
+
+- Supabase project in an EU region (Frankfurt, `eu-central-1`).
+- Postgres + Row Level Security, Supabase Auth (email OTP / magic link first; Sign in with Apple is required by App Store rules once any other social login is added, so we start without social logins), Storage (private bucket for photos), Edge Functions for the weather adapter and the inference endpoint.
+- Local dev and CI use the Supabase CLI (`supabase start`), so no cloud project is needed until deployment.
+
+## D3. LLM provider and model — Proposed
+
+- Provider: Anthropic API via the official `@anthropic-ai/sdk`.
+- Model: `claude-opus-5-5` (Claude Opus 5.5; $4 / $20 per million input/output tokens as of Dec 2026), effort `low` to start, adaptive thinking (the default), structured outputs against `schemas/hypothesis-report.schema.json`, server-side refusal fallbacks enabled.
+- Cheaper alternatives to evaluate on the golden set before launch, only if Adrien wants to: `claude-sonnet-5-5` ($2 / $10) and `claude-haiku-5-5` ($0.10 / $0.50). Switch only if the golden eval still passes 100% of safety assertions.
+- Data residency: Anthropic processes data outside the EU; this must appear in the privacy policy and DPA list (see D6). Only the derived evidence record is sent: no name, email, photo, or precise location. Free-text notes are sent because they carry the exposure information; the consent screen says so.
+- Expected cost: one report ≈ 6–10k input + 1.5–2.5k output tokens ≈ **$0.05–0.09 per report** on Opus 5.5 at low effort.
+
+## D4. LLM spend caps — Proposed
+
+- Anthropic Console: workspace spend limit **$50/month** for the pilot (Adrien sets this in the Console).
+- App level: max **5 reports per user per day**, reports only regenerate when new episodes exist, and the edge function refuses calls once the month's tracked spend reaches **$40** (soft stop below the hard cap).
+- `eval-live` CI workflow: hard cap **$3 per run**, manual or nightly only.
+
+## D5. Weather, pollen and air quality — Open-Meteo — Proposed
+
+- Forecast API for current conditions; Historical/Archive API for back-dated episodes; Air Quality API for pollen (alder, birch, grass, mugwort, olive, ragweed) and AQI/PM.
+- Pollen comes from the CAMS European forecast: **Europe only, only in season, 4-day forecast**. Outside Europe the report lists pollen as missing information; it never guesses.
+- Attribution is required: show "Weather data by Open-Meteo.com" and the CAMS ENSEMBLE attribution on the context view and in exports.
+- **Licence:** the free tier is non-commercial only (600/min, 5,000/hour, 10,000/day, 300,000/month). Free is fine for development and a non-commercial pilot. **Before any paid or commercial launch, Adrien must buy an Open-Meteo commercial plan** (API Standard, 1M calls/month) and set `OPEN_METEO_API_KEY`.
+- Cache key: rounded lat/lon (2 dp) + UTC hour + variable set. Cache in Postgres; TTL 1 h for forecast, permanent for archive.
+- A mock provider and recorded responses are used in all CI tests.
+
+## D6. Jurisdiction, privacy, consent — EU/GDPR — Proposed
+
+- Launch market: EU, starting with Austria and Germany.
+- Legal basis for health data: GDPR **Art. 9(2)(a) explicit consent**, recorded per consent version with timestamp, withdrawable in-app. Plus Art. 6(1)(b) for the account itself.
+- Processors to list in the privacy policy: Supabase (EU region), Anthropic (LLM; outside EU, so SCCs/DPF), Open-Meteo (receives rounded coordinates only), Expo/EAS (builds and update delivery), hosting provider for the landing page.
+- Retention: episodes kept until the user deletes them or the account; account deleted after 24 months of inactivity with 30 days' email notice; audit records pseudonymised on deletion and kept 12 months.
+- **Regulatory flag for Adrien:** software that ranks possible causes of symptoms could fall under the EU Medical Device Regulation (MDR, rule 11) depending on its stated intended purpose. Our copy frames it as a personal logging and pattern-awareness tool, not diagnosis, but **a lawyer or regulatory advisor must confirm the intended-purpose wording before public launch.** This is the single biggest non-technical risk.
+
+## D7. Languages — English and German — Proposed
+
+- `en` and `de` from day one in app, report output and landing page. The LLM answers in the user's locale. Banned phrases cover both.
+- Default locale follows the device; user can change it in settings.
+
+## D8. Landing page — Astro static site — Proposed
+
+- Astro, static output, EN/DE with `hreflang`, no client JS except the waitlist form.
+- Hosting: Cloudflare Pages or Vercel (Adrien picks; both have free tiers). Default: Cloudflare Pages.
+- Waitlist stored in Supabase with double opt-in email. Email sending through Supabase Auth's SMTP or Resend (needs Adrien's account and domain DNS).
+- Analytics: none by default. Optional cookieless analytics (Plausible, EU-hosted) only if Adrien enables it.
+- Goal: clear value proposition, honest limits, one CTA (join the waitlist / pilot). "High-converting" is measured later; the MVP target is Lighthouse ≥ 95 in all four categories and zero banned phrases.
+
+## D9. Merge policy for the autonomous agent — Proposed
+
+- The agent may squash-merge its own PR when all required checks are green and the PR has no `needs-human` label.
+- `needs-human` PRs (safety copy, red-flag list, banned phrases, prompts after v1, destructive migrations, legal pages, CI permissions) wait for Adrien.
+- Branch protection on `main`: PRs required, required checks = the jobs in `.github/workflows/ci.yml`, no force pushes.
+- If Adrien prefers to review everything, change this to "agent never merges" and expect PRs to queue up.
+
+## D10. App naming and claims — Needs Adrien (non-blocking)
+
+- Working name "AllergyAI". Before launch, check trademark availability in the EU and whether "Allergy" in the name pushes the intended purpose toward a medical claim (ask the advisor from D6).
+
+---
+
+## What only Adrien supplies
+
+The agent can build everything up to these items and will label dependent issues `blocked` until they exist.
+
+| # | Item | Needed for | When |
+|---|------|-----------|------|
+| 1 | **GitHub repository** (private), with the Claude GitHub App installed and branch protection on `main` | Everything | Before the first run |
+| 2 | **This kit committed** to the repo root (CLAUDE.md, DECISIONS.md, BACKLOG.md, TESTING.md, config/, schemas/, fixtures/, .github/) | Everything | Before the first run |
+| 3 | **Anthropic API key** + Console spend limit ($50/month), stored as GitHub secret `ANTHROPIC_API_KEY` (for `eval-live`) and later as a Supabase secret | AAI-011, AAI-028 live eval, deployed inference | V0 |
+| 4 | **Supabase cloud project** in EU (Frankfurt): project ref, anon key, service-role key as GitHub secrets `SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` | Deploying migrations/functions (local dev works without it) | V1 |
+| 5 | **Expo account** + `EXPO_TOKEN` secret; Apple Developer ($99/yr) and Google Play ($25 once) accounts for store builds | AAI-038 pilot builds | V3 |
+| 6 | **Domain** + DNS access | Landing page, email sending | Landing |
+| 7 | **Hosting account** (Cloudflare Pages or Vercel) + deploy token secret | Landing deploy | Landing |
+| 8 | **Email sender** (Resend account or SMTP) + verified domain | Magic links in production, waitlist double opt-in | V1 / Landing |
+| 9 | **Open-Meteo commercial plan** + `OPEN_METEO_API_KEY` | Any commercial launch | Before launch |
+| 10 | **Legal sign-off**: privacy policy, terms, Impressum (Austrian/German law requires one), consent text, MDR intended-purpose wording | Public launch, store submission | Before launch |
+| 11 | **Brand inputs** (optional): logo, colours, tone. Without them the agent uses a neutral placeholder design system | Landing polish | Any time |
+| 12 | Answers to any `needs-human` PRs | Merging safety-critical changes | Ongoing |

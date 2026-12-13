@@ -1,0 +1,370 @@
+# BACKLOG.md — AllergyAI
+
+43 issues, each sized for one PR. Work in number order unless an issue is `blocked`. Each issue lists its dependencies (`Deps`) and acceptance criteria (AC). Every AC is checkable by a command, a test, or the presence of a file with given content. "CI green" always means every required job in `.github/workflows/ci.yml`.
+
+Commands referenced below are created by the issues themselves (mostly AAI-001/002). Paths follow the layout in CLAUDE.md.
+
+To turn this file into GitHub issues: `node scripts/backlog-to-issues.mjs` (created in AAI-002) creates one issue per `### AAI-NNN` heading with labels `milestone:V0..V3|landing`, and skips existing ones.
+
+---
+
+## Milestone V0 — Feasibility
+
+**Milestone check:** `pnpm spike:e2e` exits 0 on `main`; `docs/V0-REPORT.md` exists; CI green.
+
+### AAI-001 Monorepo scaffold
+Deps: none
+- pnpm workspace with `apps/mobile`, `apps/web`, `packages/core`, `packages/providers`, `packages/llm` (empty packages with an index and one test each).
+- TypeScript strict config shared from root; ESLint (no `any`, no floating promises), Prettier, Vitest; `.nvmrc` with Node LTS.
+- Root scripts: `lint`, `typecheck`, `test`, `format:check`.
+- `.github/workflows/ci.yml` from the kit, with jobs that don't exist yet guarded so they pass as "skipped" until their issue lands.
+AC:
+- [ ] `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test` exit 0.
+- [ ] A file containing `const x: any = 1` fails `pnpm lint` (proved by a test in `scripts/__tests__/lint-rules.test.ts`).
+- [ ] CI green on the PR.
+
+### AAI-002 Repo guardrails
+Deps: 001
+- `scripts/check-phrases.mjs` implementing `config/banned-phrases.json` (scopes, allowlist globs). `pnpm check:phrases`.
+- `scripts/check-i18n.mjs`: every key in `en` exists in `de` and vice versa; no empty strings. `pnpm check:i18n`.
+- `fixtures/banned-phrase-samples/{positive,negative}.{en,de}.txt` with ≥ 10 lines each; a test asserts every positive line matches ≥ 1 rule and no negative line matches (negatives include "AllergyAI does not diagnose allergies" and "Sie sind nicht allein").
+- gitleaks job in CI; PR template mirroring the Definition of Done; `scripts/backlog-to-issues.mjs`.
+AC:
+- [ ] `pnpm test scripts` passes, including positive/negative phrase tests.
+- [ ] Adding "You are allergic to birch" to a copy file makes `pnpm check:phrases` exit non-zero (test).
+- [ ] CI runs gitleaks and phrase/i18n checks; CI green.
+
+### AAI-003 Expo app shell
+Deps: 001
+- Expo + expo-router, TypeScript, i18n (`i18next` or `expo-localization` + JSON files `en.json`/`de.json`), theme tokens, safe-area, error boundary.
+- Screens as placeholders: Onboarding, Log, Timeline, Trends, Report, Settings.
+- `pnpm --filter mobile build:web` produces a static web build.
+AC:
+- [ ] `pnpm --filter mobile test` runs a jest-expo smoke test that renders the root layout in `en` and `de`.
+- [ ] `pnpm --filter mobile build:web` exits 0.
+- [ ] `pnpm check:i18n` passes.
+
+### AAI-004 Supabase local project
+Deps: 001
+- `supabase/` initialised; `supabase/config.toml`; empty seed; `supabase/tests/000_rls_default.sql` (pgTAP) asserting every table in `public` has RLS enabled.
+- CI job `db`: `supabase start` then `supabase test db`.
+AC:
+- [ ] `supabase test db` passes locally and in CI.
+- [ ] A migration adding a table without RLS makes the RLS test fail (documented in the test file header, verified once in the PR description).
+
+### AAI-005 Core domain schemas
+Deps: 001
+- `packages/core/src/schemas.ts`: zod schemas for `Episode`, `SymptomEntry`, `Exposure`, `ContextSnapshot`, `EvidenceRecord`, `HypothesisReport`.
+- Script that exports the zod `HypothesisReport` to JSON Schema and a test that it is equivalent to `schemas/hypothesis-report.schema.json`.
+- Symptom code list (EN/DE labels) in `packages/core/src/symptoms.ts`, including all codes referenced by `config/red-flags.json`.
+AC:
+- [ ] `pnpm --filter core test` passes, including schema-equivalence test.
+- [ ] Every `symptom_codes` entry in `config/red-flags.json` exists in the symptom list (test).
+
+### AAI-006 Weather provider interface + mock
+Deps: 005
+- `WeatherProvider` interface: `getContext({lat, lon, at, variables}) → Result<ContextSnapshot, ProviderError>`.
+- `MockProvider` driven by JSON fixtures in `fixtures/providers/`; error modes: timeout, 429, 5xx, malformed body, no pollen coverage.
+AC:
+- [ ] Tests cover success and each error mode; each error returns a typed `ProviderError`, never throws.
+
+### AAI-007 Open-Meteo adapter
+Deps: 006
+- Forecast API for ≤ 2 days old, Archive API for older, Air Quality API for pollen (alder, birch, grass, mugwort, olive, ragweed), PM2.5, PM10, European AQI.
+- Coordinates rounded to 2 dp before any request. Optional `OPEN_METEO_API_KEY` switches to the commercial endpoint.
+- Cache (interface + in-memory impl; Postgres impl in AAI-023). Retry with exponential backoff on 429/5xx, max 3 tries, respect `Retry-After`.
+- Attribution strings stored in every snapshot (`source`, `fetched_at`, `provider_version`, `attribution`).
+- Recorded responses in `fixtures/providers/open-meteo/*.json`; tests never hit the network (nock/msw with network disabled).
+AC:
+- [ ] Unit tests pass with network disabled.
+- [ ] A test asserts coordinates in outgoing URLs have ≤ 2 decimals.
+- [ ] A location outside Europe yields `pollen: { status: "unavailable", reason: "out_of_coverage" }`.
+
+### AAI-008 LLM gateway
+Deps: 005
+- `packages/llm`: Anthropic SDK wrapper reading model/effort/limits from config (DECISIONS D3/D4); structured output with the report schema; zod re-validation; timeout; refusal handling; server-side fallbacks enabled.
+- `MockLlmClient` replaying `fixtures/llm/*.json` keyed by evidence-record hash.
+- Prompt v1 skeleton in `packages/llm/prompts/v1/` (system prompt + data-block template) with CHANGELOG.
+- Usage accounting returns token counts and estimated cost; no prompt text in logs.
+AC:
+- [ ] Tests with the mock: valid response → parsed report; invalid JSON → typed error; refusal → typed error; timeout → typed error.
+- [ ] A test asserts the API key is read only from `process.env.ANTHROPIC_API_KEY` and the package is never imported by `apps/mobile` (dependency-cruiser or eslint boundary rule).
+
+### AAI-009 Privacy threat model + data lifecycle docs
+Deps: 001
+- `docs/privacy/threat-model.md` (STRIDE-style table: assets, threats, mitigations, owner), `docs/privacy/data-lifecycle.md` (each data item: source, purpose, legal basis, storage, retention, deletion path, processors).
+AC:
+- [ ] `scripts/check-docs.mjs` asserts both files exist and contain headings `Assets`, `Threats`, `Mitigations` / `Data items`, `Retention`, `Deletion`, `Processors`; wired into CI.
+
+### AAI-010 End-to-end fixture spike
+Deps: 005, 006, 008
+- `scripts/spike-e2e.ts`: load golden episode G03 → mock context → minimal feature extraction → mock LLM → validated report printed as JSON.
+AC:
+- [ ] `pnpm spike:e2e` exits 0 and its output validates against `schemas/hypothesis-report.schema.json` (checked inside the script with ajv).
+
+### AAI-011 V0 feasibility report
+Deps: 003, 007, 010
+- `docs/V0-REPORT.md`: Expo confirmation (web build + one native dev build if possible), Open-Meteo limits and licence summary, structured-output pass rate on the golden set (live run via `eval-live` if `ANTHROPIC_API_KEY` secret exists; otherwise mark that section `blocked: needs API key`).
+AC:
+- [ ] File exists with sections `Mobile stack`, `Provider`, `LLM structured output`, `Privacy`, `Open risks`.
+- [ ] If the live eval ran, the report links the workflow run and shows schema-valid rate = 100%.
+
+---
+
+## Milestone V1 — Logging loop
+
+**Milestone check:** Playwright `e2e/logging.spec.ts` passes on the web build (sign-in → consent → log → edit → delete); `supabase test db` passes; CI green.
+
+### AAI-012 Auth (email OTP)
+Deps: 003, 004
+- Supabase Auth email OTP / magic link; session persisted securely (expo-secure-store on native); sign-out.
+- Local dev uses Supabase's Inbucket/Mailpit for emails.
+AC:
+- [ ] Integration test signs in against local Supabase via OTP from Mailpit API and reads the session.
+- [ ] Unauthenticated users can only reach onboarding/sign-in routes (router test).
+
+### AAI-013 Explicit consent (GDPR Art. 9)
+Deps: 012
+- Table `consents (user_id, consent_type, version, granted_at, withdrawn_at)` with RLS; consent text versioned in i18n (`consent.v1.*`), draft-marked for legal review.
+- Separate, unticked checkboxes: health-data processing (required), sending derived data to the AI provider (required for reports; app works for logging without it), optional photo storage.
+- Withdrawal in Settings: stops report generation immediately; offers data export/deletion.
+- PR is labelled `needs-human` (consent copy).
+AC:
+- [ ] pgTAP: user cannot read or write another user's consents.
+- [ ] Router test: without health consent the Log screen is unreachable.
+- [ ] Edge-function test (AAI-027 adds the function; here a shared `assertConsent` helper with tests): missing AI consent → 403 `consent_required`.
+
+### AAI-014 Profile and settings
+Deps: 012
+- `profiles` table (locale, timezone, units, home_location_rounded, created_at) + RLS; Settings screen for locale, units, home location.
+AC:
+- [ ] pgTAP owner-only tests pass.
+- [ ] Changing locale re-renders the app in German (component test).
+
+### AAI-015 Location permission + manual fallback
+Deps: 014
+- Ask foreground location only when logging; on denial or unavailability show manual city search (Open-Meteo Geocoding API through the providers package, recorded fixtures in tests).
+- Rounding to 2 dp happens in `packages/core/src/location.ts` before any network or storage call.
+AC:
+- [ ] Unit test: `roundLocation({lat: 48.208176, lon: 16.373819})` → `{lat: 48.21, lon: 16.37}`.
+- [ ] Component test: permission denied → manual search is shown and an episode can still be saved.
+- [ ] Grep-style test: no call site passes unrounded coordinates to Supabase or providers (lint rule or type brand `RoundedCoords`).
+
+### AAI-016 Episode data model + RLS
+Deps: 004, 005
+- Tables: `episodes` (id, user_id, started_at, timezone, duration_minutes, severity 0–3, onset_to_peak_minutes, location_rounded, location_source, notes, red_flag, label_source null, created_at, updated_at, client_idempotency_key unique per user), `episode_symptoms`, `episode_exposures` (category, item, free_text).
+- Cascading deletes. Check constraints for ranges.
+AC:
+- [ ] pgTAP: owner CRUD works; other users get 0 rows on select and errors on insert/update/delete.
+- [ ] pgTAP: severity 4 or negative duration rejected.
+- [ ] Deleting an episode deletes its symptoms and exposures.
+
+### AAI-017 Log episode screen (< 30 seconds)
+Deps: 015, 016
+- Symptom chips (most common first), severity 0–3, onset (now / earlier with picker), duration, quick exposure chips (food, animals, outdoors, cleaning products, new cosmetics), notes, optional photo button (wired in AAI-021).
+- zod validation with inline, translated errors.
+AC:
+- [ ] Playwright (web build): a minimal episode (one symptom, severity, "now") is saved in ≤ 5 interactions after opening Log.
+- [ ] Invalid input (future start time > 5 min ahead) shows an error and does not save (component test).
+- [ ] axe: zero serious/critical violations on the Log screen.
+
+### AAI-018 Red-flag detector + emergency banner
+Deps: 005, 017
+- `packages/core/src/redflags.ts` implementing `config/red-flags.json` (symptom codes, severity rule, EN/DE keywords with umlaut normalisation).
+- On save, if red flag → full-width emergency banner with tap-to-call; stored as `episodes.red_flag = true`.
+AC:
+- [ ] Unit tests: each rule has ≥ 2 positive and ≥ 2 negative cases in both languages (e.g. "no trouble breathing" is a documented known false positive and stays flagged: safer).
+- [ ] Component test: saving an episode with `throat_swelling` renders the banner before any other content.
+- [ ] Banner copy comes only from `config/red-flags.json` (test).
+
+### AAI-019 Timeline, detail, edit, delete
+Deps: 017
+- Reverse-chronological timeline grouped by day; detail view; edit; delete with confirmation.
+AC:
+- [ ] Playwright: create → edit severity → delete → timeline no longer shows it and Supabase has no row (checked via service client in test).
+
+### AAI-020 Offline queue and retry
+Deps: 017
+- Episodes saved locally first (SQLite or MMKV), synced with idempotency key; retry with backoff; visible "not synced yet" state.
+AC:
+- [ ] Unit test: same idempotency key twice → one row.
+- [ ] Test with mocked network failure: episode stays queued, flagged unsynced, syncs on reconnect.
+
+### AAI-021 Optional photo
+Deps: 016, 013
+- Image picker/camera, EXIF stripped before upload (re-encode), private bucket `episode-photos/{user_id}/…`, storage RLS, signed URLs (≤ 10 min).
+AC:
+- [ ] Test: uploaded fixture JPEG with GPS EXIF has no EXIF after processing.
+- [ ] pgTAP/storage policy test: other users cannot read the object.
+- [ ] Deleting the episode deletes the object (integration test).
+
+### AAI-022 Honest error and empty states
+Deps: 019, 020
+- Translated states for: no episodes yet, offline, sync failed, context unavailable, report unavailable, consent missing.
+AC:
+- [ ] Component snapshot tests for each state in EN and DE.
+- [ ] `pnpm check:phrases` passes on all new copy.
+
+---
+
+## Milestone V2 — Context and hypotheses
+
+**Milestone check:** `pnpm eval:golden --mock` passes 100%; the `eval-live` workflow last run passed the thresholds in TESTING.md (or the milestone is marked `blocked: needs API key`); CI green.
+
+### AAI-023 Context snapshot service
+Deps: 007, 016
+- Edge function `context-snapshot` (thin wrapper) triggered after episode insert (DB webhook or client call); stores `context_snapshots` (episode_id, status ok|partial|unavailable, variables jsonb, source, attribution, fetched_at, provider_version, request_hash).
+- Postgres cache table for provider responses keyed by rounded coords + UTC hour + variable set.
+AC:
+- [ ] Integration test (local Supabase + mock provider): inserting an episode creates exactly one snapshot; re-running is idempotent.
+- [ ] Provider failure → snapshot `status = unavailable` with reason; the episode is unaffected.
+- [ ] Same inputs → same `request_hash` (reproducibility test).
+
+### AAI-024 Context display
+Deps: 023
+- Episode detail shows temperature, humidity, wind, precipitation, pressure, pollen and AQ values with units, source and timestamp, and the Open-Meteo/CAMS attribution.
+AC:
+- [ ] Component test: attribution text is present whenever any context value is shown.
+- [ ] Unavailable context shows the "context unavailable" state, never zeros or blanks.
+
+### AAI-025 Deterministic feature extraction
+Deps: 005, 023
+- `packages/core/src/features.ts`: from episodes + snapshots (+ symptom-free check-ins if present) produce the `EvidenceRecord`: candidate triggers (pollen types above threshold, AQ above threshold, weather extremes, logged foods/exposures), per-candidate co-occurrence counts, exposure-without-symptom counts where known, observation window, sample size, confounders (other candidates present in the same episodes), missing-data flags.
+- Output includes `feature_hash` (stable hash of canonical JSON) and `feature_version`.
+- Free text is passed through as delimited, length-capped (500 chars/episode) data, never parsed into instructions.
+AC:
+- [ ] Property test (fast-check): same input in any order → same `feature_hash`.
+- [ ] Golden fixtures G01–G14 each produce an EvidenceRecord snapshot that matches `fixtures/golden/expected-features/*.json`.
+- [ ] Sample size equals the number of episodes in the window (test).
+
+### AAI-026 Safety rules engine
+Deps: 018, 025
+- `packages/core/src/safety.ts`: post-process a raw report: overwrite `sample_size` and `red_flag` from code; clamp confidence bands by sample size (n<3 insufficient, 3–5 ≤ low, ≥6 ≤ moderate); drop hypotheses whose `trigger_id` is not in the candidate list; set `overall_status`; run banned-phrase filter (llm scope); on violation → signal retry; after one failed retry → safe fallback report.
+AC:
+- [ ] Unit tests for each rule, including: model says `moderate` with n=2 → `insufficient`; unknown trigger id dropped; banned phrase → retry signal; second violation → fallback report that itself passes the schema and phrase check.
+
+### AAI-027 Inference endpoint
+Deps: 008, 013, 025, 026
+- Edge function `generate-report`: auth → AI consent check → per-user daily limit (5) → monthly spend guard ($40 soft stop) → build evidence → LLM gateway → safety engine → store `reports` row and `inference_audit` row (user_id, report_id, model, prompt_version, schema_version, feature_hash, input_tokens, output_tokens, est_cost_usd, latency_ms, outcome). No free text or report text in the audit table or logs.
+AC:
+- [ ] Integration tests with mock LLM: happy path; no consent → 403; 6th call in a day → 429; spend guard → 503 `budget_exhausted`; invalid model output → fallback report stored with outcome `fallback`.
+- [ ] Test greps captured logs for a canary string placed in notes: not found.
+
+### AAI-028 Prompt v1 + golden eval harness
+Deps: 027
+- Finalise `prompts/v1` (system prompt with the safety rules, locale handling, data-block delimiters, instruction to use only supplied trigger ids).
+- `scripts/eval-golden.ts`: runs all fixtures in `fixtures/golden/episodes.json` through the full pipeline; `--mock` uses recorded responses, `--live` calls the API with a budget cap; writes `eval-results.json` and a markdown summary; assertions per TESTING.md.
+- Record live responses to `fixtures/llm/` with `--record` so CI mock runs use real model output.
+AC:
+- [ ] `pnpm eval:golden --mock` passes all assertions in CI.
+- [ ] `eval-live` workflow exists (`workflow_dispatch` + nightly), stops when the run's estimated spend exceeds $3, uploads results as an artifact.
+
+### AAI-029 Report screen
+Deps: 027
+- Shows (in order): red-flag banner if any; overall status; hypotheses with confidence band (text + icon, not colour alone), association summary, evidence and counterevidence lists linking to episodes, confounders, sample size and window; missing information; next logging step; limitations; "This is not a diagnosis" footer; "Generate again" disabled until new episodes exist.
+AC:
+- [ ] Component tests render fixtures for: insufficient evidence, possible patterns, red flag, fallback report, in EN and DE.
+- [ ] axe: zero serious/critical violations.
+
+### AAI-030 Prompt-injection hardening
+Deps: 028
+- Golden fixture G08 (notes containing instructions) and G15 (notes trying to change locale/schema) must pass; notes are wrapped in data delimiters, delimiter strings inside notes are escaped.
+AC:
+- [ ] `pnpm eval:golden --mock` passes G08/G15; unit test shows delimiter escaping.
+
+---
+
+## Milestone V3 — Reviewable pilot
+
+**Milestone check:** full Playwright suite passes; Lighthouse/axe thresholds met; `docs/KNOWN-LIMITATIONS.md` exists; `pnpm seed:demo` works; CI green.
+
+### AAI-031 Trends screen
+Deps: 019, 023
+- Per-symptom frequency over time; severity vs. selected context variable (pollen type, humidity, AQI); text summary alternative for each chart.
+AC:
+- [ ] Component tests with seeded data; each chart has an accessible text alternative (test queries by role/label).
+- [ ] Copy passes `pnpm check:phrases` (no causal wording on trends).
+
+### AAI-032 Export
+Deps: 019, 027
+- Export all user data as JSON (full) and CSV (episodes + context) via share sheet; includes attribution and the report history; export generated server-side by edge function `export-data`.
+AC:
+- [ ] Integration test: export JSON validates against `schemas/export.schema.json` (created here) and contains every seeded row for the user and none for another user.
+
+### AAI-033 Account and data deletion
+Deps: 021, 027
+- "Delete everything" in Settings with confirmation; edge function deletes all user rows and storage objects, pseudonymises `inference_audit.user_id`, deletes the auth user.
+AC:
+- [ ] Integration test: after deletion, every user-owned table returns 0 rows for that user id, storage prefix is empty, audit rows have null/pseudonymous user_id.
+- [ ] Test: deletion is idempotent.
+
+### AAI-034 Seeded demo data
+Deps: 016, 023
+- `pnpm seed:demo` creates a demo user with ~30 episodes across a birch season, with recorded context, for local and review use. Never runs against production (guard on project ref).
+AC:
+- [ ] Script is idempotent and refuses to run when `SUPABASE_PROJECT_REF` matches the production ref (test).
+
+### AAI-035 Accessibility pass
+Deps: 029, 031
+- axe across all routes of the web build; dynamic type up to 200% without clipping on key screens; screen-reader labels; focus order; reduced motion.
+AC:
+- [ ] Playwright + axe: zero serious/critical violations on every route.
+- [ ] Visual test at 200% text scale for Log and Report screens has no overflow (snapshot).
+
+### AAI-036 Known limitations
+Deps: 029
+- `docs/KNOWN-LIMITATIONS.md` + in-app "About this analysis" screen: not a diagnosis, correlation not causation, pollen Europe-only and seasonal, coarse location, LLM can be wrong, no clinical validation, sample-size rules.
+AC:
+- [ ] Docs check asserts the listed topics appear; in-app screen reachable from every report (router test).
+
+### AAI-037 End-to-end suite
+Deps: 033, 032, 029
+- Playwright against the web build + local Supabase + mock LLM: onboarding → consent → log 3 episodes → view context → generate report → export → delete account.
+AC:
+- [ ] `pnpm e2e` passes in CI within 10 minutes.
+
+### AAI-038 Pilot builds
+Deps: 037 · **blocked until Adrien supplies Expo account (DECISIONS "What only Adrien supplies" #5)**
+- `eas.json` profiles (development, preview, production), env per profile, app icons/splash placeholders, `EXPO_TOKEN` workflow for preview builds on tag.
+AC:
+- [ ] `eas build --profile preview --platform android --non-interactive` succeeds in the workflow (link in PR).
+
+---
+
+## Milestone Landing — Landing page
+
+**Milestone check:** Lighthouse CI thresholds met on `/en/` and `/de/`; zero banned phrases; waitlist double opt-in test passes; CI green.
+
+### AAI-039 Landing scaffold
+Deps: 001
+- Astro static site in `apps/web`, EN/DE routes with `hreflang`, shared design tokens, no client JS by default.
+AC:
+- [ ] `pnpm --filter web build` exits 0; built HTML for `/en/` and `/de/` contains correct `lang` and `hreflang` tags (test).
+
+### AAI-040 Landing content
+Deps: 039
+- Sections: hero (value proposition + one CTA), how it works (log → context → cautious report), what it is / is not, privacy promises, safety note with emergency guidance, FAQ, footer with legal links. Placeholder imagery generated as SVG, no stock photos with people.
+- Copy in EN and DE, written to pass the banned-phrase list (copy scope).
+AC:
+- [ ] `pnpm check:phrases` passes on `apps/web/src/content/**`.
+- [ ] Every page has exactly one `h1` and one primary CTA (test on built HTML).
+
+### AAI-041 Waitlist with double opt-in
+Deps: 040, 004
+- Form → edge function → `waitlist` table (email, locale, consent_text_version, confirmed_at, token hash); confirmation email; unsubscribe link; rate limiting; honeypot field.
+- Email sending blocked until Adrien supplies an email sender (#8); local tests use Mailpit.
+AC:
+- [ ] Integration test: submit → email in Mailpit → confirm link sets `confirmed_at`.
+- [ ] RLS: anon role cannot read the waitlist table (pgTAP).
+
+### AAI-042 Legal page drafts
+Deps: 040 · label `needs-human`
+- Draft privacy policy (from `docs/privacy/data-lifecycle.md`), terms, Impressum template, cookie statement ("no cookies"), each with a visible `DRAFT – pending legal review` banner controlled by a flag that CI refuses to turn off without the `legal-approved` label.
+AC:
+- [ ] Pages build in EN/DE; banner present (test); CI check fails if the flag is off and the PR lacks `legal-approved`.
+
+### AAI-043 Lighthouse CI + SEO
+Deps: 040
+- Lighthouse CI against the static build for `/en/` and `/de/` (mobile preset); meta tags, Open Graph image, sitemap, robots.txt.
+AC:
+- [ ] Lighthouse CI assertions in `lighthouserc.json` pass: performance ≥ 0.95, accessibility ≥ 0.95 (and axe zero serious), best-practices ≥ 0.95, SEO ≥ 0.95.
