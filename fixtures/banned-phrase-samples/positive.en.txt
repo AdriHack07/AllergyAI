@@ -1,0 +1,17 @@
+You are allergic to birch pollen.
+You're allergic to cats.
+You have a peanut allergy.
+You suffer from allergies to grass.
+AllergyAI can diagnose your allergies.
+Diagnosis: grass pollen allergy
+Birch pollen is the cause of your symptoms.
+The detergent caused your symptoms.
+This is definitely linked to pollen.
+We have high confidence that grass is involved.
+Take an antihistamine in the morning.
+Try cetirizine before going outside.
+Use 10 mg daily.
+You should avoid peanuts completely.
+Clinically proven pattern detection.
+AllergyAI detects your allergies.
+Use it instead of a doctor.

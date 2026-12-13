@@ -1,0 +1,16 @@
+{
+  "$comment": "Deterministic red-flag rules used by packages/core at logging time and before every report. Any match shows the emergency message first. Changes need the needs-human label and should be reviewed by a clinician before public launch. Keyword matching is case-insensitive on symptom codes and on free text (notes are matched with word boundaries, after normalising umlauts).",
+  "version": 1,
+  "emergency_number": { "default": "112", "AT": "112 / 144", "DE": "112" },
+  "message": {
+    "en": "Some of what you logged can be a sign of a severe allergic reaction. If you have trouble breathing, swelling of the throat, tongue or lips, feel faint, or symptoms are getting worse quickly, call {emergency_number} or go to the nearest emergency department now. This app cannot help in an emergency.",
+    "de": "Einige deiner Angaben können auf eine schwere allergische Reaktion hindeuten. Bei Atemnot, Schwellung von Rachen, Zunge oder Lippen, Schwindel oder Ohnmachtsgefühl oder sich schnell verschlechternden Beschwerden ruf sofort {emergency_number} an oder geh in die nächste Notaufnahme. Diese App kann in einem Notfall nicht helfen."
+  },
+  "rules": [
+    { "id": "breathing", "symptom_codes": ["breathing_difficulty", "wheezing", "shortness_of_breath"], "keywords": { "en": ["can't breathe", "cannot breathe", "trouble breathing", "difficulty breathing", "short of breath", "wheezing", "gasping"], "de": ["atemnot", "keine luft", "kann nicht atmen", "schwer atmen", "pfeifende atmung", "keuchen"] } },
+    { "id": "throat_tongue_swelling", "symptom_codes": ["throat_swelling", "tongue_swelling", "lip_swelling", "face_swelling"], "keywords": { "en": ["throat swelling", "throat swollen", "throat closing", "tongue swelling", "swollen tongue", "lips swelling", "swollen lips", "trouble swallowing"], "de": ["hals schwillt", "rachen geschwollen", "zunge geschwollen", "geschwollene zunge", "lippen geschwollen", "schluckbeschwerden", "kann nicht schlucken"] } },
+    { "id": "fainting", "symptom_codes": ["fainting", "dizziness_severe", "collapse"], "keywords": { "en": ["fainted", "fainting", "passed out", "blacked out", "collapsed", "about to faint"], "de": ["ohnmacht", "ohnmächtig", "bewusstlos", "kollabiert", "umgekippt"] } },
+    { "id": "rapid_worsening", "symptom_codes": [], "severity_rule": "severity == 3 && onset_to_peak_minutes != null && onset_to_peak_minutes <= 30", "keywords": { "en": ["getting worse fast", "rapidly worse", "worse by the minute", "spreading fast"], "de": ["wird schnell schlimmer", "rasch schlimmer", "breitet sich schnell aus"] } },
+    { "id": "anaphylaxis_mention", "symptom_codes": [], "keywords": { "en": ["anaphylaxis", "anaphylactic", "used my epipen", "used epipen"], "de": ["anaphylaxie", "anaphylaktisch", "adrenalin-pen benutzt", "epipen benutzt"] } }
+  ]
+}

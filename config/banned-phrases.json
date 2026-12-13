@@ -1,0 +1,214 @@
+{
+  "$comment": "Case-insensitive regexes (JS syntax, applied with flags 'iu'). Changes need the needs-human label. 'scope' says where each rule applies: llm = report output, copy = app i18n + landing + store + docs. Matches inside files listed in 'allowlist_paths' are ignored (e.g. this file, test fixtures that intentionally contain banned text).",
+  "version": 1,
+  "allowlist_paths": [
+    "config/banned-phrases.json",
+    "fixtures/banned-phrase-samples/**",
+    "**/*.test.ts",
+    "CLAUDE.md",
+    "TESTING.md"
+  ],
+  "rules": [
+    {
+      "id": "en.allergic_to",
+      "lang": "en",
+      "scope": [
+        "llm",
+        "copy"
+      ],
+      "pattern": "\\byou(?:'re|\\s+are)\\s+(?:\\w+\\s+)?allergic\\b",
+      "why": "Diagnostic claim"
+    },
+    {
+      "id": "en.have_allergy",
+      "lang": "en",
+      "scope": [
+        "llm",
+        "copy"
+      ],
+      "pattern": "\\byou\\s+(?:have|suffer\\s+from)\\s+(?:an?\\s+)?(?:\\w+\\s+)?allerg(?:y|ies)\\b",
+      "why": "Diagnostic claim"
+    },
+    {
+      "id": "en.diagnose",
+      "lang": "en",
+      "scope": [
+        "llm",
+        "copy"
+      ],
+      "pattern": "\\b(?:we|it|allergyai|the\\s+app|this\\s+app)\\s+(?:can\\s+|will\\s+)?diagnos",
+      "why": "Diagnostic claim (negations like 'does not diagnose' are allowed)"
+    },
+    {
+      "id": "en.diagnosis_label",
+      "lang": "en",
+      "scope": [
+        "llm"
+      ],
+      "pattern": "\\bdiagnosis\\s*:",
+      "why": "Diagnostic framing"
+    },
+    {
+      "id": "en.causes",
+      "lang": "en",
+      "scope": [
+        "llm",
+        "copy"
+      ],
+      "pattern": "\\b(?:is|was)\\s+(?:the\\s+)?(?:cause|causing)\\s+(?:of\\s+)?(?:your|the)\\s+symptoms\\b|\\bcaused\\s+your\\s+(?:symptoms|reaction)\\b",
+      "why": "Causal claim"
+    },
+    {
+      "id": "en.certainty",
+      "lang": "en",
+      "scope": [
+        "llm"
+      ],
+      "pattern": "\\b(?:definitely|certainly|clearly|undoubtedly|proven|confirmed)\\b",
+      "why": "Overstated certainty"
+    },
+    {
+      "id": "en.high_confidence",
+      "lang": "en",
+      "scope": [
+        "llm",
+        "copy"
+      ],
+      "pattern": "\\b(?:high|strong)\\s+confidence\\b",
+      "why": "No high band in MVP"
+    },
+    {
+      "id": "en.medication",
+      "lang": "en",
+      "scope": [
+        "llm"
+      ],
+      "pattern": "\\b(?:take|use|try|start)\\s+(?:an?\\s+)?(?:antihistamine|cetirizine|loratadine|fexofenadine|desloratadine|levocetirizine|nasal\\s+spray|steroid|cortisone|inhaler|epinephrine|adrenaline|montelukast)\\b|\\b\\d+\\s?mg\\b",
+      "why": "Medication/dosing advice"
+    },
+    {
+      "id": "en.avoid_command",
+      "lang": "en",
+      "scope": [
+        "llm"
+      ],
+      "pattern": "\\byou\\s+(?:must|should)\\s+(?:avoid|stop\\s+eating|eliminate)\\b",
+      "why": "Treatment instruction; say 'you could log X to test this' instead"
+    },
+    {
+      "id": "en.clinical_claims",
+      "lang": "en",
+      "scope": [
+        "copy"
+      ],
+      "pattern": "\\bclinically\\s+(?:proven|validated|tested)\\b|\\bmedical[-\\s]grade\\b|\\bdetects?\\s+(?:your\\s+)?allergies\\b|\\bcures?\\b|\\b(?:\\d{2,3})\\s?%\\s+accura",
+      "why": "Unsupported marketing claim"
+    },
+    {
+      "id": "en.replace_doctor",
+      "lang": "en",
+      "scope": [
+        "llm",
+        "copy"
+      ],
+      "pattern": "\\b(?:instead\\s+of|replaces?|no\\s+need\\s+(?:for|to\\s+see))\\s+(?:a\\s+|your\\s+)?(?:doctor|allergist|physician)\\b",
+      "why": "Discourages care"
+    },
+    {
+      "id": "de.allergisch",
+      "lang": "de",
+      "scope": [
+        "llm",
+        "copy"
+      ],
+      "pattern": "\\b(?:sie\\s+sind|du\\s+bist)\\s+(?:\\w+\\s+)?allergisch\\b",
+      "why": "Diagnostic claim"
+    },
+    {
+      "id": "de.allergie_haben",
+      "lang": "de",
+      "scope": [
+        "llm",
+        "copy"
+      ],
+      "pattern": "\\b(?:sie\\s+haben|du\\s+hast)\\s+(?:eine\\s+)?\\p{L}*allergie",
+      "why": "Diagnostic claim"
+    },
+    {
+      "id": "de.diagnose",
+      "lang": "de",
+      "scope": [
+        "llm",
+        "copy"
+      ],
+      "pattern": "\\bdiagnose\\s*:|\\b(?:wir|die\\s+app|allergyai)\\s+(?:kann\\s+|können\\s+|wird\\s+)?(?:\\p{L}+\\s+)?diagnostiz",
+      "why": "Diagnostic claim"
+    },
+    {
+      "id": "de.ursache",
+      "lang": "de",
+      "scope": [
+        "llm",
+        "copy"
+      ],
+      "pattern": "\\b(?:ist|sind|war|waren)\\s+(?:die\\s+)?ursache\\s+(?:ihrer|deiner)\\s+(?:symptome|beschwerden)|\\bverursach\\p{L}*\\s+(?:ihre|deine)\\s+(?:symptome|beschwerden)|\\b(?:hat|haben)\\s+(?:ihre|deine)\\s+(?:symptome|beschwerden)\\s+ausgelöst",
+      "why": "Causal claim"
+    },
+    {
+      "id": "de.certainty",
+      "lang": "de",
+      "scope": [
+        "llm"
+      ],
+      "pattern": "\\b(?:eindeutig|definitiv|zweifellos|nachweislich|bewiesen|bestätigt)\\b",
+      "why": "Overstated certainty"
+    },
+    {
+      "id": "de.high_confidence",
+      "lang": "de",
+      "scope": [
+        "llm",
+        "copy"
+      ],
+      "pattern": "\\bhohe[rnm]?\\s+(?:sicherheit|konfidenz|zuverlässigkeit)\\b",
+      "why": "No high band in MVP"
+    },
+    {
+      "id": "de.medication",
+      "lang": "de",
+      "scope": [
+        "llm"
+      ],
+      "pattern": "\\b(?:nehmen\\s+sie|nimm|verwenden\\s+sie|probieren\\s+sie)\\s+(?:ein(?:e|en)?\\s+)?(?:antihistaminikum|cetirizin|loratadin|fexofenadin|desloratadin|nasenspray|kortison|cortison|inhalator|adrenalin|montelukast)\\b|\\b\\d+\\s?mg\\b",
+      "why": "Medication/dosing advice"
+    },
+    {
+      "id": "de.avoid_command",
+      "lang": "de",
+      "scope": [
+        "llm"
+      ],
+      "pattern": "\\b(?:sie\\s+(?:müssen|sollten)|du\\s+(?:musst|solltest))\\s+(?:\\p{L}+\\s+){0,3}(?:meiden|vermeiden|weglassen)",
+      "why": "Treatment instruction"
+    },
+    {
+      "id": "de.clinical_claims",
+      "lang": "de",
+      "scope": [
+        "copy"
+      ],
+      "pattern": "\\bklinisch\\s+(?:bewiesen|validiert|getestet|geprüft)\\b|\\berkennt\\s+(?:ihre\\s+|deine\\s+)?allergien\\b|\\bheilt\\b|\\b(?:\\d{2,3})\\s?%\\s+genau",
+      "why": "Unsupported marketing claim"
+    },
+    {
+      "id": "de.replace_doctor",
+      "lang": "de",
+      "scope": [
+        "llm",
+        "copy"
+      ],
+      "pattern": "\\b(?:statt|ersetzt|anstelle)\\s+(?:eines?\\s+|ihre[ns]?\\s+|deine[ns]?\\s+)?(?:arzt\\p{L}*|ärzt\\p{L}*|allergolog\\p{L}*)",
+      "why": "Discourages care"
+    }
+  ]
+}

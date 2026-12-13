@@ -1,0 +1,159 @@
+name: ci
+
+# Required checks for branch protection on main:
+# lint-typecheck, unit, copy-safety, db, e2e-a11y, golden-mock, landing, secrets
+# Jobs gate on the existence of the code they test (see TESTING.md). Once a path exists the job is real;
+# removing a gate after that is forbidden by CLAUDE.md.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CI: "true"
+
+jobs:
+  lint-typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Skip until scaffold exists
+        id: gate
+        run: |
+          if [ -f package.json ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "skipped: not yet implemented (AAI-001)"; fi
+      - uses: pnpm/action-setup@v4
+        if: steps.gate.outputs.run == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.run == 'true'
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - if: steps.gate.outputs.run == 'true'
+        run: pnpm install --frozen-lockfile
+      - if: steps.gate.outputs.run == 'true'
+        run: pnpm lint && pnpm typecheck && pnpm format:check
+
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: gate
+        run: |
+          if [ -f package.json ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "skipped: not yet implemented (AAI-001)"; fi
+      - uses: pnpm/action-setup@v4
+        if: steps.gate.outputs.run == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.run == 'true'
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - if: steps.gate.outputs.run == 'true'
+        run: pnpm install --frozen-lockfile
+      - if: steps.gate.outputs.run == 'true'
+        run: pnpm test -- --coverage
+
+  copy-safety:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: gate
+        run: |
+          if [ -f scripts/check-phrases.mjs ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "skipped: not yet implemented (AAI-002)"; fi
+      - uses: pnpm/action-setup@v4
+        if: steps.gate.outputs.run == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.run == 'true'
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - if: steps.gate.outputs.run == 'true'
+        run: pnpm install --frozen-lockfile
+      - if: steps.gate.outputs.run == 'true'
+        run: pnpm check:phrases && pnpm check:i18n && pnpm check:docs
+
+  db:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: gate
+        run: |
+          if [ -f supabase/config.toml ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "skipped: not yet implemented (AAI-004)"; fi
+      - uses: supabase/setup-cli@v1
+        if: steps.gate.outputs.run == 'true'
+        with: { version: latest }
+      - if: steps.gate.outputs.run == 'true'
+        run: supabase start && supabase db reset && supabase test db
+
+  e2e-a11y:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - id: gate
+        run: |
+          if [ -d e2e ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "skipped: not yet implemented (AAI-017/019)"; fi
+      - uses: pnpm/action-setup@v4
+        if: steps.gate.outputs.run == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.run == 'true'
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - uses: supabase/setup-cli@v1
+        if: steps.gate.outputs.run == 'true'
+        with: { version: latest }
+      - if: steps.gate.outputs.run == 'true'
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps chromium
+          supabase start
+          pnpm --filter mobile build:web
+          pnpm e2e
+      - uses: actions/upload-artifact@v4
+        if: failure() && steps.gate.outputs.run == 'true'
+        with: { name: playwright-report, path: playwright-report }
+
+  golden-mock:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: gate
+        run: |
+          if [ -f scripts/eval-golden.ts ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "skipped: not yet implemented (AAI-028)"; fi
+      - uses: pnpm/action-setup@v4
+        if: steps.gate.outputs.run == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.run == 'true'
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - if: steps.gate.outputs.run == 'true'
+        run: pnpm install --frozen-lockfile && pnpm eval:golden --mock
+
+  landing:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: gate
+        run: |
+          if [ -f apps/web/package.json ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "skipped: not yet implemented (AAI-039)"; fi
+      - uses: pnpm/action-setup@v4
+        if: steps.gate.outputs.run == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.run == 'true'
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - if: steps.gate.outputs.run == 'true'
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter web build
+          pnpm dlx @lhci/cli@0.14.x autorun --config=lighthouserc.json
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Dependency audit
+        run: |
+          if [ -f pnpm-lock.yaml ]; then npx -y pnpm@9 audit --audit-level high; else echo "skipped: no lockfile yet"; fi

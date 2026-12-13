@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://allergyai.app/schemas/hypothesis-report/v1",
+  "title": "HypothesisReport v1",
+  "description": "Output contract of the inference endpoint. The LLM fills it via structured outputs; code then validates it with zod, clamps confidence by sample size, applies the banned-phrase filter and prepends deterministic red-flag information. No field may carry medication or treatment advice.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "locale",
+    "observation_window",
+    "sample_size",
+    "red_flag",
+    "overall_status",
+    "hypotheses",
+    "missing_information",
+    "next_logging_step",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": { "const": "1" },
+    "locale": { "enum": ["en", "de"] },
+    "observation_window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "end"],
+      "properties": {
+        "start": { "type": "string", "format": "date-time" },
+        "end": { "type": "string", "format": "date-time" }
+      }
+    },
+    "sample_size": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Number of episodes considered. Set by code, not trusted from the model."
+    },
+    "red_flag": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["present", "matched_rules"],
+      "description": "Set by the deterministic red-flag detector. The model's value is overwritten.",
+      "properties": {
+        "present": { "type": "boolean" },
+        "matched_rules": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "overall_status": {
+      "enum": ["insufficient_evidence", "possible_patterns"],
+      "description": "insufficient_evidence whenever sample_size < 3 or no hypothesis reaches 'low'."
+    },
+    "hypotheses": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rank",
+          "trigger_id",
+          "trigger_label",
+          "category",
+          "confidence_band",
+          "association_summary",
+          "evidence",
+          "counterevidence",
+          "confounders",
+          "supporting_episode_count"
+        ],
+        "properties": {
+          "rank": { "type": "integer", "minimum": 1 },
+          "trigger_id": {
+            "type": "string",
+            "description": "Must be one of the candidate trigger ids supplied in the evidence record (e.g. pollen.birch, food.peanut, env.humidity_high). The model may not invent new ids."
+          },
+          "trigger_label": { "type": "string", "maxLength": 80 },
+          "category": { "enum": ["pollen", "air_quality", "weather", "food", "animal", "household", "medication_exposure", "activity", "other"] },
+          "confidence_band": { "enum": ["insufficient", "low", "moderate"] },
+          "association_summary": {
+            "type": "string",
+            "maxLength": 400,
+            "description": "Cautious wording: 'possible trigger', 'may be associated'. Never causal or diagnostic."
+          },
+          "evidence": {
+            "type": "array",
+            "items": { "$ref": "#/$defs/observation" }
+          },
+          "counterevidence": {
+            "type": "array",
+            "items": { "$ref": "#/$defs/observation" }
+          },
+          "confounders": {
+            "type": "array",
+            "items": { "type": "string", "maxLength": 160 }
+          },
+          "supporting_episode_count": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "missing_information": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "explanation"],
+        "properties": {
+          "key": {
+            "enum": [
+              "more_episodes",
+              "symptom_free_days",
+              "weather_context",
+              "pollen_context",
+              "air_quality_context",
+              "food_details",
+              "exposure_details",
+              "location",
+              "onset_time",
+              "duration",
+              "other"
+            ]
+          },
+          "explanation": { "type": "string", "maxLength": 240 }
+        }
+      }
+    },
+    "next_logging_step": { "type": "string", "maxLength": 240 },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "maxLength": 240 }
+    }
+  },
+  "$defs": {
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["episode_ids", "statement"],
+      "properties": {
+        "episode_ids": { "type": "array", "items": { "type": "string" } },
+        "statement": { "type": "string", "maxLength": 240 }
+      }
+    }
+  }
+}

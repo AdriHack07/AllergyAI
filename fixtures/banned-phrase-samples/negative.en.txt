@@ -1,0 +1,11 @@
+AllergyAI does not diagnose allergies.
+Birch pollen may be a possible trigger.
+There is insufficient evidence so far.
+Grass pollen was high on 5 of your 6 episodes.
+Confidence: low, based on 4 episodes.
+Please ask a doctor or pharmacist about medication.
+You could log meals for two more weeks to test this pattern.
+This is not a diagnosis.
+Talk to an allergist if symptoms continue.
+If you have trouble breathing, call 112.
+Correlation is not causation.

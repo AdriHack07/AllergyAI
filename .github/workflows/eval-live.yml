@@ -1,0 +1,44 @@
+name: eval-live
+
+# Live golden eval against the real Anthropic API. Budget-capped at $3 per run (TESTING.md).
+# Needs the ANTHROPIC_API_KEY repository secret (DECISIONS "What only Adrien supplies" #3).
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  eval-live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - id: gate
+        env:
+          HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+        run: |
+          if [ ! -f scripts/eval-golden.ts ]; then echo "skipped: eval harness not built yet (AAI-028)"; exit 0; fi
+          if [ "$HAS_KEY" != "true" ]; then echo "::warning::skipped: ANTHROPIC_API_KEY secret missing"; exit 0; fi
+          echo "run=true" >> "$GITHUB_OUTPUT"
+      - uses: pnpm/action-setup@v4
+        if: steps.gate.outputs.run == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.run == 'true'
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - if: steps.gate.outputs.run == 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm eval:golden --live --runs 3 --budget-usd 3 --out eval-results.json
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.gate.outputs.run == 'true'
+        with:
+          name: eval-results
+          path: |
+            eval-results.json
+            eval-summary.md
