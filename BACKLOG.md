@@ -2,7 +2,7 @@
 
 43 issues, each sized for one PR. Work in number order unless an issue is `blocked`. Each issue lists its dependencies (`Deps`) and acceptance criteria (AC). Every AC is checkable by a command, a test, or the presence of a file with given content. "CI green" always means every required job in `.github/workflows/ci.yml`.
 
-Commands referenced below are created by the issues themselves (mostly AAI-001/002). Paths follow the layout in CLAUDE.md.
+Commands referenced below are created by the issues themselves (mostly AAI-001/002). Paths follow the layout in AGENTS.md.
 
 To turn this file into GitHub issues: `node scripts/backlog-to-issues.mjs` (created in AAI-002) creates one issue per `### AAI-NNN` heading with labels `milestone:V0..V3|landing`, and skips existing ones.
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Banned-phrase scanner (CLAUDE.md "Banned phrases"). Rules live in config/banned-phrases.json.
+// Banned-phrase scanner (AGENTS.md "Banned phrases"). Rules live in config/banned-phrases.json.
 //
 // Usage:
 //   pnpm check:phrases                 scan copy files (i18n, landing content, store copy, docs)
