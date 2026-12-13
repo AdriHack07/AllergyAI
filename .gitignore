@@ -13,3 +13,4 @@ test-results/
 eval-results.json
 eval-summary.md
 .DS_Store
+expo-env.d.ts

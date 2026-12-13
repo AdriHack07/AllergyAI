@@ -1,0 +1,24 @@
+{
+  "app": {
+    "name": "AllergyAI",
+    "error": {
+      "title": "Something went wrong",
+      "retry": "Try again"
+    }
+  },
+  "nav": {
+    "log": "Log",
+    "timeline": "Timeline",
+    "trends": "Trends",
+    "report": "Report",
+    "settings": "Settings"
+  },
+  "onboarding": {
+    "title": "Welcome",
+    "body": "Log symptoms and see possible patterns with weather, pollen and air quality. This app does not give medical advice.",
+    "continue": "Continue"
+  },
+  "placeholder": {
+    "comingSoon": "This screen is not built yet."
+  }
+}

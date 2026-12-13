@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "AllergyAI",
+    "slug": "allergyai",
+    "scheme": "allergyai",
+    "version": "0.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "platforms": ["ios", "android", "web"],
+    "web": { "output": "static", "bundler": "metro" },
+    "plugins": ["expo-router", "expo-localization"],
+    "experiments": { "typedRoutes": false }
+  }
+}
