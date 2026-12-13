@@ -1,0 +1,10 @@
+pnpm-lock.yaml
+node_modules/
+coverage/
+dist/
+# Kit documents and safety configs are edited by hand and reviewed as prose; changes to config/ need needs-human.
+*.md
+config/
+fixtures/
+schemas/
+lighthouserc.json
