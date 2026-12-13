@@ -8,8 +8,8 @@
   },
   "scripts": {
     "lint": "eslint .",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run --coverage",
+    "typecheck": "tsc -p tsconfig.json --noEmit && pnpm --filter mobile typecheck",
+    "test": "vitest run --coverage && pnpm --filter mobile test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check:phrases": "node scripts/check-phrases.mjs",

@@ -4,7 +4,7 @@ export default defineConfig({
   test: {
     include: [
       "packages/*/src/**/*.test.ts",
-      "apps/*/src/**/*.test.ts",
+      "apps/web/src/**/*.test.ts",
       "scripts/**/*.test.ts",
     ],
     exclude: ["**/node_modules/**", "**/dist/**"],
@@ -12,7 +12,7 @@ export default defineConfig({
       provider: "v8",
       include: [
         "packages/*/src/**/*.ts",
-        "apps/*/src/**/*.ts",
+        "apps/web/src/**/*.ts",
         "scripts/**/*.{ts,mjs}",
       ],
       exclude: ["**/*.test.ts", "**/__tests__/**"],

@@ -1,0 +1,24 @@
+{
+  "app": {
+    "name": "AllergyAI",
+    "error": {
+      "title": "Etwas ist schiefgelaufen",
+      "retry": "Erneut versuchen"
+    }
+  },
+  "nav": {
+    "log": "Erfassen",
+    "timeline": "Verlauf",
+    "trends": "Trends",
+    "report": "Bericht",
+    "settings": "Einstellungen"
+  },
+  "onboarding": {
+    "title": "Willkommen",
+    "body": "Erfasse Symptome und sieh mögliche Muster mit Wetter, Pollen und Luftqualität. Diese App gibt keine medizinischen Ratschläge.",
+    "continue": "Weiter"
+  },
+  "placeholder": {
+    "comingSoon": "Dieser Bildschirm ist noch nicht fertig."
+  }
+}
