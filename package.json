@@ -11,7 +11,11 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run --coverage",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "check:phrases": "node scripts/check-phrases.mjs",
+    "check:i18n": "node scripts/check-i18n.mjs",
+    "check:docs": "node scripts/check-docs.mjs",
+    "backlog:issues": "node scripts/backlog-to-issues.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
