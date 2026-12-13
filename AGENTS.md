@@ -23,30 +23,40 @@ schemas/           JSON Schemas that are the contract (hypothesis report etc.)
 fixtures/          Golden episodes, recorded provider responses, recorded LLM responses
 config/            banned-phrases.json, red-flags.json, lighthouse budgets
 docs/              privacy threat model, data lifecycle, known limitations, ADRs
-scripts/           repo checks (banned phrases, eval runner, seeds)
+scripts/           repo checks (banned phrases, safety lock, eval runner, seeds); scripts/grind/ = grinder test + preview server
+grind.json         Night Grinder manifest (kind web, install/test/build/start, protected paths)
 ```
 
 Business logic lives in `packages/*` as pure, testable TypeScript. Edge functions and React components only wire things together.
 
+## How the build runs
+
+There are two ways to work in this repo. The rules below apply to both, except where a rule says otherwise.
+
+- **Grinder mode (default, DECISIONS D13).** JARVIS's Night Grinder works from a clone, builds toward the approved checks in `docs/grinder/CHECKS.md`, and has every candidate judged independently. Its test step is `pnpm grind:test` (hard gates, offline), and its preview is the Expo web build on the mock backend (`grind.json`). Each kept round is pushed to the branch `grind/allergyai` and goes through one PR, so GitHub CI still decides what reaches `main`. A grinder builder never edits a path listed in `grind.json` `protected_paths`, never runs git, and works from `BACKLOG.md` as its map of how to reach the checks. See `docs/grinder/README.md`.
+- **Issue mode (manual runs and fallback).** Any agent or human takes one BACKLOG issue at a time as described in rules 1–2 and the loop in `docs/KICKOFF.md`.
+
 ## Workflow rules (non-negotiable)
 
-1. **Work from `BACKLOG.md`.** Take the lowest-numbered issue whose dependencies are merged and that is not labelled `blocked`. One issue = one branch = one PR. Branch name: `aai-<number>-<slug>`.
-2. **Open a PR for every change.** Never push to `main`. PR title: `AAI-<number>: <title>`. PR body lists each acceptance criterion with a tick and the command that proves it.
+1. **Work from `BACKLOG.md`.** Take the lowest-numbered issue whose dependencies are merged and that is not labelled `blocked`. One issue = one branch = one PR. Branch name: `aai-<number>-<slug>`. *Grinder mode:* the runner owns branching (`grind/allergyai`); the PR lists the BACKLOG issues it advances and uses `Closes #N` only for issues whose acceptance criteria are all met.
+2. **Open a PR for every change.** Never push to `main`. PR title: `AAI-<number>: <title>` (grind PRs: `Grind: AllergyAI night <date>`). PR body lists each acceptance criterion with a tick and the command that proves it.
 3. **Never merge on red CI.** Never merge with pending checks. Never skip, disable, quarantine or weaken a test, threshold or lint rule to get green. If a check is wrong, fix it in its own PR and explain why.
 4. **Merging.** You may squash-merge your own PR when every required check is green **and** the PR has no `needs-human` label. Add `needs-human` (and do not merge) when the PR touches any of: `config/banned-phrases.json`, `config/red-flags.json`, consent or red-flag copy, `packages/llm/prompts/**` after v1 is merged, `supabase/migrations/**` that drop or rewrite user data, legal pages, secrets/infra/CI permissions, or anything listed in DECISIONS.md as Adrien's call. Then move to the next unblocked issue.
 5. **Blocked?** If an issue needs something only Adrien can supply (see DECISIONS.md, "What only Adrien supplies"), label it `blocked`, write one comment saying exactly what is needed, and move on. Never invent credentials, never commit placeholder secrets that look real.
-6. **Small PRs.** Aim for under ~400 changed lines excluding lockfiles and fixtures. Split if larger.
+6. **Small PRs.** Aim for under ~400 changed lines excluding lockfiles and fixtures. Split if larger. *Grinder mode:* a grind PR can be larger because each round inside it was judged separately; it still has to pass every required check.
 7. **Keep docs true.** If you change behaviour covered by a doc in `docs/` or by this file, update it in the same PR.
 8. **Decisions.** Do not silently change a choice in DECISIONS.md. Propose the change in a PR to DECISIONS.md labelled `needs-human`.
+9. **Safety files are locked.** `config/safety-lock.json` pins the sha256 of the safety configs, the golden set, the red-flag contract and the grinder gate; `pnpm check:safety-lock` runs in CI and in `pnpm grind:test`. Changing a locked file needs a `needs-human` PR that also runs `pnpm safety-lock:update`.
 
 ## Environment and tooling
 
 - Node 24 (`.nvmrc`), pnpm 10 (`corepack enable`), Docker running (the Supabase CLI needs it for `supabase start` / `supabase test db`), Supabase CLI, GitHub CLI `gh` authenticated with a token that can push branches, open/merge PRs, edit labels and issues, and read Actions results (see `docs/KICKOFF.md`).
-- Install: `pnpm install --frozen-lockfile`. Full local gate before opening a PR: `pnpm lint && pnpm typecheck && pnpm test && pnpm format:check && pnpm check:phrases && pnpm check:i18n && pnpm check:docs`, plus `supabase test db` for DB changes and `pnpm --filter mobile build:web` for app changes.
+- Install: `pnpm install --frozen-lockfile`. Full local gate before opening a PR: `pnpm grind:test` (safety lock, phrases, i18n, docs, lint, typecheck, format, unit tests, and the golden mock eval and spike once they exist), plus `supabase test db` for DB changes and `pnpm --filter mobile build:web` for app changes.
 - GitHub issues mirror `BACKLOG.md` (titles `AAI-NNN: Title`). Link the issue in the PR body (`Closes #N`).
 - Wait for CI with `gh pr checks <pr> --watch` (or poll the check-runs API every few minutes); merge with `gh pr merge <pr> --squash --delete-branch` only when every required check is green and rule 4 allows it.
 - Progress log: append to `docs/RUN-LOG.md` at the end of every run (its own small PR).
 - Expo telemetry is disabled in `build:web` (`EXPO_NO_TELEMETRY=1`); the build needs no Expo account.
+- Offline preview: `pnpm grind:build` (web build with `EXPO_PUBLIC_BACKEND=mock` and `EXPO_PUBLIC_PROVIDERS=mock`), then `PORT=4173 pnpm grind:start`. The mock backend is a test double for previews and E2E only (DECISIONS D13); production builds use Supabase.
 
 ## Code conventions
 

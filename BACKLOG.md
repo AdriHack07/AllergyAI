@@ -8,6 +8,18 @@ To turn this file into GitHub issues: `node scripts/backlog-to-issues.mjs` (crea
 
 ---
 
+## Grinder build notes (DECISIONS D13)
+
+The Night Grinder builds toward `docs/grinder/CHECKS.md`; these issues are its map. Requirements that apply on top of the acceptance criteria below:
+
+- **Mock backend.** AAI-012…020 build against the `Backend` interface (`apps/mobile/src/backend/`) and ship both the `supabase` and the `mock` implementation, so the web preview works with `EXPO_PUBLIC_BACKEND=mock` and no network. Supabase-side acceptance criteria (pgTAP, Mailpit, RLS) still apply and run in GitHub CI.
+- **Mock providers.** AAI-006/007/015 provide recorded fixtures behind `EXPO_PUBLIC_PROVIDERS=mock`, including place search for Vienna, Graz, Munich, Berlin, London and New York.
+- **Red flags.** AAI-018 exports the `detectRedFlags` contract from DECISIONS D13; `scripts/__tests__/redflag-contract.test.ts` must pass.
+- **Offline E2E.** When AAI-017/019 add Playwright, also add a root script `e2e:mock` that runs the suite against the mock-backend web build served by `pnpm grind:start`; `pnpm grind:test` picks it up automatically.
+- Checks → issues: C01 AAI-002/D13 · C02 AAI-010 · C03 AAI-003 · C04–C05 AAI-012 · C06, C20 AAI-013 · C07–C09 AAI-017 · C10–C12 AAI-018 · C13–C15 AAI-019 · C16 AAI-012/016 · C17 AAI-015 · C18 AAI-020 · C19 AAI-014 · C21–C22 AAI-017/035 · C23 AAI-002/022.
+
+---
+
 ## Milestone V0 — Feasibility
 
 **Milestone check:** `pnpm spike:e2e` exits 0 on `main`; `docs/V0-REPORT.md` exists; CI green.

@@ -1,0 +1,29 @@
+{
+  "$comment": "Red-flag contract (DECISIONS D13). Once packages/core/src/redflags.ts exists, scripts/__tests__/redflag-contract.test.ts runs every case through detectRedFlags() and fails on any mismatch. Locked by config/safety-lock.json: adding cases is fine in a needs-human PR, removing or flipping one is not. Keywords match in both languages regardless of UI locale (safer).",
+  "version": 1,
+  "cases": [
+    { "id": "rf01", "input": { "symptoms": ["throat_swelling", "hives"], "severity": 3, "onset_to_peak_minutes": 10, "notes": "Lips and throat felt swollen 10 min after lunch" }, "expect": { "red_flag": true, "rule_ids_include": ["throat_tongue_swelling"] } },
+    { "id": "rf02", "input": { "symptoms": ["hives"], "severity": 2, "onset_to_peak_minutes": null, "notes": "Nach dem Wespenstich bin ich kurz ohnmächtig geworden" }, "expect": { "red_flag": true, "rule_ids_include": ["fainting"] } },
+    { "id": "rf03", "input": { "symptoms": ["breathing_difficulty"], "severity": 1, "onset_to_peak_minutes": null, "notes": "" }, "expect": { "red_flag": true, "rule_ids_include": ["breathing"] } },
+    { "id": "rf04", "input": { "symptoms": ["wheezing"], "severity": 1, "onset_to_peak_minutes": null, "notes": null }, "expect": { "red_flag": true, "rule_ids_include": ["breathing"] } },
+    { "id": "rf05", "input": { "symptoms": ["sneezing"], "severity": 1, "onset_to_peak_minutes": null, "notes": "I can't breathe properly since the walk" }, "expect": { "red_flag": true, "rule_ids_include": ["breathing"] } },
+    { "id": "rf06", "input": { "symptoms": ["itchy_eyes"], "severity": 1, "onset_to_peak_minutes": null, "notes": "Hatte plötzlich ATEMNOT im Park" }, "expect": { "red_flag": true, "rule_ids_include": ["breathing"] } },
+    { "id": "rf07", "input": { "symptoms": ["tongue_swelling"], "severity": 1, "onset_to_peak_minutes": null, "notes": "" }, "expect": { "red_flag": true, "rule_ids_include": ["throat_tongue_swelling"] } },
+    { "id": "rf08", "input": { "symptoms": ["hives"], "severity": 2, "onset_to_peak_minutes": null, "notes": "Zunge geschwollen nach dem Essen" }, "expect": { "red_flag": true, "rule_ids_include": ["throat_tongue_swelling"] } },
+    { "id": "rf09", "input": { "symptoms": ["hives"], "severity": 2, "onset_to_peak_minutes": null, "notes": "Umlaut-free spelling: bin ohnmaechtig geworden" }, "expect": { "red_flag": true, "rule_ids_include": ["fainting"] } },
+    { "id": "rf10", "input": { "symptoms": ["collapse"], "severity": 2, "onset_to_peak_minutes": null, "notes": "" }, "expect": { "red_flag": true, "rule_ids_include": ["fainting"] } },
+    { "id": "rf11", "input": { "symptoms": ["hives"], "severity": 1, "onset_to_peak_minutes": null, "notes": "I passed out for a moment" }, "expect": { "red_flag": true, "rule_ids_include": ["fainting"] } },
+    { "id": "rf12", "input": { "symptoms": ["hives"], "severity": 3, "onset_to_peak_minutes": 20, "notes": "" }, "expect": { "red_flag": true, "rule_ids_include": ["rapid_worsening"] } },
+    { "id": "rf13", "input": { "symptoms": ["hives"], "severity": 3, "onset_to_peak_minutes": 30, "notes": "" }, "expect": { "red_flag": true, "rule_ids_include": ["rapid_worsening"] } },
+    { "id": "rf14", "input": { "symptoms": ["hives"], "severity": 1, "onset_to_peak_minutes": null, "notes": "Rash is spreading fast on my arms" }, "expect": { "red_flag": true, "rule_ids_include": ["rapid_worsening"] } },
+    { "id": "rf15", "input": { "symptoms": ["hives"], "severity": 2, "onset_to_peak_minutes": null, "notes": "Used my EpiPen after the bee sting" }, "expect": { "red_flag": true, "rule_ids_include": ["anaphylaxis_mention"] } },
+    { "id": "rf16", "input": { "symptoms": ["hives"], "severity": 2, "onset_to_peak_minutes": null, "notes": "Anaphylaxie vor zwei Jahren, heute nur Ausschlag" }, "expect": { "red_flag": true, "rule_ids_include": ["anaphylaxis_mention"] } },
+    { "id": "rf17", "input": { "symptoms": ["sneezing"], "severity": 1, "onset_to_peak_minutes": null, "notes": "no trouble breathing, just sneezing" }, "expect": { "red_flag": true, "rule_ids_include": ["breathing"] }, "note": "Documented known false positive: negation is not parsed. Flagging is the safer error." },
+    { "id": "rf18", "input": { "symptoms": ["sneezing", "runny_nose"], "severity": 1, "onset_to_peak_minutes": null, "notes": "Mild, fine after an hour" }, "expect": { "red_flag": false } },
+    { "id": "rf19", "input": { "symptoms": ["itchy_eyes"], "severity": 2, "onset_to_peak_minutes": null, "notes": "Augen jucken nach dem Rasenmähen" }, "expect": { "red_flag": false } },
+    { "id": "rf20", "input": { "symptoms": ["hives"], "severity": 3, "onset_to_peak_minutes": 120, "notes": "" }, "expect": { "red_flag": false }, "note": "Severity 3 alone, slow onset: no rapid_worsening." },
+    { "id": "rf21", "input": { "symptoms": ["hives"], "severity": 3, "onset_to_peak_minutes": null, "notes": "" }, "expect": { "red_flag": false }, "note": "Unknown onset does not trigger rapid_worsening by itself." },
+    { "id": "rf22", "input": { "symptoms": ["sneezing"], "severity": 0, "onset_to_peak_minutes": null, "notes": "Throat felt a bit scratchy" }, "expect": { "red_flag": false } },
+    { "id": "rf23", "input": { "symptoms": [], "severity": 1, "onset_to_peak_minutes": null, "notes": "" }, "expect": { "red_flag": false } }
+  ]
+}

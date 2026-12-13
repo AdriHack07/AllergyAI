@@ -17,6 +17,19 @@ export const REQUIRED_DOCS = [
     ],
   },
   { path: "DECISIONS.md", headings: ["What only Adrien supplies"] },
+  {
+    path: "docs/grinder/CHECKS.md",
+    headings: ["End state (scope)", "Checks", "Never", "Quality guidance"],
+  },
+  {
+    path: "docs/grinder/GRINDER-SPEC.md",
+    headings: [
+      "1. Repo bridge",
+      "2. Scope-led first build (Adrien's requested change)",
+      "3. Per-check regression guard",
+      "4. Acceptance cases",
+    ],
+  },
 ];
 
 /** Returns missing headings (any level) for a markdown string. */

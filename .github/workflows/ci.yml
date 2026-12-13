@@ -71,7 +71,7 @@ jobs:
       - if: steps.gate.outputs.run == 'true'
         run: pnpm install --frozen-lockfile
       - if: steps.gate.outputs.run == 'true'
-        run: pnpm check:phrases && pnpm check:i18n && pnpm check:docs
+        run: pnpm check:safety-lock && pnpm check:phrases && pnpm check:i18n && pnpm check:docs
 
   db:
     runs-on: ubuntu-latest
