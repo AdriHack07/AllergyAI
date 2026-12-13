@@ -19,7 +19,7 @@ async function lint(source: string): Promise<string[]> {
   return (result?.messages ?? []).map((m) => m.ruleId ?? "fatal");
 }
 
-describe("lint rules (CLAUDE.md code conventions)", () => {
+describe("lint rules (AGENTS.md code conventions)", () => {
   it("rejects explicit any", async () => {
     const rules = await lint("export const x: any = 1;\n");
     expect(rules).toContain("@typescript-eslint/no-explicit-any");

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// i18n completeness check (CLAUDE.md: "Both locales must have every key").
+// i18n completeness check (AGENTS.md: "Both locales must have every key").
 // Finds every directory containing en.json and/or de.json under apps/ and packages/, and asserts that
 // both files exist, share exactly the same flattened key set, and contain no empty strings.
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";

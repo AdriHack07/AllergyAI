@@ -3,7 +3,7 @@ name: ci
 # Required checks for branch protection on main:
 # lint-typecheck, unit, copy-safety, db, e2e-a11y, golden-mock, landing, secrets
 # Jobs gate on the existence of the code they test (see TESTING.md). Once a path exists the job is real;
-# removing a gate after that is forbidden by CLAUDE.md.
+# removing a gate after that is forbidden by AGENTS.md.
 
 on:
   pull_request:

@@ -10,7 +10,7 @@ const REPO_ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 /** @type {Array<{ path: string, headings: string[] }>} */
 export const REQUIRED_DOCS = [
   {
-    path: "CLAUDE.md",
+    path: "AGENTS.md",
     headings: [
       "Workflow rules (non-negotiable)",
       "Safety and science rules (the product's core)",

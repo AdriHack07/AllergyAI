@@ -8,7 +8,7 @@ Closes #
 
 - [ ] AC … — `command`
 
-### Definition of done (CLAUDE.md)
+### Definition of done (AGENTS.md)
 
 - [ ] Every acceptance criterion above is met and ticked with its proving command.
 - [ ] `pnpm lint && pnpm typecheck && pnpm test` pass locally and in CI.

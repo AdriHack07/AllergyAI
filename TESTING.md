@@ -1,6 +1,6 @@
 # TESTING.md — Test and CI plan
 
-The agent works unattended, so CI is the only reviewer most nights. Every rule in CLAUDE.md that matters for safety has a check here that can fail a PR.
+The agent works unattended, so CI is the only reviewer most nights. Every rule in AGENTS.md that matters for safety has a check here that can fail a PR.
 
 ## Test layers
 

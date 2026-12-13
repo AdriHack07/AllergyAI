@@ -82,6 +82,12 @@ Status legend: `Proposed` = default the agent builds against until Adrien says o
 - Root `pnpm test` always collects v8 coverage (the CI form `pnpm test -- --coverage` does not pass the flag through to Vitest).
 - The `landing` CI job gates on `apps/web/astro.config.mjs` rather than `apps/web/package.json`, because AAI-001 creates an empty `apps/web` package before the Astro site exists (AAI-039).
 
+## D12. Who builds and who reviews — Decided (Adrien), 2026-12-13
+
+- The nightly coding agent is **JARVIS** (Adrien's Hermes agent, running on ChatGPT OAuth). It follows `AGENTS.md` and the loop in `docs/KICKOFF.md`.
+- Claude is the planner and reviewer: it maintains BACKLOG/DECISIONS, reviews `needs-human` PRs and design questions when Adrien asks, and does not write the bulk of the code.
+- Repo docs stay vendor-neutral: rules live in `AGENTS.md`; `CLAUDE.md` only points to it.
+
 ---
 
 ## What only Adrien supplies
@@ -90,8 +96,8 @@ The agent can build everything up to these items and will label dependent issues
 
 | # | Item | Needed for | When |
 |---|------|-----------|------|
-| 1 | **GitHub repository** (private), with the Claude GitHub App installed and branch protection on `main` | Everything | Before the first run |
-| 2 | **This kit committed** to the repo root (CLAUDE.md, DECISIONS.md, BACKLOG.md, TESTING.md, config/, schemas/, fixtures/, .github/) | Everything | Before the first run |
+| 1 | **GitHub repository** (private), with a GitHub token for the coding agent (see docs/KICKOFF.md) and branch protection on `main` | Everything | Before the first run |
+| 2 | **This kit committed** to the repo root (AGENTS.md, DECISIONS.md, BACKLOG.md, TESTING.md, config/, schemas/, fixtures/, .github/) | Everything | Before the first run |
 | 3 | **Anthropic API key** + Console spend limit ($50/month), stored as GitHub secret `ANTHROPIC_API_KEY` (for `eval-live`) and later as a Supabase secret | AAI-011, AAI-028 live eval, deployed inference | V0 |
 | 4 | **Supabase cloud project** in EU (Frankfurt): project ref, anon key, service-role key as GitHub secrets `SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` | Deploying migrations/functions (local dev works without it) | V1 |
 | 5 | **Expo account** + `EXPO_TOKEN` secret; Apple Developer ($99/yr) and Google Play ($25 once) accounts for store builds | AAI-038 pilot builds | V3 |
