@@ -74,6 +74,14 @@ Status legend: `Proposed` = default the agent builds against until Adrien says o
 
 - Working name "AllergyAI". Before launch, check trademark availability in the EU and whether "Allergy" in the name pushes the intended purpose toward a medical claim (ask the advisor from D6).
 
+## D11. Toolchain versions — Proposed (agent, 2026-12-13)
+
+- Node 24 (Active LTS) in `.nvmrc`; pnpm 10 pinned via `packageManager`.
+- TypeScript **6.0.x**, not 7.x: typescript-eslint (needed for the no-`any` and no-floating-promises rules) supports TypeScript < 6.1 only. Revisit when typescript-eslint supports 7.
+- Workspace package names are unscoped (`core`, `providers`, `llm`, `mobile`, `web`) so the `pnpm --filter <name>` commands in CI, BACKLOG and TESTING work as written.
+- Root `pnpm test` always collects v8 coverage (the CI form `pnpm test -- --coverage` does not pass the flag through to Vitest).
+- The `landing` CI job gates on `apps/web/astro.config.mjs` rather than `apps/web/package.json`, because AAI-001 creates an empty `apps/web` package before the Astro site exists (AAI-039).
+
 ---
 
 ## What only Adrien supplies
