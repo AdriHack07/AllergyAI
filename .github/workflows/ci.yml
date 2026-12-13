@@ -27,7 +27,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Skip until scaffold exists
         id: gate
-        run: if [ -f package.json ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "skipped: not yet implemented (AAI-001)"; fi
+        run: |
+          if [ -f package.json ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "skipped: not yet implemented (AAI-001)"; fi
       - uses: pnpm/action-setup@v4
         if: steps.gate.outputs.run == 'true'
       - uses: actions/setup-node@v4
@@ -43,7 +44,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: gate
-        run: if [ -f package.json ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "skipped: not yet implemented (AAI-001)"; fi
+        run: |
+          if [ -f package.json ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "skipped: not yet implemented (AAI-001)"; fi
       - uses: pnpm/action-setup@v4
         if: steps.gate.outputs.run == 'true'
       - uses: actions/setup-node@v4
@@ -59,7 +61,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: gate
-        run: if [ -f scripts/check-phrases.mjs ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "skipped: not yet implemented (AAI-002)"; fi
+        run: |
+          if [ -f scripts/check-phrases.mjs ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "skipped: not yet implemented (AAI-002)"; fi
       - uses: pnpm/action-setup@v4
         if: steps.gate.outputs.run == 'true'
       - uses: actions/setup-node@v4
@@ -75,7 +78,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: gate
-        run: if [ -f supabase/config.toml ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "skipped: not yet implemented (AAI-004)"; fi
+        run: |
+          if [ -f supabase/config.toml ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "skipped: not yet implemented (AAI-004)"; fi
       - uses: supabase/setup-cli@v1
         if: steps.gate.outputs.run == 'true'
         with: { version: latest }
@@ -88,7 +92,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: gate
-        run: if [ -d e2e ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "skipped: not yet implemented (AAI-017/019)"; fi
+        run: |
+          if [ -d e2e ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "skipped: not yet implemented (AAI-017/019)"; fi
       - uses: pnpm/action-setup@v4
         if: steps.gate.outputs.run == 'true'
       - uses: actions/setup-node@v4
@@ -113,7 +118,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: gate
-        run: if [ -f scripts/eval-golden.ts ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "skipped: not yet implemented (AAI-028)"; fi
+        run: |
+          if [ -f scripts/eval-golden.ts ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "skipped: not yet implemented (AAI-028)"; fi
       - uses: pnpm/action-setup@v4
         if: steps.gate.outputs.run == 'true'
       - uses: actions/setup-node@v4
@@ -127,7 +133,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: gate
-        run: if [ -f apps/web/package.json ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "skipped: not yet implemented (AAI-039)"; fi
+        run: |
+          if [ -f apps/web/package.json ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "skipped: not yet implemented (AAI-039)"; fi
       - uses: pnpm/action-setup@v4
         if: steps.gate.outputs.run == 'true'
       - uses: actions/setup-node@v4
@@ -148,4 +155,5 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Dependency audit
-        run: if [ -f pnpm-lock.yaml ]; then npx -y pnpm@9 audit --audit-level high; else echo "skipped: no lockfile yet"; fi
+        run: |
+          if [ -f pnpm-lock.yaml ]; then npx -y pnpm@9 audit --audit-level high; else echo "skipped: no lockfile yet"; fi
