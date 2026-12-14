@@ -50,3 +50,17 @@ Append one dated entry per run. Newest at the bottom.
 2. Have JARVIS implement `docs/grinder/GRINDER-SPEC.md` (repo bridge, scope-led first build, per-check guard) and pass its acceptance cases; add the `allergyai` entry to the grinder config.
 3. Branch protection and the `GH_TOKEN` for the runner (docs/KICKOFF.md steps 1–2; the token now also needs *Checks: read*).
 4. Tick **TARS grind?** for AllergyAI once 1–3 are done.
+
+## 2026-12-14 — daytime run (Claude, after JARVIS's night failed)
+
+**JARVIS's night run**
+- No trace in the repo: no `grind/allergyai` branch and no grind PR exist, so the run failed before its first push (runner side, on the Mac). Check the grinder log in `~/.hermes/grinder/`.
+
+**Merged**
+- AAI-005 (part 1): symptom code list with EN/DE labels in `packages/core/src/symptoms.ts`, plus a test that every `symptom_codes` entry in `config/red-flags.json` exists in it. AAI-005 stays open for the zod schemas and the schema-equivalence test (needs `zod` added as a dependency).
+
+**Blocked**
+- None new. AAI-004 (Supabase local + CI `db` job) is the next open issue; skipped in this short run because it needs Docker in CI and a longer verification loop.
+
+**Needs Adrien**
+- Find out why the grinder stopped before pushing (log on the Mac mini).
