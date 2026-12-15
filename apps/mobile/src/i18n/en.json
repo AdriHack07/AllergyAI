@@ -23,5 +23,49 @@
   },
   "demo": {
     "marker": "Demo mode: your entries stay in this browser only."
+  },
+  "log": {
+    "symptoms": "Symptoms",
+    "moreSymptoms": "More symptoms",
+    "fewerSymptoms": "Fewer symptoms",
+    "severity": "How strong?",
+    "severityLevel": {
+      "0": "None",
+      "1": "Mild",
+      "2": "Moderate",
+      "3": "Severe"
+    },
+    "onset": "When did it start?",
+    "onsetNow": "Now",
+    "onsetEarlier": "Earlier",
+    "minutesAgo": "{{count}} min ago",
+    "hoursAgo": "{{count}} h ago",
+    "customStart": "Or type date and time (YYYY-MM-DD HH:MM)",
+    "duration": "How long did it last, in minutes? (optional)",
+    "exposures": "Anything you were exposed to? (optional)",
+    "exposure": {
+      "food": "Food",
+      "animals": "Animals",
+      "outdoors": "Outdoors",
+      "cleaning_products": "Cleaning products",
+      "new_cosmetics": "New cosmetics"
+    },
+    "notes": "Notes (optional)",
+    "notesHint": "Please leave out names and other personal details.",
+    "save": "Save episode",
+    "saving": "Saving…",
+    "saved": "Episode saved.",
+    "viewTimeline": "View in Timeline",
+    "logAnother": "Log another",
+    "saveFailed": "Couldn't save this episode. Your entry is still here, please try again.",
+    "errors": {
+      "symptomRequired": "Choose at least one symptom.",
+      "severityRequired": "Choose how strong it is.",
+      "startRequired": "Choose when it started.",
+      "startInvalid": "Use the format YYYY-MM-DD HH:MM.",
+      "startInFuture": "The start time can't be in the future.",
+      "durationInvalid": "Enter whole minutes, at least 1.",
+      "notesTooLong": "Notes can be at most 2000 characters."
+    }
   }
 }

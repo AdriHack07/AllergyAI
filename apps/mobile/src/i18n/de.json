@@ -23,5 +23,49 @@
   },
   "demo": {
     "marker": "Demo-Modus: Deine Einträge bleiben nur in diesem Browser."
+  },
+  "log": {
+    "symptoms": "Beschwerden",
+    "moreSymptoms": "Weitere Beschwerden",
+    "fewerSymptoms": "Weniger Beschwerden",
+    "severity": "Wie stark?",
+    "severityLevel": {
+      "0": "Keine",
+      "1": "Leicht",
+      "2": "Mittel",
+      "3": "Stark"
+    },
+    "onset": "Wann hat es begonnen?",
+    "onsetNow": "Jetzt",
+    "onsetEarlier": "Früher",
+    "minutesAgo": "vor {{count}} Min.",
+    "hoursAgo": "vor {{count}} Std.",
+    "customStart": "Oder Datum und Uhrzeit eingeben (JJJJ-MM-TT HH:MM)",
+    "duration": "Wie lange hat es gedauert, in Minuten? (optional)",
+    "exposures": "Womit warst du in Kontakt? (optional)",
+    "exposure": {
+      "food": "Essen",
+      "animals": "Tiere",
+      "outdoors": "Draußen",
+      "cleaning_products": "Putzmittel",
+      "new_cosmetics": "Neue Kosmetik"
+    },
+    "notes": "Notizen (optional)",
+    "notesHint": "Bitte lass Namen und andere persönliche Angaben weg.",
+    "save": "Episode speichern",
+    "saving": "Wird gespeichert…",
+    "saved": "Episode gespeichert.",
+    "viewTimeline": "Im Verlauf ansehen",
+    "logAnother": "Weitere erfassen",
+    "saveFailed": "Die Episode konnte nicht gespeichert werden. Deine Eingaben sind noch da, bitte versuch es erneut.",
+    "errors": {
+      "symptomRequired": "Wähle mindestens eine Beschwerde.",
+      "severityRequired": "Wähle, wie stark es ist.",
+      "startRequired": "Wähle, wann es begonnen hat.",
+      "startInvalid": "Nutze das Format JJJJ-MM-TT HH:MM.",
+      "startInFuture": "Der Beginn kann nicht in der Zukunft liegen.",
+      "durationInvalid": "Gib ganze Minuten ein, mindestens 1.",
+      "notesTooLong": "Notizen dürfen höchstens 2000 Zeichen haben."
+    }
   }
 }

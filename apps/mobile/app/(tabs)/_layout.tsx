@@ -1,12 +1,19 @@
 import { Tabs } from "expo-router";
 import { useTranslation } from "react-i18next";
+import { colors } from "../../src/theme/tokens";
 
 const TABS = ["log", "timeline", "trends", "report", "settings"] as const;
 
 export default function TabsLayout() {
   const { t } = useTranslation();
   return (
-    <Tabs screenOptions={{ headerShown: false }}>
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.textMuted,
+      }}
+    >
       {TABS.map((name) => (
         <Tabs.Screen
           key={name}
