@@ -78,7 +78,8 @@
       "search": "Oder nach einer Stadt suchen",
       "searchPlaceholder": "z. B. Wien",
       "noResults": "Keine passende Stadt gefunden."
-    }
+    },
+    "savedOffline": "Auf diesem Gerät gespeichert. Es wird an dein Konto gesendet, sobald du online bist."
   },
   "common": {
     "loading": "Wird geladen…",
@@ -93,7 +94,8 @@
     "emptyBody": "Wenn du Beschwerden erfasst, erscheinen sie hier, die neuesten zuerst.",
     "emptyAction": "Erste Episode erfassen",
     "loadFailedTitle": "Episoden konnten nicht geladen werden",
-    "loadFailedBody": "Beim Lesen deiner Einträge ist etwas schiefgelaufen. Es wurde nichts gelöscht. Bitte versuch es erneut."
+    "loadFailedBody": "Beim Lesen deiner Einträge ist etwas schiefgelaufen. Es wurde nichts gelöscht. Bitte versuch es erneut.",
+    "notSynced": "Noch nicht synchronisiert"
   },
   "episode": {
     "title": "Episode",
