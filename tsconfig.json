@@ -7,6 +7,7 @@
     "packages/*/src/**/*.ts",
     "apps/web/src/**/*.ts",
     "scripts/**/*.ts",
+    "supabase/integration/**/*.ts",
     "*.config.ts"
   ]
 }
