@@ -128,6 +128,11 @@ export default function TimelineScreen() {
                   <View style={styles.itemBody}>
                     <Text style={styles.symptoms}>{symptoms}</Text>
                     <Text style={styles.muted}>{severity}</Text>
+                    {episode.pending_sync && (
+                      <Text style={styles.muted}>
+                        {`⟳ ${t("timeline.notSynced")}`}
+                      </Text>
+                    )}
                     {episode.red_flag && (
                       <Text style={styles.redFlag}>
                         {`⚠ ${t("episode.redFlagIndicator")}`}
