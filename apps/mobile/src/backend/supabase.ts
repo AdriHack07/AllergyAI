@@ -1,5 +1,5 @@
 import type { PostgrestError, SupabaseClient } from "@supabase/supabase-js";
-import { detectRedFlags, err, ok, type Result } from "core";
+import { ContextSnapshot, detectRedFlags, err, ok, type Result } from "core";
 import {
   StoredEpisode,
   type Backend,
@@ -9,10 +9,13 @@ import {
 
 const SELECT = `id, started_at, timezone, duration_minutes, severity, onset_to_peak_minutes,
   location_lat, location_lon, location_source, notes, red_flag, created_at, updated_at,
-  episode_symptoms(symptom_code), episode_exposures(category, item, free_text)`;
+  episode_symptoms(symptom_code), episode_exposures(category, item, free_text),
+  context_snapshots(variables)`;
 
 interface EpisodeRow {
   id: string;
+  /** One-to-one embed (AAI-023); absent in rows from older selects. */
+  context_snapshots?: { variables: unknown } | null;
   started_at: string;
   timezone: string;
   duration_minutes: number | null;
@@ -32,6 +35,12 @@ interface EpisodeRow {
     item: string;
     free_text: string | null;
   }[];
+}
+
+/** The stored context snapshot, if valid; anything malformed shows as "no context". */
+function snapshotOf(row: EpisodeRow): ContextSnapshot | null {
+  const parsed = ContextSnapshot.safeParse(row.context_snapshots?.variables);
+  return parsed.success ? parsed.data : null;
 }
 
 /** Maps a row to the app model; red-flag rules are re-derived deterministically from the data. */
@@ -67,8 +76,7 @@ export function rowToEpisode(row: EpisodeRow): StoredEpisode | null {
             source: row.location_source,
           }
         : null,
-    // Server-side context snapshots arrive with AAI-023.
-    context: null,
+    context: snapshotOf(row),
     red_flag: row.red_flag || rule_ids.length > 0,
     red_flag_rules: rule_ids,
     created_at: new Date(row.created_at).toISOString(),
