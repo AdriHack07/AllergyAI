@@ -14,6 +14,14 @@ export function checkPageHtml(html: string, lang: "en" | "de"): string[] {
     );
     if (!re.test(html)) problems.push(`missing hreflang=${hl}`);
   }
+  for (const tag of [
+    'name="description"',
+    'rel="canonical"',
+    'property="og:title"',
+    'property="og:description"',
+    'property="og:image"',
+  ])
+    if (!html.includes(tag)) problems.push(`missing ${tag}`);
   const h1s = html.match(/<h1\b/gi)?.length ?? 0;
   if (h1s !== 1) problems.push(`expected exactly one h1, found ${String(h1s)}`);
   const ctas = html.match(/data-cta="primary"/g)?.length ?? 0;
@@ -21,5 +29,20 @@ export function checkPageHtml(html: string, lang: "en" | "de"): string[] {
     problems.push(`expected exactly one primary CTA, found ${String(ctas)}`);
   if (/<script\b(?![^>]*type="application\/ld\+json")/i.test(html))
     problems.push("client JS found (none expected by default)");
+  return problems;
+}
+
+/** AAI-043: the sitemap lists every landing page and robots.txt points at it. */
+export function checkSitemap(
+  sitemap: string,
+  robots: string,
+  site: string,
+): string[] {
+  const problems: string[] = [];
+  for (const lang of ["en", "de"])
+    if (!sitemap.includes(`<loc>${site}/${lang}/</loc>`))
+      problems.push(`sitemap misses /${lang}/`);
+  if (!robots.includes(`Sitemap: ${site}/sitemap.xml`))
+    problems.push("robots.txt does not point at the sitemap");
   return problems;
 }
