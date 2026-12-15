@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
-import { localSupabase, otpFromMailpit } from "./local.js";
+import { localSupabase, otpFromMailpit } from "./local";
 
 // AAI-012: email OTP sign-in against local Supabase, reading the code from Mailpit.
 describe("email OTP sign-in (local Supabase)", () => {

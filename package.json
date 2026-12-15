@@ -8,7 +8,7 @@
   },
   "scripts": {
     "lint": "eslint .",
-    "typecheck": "tsc -p tsconfig.json --noEmit && pnpm --filter mobile typecheck",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p supabase/integration --noEmit && pnpm --filter mobile typecheck",
     "test": "vitest run --coverage && pnpm --filter mobile test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

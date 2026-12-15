@@ -16,7 +16,7 @@ describe("DemoBanner", () => {
 
   it("is hidden on the real backend", async () => {
     await render(
-      <AppProviders locale="de" backend={createSupabaseBackend()}>
+      <AppProviders locale="de" backend={createSupabaseBackend(null)}>
         <DemoBanner />
       </AppProviders>,
     );
