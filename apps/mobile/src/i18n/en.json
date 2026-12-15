@@ -20,5 +20,8 @@
   },
   "placeholder": {
     "comingSoon": "This screen is not built yet."
+  },
+  "demo": {
+    "marker": "Demo mode: your entries stay in this browser only."
   }
 }

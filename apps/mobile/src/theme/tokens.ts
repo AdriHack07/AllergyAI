@@ -9,6 +9,8 @@ export const colors = {
   danger: "#B3261E",
   onDanger: "#FFFFFF",
   border: "#C9CED6",
+  demo: "#5B3E96",
+  onDemo: "#FFFFFF",
 } as const;
 
 export const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 } as const;

@@ -3,4 +3,5 @@ export const PACKAGE_NAME = "core";
 export * from "./symptoms.js";
 export * from "./schemas.js";
 export * from "./json-schema.js";
+export * from "./result.js";
 export * from "./redflags.js";
