@@ -26,6 +26,16 @@ export const REQUIRED_DOCS = [
     headings: ["Data items", "Retention", "Deletion", "Processors"],
   },
   {
+    path: "docs/V0-REPORT.md",
+    headings: [
+      "Mobile stack",
+      "Provider",
+      "LLM structured output",
+      "Privacy",
+      "Open risks",
+    ],
+  },
+  {
     path: "docs/grinder/CHECKS.md",
     headings: ["End state (scope)", "Checks", "Never", "Quality guidance"],
   },
