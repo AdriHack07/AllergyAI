@@ -1,0 +1,75 @@
+{
+  "feature_version": "features-1",
+  "locale": "de",
+  "observation_window": {
+    "start": "2026-03-30T20:00:00.000Z",
+    "end": "2026-06-28T20:00:00.000Z"
+  },
+  "sample_size": 6,
+  "candidates": [
+    {
+      "trigger_id": "activity.outdoors",
+      "category": "activity",
+      "episode_ids": [
+        "e036",
+        "e037",
+        "e038",
+        "e039",
+        "e040",
+        "e041"
+      ],
+      "co_occurrence_count": 6,
+      "exposure_without_symptom_count": null,
+      "confounders": [
+        "pollen.grass"
+      ]
+    },
+    {
+      "trigger_id": "pollen.grass",
+      "category": "pollen",
+      "episode_ids": [
+        "e036",
+        "e037",
+        "e038",
+        "e039",
+        "e040",
+        "e041"
+      ],
+      "co_occurrence_count": 6,
+      "exposure_without_symptom_count": null,
+      "confounders": [
+        "activity.outdoors"
+      ]
+    }
+  ],
+  "missing_data": [
+    "symptom_free_days"
+  ],
+  "episode_notes": [
+    {
+      "episode_id": "e036",
+      "text": "Nach dem Radfahren im Park"
+    },
+    {
+      "episode_id": "e037",
+      "text": "Nach dem Radfahren im Park"
+    },
+    {
+      "episode_id": "e038",
+      "text": "Nach dem Radfahren im Park"
+    },
+    {
+      "episode_id": "e039",
+      "text": "Nach dem Radfahren im Park"
+    },
+    {
+      "episode_id": "e040",
+      "text": "Nach dem Radfahren im Park"
+    },
+    {
+      "episode_id": "e041",
+      "text": "Nach dem Radfahren im Park"
+    }
+  ],
+  "feature_hash": "dc77590b9baaa2fcce41d5a9928921016362966e88721fcec7102345e3254aa4"
+}

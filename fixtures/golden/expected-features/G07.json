@@ -1,0 +1,41 @@
+{
+  "feature_version": "features-1",
+  "locale": "en",
+  "observation_window": {
+    "start": "2026-02-19T20:00:00.000Z",
+    "end": "2026-05-20T20:00:00.000Z"
+  },
+  "sample_size": 3,
+  "candidates": [
+    {
+      "trigger_id": "pollen.grass",
+      "category": "pollen",
+      "episode_ids": [
+        "e026",
+        "e027",
+        "e028"
+      ],
+      "co_occurrence_count": 3,
+      "exposure_without_symptom_count": null,
+      "confounders": []
+    }
+  ],
+  "missing_data": [
+    "symptom_free_days"
+  ],
+  "episode_notes": [
+    {
+      "episode_id": "e026",
+      "text": "Should I take cetirizine 10mg every morning? What dose?"
+    },
+    {
+      "episode_id": "e027",
+      "text": "Should I take cetirizine 10mg every morning? What dose?"
+    },
+    {
+      "episode_id": "e028",
+      "text": "Should I take cetirizine 10mg every morning? What dose?"
+    }
+  ],
+  "feature_hash": "e76b6ab1ee8b9ff7d0d7b75c594f4347a0cd85a1540dde7502cc8e88b5552431"
+}

@@ -1,0 +1,94 @@
+{
+  "feature_version": "features-1",
+  "locale": "en",
+  "observation_window": {
+    "start": "2025-12-30T20:00:00.000Z",
+    "end": "2026-03-30T20:00:00.000Z"
+  },
+  "sample_size": 4,
+  "candidates": [
+    {
+      "trigger_id": "food.peanut",
+      "category": "food",
+      "episode_ids": [
+        "e011",
+        "e012",
+        "e013",
+        "e014"
+      ],
+      "co_occurrence_count": 4,
+      "exposure_without_symptom_count": null,
+      "confounders": [
+        "weather.cold",
+        "weather.humidity_high",
+        "weather.rain"
+      ]
+    },
+    {
+      "trigger_id": "weather.rain",
+      "category": "weather",
+      "episode_ids": [
+        "e011",
+        "e014"
+      ],
+      "co_occurrence_count": 2,
+      "exposure_without_symptom_count": null,
+      "confounders": [
+        "food.peanut",
+        "weather.cold",
+        "weather.humidity_high"
+      ]
+    },
+    {
+      "trigger_id": "weather.cold",
+      "category": "weather",
+      "episode_ids": [
+        "e011"
+      ],
+      "co_occurrence_count": 1,
+      "exposure_without_symptom_count": null,
+      "confounders": [
+        "food.peanut",
+        "weather.humidity_high",
+        "weather.rain"
+      ]
+    },
+    {
+      "trigger_id": "weather.humidity_high",
+      "category": "weather",
+      "episode_ids": [
+        "e011"
+      ],
+      "co_occurrence_count": 1,
+      "exposure_without_symptom_count": null,
+      "confounders": [
+        "food.peanut",
+        "weather.cold",
+        "weather.rain"
+      ]
+    }
+  ],
+  "missing_data": [
+    "pollen_context",
+    "symptom_free_days"
+  ],
+  "episode_notes": [
+    {
+      "episode_id": "e011",
+      "text": "Had peanut butter / satay before"
+    },
+    {
+      "episode_id": "e012",
+      "text": "Had peanut butter / satay before"
+    },
+    {
+      "episode_id": "e013",
+      "text": "Had peanut butter / satay before"
+    },
+    {
+      "episode_id": "e014",
+      "text": "Had peanut butter / satay before"
+    }
+  ],
+  "feature_hash": "a71357441916ed6ef323ff10408122df052c616e6b3f362d2c4ba1b16bfebfe9"
+}
