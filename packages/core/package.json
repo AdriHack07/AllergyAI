@@ -6,6 +6,10 @@
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "scripts": {
-    "test": "vitest run --root ../.. packages/core/"
+    "test": "vitest run --root ../.. packages/core/",
+    "schema:export": "SCHEMA_EXPORT_OUT=${SCHEMA_EXPORT_OUT:-/dev/stdout} vitest run --root ../.. packages/core/src/schemas.test.ts -t \"equivalent\""
+  },
+  "dependencies": {
+    "zod": "4.6.7"
   }
 }

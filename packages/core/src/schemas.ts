@@ -1,0 +1,240 @@
+/**
+ * Core domain schemas (AAI-005). Every boundary (API input, provider responses,
+ * LLM output, local storage reads) validates with these.
+ *
+ * `HypothesisReport` must stay equivalent to schemas/hypothesis-report.schema.json
+ * (see schemas.test.ts). Change both together.
+ */
+import { z } from "zod";
+import { canonicalSymptomCode, isSymptomCode } from "./symptoms.js";
+
+/** UTC ISO-8601 instant, e.g. 2026-04-14T08:30:00Z. */
+export const IsoDateTime = z.iso.datetime({ offset: true });
+
+/** IANA timezone name, e.g. Europe/Vienna. */
+export const IanaTimezone = z
+  .string()
+  .min(1)
+  .refine(
+    (tz) => {
+      try {
+        new Intl.DateTimeFormat("en", { timeZone: tz });
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    { error: "invalid_timezone" },
+  );
+
+/** True when `n` has at most 2 decimal places (~1 km for coordinates). */
+const hasAtMostTwoDecimals = (n: number): boolean =>
+  Math.abs(Math.round(n * 100) - n * 100) < 1e-6;
+
+/** Location rounded to 2 dp before it leaves the device. Raw GPS never validates. */
+export const RoundedLocation = z.object({
+  lat: z.number().min(-90).max(90).refine(hasAtMostTwoDecimals, {
+    error: "location_not_rounded",
+  }),
+  lon: z.number().min(-180).max(180).refine(hasAtMostTwoDecimals, {
+    error: "location_not_rounded",
+  }),
+  source: z.enum(["gps_rounded", "manual_place", "home"]),
+});
+export type RoundedLocation = z.infer<typeof RoundedLocation>;
+
+/** A known symptom code; aliases (see SYMPTOM_ALIASES) are mapped to the canonical code. */
+export const SymptomCode = z
+  .string()
+  .transform(canonicalSymptomCode)
+  .refine(isSymptomCode, { error: "unknown_symptom" });
+
+export const Severity = z.number().int().min(0).max(3);
+
+export const SymptomEntry = z.object({
+  code: SymptomCode,
+});
+export type SymptomEntry = z.infer<typeof SymptomEntry>;
+
+export const ExposureCategory = z.enum([
+  "food",
+  "animal",
+  "outdoors",
+  "household",
+  "cosmetics",
+  "activity",
+  "other",
+]);
+export type ExposureCategory = z.infer<typeof ExposureCategory>;
+
+export const Exposure = z.object({
+  category: ExposureCategory,
+  item: z.string().trim().min(1).max(80),
+  free_text: z.string().max(500).optional(),
+});
+export type Exposure = z.infer<typeof Exposure>;
+
+export const POLLEN_TYPES = [
+  "alder",
+  "birch",
+  "grass",
+  "mugwort",
+  "olive",
+  "ragweed",
+] as const;
+export const PollenType = z.enum(POLLEN_TYPES);
+
+const PollenGrains = z.object({
+  alder: z.number().min(0),
+  birch: z.number().min(0),
+  grass: z.number().min(0),
+  mugwort: z.number().min(0),
+  olive: z.number().min(0),
+  ragweed: z.number().min(0),
+});
+
+/** Environmental context for one episode. Metric units. */
+export const ContextSnapshot = z.discriminatedUnion("status", [
+  z.object({
+    status: z.literal("ok"),
+    temperature_c: z.number().nullable(),
+    humidity_pct: z.number().min(0).max(100).nullable(),
+    wind_kmh: z.number().min(0).nullable(),
+    precipitation_mm: z.number().min(0).nullable(),
+    pressure_hpa: z.number().positive().nullable(),
+    pollen_grains_m3: PollenGrains.nullable(),
+    pollen_status: z.enum(["ok", "out_of_coverage", "unavailable"]).optional(),
+    european_aqi: z.number().min(0).nullable(),
+    source: z.string().min(1),
+    attribution: z.string().min(1),
+    fetched_at: IsoDateTime.optional(),
+    provider_version: z.string().optional(),
+  }),
+  z.object({
+    status: z.literal("unavailable"),
+    reason: z.enum([
+      "provider_unavailable",
+      "out_of_coverage",
+      "no_location",
+      "rate_limited",
+    ]),
+  }),
+]);
+export type ContextSnapshot = z.infer<typeof ContextSnapshot>;
+
+export const Episode = z.object({
+  id: z.string().min(1),
+  started_at: IsoDateTime,
+  timezone: IanaTimezone,
+  severity: Severity,
+  duration_minutes: z
+    .number()
+    .int()
+    .min(0)
+    .max(60 * 24 * 14)
+    .nullable(),
+  onset_to_peak_minutes: z.number().int().min(0).nullable(),
+  symptoms: z.array(SymptomCode).min(1),
+  exposures: z.array(Exposure),
+  notes: z.string().max(2000),
+  location: RoundedLocation.nullable(),
+  context: ContextSnapshot.nullable(),
+});
+export type Episode = z.infer<typeof Episode>;
+
+export const TriggerCategory = z.enum([
+  "pollen",
+  "air_quality",
+  "weather",
+  "food",
+  "animal",
+  "household",
+  "medication_exposure",
+  "activity",
+  "other",
+]);
+export type TriggerCategory = z.infer<typeof TriggerCategory>;
+
+/** Deterministic features handed to the LLM (built in AAI-010). */
+export const EvidenceRecord = z.object({
+  feature_version: z.string().min(1),
+  feature_hash: z.string().min(1),
+  locale: z.enum(["en", "de"]),
+  observation_window: z.object({ start: IsoDateTime, end: IsoDateTime }),
+  sample_size: z.number().int().min(0),
+  candidates: z.array(
+    z.object({
+      trigger_id: z.string().min(1),
+      category: TriggerCategory,
+      episode_ids: z.array(z.string()),
+      co_occurrence_count: z.number().int().min(0),
+      exposure_without_symptom_count: z.number().int().min(0).nullable(),
+      confounders: z.array(z.string()),
+    }),
+  ),
+  missing_data: z.array(z.string()),
+});
+export type EvidenceRecord = z.infer<typeof EvidenceRecord>;
+
+const Observation = z.strictObject({
+  episode_ids: z.array(z.string()),
+  statement: z.string().max(240),
+});
+
+export const ConfidenceBand = z.enum(["insufficient", "low", "moderate"]);
+export type ConfidenceBand = z.infer<typeof ConfidenceBand>;
+
+export const MissingInformationKey = z.enum([
+  "more_episodes",
+  "symptom_free_days",
+  "weather_context",
+  "pollen_context",
+  "air_quality_context",
+  "food_details",
+  "exposure_details",
+  "location",
+  "onset_time",
+  "duration",
+  "other",
+]);
+
+/** Output contract of the inference endpoint; mirrors schemas/hypothesis-report.schema.json. */
+export const HypothesisReport = z.strictObject({
+  schema_version: z.literal("1"),
+  locale: z.enum(["en", "de"]),
+  observation_window: z.strictObject({
+    start: z.iso.datetime({ offset: true }),
+    end: z.iso.datetime({ offset: true }),
+  }),
+  sample_size: z.int().min(0),
+  red_flag: z.strictObject({
+    present: z.boolean(),
+    matched_rules: z.array(z.string()),
+  }),
+  overall_status: z.enum(["insufficient_evidence", "possible_patterns"]),
+  hypotheses: z
+    .array(
+      z.strictObject({
+        rank: z.int().min(1),
+        trigger_id: z.string(),
+        trigger_label: z.string().max(80),
+        category: TriggerCategory,
+        confidence_band: ConfidenceBand,
+        association_summary: z.string().max(400),
+        evidence: z.array(Observation),
+        counterevidence: z.array(Observation),
+        confounders: z.array(z.string().max(160)),
+        supporting_episode_count: z.int().min(0),
+      }),
+    )
+    .max(5),
+  missing_information: z.array(
+    z.strictObject({
+      key: MissingInformationKey,
+      explanation: z.string().max(240),
+    }),
+  ),
+  next_logging_step: z.string().max(240),
+  limitations: z.array(z.string().max(240)).min(1),
+});
+export type HypothesisReport = z.infer<typeof HypothesisReport>;
