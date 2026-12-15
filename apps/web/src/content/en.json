@@ -1,10 +1,87 @@
 {
   "title": "AllergyAI: log symptoms, see possible patterns",
   "description": "A symptom diary that adds weather, pollen and air quality to each entry and points out possible patterns. Not a medical device and no diagnosis.",
-  "heading": "Log symptoms. See possible patterns.",
-  "lead": "AllergyAI is a symptom diary that adds weather, pollen and air-quality data to each entry and shows what may be associated with your symptoms, always with how much evidence there is.",
-  "status": "In development. The full page follows soon.",
-  "safety": "In an emergency, call 112.",
   "otherLanguage": "Deutsch",
-  "footer": "AllergyAI does not give medical advice."
+  "languageNav": "Language",
+  "hero": {
+    "heading": "Log symptoms. See possible patterns.",
+    "lead": "AllergyAI is a symptom diary that adds weather, pollen and air-quality data to each entry and shows what may be associated with your symptoms, always with how much evidence there is.",
+    "cta": "Get notified at launch",
+    "status": "In development. Not available in app stores yet."
+  },
+  "how": {
+    "heading": "How it works",
+    "steps": {
+      "log": {
+        "title": "Log",
+        "body": "Note what you feel, how strong it is and what you were doing. A quick entry takes under 30 seconds."
+      },
+      "context": {
+        "title": "Context",
+        "body": "Each entry gets the weather, pollen and air quality for your area at that time, from public data sources. Your location is rounded to about 1 km on your phone."
+      },
+      "report": {
+        "title": "Cautious report",
+        "body": "After several entries, a report lists possible triggers with the evidence for and against them, how many entries it is based on, and what is still missing."
+      }
+    }
+  },
+  "isNot": {
+    "heading": "What it is, and what it is not",
+    "isTitle": "It is",
+    "is": {
+      "diary": "A diary for your symptoms and the conditions around them",
+      "patterns": "A way to spot possible patterns worth discussing with a doctor",
+      "honest": "Honest about uncertainty: few entries mean \"not enough evidence\""
+    },
+    "notTitle": "It is not",
+    "not": {
+      "diagnosis": "A diagnosis or an allergy test",
+      "advice": "Medical, medication or treatment advice",
+      "emergency": "An emergency service"
+    }
+  },
+  "privacy": {
+    "heading": "Privacy promises",
+    "items": {
+      "consent": "Nothing about your health is processed until you agree, and you can withdraw at any time.",
+      "rounding": "Locations are rounded to about 1 km before they leave your phone.",
+      "noTracking": "No ads and no tracking tools in the app.",
+      "control": "Export your data or delete your account, with everything in it, whenever you like."
+    }
+  },
+  "safety": {
+    "heading": "Safety first",
+    "body": "Trouble breathing, swelling of the throat or tongue, fainting or quickly worsening symptoms need help right away. In an emergency, call 112."
+  },
+  "faq": {
+    "heading": "Questions",
+    "items": {
+      "allergic": {
+        "q": "Can AllergyAI tell me what I am allergic to?",
+        "a": "No. It shows possible patterns in your own entries. Only a doctor can test for and diagnose allergies."
+      },
+      "howMany": {
+        "q": "How many entries does it need?",
+        "a": "With fewer than three similar entries, the report says there is not enough evidence. The more you log, the more it can compare."
+      },
+      "dataSource": {
+        "q": "Where does the weather and pollen data come from?",
+        "a": "From public sources such as Open-Meteo and the Copernicus Atmosphere Monitoring Service. Pollen data covers Europe."
+      },
+      "whoSees": {
+        "q": "Who sees my entries?",
+        "a": "Only you. Reports are written with the help of an AI provider only if you agree to that separately."
+      }
+    }
+  },
+  "notify": {
+    "heading": "Get notified",
+    "body": "A sign-up for launch news is on its way. Until then, there is nothing to sign up for and nothing is collected on this page."
+  },
+  "footer": {
+    "note": "AllergyAI does not give medical advice.",
+    "legal": "Legal notice and privacy policy will be published here before launch."
+  },
+  "illustrationLabel": "Illustration: a diary entry next to a sun, a cloud and a pollen grain"
 }

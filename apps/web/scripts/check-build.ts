@@ -14,5 +14,5 @@ for (const lang of ["en", "de"] as const) {
 }
 if (failed) process.exit(1);
 process.stdout.write(
-  "web build check ok (/en/, /de/: lang + hreflang, no client JS)\n",
+  "web build check ok (/en/, /de/: lang + hreflang, one h1, one CTA, no client JS)\n",
 );
