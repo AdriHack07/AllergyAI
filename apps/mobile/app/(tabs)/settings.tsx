@@ -3,7 +3,9 @@ import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../../src/auth";
+import { useBackend } from "../../src/backend";
 import { Button } from "../../src/components/Button";
+import { addSampleEntries } from "../../src/features/demo/sampleData";
 import { Chip } from "../../src/components/Chip";
 import { Screen } from "../../src/components/Screen";
 import { useConsent } from "../../src/consent";
@@ -40,6 +42,10 @@ export default function SettingsScreen() {
       : await consent.grant([type]);
     setConsentFailed(!done);
   };
+  const backend = useBackend();
+  const [samplesAdded, setSamplesAdded] = useState<number | null | undefined>(
+    undefined,
+  );
 
   const change = async (next: Partial<Profile>) => {
     setSaveFailed(!(await update(next)));
@@ -122,6 +128,28 @@ export default function SettingsScreen() {
           style={styles.error}
           role="alert"
         >{`⚠ ${t("settings.saveFailed")}`}</Text>
+      )}
+
+      {backend.mode === "mock" && (
+        <View style={styles.group}>
+          <Text style={styles.label}>{t("settings.demoData")}</Text>
+          <Text style={styles.hint}>{t("settings.demoDataHint")}</Text>
+          <Button
+            label={t("settings.addSamples")}
+            variant="secondary"
+            onPress={() => {
+              void addSampleEntries(backend).then(setSamplesAdded);
+            }}
+            testID="add-samples"
+          />
+          {samplesAdded !== undefined && (
+            <Text style={styles.body} role="status" testID="samples-result">
+              {samplesAdded === null
+                ? `⚠ ${t("settings.saveFailed")}`
+                : t("settings.samplesAdded", { count: samplesAdded })}
+            </Text>
+          )}
+        </View>
       )}
 
       <View style={styles.group}>

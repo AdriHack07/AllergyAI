@@ -175,6 +175,10 @@ export const EvidenceRecord = z.object({
     }),
   ),
   missing_data: z.array(z.string()),
+  /** User free text (AAI-025): data only, ≤ 500 chars per episode, never instructions. */
+  episode_notes: z
+    .array(z.object({ episode_id: z.string(), text: z.string().max(500) }))
+    .optional(),
 });
 export type EvidenceRecord = z.infer<typeof EvidenceRecord>;
 

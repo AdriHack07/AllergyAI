@@ -193,7 +193,12 @@
     "consentNotGiven": "{{name}}: no consent",
     "withdraw": "Withdraw: {{name}}",
     "give": "Give consent: {{name}}",
-    "withdrawHint": "Withdrawing stops new processing straight away; without AI consent no new reports are made. Data export and account deletion will be added here."
+    "withdrawHint": "Withdrawing stops new processing straight away; without AI consent no new reports are made. Data export and account deletion will be added here.",
+    "demoData": "Sample data (demo only)",
+    "demoDataHint": "Adds about 30 made-up entries from a spring pollen season, so Timeline and Trends have something to show. They stay in this browser.",
+    "addSamples": "Add sample entries",
+    "samplesAdded_one": "Added {{count}} sample entry.",
+    "samplesAdded_other": "Added {{count}} sample entries."
   },
   "states": {
     "noEpisodes": {
@@ -246,5 +251,38 @@
       "continue": "Continue",
       "saveFailed": "Couldn't save your choices. Please try again."
     }
+  },
+  "trends": {
+    "weeklyTitle": "Episodes per week",
+    "symptomFilter": "Show symptom",
+    "allSymptoms": "All symptoms",
+    "episodes_one": "{{count}} episode",
+    "episodes_other": "{{count}} episodes",
+    "weeklySummary_one": "{{subject}}: {{count}} episode in the last 8 weeks. Most in the week of {{week}} ({{max}}).",
+    "weeklySummary_other": "{{subject}}: {{count}} episodes in the last 8 weeks. Most in the week of {{week}} ({{max}}).",
+    "weeklyNone": "{{subject}}: no episodes in the last 8 weeks.",
+    "contextTitle": "Severity and conditions",
+    "variableFilter": "Compare with",
+    "variable": {
+      "birch": "Birch pollen",
+      "grass": "Grass pollen",
+      "humidity": "Humidity",
+      "aqi": "Air quality index"
+    },
+    "level": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High"
+    },
+    "noEpisodes": "no episodes",
+    "levelValue_one": "avg {{mean}} · {{count}} episode",
+    "levelValue_other": "avg {{mean}} · {{count}} episodes",
+    "contextPart_one": "{{level}}: average severity {{mean}} ({{count}} episode)",
+    "contextPart_other": "{{level}}: average severity {{mean}} ({{count}} episodes)",
+    "contextSummary": "{{variable}} on the day of each episode. {{parts}}.",
+    "contextNone": "No {{variable}} data for your episodes yet.",
+    "withoutData_one": "{{count}} episode had no data for this and isn't counted.",
+    "withoutData_other": "{{count}} episodes had no data for this and aren't counted.",
+    "disclaimer": "These charts show what happened at the same time, not why. Severity: 0 none to 3 severe."
   }
 }

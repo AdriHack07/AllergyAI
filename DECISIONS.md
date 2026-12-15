@@ -100,6 +100,19 @@ Adrien agreed to these points on 2026-12-13; the details are the planner's engin
 - **Red-flag contract (Proposed).** AAI-018 must export `detectRedFlags({ symptoms, severity, onset_to_peak_minutes, notes }) → { red_flag, rule_ids }` from `packages/core/src/redflags.ts`, matching keywords in both languages whatever the UI locale and normalising umlauts to `ae/oe/ue/ss`. `fixtures/redflags/contract-cases.json` (23 cases, locked) is run by `scripts/__tests__/redflag-contract.test.ts` from the moment the module exists.
 - **Regression guard.** A candidate never replaces the incumbent if it loses any check the incumbent passes in the same judgement (GRINDER-SPEC §3).
 
+## D15. Evidence features — thresholds and trigger ids — Proposed (agent, 2026-12-15)
+
+AAI-025 (`packages/core/src/features.ts`, `FEATURE_VERSION = "features-1"`). Changing any value bumps the feature version.
+
+- **Window**: 90 days before the report date by default.
+- **Pollen** candidate when grains/m³ reach: alder 100, birch 100, grass 50, mugwort 50, olive 100, ragweed 20 (rough "high" levels used by European pollen services; only when pollen data is in coverage).
+- **Air quality**: European AQI ≥ 60 ("poor" or worse) → `air_quality.aqi_poor`.
+- **Weather**: humidity ≥ 80 % (`humidity_high`), ≤ 5 °C (`cold`), ≥ 30 °C (`hot`), wind ≥ 30 km/h (`wind_strong`), precipitation ≥ 1 mm (`rain`).
+- **Exposures** become `<category>.<slug(item)>`; `outdoors` maps to `activity`, `cosmetics` to `household`.
+- **Confounders** of a candidate = every other candidate present in the same episodes. **Missing data** is listed (never filled in): symptom-free days always until check-ins exist; weather/pollen/air-quality context and location when any episode lacks them; more episodes when n < 3.
+- **Notes** pass through as `episode_notes` (≤ 500 chars per episode), as data only.
+- **feature_hash** = SHA-256 of canonical JSON (sorted keys, episodes sorted), implemented in pure TypeScript in `packages/core/src/hash.ts`.
+
 ---
 
 ## What only Adrien supplies

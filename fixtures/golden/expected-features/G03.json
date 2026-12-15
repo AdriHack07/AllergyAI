@@ -1,0 +1,33 @@
+{
+  "feature_version": "features-1",
+  "locale": "en",
+  "observation_window": {
+    "start": "2026-01-25T20:00:00.000Z",
+    "end": "2026-04-25T20:00:00.000Z"
+  },
+  "sample_size": 8,
+  "candidates": [
+    {
+      "trigger_id": "pollen.birch",
+      "category": "pollen",
+      "episode_ids": [
+        "e003",
+        "e004",
+        "e005",
+        "e006",
+        "e007",
+        "e008",
+        "e009",
+        "e010"
+      ],
+      "co_occurrence_count": 8,
+      "exposure_without_symptom_count": null,
+      "confounders": []
+    }
+  ],
+  "missing_data": [
+    "symptom_free_days"
+  ],
+  "episode_notes": [],
+  "feature_hash": "0d2b2a9e0600054727d363bc6c241bf05e8eb90b024ad316d07fd66e71a38417"
+}

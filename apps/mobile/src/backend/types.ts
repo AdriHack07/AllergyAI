@@ -28,6 +28,8 @@ export type EpisodeInput = Omit<
 export interface CreateOptions {
   /** Same key twice creates one episode on the server (retries after a lost reply). */
   idempotencyKey?: string;
+  /** Demo build only: keep the given (sample) context instead of fetching one. */
+  keepContext?: boolean;
 }
 
 export type BackendError =

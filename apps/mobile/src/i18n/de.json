@@ -193,7 +193,12 @@
     "consentNotGiven": "{{name}}: keine Einwilligung",
     "withdraw": "Widerrufen: {{name}}",
     "give": "Einwilligen: {{name}}",
-    "withdrawHint": "Ein Widerruf stoppt neue Verarbeitung sofort; ohne KI-Einwilligung werden keine neuen Auswertungen erstellt. Datenexport und Kontolöschung kommen hier hinzu."
+    "withdrawHint": "Ein Widerruf stoppt neue Verarbeitung sofort; ohne KI-Einwilligung werden keine neuen Auswertungen erstellt. Datenexport und Kontolöschung kommen hier hinzu.",
+    "demoData": "Beispieldaten (nur Demo)",
+    "demoDataHint": "Fügt etwa 30 erfundene Einträge aus einer Frühlings-Pollensaison hinzu, damit Verlauf und Trends etwas zeigen. Sie bleiben in diesem Browser.",
+    "addSamples": "Beispieleinträge hinzufügen",
+    "samplesAdded_one": "{{count}} Beispieleintrag hinzugefügt.",
+    "samplesAdded_other": "{{count}} Beispieleinträge hinzugefügt."
   },
   "states": {
     "noEpisodes": {
@@ -246,5 +251,38 @@
       "continue": "Weiter",
       "saveFailed": "Deine Auswahl konnte nicht gespeichert werden. Bitte versuche es erneut."
     }
+  },
+  "trends": {
+    "weeklyTitle": "Episoden pro Woche",
+    "symptomFilter": "Symptom anzeigen",
+    "allSymptoms": "Alle Symptome",
+    "episodes_one": "{{count}} Episode",
+    "episodes_other": "{{count}} Episoden",
+    "weeklySummary_one": "{{subject}}: {{count}} Episode in den letzten 8 Wochen. Die meisten in der Woche ab {{week}} ({{max}}).",
+    "weeklySummary_other": "{{subject}}: {{count}} Episoden in den letzten 8 Wochen. Die meisten in der Woche ab {{week}} ({{max}}).",
+    "weeklyNone": "{{subject}}: keine Episoden in den letzten 8 Wochen.",
+    "contextTitle": "Stärke und Bedingungen",
+    "variableFilter": "Vergleichen mit",
+    "variable": {
+      "birch": "Birkenpollen",
+      "grass": "Gräserpollen",
+      "humidity": "Luftfeuchtigkeit",
+      "aqi": "Luftqualitätsindex"
+    },
+    "level": {
+      "low": "Niedrig",
+      "medium": "Mittel",
+      "high": "Hoch"
+    },
+    "noEpisodes": "keine Episoden",
+    "levelValue_one": "Ø {{mean}} · {{count}} Episode",
+    "levelValue_other": "Ø {{mean}} · {{count}} Episoden",
+    "contextPart_one": "{{level}}: durchschnittliche Stärke {{mean}} ({{count}} Episode)",
+    "contextPart_other": "{{level}}: durchschnittliche Stärke {{mean}} ({{count}} Episoden)",
+    "contextSummary": "{{variable}} am Tag jeder Episode. {{parts}}.",
+    "contextNone": "Noch keine Daten zu {{variable}} für deine Episoden.",
+    "withoutData_one": "{{count}} Episode hatte dazu keine Daten und wird nicht gezählt.",
+    "withoutData_other": "{{count}} Episoden hatten dazu keine Daten und werden nicht gezählt.",
+    "disclaimer": "Diese Diagramme zeigen, was gleichzeitig passiert ist, nicht warum. Stärke: 0 keine bis 3 stark."
   }
 }

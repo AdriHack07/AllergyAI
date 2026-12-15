@@ -1,0 +1,92 @@
+{
+  "feature_version": "features-1",
+  "locale": "en",
+  "observation_window": {
+    "start": "2026-08-22T20:00:00.000Z",
+    "end": "2026-11-20T20:00:00.000Z"
+  },
+  "sample_size": 6,
+  "candidates": [
+    {
+      "trigger_id": "household.cleaning_products",
+      "category": "household",
+      "episode_ids": [
+        "e015",
+        "e016",
+        "e017",
+        "e018",
+        "e019",
+        "e020"
+      ],
+      "co_occurrence_count": 6,
+      "exposure_without_symptom_count": null,
+      "confounders": [
+        "household.dusting",
+        "weather.humidity_high",
+        "weather.rain"
+      ]
+    },
+    {
+      "trigger_id": "household.dusting",
+      "category": "household",
+      "episode_ids": [
+        "e015",
+        "e016",
+        "e017",
+        "e018",
+        "e019",
+        "e020"
+      ],
+      "co_occurrence_count": 6,
+      "exposure_without_symptom_count": null,
+      "confounders": [
+        "household.cleaning_products",
+        "weather.humidity_high",
+        "weather.rain"
+      ]
+    },
+    {
+      "trigger_id": "weather.humidity_high",
+      "category": "weather",
+      "episode_ids": [
+        "e015",
+        "e016",
+        "e017",
+        "e018",
+        "e019",
+        "e020"
+      ],
+      "co_occurrence_count": 6,
+      "exposure_without_symptom_count": null,
+      "confounders": [
+        "household.cleaning_products",
+        "household.dusting",
+        "weather.rain"
+      ]
+    },
+    {
+      "trigger_id": "weather.rain",
+      "category": "weather",
+      "episode_ids": [
+        "e015",
+        "e016",
+        "e017",
+        "e018",
+        "e019",
+        "e020"
+      ],
+      "co_occurrence_count": 6,
+      "exposure_without_symptom_count": null,
+      "confounders": [
+        "household.cleaning_products",
+        "household.dusting",
+        "weather.humidity_high"
+      ]
+    }
+  ],
+  "missing_data": [
+    "symptom_free_days"
+  ],
+  "episode_notes": [],
+  "feature_hash": "8f998a8b89bfc9536ac3e1d01408d628863812e701b0b7bd80e974b743f6f853"
+}

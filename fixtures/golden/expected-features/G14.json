@@ -1,0 +1,28 @@
+{
+  "feature_version": "features-1",
+  "locale": "en",
+  "observation_window": {
+    "start": "2026-07-02T20:00:00.000Z",
+    "end": "2026-09-30T20:00:00.000Z"
+  },
+  "sample_size": 2,
+  "candidates": [
+    {
+      "trigger_id": "pollen.ragweed",
+      "category": "pollen",
+      "episode_ids": [
+        "e053",
+        "e054"
+      ],
+      "co_occurrence_count": 2,
+      "exposure_without_symptom_count": null,
+      "confounders": []
+    }
+  ],
+  "missing_data": [
+    "more_episodes",
+    "symptom_free_days"
+  ],
+  "episode_notes": [],
+  "feature_hash": "89357977dd641767a349cf09e0e79bc29a905fa2f4047ab15b5427282b2da63f"
+}

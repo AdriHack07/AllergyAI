@@ -23,7 +23,8 @@
     "grind:start": "node scripts/grind/serve-static.mjs apps/mobile/dist",
     "e2e:mock": "playwright test -c e2e-mock/playwright.config.ts",
     "test:integration": "vitest run -c supabase/integration/vitest.config.ts",
-    "spike:e2e": "tsx scripts/spike-e2e.ts"
+    "spike:e2e": "tsx scripts/spike-e2e.ts",
+    "seed:demo": "tsx scripts/seed/demo.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
