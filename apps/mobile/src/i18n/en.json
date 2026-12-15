@@ -187,7 +187,12 @@
     "home": "Home location (optional)",
     "homeHint": "Used for weather and pollen when an entry has no location. Stored rounded to about 1 km.",
     "saveFailed": "Couldn't save this setting. Please try again.",
-    "account": "Account"
+    "account": "Account",
+    "demoData": "Sample data (demo only)",
+    "demoDataHint": "Adds about 30 made-up entries from a spring pollen season, so Timeline and Trends have something to show. They stay in this browser.",
+    "addSamples": "Add sample entries",
+    "samplesAdded_one": "Added {{count}} sample entry.",
+    "samplesAdded_other": "Added {{count}} sample entries."
   },
   "states": {
     "noEpisodes": {
