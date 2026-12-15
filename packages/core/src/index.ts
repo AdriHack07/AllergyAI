@@ -8,3 +8,4 @@ export * from "./redflags.js";
 export * from "./location.js";
 export * from "./hash.js";
 export * from "./features.js";
+export * from "./safety.js";
