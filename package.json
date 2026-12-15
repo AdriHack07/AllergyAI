@@ -20,10 +20,13 @@
     "safety-lock:update": "node scripts/check-safety-lock.mjs --update",
     "grind:test": "node scripts/grind/test.mjs",
     "grind:build": "EXPO_PUBLIC_BACKEND=mock EXPO_PUBLIC_PROVIDERS=mock pnpm --filter mobile build:web",
-    "grind:start": "node scripts/grind/serve-static.mjs apps/mobile/dist"
+    "grind:start": "node scripts/grind/serve-static.mjs apps/mobile/dist",
+    "e2e:mock": "playwright test -c e2e-mock/playwright.config.ts"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
+    "@playwright/test": "1.63.0",
     "@types/node": "24.19.5",
     "@vitest/coverage-v8": "5.1.2",
     "eslint": "10.17.0",
