@@ -87,3 +87,16 @@ export async function signInFreshUser(
   }
   throw new Error("no OTP email arrived");
 }
+
+/** Service-role key of the LOCAL stack only (tests that act as a server-side service). */
+export function localServiceRoleKey(): string {
+  const fromEnv = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (fromEnv) return fromEnv;
+  const status = JSON.parse(
+    execFileSync("supabase", ["status", "-o", "json"], { encoding: "utf8" }),
+  ) as Record<string, string | undefined>;
+  const key = status.SERVICE_ROLE_KEY;
+  if (!key)
+    throw new Error("local Supabase is not running (run `supabase start`)");
+  return key;
+}
