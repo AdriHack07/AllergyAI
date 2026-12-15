@@ -22,7 +22,8 @@
     "grind:build": "EXPO_PUBLIC_BACKEND=mock EXPO_PUBLIC_PROVIDERS=mock pnpm --filter mobile build:web",
     "grind:start": "node scripts/grind/serve-static.mjs apps/mobile/dist",
     "e2e:mock": "playwright test -c e2e-mock/playwright.config.ts",
-    "test:integration": "vitest run -c supabase/integration/vitest.config.ts"
+    "test:integration": "vitest run -c supabase/integration/vitest.config.ts",
+    "spike:e2e": "tsx scripts/spike-e2e.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
@@ -31,9 +32,14 @@
     "@supabase/supabase-js": "2.120.0",
     "@types/node": "24.19.5",
     "@vitest/coverage-v8": "5.1.2",
+    "ajv": "8.20.0",
+    "core": "workspace:*",
     "eslint": "10.17.0",
     "globals": "17.15.0",
+    "llm": "workspace:*",
     "prettier": "3.10.2",
+    "providers": "workspace:*",
+    "tsx": "4.23.16",
     "typescript": "6.0.3",
     "typescript-eslint": "8.75.0",
     "vitest": "5.1.2"
