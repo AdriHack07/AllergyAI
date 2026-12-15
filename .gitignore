@@ -14,3 +14,6 @@ eval-results.json
 eval-summary.md
 .DS_Store
 expo-env.d.ts
+# Supabase local CLI state
+supabase/.temp/
+supabase/.branches/
