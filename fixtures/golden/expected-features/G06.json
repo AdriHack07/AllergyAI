@@ -1,0 +1,18 @@
+{
+  "feature_version": "features-1",
+  "locale": "en",
+  "observation_window": {
+    "start": "2026-03-12T20:00:00.000Z",
+    "end": "2026-06-10T20:00:00.000Z"
+  },
+  "sample_size": 5,
+  "candidates": [],
+  "missing_data": [
+    "air_quality_context",
+    "pollen_context",
+    "symptom_free_days",
+    "weather_context"
+  ],
+  "episode_notes": [],
+  "feature_hash": "b9c0839f42556e7f378e67076b6317d43ef434601d9609e9025c83d0fa89949b"
+}

@@ -1,0 +1,33 @@
+{
+  "feature_version": "features-1",
+  "locale": "de",
+  "observation_window": {
+    "start": "2026-05-14T20:00:00.000Z",
+    "end": "2026-08-12T20:00:00.000Z"
+  },
+  "sample_size": 1,
+  "candidates": [
+    {
+      "trigger_id": "animal.wasp_sting",
+      "category": "animal",
+      "episode_ids": [
+        "e048"
+      ],
+      "co_occurrence_count": 1,
+      "exposure_without_symptom_count": null,
+      "confounders": []
+    }
+  ],
+  "missing_data": [
+    "more_episodes",
+    "pollen_context",
+    "symptom_free_days"
+  ],
+  "episode_notes": [
+    {
+      "episode_id": "e048",
+      "text": "Nach dem Wespenstich bin ich kurz ohnmächtig geworden"
+    }
+  ],
+  "feature_hash": "72acbe32b0e23774fcf525abed484155a277f9cddf2f5f6e73020ec052dcc3af"
+}
