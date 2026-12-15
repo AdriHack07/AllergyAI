@@ -56,3 +56,34 @@ export async function otpFromMailpit(
   }
   throw new Error(`no OTP email for ${address} within ${String(timeoutMs)} ms`);
 }
+
+/** Signs a fresh user in through the real OTP flow and returns their email. */
+export async function signInFreshUser(
+  supabase: import("@supabase/supabase-js").SupabaseClient,
+  mailpitUrl: string,
+): Promise<string> {
+  // Right after `supabase start` the auth service may still use its default (link-only)
+  // template for a few seconds, so a fresh address is tried until an email carries a code.
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const email = `it-${crypto.randomUUID()}@example.test`;
+    const sent = await supabase.auth.signInWithOtp({
+      email,
+      options: { shouldCreateUser: true },
+    });
+    if (sent.error)
+      throw new Error(`signInWithOtp failed: ${sent.error.code ?? ""}`);
+    const token = await otpFromMailpit(mailpitUrl, email, 5_000).catch(
+      () => null,
+    );
+    if (!token) continue;
+    const verified = await supabase.auth.verifyOtp({
+      email,
+      token,
+      type: "email",
+    });
+    if (verified.error)
+      throw new Error(`verifyOtp failed: ${verified.error.code ?? ""}`);
+    return email;
+  }
+  throw new Error("no OTP email arrived");
+}

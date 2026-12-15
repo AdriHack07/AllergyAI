@@ -1,11 +1,10 @@
 import {
-  createClient,
   type AuthError as SupabaseAuthError,
   type Session,
   type SupabaseClient,
 } from "@supabase/supabase-js";
 import { err, ok } from "core";
-import { sessionStorage } from "./storage";
+import { getSupabaseClient } from "../supabase/client";
 import {
   isCode,
   isEmail,
@@ -26,21 +25,8 @@ export function mapAuthError(error: SupabaseAuthError): AuthError {
   return "unknown";
 }
 
-/** The public URL and anon key are safe in the bundle; RLS protects the data. */
-export function createSupabaseClientFromEnv(): SupabaseClient | null {
-  const url = process.env.EXPO_PUBLIC_SUPABASE_URL as string | undefined;
-  const anonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY as
-    string | undefined;
-  if (!url || !anonKey) return null;
-  return createClient(url, anonKey, {
-    auth: {
-      storage: sessionStorage,
-      persistSession: true,
-      autoRefreshToken: true,
-      detectSessionInUrl: false,
-    },
-  });
-}
+/** Shared client (src/supabase/client.ts); kept under this name for existing callers. */
+export const createSupabaseClientFromEnv = getSupabaseClient;
 
 export function createSupabaseAuth(client: SupabaseClient | null): AuthClient {
   if (!client) {

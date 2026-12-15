@@ -79,7 +79,7 @@ describe("Timeline", () => {
   });
 
   it("shows an honest error when the backend isn't connected", async () => {
-    await renderApp(createSupabaseBackend(), "/timeline");
+    await renderApp(createSupabaseBackend(null), "/timeline");
     expect(await screen.findByTestId("timeline-error")).toBeTruthy();
   });
 });
