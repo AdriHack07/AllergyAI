@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { byTestId, expectNoSeriousA11yViolations } from "./helpers";
+import { byTestId, expectNoSeriousA11yViolations } from "./helpers.js";
 
 // AAI-012 on the demo build: sign out → guarded routes closed → sign in with a code → app.
 test("sign out, guarded routes, sign in with a code", async ({ page }) => {
