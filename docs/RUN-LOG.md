@@ -64,3 +64,31 @@ Append one dated entry per run. Newest at the bottom.
 
 **Needs Adrien**
 - Find out why the grinder stopped before pushing (log on the Mac mini).
+
+## 2026-12-15 — nightly run (Claude, 01:30–06:30 Berlin)
+
+**Merged**
+- V0/V1 foundations: #49 AAI-005 schemas, #56 AAI-004 Supabase local, #57 AAI-006 provider interface, #62 AAI-007 Open-Meteo adapter, #63 AAI-008 LLM gateway, #64 AAI-010 fixture spike, #65 AAI-011 V0 feasibility report, #58 AAI-009 threat model + data lifecycle docs.
+- App: #51/#53/#68 AAI-017 Log screen (mock and Supabase backends), #52 AAI-018 red-flag detector + banner, #54 AAI-019 timeline/detail/edit/delete, #55 offline E2E suite on the mock preview, #59 AAI-015 rounded location + city search, #60 AAI-024 context on episode detail, #66 AAI-012 email OTP auth, #67 AAI-016 episode model + RLS, #69 AAI-014 profile and settings, #71 AAI-020 offline queue with idempotent retry, #73 AAI-022 honest empty/error states, #76 AAI-031 Trends screen, #77 AAI-034 seeded demo data ("Add sample entries" in Settings on the demo build; `pnpm seed:demo` for local Supabase).
+- Report engine (no UI yet): #72 AAI-023 context snapshot core + tables, #74 AAI-025 deterministic feature extraction, #75 AAI-026 safety rules engine (band clamp, banned phrases, safe fallback).
+- CI: #78 Lighthouse config ran only the performance category, so the `landing` job could never pass the a11y/best-practices/SEO assertions; the preset is removed, thresholds unchanged.
+- __TAIL_MERGED__
+
+**Waiting for Adrien (needs-human PRs)**
+- #50 GitHub Pages demo preview (D14): merge it, then Settings → Pages → Source: "GitHub Actions". The try-it link is https://adrihack07.github.io/AllergyAI/ after that.
+- #61 CI pins the Supabase CLI and runs the integration tests. Also fixes tonight's `db` job failure "Failed to resolve latest Supabase CLI release: rate limit exceeded".
+- #70 AAI-013 explicit consent: the consent wording is marked "Draft, pending legal review". Up to date with main, all tests pass locally.
+
+**Blocked**
+- Nothing newly blocked. AAI-027 (inference endpoint) waits on #70; AAI-028/029/032/033 wait on AAI-027. AAI-021 (photos) waits on #70. AAI-038 stays blocked on the Expo account.
+- The Deno edge-function wrappers (AAI-023 trigger, AAI-027) can't be run in this environment (no edge-runtime image); CI or a Supabase project will be the first real run.
+
+**Proposed DECISIONS changes**
+- D14 GitHub Pages preview (in #50). D15 feature extraction thresholds (merged with #74, status Proposed).
+
+**Needs Adrien**
+1. Merge #50 and switch the Pages source to GitHub Actions (two clicks), so the demo has a link.
+2. Merge #61.
+3. Read the consent wording in #70 and merge it (legal review before launch stays open).
+4. Skim the landing page draft copy (AAI-040) when convenient; tone and branding are yours to change.
+5. Still open from before: `ANTHROPIC_API_KEY` secret + $50/month Console cap (for live eval), and the app name.
