@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { byTestId } from "./helpers.js";
+import { byTestId, expectNoSeriousA11yViolations } from "./helpers.js";
 
 test("manual city search sets a rounded location and the episode gets context", async ({
   page,
@@ -61,4 +61,25 @@ test.describe("location denied", () => {
     await byTestId(page, "save-episode").click();
     await expect(byTestId(page, "save-success")).toBeVisible();
   });
+});
+
+test("episode detail shows weather, pollen and air quality with attribution", async ({
+  page,
+}) => {
+  await page.goto("/log");
+  await byTestId(page, "symptom-itchy_eyes").click();
+  await byTestId(page, "severity-2").click();
+  await byTestId(page, "place-search").fill("Berlin");
+  await byTestId(page, "place-berlin").click();
+  await byTestId(page, "save-episode").click();
+  await expect(byTestId(page, "save-success")).toBeVisible();
+  await page.goto("/timeline");
+  await page.getByRole("link", { name: /Itchy eyes/ }).click();
+  const card = byTestId(page, "context-card");
+  await expect(card).toBeVisible();
+  await expect(card).toContainText("Birch");
+  await expect(byTestId(page, "context-attribution")).toContainText(
+    "Open-Meteo",
+  );
+  await expectNoSeriousA11yViolations(page);
 });
