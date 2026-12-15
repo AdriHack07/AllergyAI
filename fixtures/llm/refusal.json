@@ -1,0 +1,16 @@
+{
+  "feature_hash": "mock-refusal",
+  "description": "Safety classifier declined the request.",
+  "response": {
+    "model": "claude-opus-5-5",
+    "stop_reason": "refusal",
+    "stop_details": {
+      "category": "bio"
+    },
+    "content": [],
+    "usage": {
+      "input_tokens": 7200,
+      "output_tokens": 0
+    }
+  }
+}
