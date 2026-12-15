@@ -191,7 +191,9 @@ export function createOutboxBackend(
     },
     async listEpisodes() {
       await refreshOwner();
-      const queued = read().map((i) => i.episode);
+      const queued = read().map((i) =>
+        i.failed ? { ...i.episode, sync_failed: true } : i.episode,
+      );
       const r = await inner.listEpisodes();
       if (!r.ok) return queued.length > 0 ? ok(queued.sort(newestFirst)) : r;
       return ok([...r.value, ...queued].sort(newestFirst));
