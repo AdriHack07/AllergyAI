@@ -1,0 +1,10 @@
+{
+  "title": "AllergyAI: log symptoms, see possible patterns",
+  "description": "A symptom diary that adds weather, pollen and air quality to each entry and points out possible patterns. Not a medical device and no diagnosis.",
+  "heading": "Log symptoms. See possible patterns.",
+  "lead": "AllergyAI is a symptom diary that adds weather, pollen and air-quality data to each entry and shows what may be associated with your symptoms, always with how much evidence there is.",
+  "status": "In development. The full page follows soon.",
+  "safety": "In an emergency, call 112.",
+  "otherLanguage": "Deutsch",
+  "footer": "AllergyAI does not give medical advice."
+}

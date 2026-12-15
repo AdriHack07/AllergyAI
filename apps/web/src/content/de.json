@@ -1,0 +1,10 @@
+{
+  "title": "AllergyAI: Beschwerden erfassen, mögliche Muster sehen",
+  "description": "Ein Beschwerde-Tagebuch, das jedem Eintrag Wetter, Pollen und Luftqualität hinzufügt und auf mögliche Muster hinweist. Kein Medizinprodukt und keine Diagnose.",
+  "heading": "Beschwerden erfassen. Mögliche Muster sehen.",
+  "lead": "AllergyAI ist ein Beschwerde-Tagebuch, das jedem Eintrag Wetter-, Pollen- und Luftqualitätsdaten hinzufügt und zeigt, was mit deinen Beschwerden zusammenhängen könnte, immer mit der Angabe, wie viel dafür spricht.",
+  "status": "In Entwicklung. Die vollständige Seite folgt bald.",
+  "safety": "Im Notfall: 112 anrufen.",
+  "otherLanguage": "English",
+  "footer": "AllergyAI gibt keine medizinischen Ratschläge."
+}

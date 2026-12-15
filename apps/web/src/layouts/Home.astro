@@ -1,0 +1,38 @@
+---
+import Base from "./Base.astro";
+import en from "../content/en.json";
+import de from "../content/de.json";
+
+interface Props {
+  lang: "en" | "de";
+}
+const { lang } = Astro.props;
+const t = lang === "de" ? de : en;
+const other = lang === "de" ? "en" : "de";
+---
+
+<Base lang={lang} title={t.title} description={t.description}>
+  <main>
+    <nav aria-label="Language">
+      <a href={`/${other}/`} hreflang={other} lang={other}>{t.otherLanguage}</a>
+    </nav>
+    <h1>{t.heading}</h1>
+    <p>{t.lead}</p>
+    <p class="muted">{t.status}</p>
+    <p><strong>{t.safety}</strong></p>
+  </main>
+  <footer><p>{t.footer}</p></footer>
+</Base>
+
+<style>
+  .muted {
+    color: var(--color-text-muted);
+  }
+  footer {
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: 0 var(--space-md) var(--space-xl);
+    color: var(--color-text-muted);
+    border-top: 1px solid var(--color-border);
+  }
+</style>
