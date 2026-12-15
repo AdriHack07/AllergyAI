@@ -6,6 +6,10 @@
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "scripts": {
-    "test": "vitest run --root ../.. apps/web/"
+    "test": "vitest run --root ../.. apps/web/",
+    "build": "ASTRO_TELEMETRY_DISABLED=1 astro build && tsx scripts/check-build.ts"
+  },
+  "dependencies": {
+    "astro": "7.5.1"
   }
 }
