@@ -1,4 +1,4 @@
-import { createSupabaseClientFromEnv } from "../auth/supabase";
+import { getSupabaseClient } from "../supabase/client";
 import { createMockProfileStore } from "./mock";
 import { createSupabaseProfileStore } from "./supabase";
 import type { ProfileStore } from "./types";
@@ -9,5 +9,5 @@ export function createProfileStore(
 ): ProfileStore {
   return mode === "mock"
     ? createMockProfileStore()
-    : createSupabaseProfileStore(createSupabaseClientFromEnv());
+    : createSupabaseProfileStore(getSupabaseClient());
 }
