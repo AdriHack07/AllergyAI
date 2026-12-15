@@ -82,7 +82,7 @@ jobs:
           if [ -f supabase/config.toml ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "skipped: not yet implemented (AAI-004)"; fi
       - uses: supabase/setup-cli@v1
         if: steps.gate.outputs.run == 'true'
-        with: { version: latest }
+        with: { version: 3.6.0 } # pinned: "latest" hits the GitHub API rate limit (flaky db job)
       - if: steps.gate.outputs.run == 'true'
         run: supabase start && supabase db reset && supabase test db
 
@@ -101,7 +101,7 @@ jobs:
         with: { node-version-file: .nvmrc, cache: pnpm }
       - uses: supabase/setup-cli@v1
         if: steps.gate.outputs.run == 'true'
-        with: { version: latest }
+        with: { version: 3.6.0 } # pinned: "latest" hits the GitHub API rate limit (flaky db job)
       - if: steps.gate.outputs.run == 'true'
         run: |
           pnpm install --frozen-lockfile
