@@ -1,4 +1,4 @@
-import { roundLocation } from "core";
+import { CONSENT_TYPES, roundLocation, type ConsentType } from "core";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -8,9 +8,16 @@ import { Button } from "../../src/components/Button";
 import { addSampleEntries } from "../../src/features/demo/sampleData";
 import { Chip } from "../../src/components/Chip";
 import { Screen } from "../../src/components/Screen";
+import { useConsent } from "../../src/consent";
 import { LocationPicker } from "../../src/features/location/LocationPicker";
 import { usePreferences, type Profile } from "../../src/profile";
 import { colors, spacing, typography } from "../../src/theme/tokens";
+
+const CONSENT_KEY: Record<ConsentType, "health" | "ai" | "photos"> = {
+  health_data: "health",
+  ai_processing: "ai",
+  photo_storage: "photos",
+};
 
 const LANGUAGES = [
   { code: "en", label: "English" },
@@ -22,6 +29,19 @@ export default function SettingsScreen() {
   const { client, state } = useAuth();
   const { profile, update } = usePreferences();
   const [saveFailed, setSaveFailed] = useState(false);
+  const consent = useConsent();
+  const [consentFailed, setConsentFailed] = useState(false);
+  const active =
+    consent.state.status === "ready"
+      ? consent.state.active
+      : new Set<ConsentType>();
+
+  const toggleConsent = async (type: ConsentType) => {
+    const done = active.has(type)
+      ? await consent.withdraw(type)
+      : await consent.grant([type]);
+    setConsentFailed(!done);
+  };
   const backend = useBackend();
   const [samplesAdded, setSamplesAdded] = useState<number | null | undefined>(
     undefined,
@@ -133,6 +153,37 @@ export default function SettingsScreen() {
       )}
 
       <View style={styles.group}>
+        <Text style={styles.label} role="heading" aria-level={2}>
+          {t("settings.privacy")}
+        </Text>
+        {CONSENT_TYPES.map((type) => {
+          const on = active.has(type);
+          const name = t(`consent.v1.${CONSENT_KEY[type]}.short`);
+          return (
+            <View key={type} style={styles.consentRow}>
+              <Text style={styles.body} testID={`consent-status-${type}`}>
+                {t(on ? "settings.consentGiven" : "settings.consentNotGiven", {
+                  name,
+                })}
+              </Text>
+              <Button
+                label={t(on ? "settings.withdraw" : "settings.give", { name })}
+                variant="secondary"
+                onPress={() => void toggleConsent(type)}
+                testID={`consent-toggle-${type}`}
+              />
+            </View>
+          );
+        })}
+        <Text style={styles.hint}>{t("settings.withdrawHint")}</Text>
+        {consentFailed && (
+          <Text style={styles.error} role="alert">
+            {`⚠ ${t("settings.saveFailed")}`}
+          </Text>
+        )}
+      </View>
+
+      <View style={styles.group}>
         <Text style={styles.label}>{t("settings.account")}</Text>
         {state.status === "signedIn" && state.session.email && (
           <Text style={styles.body}>
@@ -156,5 +207,6 @@ const styles = StyleSheet.create({
   label: { ...typography.label, fontSize: 16, color: colors.text },
   body: { ...typography.body, color: colors.text },
   hint: { ...typography.body, fontSize: 14, color: colors.textMuted },
+  consentRow: { gap: spacing.xs },
   error: { ...typography.body, color: colors.danger, fontWeight: "600" },
 });

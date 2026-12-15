@@ -3,6 +3,14 @@ import { renderRouter, screen } from "expo-router/testing-library";
 import { createMockAuth } from "../auth/mock";
 import type { AuthClient } from "../auth/types";
 
+// These suites test other guards; consent is granted (AAI-013 has its own test).
+jest.mock("../consent/create", () => ({
+  createConsentStore: () =>
+    jest
+      .requireActual<typeof import("../consent/mock")>("../consent/mock")
+      .createGrantedMockConsentStore(),
+}));
+
 jest.mock("expo-localization", () => ({
   getLocales: jest.fn(() => [{ languageCode: "en" }]),
 }));

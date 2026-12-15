@@ -16,7 +16,10 @@ export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
   );
 }
 
-/** Signed-out users can reach only onboarding and sign-in (AAI-012). */
+/**
+ * Signed-out users can reach only onboarding and sign-in (AAI-012). Screens that
+ * process health data also need consent: see ConsentGate (AAI-013).
+ */
 function Routes() {
   const { state } = useAuth();
   const { t } = useTranslation();
@@ -39,6 +42,7 @@ function Routes() {
         <Stack.Screen name="sign-in" />
       </Stack.Protected>
       <Stack.Protected guard={signedIn}>
+        <Stack.Screen name="consent" />
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="episode" />
         <Stack.Screen name="edit" />

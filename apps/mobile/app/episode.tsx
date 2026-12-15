@@ -12,6 +12,7 @@ import { formatDateTime, symptomLabel } from "../src/features/episodes/format";
 import { useEpisode } from "../src/features/episodes/useEpisode";
 import { isLocale } from "../src/i18n";
 import { colors, spacing, typography } from "../src/theme/tokens";
+import { ConsentGate } from "../src/consent/ConsentGate";
 
 function Field({ label, value }: { label: string; value: string }) {
   return (
@@ -22,7 +23,7 @@ function Field({ label, value }: { label: string; value: string }) {
   );
 }
 
-export default function EpisodeDetail() {
+function EpisodeDetail() {
   const { t, i18n } = useTranslation();
   const locale = isLocale(i18n.language) ? i18n.language : "en";
   const { id } = useLocalSearchParams<{ id?: string }>();
@@ -192,3 +193,12 @@ const styles = StyleSheet.create({
   },
   error: { ...typography.body, color: colors.danger, fontWeight: "600" },
 });
+
+/** Health data: needs consent (AAI-013). */
+export default function GatedEpisodeDetail() {
+  return (
+    <ConsentGate>
+      <EpisodeDetail />
+    </ConsentGate>
+  );
+}
