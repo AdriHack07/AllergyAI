@@ -187,7 +187,12 @@
     "home": "Wohnort (optional)",
     "homeHint": "Wird für Wetter und Pollen genutzt, wenn ein Eintrag keinen Ort hat. Auf etwa 1 km gerundet gespeichert.",
     "saveFailed": "Diese Einstellung konnte nicht gespeichert werden. Bitte versuche es erneut.",
-    "account": "Konto"
+    "account": "Konto",
+    "demoData": "Beispieldaten (nur Demo)",
+    "demoDataHint": "Fügt etwa 30 erfundene Einträge aus einer Frühlings-Pollensaison hinzu, damit Verlauf und Trends etwas zeigen. Sie bleiben in diesem Browser.",
+    "addSamples": "Beispieleinträge hinzufügen",
+    "samplesAdded_one": "{{count}} Beispieleintrag hinzugefügt.",
+    "samplesAdded_other": "{{count}} Beispieleinträge hinzugefügt."
   },
   "states": {
     "noEpisodes": {
