@@ -78,6 +78,8 @@ export function rowToEpisode(row: EpisodeRow): StoredEpisode | null {
 }
 
 export function mapPostgrestError(error: PostgrestError): BackendError {
+  // postgrest-js reports a failed fetch (no connection, DNS, timeout) with an empty code.
+  if (error.code === "") return "offline";
   if (error.code === "P0002" || error.code === "PGRST116") return "not_found";
   if (["23514", "22P02", "23502", "22003", "23505"].includes(error.code))
     return "invalid_input";
@@ -85,8 +87,9 @@ export function mapPostgrestError(error: PostgrestError): BackendError {
 }
 
 /** Payload for public.save_episode (supabase/migrations/*_save_episode.sql). */
-export function toPayload(input: EpisodeInput) {
+export function toPayload(input: EpisodeInput, idempotencyKey?: string) {
   return {
+    client_idempotency_key: idempotencyKey ?? null,
     started_at: input.started_at,
     timezone: input.timezone,
     duration_minutes: input.duration_minutes,
@@ -134,9 +137,13 @@ export function createSupabaseBackend(client: SupabaseClient | null): Backend {
   const save = async (
     id: string | null,
     input: EpisodeInput,
+    idempotencyKey?: string,
   ): Promise<Result<StoredEpisode, BackendError>> => {
     const response = await client
-      .rpc("save_episode", { p_id: id, payload: toPayload(input) })
+      .rpc("save_episode", {
+        p_id: id,
+        payload: toPayload(input, idempotencyKey),
+      })
       .overrideTypes<string | null, { merge: false }>();
     const { data, error } = response;
     if (error) return err(mapPostgrestError(error));
@@ -159,7 +166,8 @@ export function createSupabaseBackend(client: SupabaseClient | null): Backend {
         : err("storage_corrupt");
     },
     getEpisode: getOne,
-    createEpisode: (input) => save(null, input),
+    createEpisode: (input, options) =>
+      save(null, input, options?.idempotencyKey),
     updateEpisode: (id, input) => save(id, input),
     async deleteEpisode(id) {
       const { data, error } = await client

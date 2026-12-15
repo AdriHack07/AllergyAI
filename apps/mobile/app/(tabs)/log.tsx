@@ -30,6 +30,11 @@ export default function LogScreen() {
         <Text style={styles.success} role="status" testID="save-success">
           {`✓ ${t("log.saved")}`}
         </Text>
+        {saved.pending_sync && (
+          <Text style={styles.pending} testID="save-pending">
+            {t("log.savedOffline")}
+          </Text>
+        )}
         <View style={styles.actions}>
           <Pressable
             accessibilityRole="button"
@@ -73,6 +78,7 @@ export default function LogScreen() {
 
 const styles = StyleSheet.create({
   success: { ...typography.title, fontSize: 20, color: colors.success },
+  pending: { ...typography.body, color: colors.text },
   actions: { gap: spacing.sm },
   primary: {
     minHeight: MIN_TOUCH_TARGET,
