@@ -117,5 +117,45 @@
     "notFoundBody": "This episode doesn't exist or was deleted.",
     "loadFailedTitle": "Couldn't load this episode",
     "loadFailedBody": "Something went wrong while reading this entry. Please try again."
+  },
+  "context": {
+    "title": "Weather, pollen and air quality",
+    "forTime": "Around {{time}}",
+    "weather": "Weather",
+    "temperature": "Temperature",
+    "humidity": "Humidity",
+    "wind": "Wind",
+    "precipitation": "Precipitation",
+    "pressure": "Air pressure",
+    "pollen": "Pollen",
+    "grains": "grains/m³",
+    "pollenType": {
+      "alder": "Alder",
+      "birch": "Birch",
+      "grass": "Grass",
+      "mugwort": "Mugwort",
+      "olive": "Olive",
+      "ragweed": "Ragweed"
+    },
+    "pollenOutOfCoverage": "No pollen data for this place: pollen forecasts cover Europe only.",
+    "pollenUnavailable": "No pollen data for this time.",
+    "airQuality": "Air quality",
+    "aqi": "European air quality index",
+    "aqiBand": {
+      "good": "good",
+      "fair": "fair",
+      "moderate": "moderate",
+      "poor": "poor",
+      "veryPoor": "very poor",
+      "extremelyPoor": "extremely poor"
+    },
+    "notAvailable": "Not available",
+    "source": "Source",
+    "state": {
+      "noLocation": "No location was saved for this episode, so there is no weather, pollen or air-quality data. You can add a place with Edit.",
+      "pending": "Weather, pollen and air-quality data aren't loaded yet.",
+      "unavailable": "Weather, pollen and air-quality data couldn't be loaded for this episode. Nothing is guessed in their place.",
+      "outOfCoverage": "There is no weather, pollen or air-quality data for this place."
+    }
   }
 }
