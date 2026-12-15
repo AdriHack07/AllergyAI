@@ -214,5 +214,38 @@
       "title": "Einwilligung für Auswertungen nötig",
       "body": "Für Auswertungen werden Zusammenfassungen deiner Einträge an einen KI-Anbieter gesendet; dafür braucht es deine Einwilligung. Du kannst sie in den Einstellungen geben. Erfassen funktioniert auch ohne."
     }
+  },
+  "trends": {
+    "weeklyTitle": "Episoden pro Woche",
+    "symptomFilter": "Symptom anzeigen",
+    "allSymptoms": "Alle Symptome",
+    "episodes_one": "{{count}} Episode",
+    "episodes_other": "{{count}} Episoden",
+    "weeklySummary_one": "{{subject}}: {{count}} Episode in den letzten 8 Wochen. Die meisten in der Woche ab {{week}} ({{max}}).",
+    "weeklySummary_other": "{{subject}}: {{count}} Episoden in den letzten 8 Wochen. Die meisten in der Woche ab {{week}} ({{max}}).",
+    "weeklyNone": "{{subject}}: keine Episoden in den letzten 8 Wochen.",
+    "contextTitle": "Stärke und Bedingungen",
+    "variableFilter": "Vergleichen mit",
+    "variable": {
+      "birch": "Birkenpollen",
+      "grass": "Gräserpollen",
+      "humidity": "Luftfeuchtigkeit",
+      "aqi": "Luftqualitätsindex"
+    },
+    "level": {
+      "low": "Niedrig",
+      "medium": "Mittel",
+      "high": "Hoch"
+    },
+    "noEpisodes": "keine Episoden",
+    "levelValue_one": "Ø {{mean}} · {{count}} Episode",
+    "levelValue_other": "Ø {{mean}} · {{count}} Episoden",
+    "contextPart_one": "{{level}}: durchschnittliche Stärke {{mean}} ({{count}} Episode)",
+    "contextPart_other": "{{level}}: durchschnittliche Stärke {{mean}} ({{count}} Episoden)",
+    "contextSummary": "{{variable}} am Tag jeder Episode. {{parts}}.",
+    "contextNone": "Noch keine Daten zu {{variable}} für deine Episoden.",
+    "withoutData_one": "{{count}} Episode hatte dazu keine Daten und wird nicht gezählt.",
+    "withoutData_other": "{{count}} Episoden hatten dazu keine Daten und werden nicht gezählt.",
+    "disclaimer": "Diese Diagramme zeigen, was gleichzeitig passiert ist, nicht warum. Stärke: 0 keine bis 3 stark."
   }
 }
