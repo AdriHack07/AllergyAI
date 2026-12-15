@@ -8,6 +8,7 @@ import {
   type StoredEpisode,
 } from "../../src/backend";
 import { Screen } from "../../src/components/Screen";
+import { AppState } from "../../src/components/AppState";
 import { StateMessage } from "../../src/components/StateMessage";
 import {
   dayLabel,
@@ -54,6 +55,17 @@ export default function TimelineScreen() {
       </Screen>
     );
 
+  if (state.kind === "error" && state.error === "offline")
+    return (
+      <Screen title={t("nav.timeline")}>
+        <AppState
+          kind="offline"
+          action={{ label: t("common.retry"), onPress: load }}
+          testID="timeline-offline"
+        />
+      </Screen>
+    );
+
   if (state.kind === "error")
     return (
       <Screen title={t("nav.timeline")}>
@@ -74,10 +86,8 @@ export default function TimelineScreen() {
   if (state.episodes.length === 0)
     return (
       <Screen title={t("nav.timeline")}>
-        <StateMessage
-          icon="📝"
-          title={t("timeline.emptyTitle")}
-          body={t("timeline.emptyBody")}
+        <AppState
+          kind="noEpisodes"
           action={{
             label: t("timeline.emptyAction"),
             onPress: () => {
@@ -92,6 +102,9 @@ export default function TimelineScreen() {
   const now = new Date();
   return (
     <Screen title={t("nav.timeline")}>
+      {state.episodes.some((e) => e.sync_failed) && (
+        <AppState kind="syncFailed" testID="timeline-sync-failed" />
+      )}
       {groupByDay(state.episodes).map((group) => {
         const label = dayLabel(group.dayKey, locale, now);
         return (
