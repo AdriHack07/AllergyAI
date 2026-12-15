@@ -72,7 +72,8 @@ Append one dated entry per run. Newest at the bottom.
 - App: #51/#53/#68 AAI-017 Log screen (mock and Supabase backends), #52 AAI-018 red-flag detector + banner, #54 AAI-019 timeline/detail/edit/delete, #55 offline E2E suite on the mock preview, #59 AAI-015 rounded location + city search, #60 AAI-024 context on episode detail, #66 AAI-012 email OTP auth, #67 AAI-016 episode model + RLS, #69 AAI-014 profile and settings, #71 AAI-020 offline queue with idempotent retry, #73 AAI-022 honest empty/error states, #76 AAI-031 Trends screen, #77 AAI-034 seeded demo data ("Add sample entries" in Settings on the demo build; `pnpm seed:demo` for local Supabase).
 - Report engine (no UI yet): #72 AAI-023 context snapshot core + tables, #74 AAI-025 deterministic feature extraction, #75 AAI-026 safety rules engine (band clamp, banned phrases, safe fallback).
 - CI: #78 Lighthouse config ran only the performance category, so the `landing` job could never pass the a11y/best-practices/SEO assertions; the preset is removed, thresholds unchanged.
-- __TAIL_MERGED__
+- Landing: #79 AAI-039 Astro scaffold (EN/DE, hreflang, shared tokens, no client JS), #80 AAI-040 page content (hero, safety note, how it works, is/is not, privacy promises, FAQ), #82 AAI-043 Open Graph image, sitemap, robots.txt; Lighthouse ≥ 0.95 in all four categories.
+- #81 test fix: the axe helper waits for the page title before scanning (a `document-title` false alarm failed once locally).
 
 **Waiting for Adrien (needs-human PRs)**
 - #50 GitHub Pages demo preview (D14): merge it, then Settings → Pages → Source: "GitHub Actions". The try-it link is https://adrihack07.github.io/AllergyAI/ after that.
@@ -80,7 +81,7 @@ Append one dated entry per run. Newest at the bottom.
 - #70 AAI-013 explicit consent: the consent wording is marked "Draft, pending legal review". Up to date with main, all tests pass locally.
 
 **Blocked**
-- Nothing newly blocked. AAI-027 (inference endpoint) waits on #70; AAI-028/029/032/033 wait on AAI-027. AAI-021 (photos) waits on #70. AAI-038 stays blocked on the Expo account.
+- Nothing newly blocked. AAI-041 waitlist can be built against Mailpit locally; real sending needs the email sender + domain (DECISIONS "What only Adrien supplies" #6, #8). AAI-027 (inference endpoint) waits on #70; AAI-028/029/032/033 wait on AAI-027. AAI-021 (photos) waits on #70. AAI-038 stays blocked on the Expo account.
 - The Deno edge-function wrappers (AAI-023 trigger, AAI-027) can't be run in this environment (no edge-runtime image); CI or a Supabase project will be the first real run.
 
 **Proposed DECISIONS changes**
@@ -90,5 +91,5 @@ Append one dated entry per run. Newest at the bottom.
 1. Merge #50 and switch the Pages source to GitHub Actions (two clicks), so the demo has a link.
 2. Merge #61.
 3. Read the consent wording in #70 and merge it (legal review before launch stays open).
-4. Skim the landing page draft copy (AAI-040) when convenient; tone and branding are yours to change.
+4. Skim the landing page draft copy (AAI-040, screenshots in #80) when convenient; tone and branding are yours to change. A domain (for the landing URL and email) is needed before it goes live.
 5. Still open from before: `ANTHROPIC_API_KEY` secret + $50/month Console cap (for live eval), and the app name.
