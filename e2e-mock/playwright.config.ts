@@ -3,6 +3,34 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = Number(process.env.E2E_MOCK_PORT ?? "4175");
+const BASE_URL = `http://127.0.0.1:${String(PORT)}`;
+
+/**
+ * The demo user has already given health and AI consent (AAI-013), so specs can open
+ * any screen directly. consent.spec.ts starts from an empty browser instead.
+ * Key and shape: apps/mobile/src/consent/mock.ts (DEMO_CONSENT_KEY, ConsentRecord).
+ */
+export const CONSENTED_STATE = {
+  cookies: [],
+  origins: [
+    {
+      origin: BASE_URL,
+      localStorage: [
+        {
+          name: "allergyai.demo.v1.consents",
+          value: JSON.stringify(
+            ["health_data", "ai_processing"].map((consent_type) => ({
+              consent_type,
+              version: "v1",
+              granted_at: "2026-01-01T00:00:00.000Z",
+              withdrawn_at: null,
+            })),
+          ),
+        },
+      ],
+    },
+  ],
+};
 
 export default defineConfig({
   testDir: ".",
@@ -12,7 +40,8 @@ export default defineConfig({
   retries: 0,
   reporter: [["list"]],
   use: {
-    baseURL: `http://127.0.0.1:${String(PORT)}`,
+    baseURL: BASE_URL,
+    storageState: CONSENTED_STATE,
     trace: "off",
     timezoneId: "Europe/Vienna",
     locale: "en-GB",

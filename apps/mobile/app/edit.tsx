@@ -8,8 +8,9 @@ import { useEpisode } from "../src/features/episodes/useEpisode";
 import { EpisodeForm } from "../src/features/log/EpisodeForm";
 import { EXPOSURE_CHIPS, formFromEpisode } from "../src/features/log/form";
 import { colors, typography } from "../src/theme/tokens";
+import { ConsentGate } from "../src/consent/ConsentGate";
 
-export default function EditEpisode() {
+function EditEpisode() {
   const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const router = useRouter();
@@ -71,5 +72,14 @@ export default function EditEpisode() {
         }}
       />
     </Screen>
+  );
+}
+
+/** Health data: needs consent (AAI-013). */
+export default function GatedEditEpisode() {
+  return (
+    <ConsentGate>
+      <EditEpisode />
+    </ConsentGate>
   );
 }

@@ -187,6 +187,38 @@
     "home": "Wohnort (optional)",
     "homeHint": "Wird für Wetter und Pollen genutzt, wenn ein Eintrag keinen Ort hat. Auf etwa 1 km gerundet gespeichert.",
     "saveFailed": "Diese Einstellung konnte nicht gespeichert werden. Bitte versuche es erneut.",
-    "account": "Konto"
+    "account": "Konto",
+    "privacy": "Datenschutz und Einwilligung",
+    "consentGiven": "{{name}}: Einwilligung erteilt",
+    "consentNotGiven": "{{name}}: keine Einwilligung",
+    "withdraw": "Widerrufen: {{name}}",
+    "give": "Einwilligen: {{name}}",
+    "withdrawHint": "Ein Widerruf stoppt neue Verarbeitung sofort; ohne KI-Einwilligung werden keine neuen Auswertungen erstellt. Datenexport und Kontolöschung kommen hier hinzu."
+  },
+  "consent": {
+    "v1": {
+      "title": "Deine Einwilligung",
+      "draft": "Entwurf, rechtliche Prüfung ausstehend.",
+      "intro": "AllergyAI arbeitet mit Gesundheitsdaten über dich. Dafür braucht es zuerst deine ausdrückliche Einwilligung. Jede Auswahl unten ist getrennt, nichts ist vorausgewählt, und du kannst jede später in den Einstellungen widerrufen.",
+      "health": {
+        "label": "Ich willige ein, dass AllergyAI die Symptome, Zeiten, Notizen und gerundeten Orte (etwa 1 km), die ich erfasse, speichert und verarbeitet, um meinen Verlauf und mögliche Muster zu zeigen.",
+        "note": "Erforderlich, um die App zu nutzen",
+        "short": "Gesundheitsdaten"
+      },
+      "ai": {
+        "label": "Ich willige ein, dass aus meinen Einträgen erstellte Zusammenfassungen, einschließlich meiner Notizen, an einen KI-Anbieter (Anthropic) gesendet werden, um meine Auswertungen zu schreiben. Der Anbieter kann sie außerhalb der EU verarbeiten. Sie enthalten keinen Namen, keine E-Mail und keine Fotos; Orte bleiben auf etwa 1 km gerundet.",
+        "note": "Nur für Auswertungen nötig. Erfassen funktioniert auch ohne.",
+        "short": "KI-Auswertungen"
+      },
+      "photos": {
+        "label": "Ich willige ein, dass Fotos, die ich an Einträge anhänge, privat in meinem Konto gespeichert werden.",
+        "note": "Optional",
+        "short": "Fotospeicherung"
+      },
+      "withdrawHint": "Ein Widerruf stoppt ab diesem Moment jede neue Verarbeitung. Bereits Verarbeitetes bleibt davon unberührt.",
+      "needHealth": "Hake das erste Feld an, um mit dem Erfassen zu beginnen.",
+      "continue": "Weiter",
+      "saveFailed": "Deine Auswahl konnte nicht gespeichert werden. Bitte versuche es erneut."
+    }
   }
 }

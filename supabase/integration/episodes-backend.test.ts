@@ -2,6 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
 import { createSupabaseBackend } from "../../apps/mobile/src/backend/supabase";
 import type { EpisodeInput } from "../../apps/mobile/src/backend/types";
+import { createSupabaseConsentStore } from "../../apps/mobile/src/consent/supabase";
 import { localSupabase, signInFreshUser } from "./local";
 
 // AAI-017 (Supabase part): the app's Supabase backend against local Supabase with real RLS.
@@ -35,6 +36,12 @@ describe("Supabase episodes backend (local)", () => {
       const a = client();
       await signInFreshUser(a, mailpitUrl);
       const backendA = createSupabaseBackend(a);
+
+      // AAI-013: no episode before health-data consent.
+      expect((await backendA.createEpisode(input)).ok).toBe(false);
+      expect(
+        (await createSupabaseConsentStore(a).grant(["health_data"])).ok,
+      ).toBe(true);
 
       const created = await backendA.createEpisode(input);
       expect(created.ok).toBe(true);
