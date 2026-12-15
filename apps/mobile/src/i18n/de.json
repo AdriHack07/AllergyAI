@@ -178,5 +178,15 @@
       "unknown": "Die Anmeldung hat nicht funktioniert. Bitte versuche es erneut."
     },
     "demoHint": "Demo: Es wird keine E-Mail verschickt. Gib beliebige 6 Ziffern ein."
+  },
+  "settings": {
+    "language": "Sprache",
+    "units": "Einheiten",
+    "metric": "Metrisch (°C, km/h, mm)",
+    "imperial": "Imperial (°F, mph, in)",
+    "home": "Wohnort (optional)",
+    "homeHint": "Wird für Wetter und Pollen genutzt, wenn ein Eintrag keinen Ort hat. Auf etwa 1 km gerundet gespeichert.",
+    "saveFailed": "Diese Einstellung konnte nicht gespeichert werden. Bitte versuche es erneut.",
+    "account": "Konto"
   }
 }

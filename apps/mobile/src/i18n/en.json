@@ -178,5 +178,15 @@
       "unknown": "Sign-in didn't work. Please try again."
     },
     "demoHint": "Demo: no email is sent. Enter any 6 digits to continue."
+  },
+  "settings": {
+    "language": "Language",
+    "units": "Units",
+    "metric": "Metric (°C, km/h, mm)",
+    "imperial": "Imperial (°F, mph, in)",
+    "home": "Home location (optional)",
+    "homeHint": "Used for weather and pollen when an entry has no location. Stored rounded to about 1 km.",
+    "saveFailed": "Couldn't save this setting. Please try again.",
+    "account": "Account"
   }
 }
