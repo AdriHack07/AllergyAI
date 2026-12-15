@@ -1,8 +1,14 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
 
-/** Zero serious/critical axe violations on the current page. */
+/**
+ * Zero serious/critical axe violations on the current page. The router sets
+ * document.title in an effect after the first render, so wait for it first:
+ * scanning earlier reported a spurious `document-title` violation (flaky). If
+ * the title never appears, the wait times out and the test still fails.
+ */
 export async function expectNoSeriousA11yViolations(page: Page): Promise<void> {
+  await expect(page).toHaveTitle(/\S/);
   const { violations } = await new AxeBuilder({ page }).analyze();
   const bad = violations
     .filter((v) => v.impact === "serious" || v.impact === "critical")
