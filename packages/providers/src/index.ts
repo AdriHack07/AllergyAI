@@ -1,2 +1,5 @@
-/** Package identifier, used by the scaffold smoke test. Replaced by real exports in later issues. */
+/** Package identifier, used by the scaffold smoke test. */
 export const PACKAGE_NAME = "providers";
+export * from "./types.js";
+export * from "./request.js";
+export * from "./mock.js";
