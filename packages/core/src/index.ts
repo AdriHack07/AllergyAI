@@ -10,3 +10,4 @@ export * from "./hash.js";
 export * from "./features.js";
 export * from "./safety.js";
 export * from "./trends.js";
+export * from "./demo.js";
