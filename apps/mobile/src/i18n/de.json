@@ -90,8 +90,6 @@
   "timeline": {
     "today": "Heute",
     "yesterday": "Gestern",
-    "emptyTitle": "Noch keine Episoden",
-    "emptyBody": "Wenn du Beschwerden erfasst, erscheinen sie hier, die neuesten zuerst.",
     "emptyAction": "Erste Episode erfassen",
     "loadFailedTitle": "Episoden konnten nicht geladen werden",
     "loadFailedBody": "Beim Lesen deiner Einträge ist etwas schiefgelaufen. Es wurde nichts gelöscht. Bitte versuch es erneut.",
@@ -190,5 +188,31 @@
     "homeHint": "Wird für Wetter und Pollen genutzt, wenn ein Eintrag keinen Ort hat. Auf etwa 1 km gerundet gespeichert.",
     "saveFailed": "Diese Einstellung konnte nicht gespeichert werden. Bitte versuche es erneut.",
     "account": "Konto"
+  },
+  "states": {
+    "noEpisodes": {
+      "title": "Noch keine Episoden",
+      "body": "Wenn du Beschwerden erfasst, erscheinen sie hier, die neuesten zuerst."
+    },
+    "offline": {
+      "title": "Du bist offline",
+      "body": "Deine Episoden können gerade nicht aus deinem Konto geladen werden. Was du erfasst, bleibt auf diesem Gerät und wird gesendet, sobald du wieder online bist."
+    },
+    "syncFailed": {
+      "title": "Einige Einträge wurden nicht gesendet",
+      "body": "Der Server hat diese Einträge nicht angenommen, deshalb sind sie nur auf diesem Gerät. Öffne einen, um ihn zu prüfen, oder lösche ihn."
+    },
+    "contextUnavailable": {
+      "title": "Keine Wetterdaten für diese Episode",
+      "body": "Wetter-, Pollen- und Luftqualitätsdaten konnten nicht geladen werden. Es wird nichts geschätzt."
+    },
+    "reportUnavailable": {
+      "title": "Auswertungen sind noch nicht verfügbar",
+      "body": "Die Auswertungen werden noch gebaut. Erfasse weiter: Jede Episode macht eine spätere Auswertung aussagekräftiger."
+    },
+    "consentMissing": {
+      "title": "Einwilligung für Auswertungen nötig",
+      "body": "Für Auswertungen werden Zusammenfassungen deiner Einträge an einen KI-Anbieter gesendet; dafür braucht es deine Einwilligung. Du kannst sie in den Einstellungen geben. Erfassen funktioniert auch ohne."
+    }
   }
 }
