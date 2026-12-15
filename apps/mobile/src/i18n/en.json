@@ -67,5 +67,43 @@
       "durationInvalid": "Enter whole minutes, at least 1.",
       "notesTooLong": "Notes can be at most 2000 characters."
     }
+  },
+  "common": {
+    "loading": "Loading…",
+    "retry": "Try again",
+    "cancel": "Cancel",
+    "notConfigured": "This build isn't connected to a server yet, so nothing can be loaded or saved."
+  },
+  "timeline": {
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "emptyTitle": "No episodes yet",
+    "emptyBody": "When you log symptoms, they show up here, newest first.",
+    "emptyAction": "Log your first episode",
+    "loadFailedTitle": "Couldn't load your episodes",
+    "loadFailedBody": "Something went wrong while reading your entries. Nothing was deleted. Please try again."
+  },
+  "episode": {
+    "title": "Episode",
+    "editTitle": "Edit episode",
+    "startedAt": "Started",
+    "duration": "Duration",
+    "exposures": "Exposures",
+    "notes": "Notes",
+    "notRecorded": "Not recorded",
+    "minutes": "{{count}} min",
+    "severityValue": "Severity {{level}} · {{label}}",
+    "redFlagIndicator": "Emergency message shown",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleteConfirm": "Delete this episode? This can't be undone.",
+    "deleteYes": "Yes, delete",
+    "deleteFailed": "Couldn't delete this episode. Please try again.",
+    "saveChanges": "Save changes",
+    "backToTimeline": "Back to Timeline",
+    "notFoundTitle": "Episode not found",
+    "notFoundBody": "This episode doesn't exist or was deleted.",
+    "loadFailedTitle": "Couldn't load this episode",
+    "loadFailedBody": "Something went wrong while reading this entry. Please try again."
   }
 }
