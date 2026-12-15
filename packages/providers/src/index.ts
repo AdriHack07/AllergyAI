@@ -3,3 +3,4 @@ export const PACKAGE_NAME = "providers";
 export * from "./types.js";
 export * from "./request.js";
 export * from "./mock.js";
+export * from "./places.js";

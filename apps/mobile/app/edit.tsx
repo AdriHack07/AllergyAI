@@ -51,11 +51,9 @@ export default function EditEpisode() {
         onSubmit={async (input) => {
           const r = await backend.updateEpisode(existing.id, {
             ...input,
-            // Fields the form doesn't edit yet keep their stored values.
+            // Fields the form doesn't edit keep their stored values; the backend refreshes context.
             timezone: existing.timezone,
             onset_to_peak_minutes: existing.onset_to_peak_minutes,
-            location: existing.location,
-            context: existing.context,
             exposures: [
               ...input.exposures,
               // Exposures that aren't quick chips (e.g. from imports) are kept.

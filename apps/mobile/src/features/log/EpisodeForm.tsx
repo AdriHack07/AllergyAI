@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { EpisodeInput } from "../../backend";
 import { Chip } from "../../components/Chip";
+import { LocationPicker } from "../location/LocationPicker";
 import { isLocale } from "../../i18n";
 import {
   colors,
@@ -220,6 +221,13 @@ export function EpisodeForm({
         />
         <FieldErrorText error={errors.duration} />
       </View>
+
+      <LocationPicker
+        value={form.location}
+        onChange={(location) => {
+          update({ location });
+        }}
+      />
 
       <View style={styles.group} role="group" aria-label={t("log.exposures")}>
         <Text style={styles.label}>{t("log.exposures")}</Text>

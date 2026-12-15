@@ -66,6 +66,18 @@
       "startInFuture": "The start time can't be in the future.",
       "durationInvalid": "Enter whole minutes, at least 1.",
       "notesTooLong": "Notes can be at most 2000 characters."
+    },
+    "location": {
+      "label": "Where were you? (optional)",
+      "useMine": "Use my location",
+      "locating": "Finding your location…",
+      "current": "Your location",
+      "privacy": "Only a rounded location (about 1 km) is saved, to look up weather, pollen and air quality.",
+      "remove": "Remove location",
+      "failed": "Your location isn't available. You can search for a city instead, or skip this.",
+      "search": "Or search for a city",
+      "searchPlaceholder": "e.g. Vienna",
+      "noResults": "No matching city found."
     }
   },
   "common": {
