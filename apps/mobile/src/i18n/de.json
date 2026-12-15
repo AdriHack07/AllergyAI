@@ -67,5 +67,43 @@
       "durationInvalid": "Gib ganze Minuten ein, mindestens 1.",
       "notesTooLong": "Notizen dürfen höchstens 2000 Zeichen haben."
     }
+  },
+  "common": {
+    "loading": "Wird geladen…",
+    "retry": "Erneut versuchen",
+    "cancel": "Abbrechen",
+    "notConfigured": "Diese Version ist noch mit keinem Server verbunden, daher kann nichts geladen oder gespeichert werden."
+  },
+  "timeline": {
+    "today": "Heute",
+    "yesterday": "Gestern",
+    "emptyTitle": "Noch keine Episoden",
+    "emptyBody": "Wenn du Beschwerden erfasst, erscheinen sie hier, die neuesten zuerst.",
+    "emptyAction": "Erste Episode erfassen",
+    "loadFailedTitle": "Episoden konnten nicht geladen werden",
+    "loadFailedBody": "Beim Lesen deiner Einträge ist etwas schiefgelaufen. Es wurde nichts gelöscht. Bitte versuch es erneut."
+  },
+  "episode": {
+    "title": "Episode",
+    "editTitle": "Episode bearbeiten",
+    "startedAt": "Beginn",
+    "duration": "Dauer",
+    "exposures": "Kontakte",
+    "notes": "Notizen",
+    "notRecorded": "Nicht erfasst",
+    "minutes": "{{count}} Min.",
+    "severityValue": "Stärke {{level}} · {{label}}",
+    "redFlagIndicator": "Notfallhinweis angezeigt",
+    "edit": "Bearbeiten",
+    "delete": "Löschen",
+    "deleteConfirm": "Diese Episode löschen? Das kann nicht rückgängig gemacht werden.",
+    "deleteYes": "Ja, löschen",
+    "deleteFailed": "Die Episode konnte nicht gelöscht werden. Bitte versuch es erneut.",
+    "saveChanges": "Änderungen speichern",
+    "backToTimeline": "Zurück zum Verlauf",
+    "notFoundTitle": "Episode nicht gefunden",
+    "notFoundBody": "Diese Episode gibt es nicht oder sie wurde gelöscht.",
+    "loadFailedTitle": "Episode konnte nicht geladen werden",
+    "loadFailedBody": "Beim Lesen dieses Eintrags ist etwas schiefgelaufen. Bitte versuch es erneut."
   }
 }
