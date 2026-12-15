@@ -1,4 +1,5 @@
 import { createContext, useContext, useMemo, type ReactNode } from "react";
+import { createMockProvider } from "providers";
 import { createMockBackend } from "./mock";
 import { createSupabaseBackend } from "./supabase";
 import type { Backend } from "./types";
@@ -9,7 +10,13 @@ export * from "./types";
 export function createBackend(
   mode = process.env.EXPO_PUBLIC_BACKEND as string | undefined,
 ): Backend {
-  return mode === "mock" ? createMockBackend() : createSupabaseBackend();
+  if (mode !== "mock") return createSupabaseBackend();
+  const providers = process.env.EXPO_PUBLIC_PROVIDERS as string | undefined;
+  return createMockBackend(
+    undefined,
+    undefined,
+    providers === "mock" ? createMockProvider({ latencyMs: 300 }) : null,
+  );
 }
 
 const BackendContext = createContext<Backend | null>(null);

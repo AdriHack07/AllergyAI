@@ -66,6 +66,18 @@
       "startInFuture": "Der Beginn kann nicht in der Zukunft liegen.",
       "durationInvalid": "Gib ganze Minuten ein, mindestens 1.",
       "notesTooLong": "Notizen dürfen höchstens 2000 Zeichen haben."
+    },
+    "location": {
+      "label": "Wo warst du? (optional)",
+      "useMine": "Meinen Standort verwenden",
+      "locating": "Standort wird ermittelt…",
+      "current": "Dein Standort",
+      "privacy": "Gespeichert wird nur ein gerundeter Ort (etwa 1 km), um Wetter, Pollen und Luftqualität abzurufen.",
+      "remove": "Ort entfernen",
+      "failed": "Dein Standort ist nicht verfügbar. Du kannst stattdessen eine Stadt suchen oder das überspringen.",
+      "search": "Oder nach einer Stadt suchen",
+      "searchPlaceholder": "z. B. Wien",
+      "noResults": "Keine passende Stadt gefunden."
     }
   },
   "common": {

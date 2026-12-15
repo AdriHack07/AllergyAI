@@ -1,6 +1,13 @@
-import { detectRedFlags, Exposure, Severity, SymptomCode } from "core";
+import {
+  detectRedFlags,
+  Exposure,
+  roundLocation,
+  Severity,
+  SymptomCode,
+} from "core";
 import { z } from "zod";
 import type { EpisodeInput, StoredEpisode } from "../../backend";
+import type { ChosenLocation } from "../location/LocationPicker";
 
 /** Most common first (AAI-017). The rest appear under "More symptoms". */
 export const COMMON_SYMPTOMS = [
@@ -44,6 +51,7 @@ export interface LogForm {
   durationMinutes: string;
   exposures: ExposureKey[];
   notes: string;
+  location: ChosenLocation | null;
 }
 
 export const emptyForm = (): LogForm => ({
@@ -55,6 +63,7 @@ export const emptyForm = (): LogForm => ({
   durationMinutes: "",
   exposures: [],
   notes: "",
+  location: null,
 });
 
 /** Error codes map to i18n keys `log.errors.<code>`. */
@@ -176,7 +185,13 @@ export function validateLogForm(
       symptoms: symptoms.data,
       exposures,
       notes: form.notes.trim(),
-      location: null,
+      location: form.location
+        ? {
+            lat: form.location.coords.lat,
+            lon: form.location.coords.lon,
+            source: form.location.source,
+          }
+        : null,
       context: null,
       red_flag_rules: flags.rule_ids,
     },
@@ -197,5 +212,15 @@ export function formFromEpisode(episode: StoredEpisode): LogForm {
       episode.exposures.some((e) => e.item === c.key),
     ).map((c) => c.key),
     notes: episode.notes,
+    location: episode.location
+      ? {
+          coords: roundLocation(episode.location),
+          source:
+            episode.location.source === "gps_rounded"
+              ? "gps_rounded"
+              : "manual_place",
+          placeName: null,
+        }
+      : null,
   };
 }

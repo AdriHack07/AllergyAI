@@ -1,3 +1,4 @@
+import { createMockProvider } from "providers";
 import { DEMO_STORAGE_KEY, createMockBackend, memoryStore } from "./mock";
 import type { EpisodeInput } from "./types";
 
@@ -77,5 +78,32 @@ describe("mock backend", () => {
     const b = createMockBackend(memoryStore());
     expect((await b.updateEpisode("nope", input)).ok).toBe(false);
     expect((await b.deleteEpisode("nope")).ok).toBe(false);
+  });
+});
+
+describe("mock backend context (simulated server snapshot)", () => {
+  it("attaches context from the provider when the episode has a location", async () => {
+    const b = createMockBackend(memoryStore(), undefined, createMockProvider());
+    const r = await b.createEpisode({
+      ...input,
+      location: { lat: 48.21, lon: 16.37, source: "manual_place" },
+    });
+    expect(r.ok && r.value.context?.status).toBe("ok");
+  });
+
+  it("stores an honest unavailable state when the provider fails", async () => {
+    const b = createMockBackend(
+      memoryStore(),
+      undefined,
+      createMockProvider({ mode: "server_error" }),
+    );
+    const r = await b.createEpisode({
+      ...input,
+      location: { lat: 48.21, lon: 16.37, source: "manual_place" },
+    });
+    expect(r.ok && r.value.context).toEqual({
+      status: "unavailable",
+      reason: "provider_unavailable",
+    });
   });
 });
