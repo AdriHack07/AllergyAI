@@ -157,5 +157,26 @@
       "unavailable": "Wetter-, Pollen- und Luftqualitätsdaten konnten für diese Episode nicht geladen werden. Es wird nichts geschätzt.",
       "outOfCoverage": "Für diesen Ort gibt es keine Wetter-, Pollen- oder Luftqualitätsdaten."
     }
+  },
+  "auth": {
+    "title": "Anmelden",
+    "intro": "Gib deine E-Mail-Adresse ein. Wir schicken dir einen 6-stelligen Code, ganz ohne Passwort.",
+    "email": "E-Mail",
+    "sendCode": "Code senden",
+    "codeSent": "Wir haben einen 6-stelligen Code an {{email}} geschickt. Gib ihn unten ein.",
+    "code": "6-stelliger Code",
+    "verify": "Anmelden",
+    "changeEmail": "Andere E-Mail verwenden",
+    "signOut": "Abmelden",
+    "signedInAs": "Angemeldet als {{email}}",
+    "error": {
+      "invalid_email": "Bitte gib eine gültige E-Mail-Adresse ein.",
+      "invalid_code": "Dieser Code hat nicht funktioniert. Prüfe ihn oder fordere einen neuen an.",
+      "rate_limited": "Zu viele Versuche. Bitte warte eine Minute und versuche es erneut.",
+      "network": "Keine Verbindung. Bitte versuche es erneut.",
+      "not_configured": "Diese Version ist noch mit keinem Server verbunden, daher ist die Anmeldung nicht verfügbar.",
+      "unknown": "Die Anmeldung hat nicht funktioniert. Bitte versuche es erneut."
+    },
+    "demoHint": "Demo: Es wird keine E-Mail verschickt. Gib beliebige 6 Ziffern ein."
   }
 }

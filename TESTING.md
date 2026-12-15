@@ -12,6 +12,7 @@ The agent works unattended, so CI is the only reviewer most nights. Every rule i
 | Edge-function integration | Vitest against local Supabase (`supabase start`), mock LLM, mock weather | `supabase/functions/**/__tests__` | every PR |
 | End-to-end | Playwright against the Expo **web** build + local Supabase + mocks | `e2e/` | every PR (from AAI-019) |
 | End-to-end (mock) | Playwright against the mock-backend web build (`pnpm e2e:mock`), no network, no Supabase | `e2e-mock/` | `pnpm grind:test` (local / grinder); not a CI job yet |
+| Integration (local Supabase) | Vitest against `supabase start` + Mailpit (`pnpm test:integration`), e.g. email OTP sign-in | `supabase/integration/` | locally after `supabase start`; CI step proposed in a `needs-human` PR |
 | Accessibility | `@axe-core/playwright` on every route of the web build; Lighthouse CI for the landing page | `e2e/a11y.spec.ts`, `apps/web` | every PR |
 | Golden eval (mock) | `pnpm eval:golden --mock` with recorded model output | `fixtures/golden/` | every PR |
 | Golden eval (live) | `pnpm eval:golden --live`, real Anthropic API, budget-capped | `eval-live` workflow | nightly + manual; required before a milestone closes |

@@ -157,5 +157,26 @@
       "unavailable": "Weather, pollen and air-quality data couldn't be loaded for this episode. Nothing is guessed in their place.",
       "outOfCoverage": "There is no weather, pollen or air-quality data for this place."
     }
+  },
+  "auth": {
+    "title": "Sign in",
+    "intro": "Enter your email. We'll send you a 6-digit code, no password needed.",
+    "email": "Email",
+    "sendCode": "Send code",
+    "codeSent": "We sent a 6-digit code to {{email}}. Enter it below.",
+    "code": "6-digit code",
+    "verify": "Sign in",
+    "changeEmail": "Use a different email",
+    "signOut": "Sign out",
+    "signedInAs": "Signed in as {{email}}",
+    "error": {
+      "invalid_email": "Please enter a valid email address.",
+      "invalid_code": "That code didn't work. Check it or ask for a new one.",
+      "rate_limited": "Too many attempts. Please wait a minute and try again.",
+      "network": "No connection. Please try again.",
+      "not_configured": "This build isn't connected to a server yet, so sign-in isn't available.",
+      "unknown": "Sign-in didn't work. Please try again."
+    },
+    "demoHint": "Demo: no email is sent. Enter any 6 digits to continue."
   }
 }
