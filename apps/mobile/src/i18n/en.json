@@ -78,7 +78,8 @@
       "search": "Or search for a city",
       "searchPlaceholder": "e.g. Vienna",
       "noResults": "No matching city found."
-    }
+    },
+    "savedOffline": "Saved on this device. It will be sent to your account as soon as you're online."
   },
   "common": {
     "loading": "Loading…",
@@ -93,7 +94,8 @@
     "emptyBody": "When you log symptoms, they show up here, newest first.",
     "emptyAction": "Log your first episode",
     "loadFailedTitle": "Couldn't load your episodes",
-    "loadFailedBody": "Something went wrong while reading your entries. Nothing was deleted. Please try again."
+    "loadFailedBody": "Something went wrong while reading your entries. Nothing was deleted. Please try again.",
+    "notSynced": "Not synced yet"
   },
   "episode": {
     "title": "Episode",
