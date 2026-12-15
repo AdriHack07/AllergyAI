@@ -20,5 +20,8 @@
   },
   "placeholder": {
     "comingSoon": "Dieser Bildschirm ist noch nicht fertig."
+  },
+  "demo": {
+    "marker": "Demo-Modus: Deine Einträge bleiben nur in diesem Browser."
   }
 }

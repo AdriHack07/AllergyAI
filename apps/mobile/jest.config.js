@@ -5,4 +5,7 @@ module.exports = {
     "<rootDir>/src/**/*.test.ts?(x)",
     "<rootDir>/app/**/*.test.ts?(x)",
   ],
+  setupFiles: ["<rootDir>/jest.setup.js"],
+  // Workspace packages import siblings as "./x.js" (NodeNext); resolve to the .ts source.
+  moduleNameMapper: { "^(\\.{1,2}/.*)\\.js$": "$1" },
 };
