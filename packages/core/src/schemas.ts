@@ -105,6 +105,8 @@ export const ContextSnapshot = z.discriminatedUnion("status", [
     pollen_grains_m3: PollenGrains.nullable(),
     pollen_status: z.enum(["ok", "out_of_coverage", "unavailable"]).optional(),
     european_aqi: z.number().min(0).nullable(),
+    pm2_5_ugm3: z.number().min(0).nullable().optional(),
+    pm10_ugm3: z.number().min(0).nullable().optional(),
     source: z.string().min(1),
     attribution: z.string().min(1),
     fetched_at: IsoDateTime.optional(),
