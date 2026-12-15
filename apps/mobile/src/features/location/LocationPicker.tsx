@@ -25,6 +25,8 @@ interface LocationPickerProps {
   onChange: (value: ChosenLocation | null) => void;
   locate?: Locate;
   placeSearch?: PlaceSearch;
+  /** Heading above the picker; defaults to the Log screen's question. */
+  label?: string;
 }
 
 export function LocationPicker({
@@ -32,8 +34,10 @@ export function LocationPicker({
   onChange,
   locate = locateDevice,
   placeSearch,
+  label,
 }: LocationPickerProps) {
   const { t } = useTranslation();
+  const heading = label ?? t("log.location.label");
   const search = useMemo(
     () => placeSearch ?? defaultPlaceSearch(),
     [placeSearch],
@@ -65,7 +69,7 @@ export function LocationPicker({
   if (value)
     return (
       <View style={styles.group}>
-        <Text style={styles.label}>{t("log.location.label")}</Text>
+        <Text style={styles.label}>{heading}</Text>
         <Text style={styles.value} testID="location-chosen">
           {`📍 ${value.placeName ?? t("log.location.current")}`}
         </Text>
@@ -83,7 +87,7 @@ export function LocationPicker({
 
   return (
     <View style={styles.group}>
-      <Text style={styles.label}>{t("log.location.label")}</Text>
+      <Text style={styles.label}>{heading}</Text>
       <Button
         label={
           status === "locating"

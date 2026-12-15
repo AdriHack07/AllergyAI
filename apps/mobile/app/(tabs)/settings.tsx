@@ -1,32 +1,132 @@
-import { StyleSheet, Text } from "react-native";
+import { roundLocation } from "core";
+import { useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../../src/auth";
 import { Button } from "../../src/components/Button";
+import { Chip } from "../../src/components/Chip";
 import { Screen } from "../../src/components/Screen";
-import { colors, typography } from "../../src/theme/tokens";
+import { LocationPicker } from "../../src/features/location/LocationPicker";
+import { usePreferences, type Profile } from "../../src/profile";
+import { colors, spacing, typography } from "../../src/theme/tokens";
+
+const LANGUAGES = [
+  { code: "en", label: "English" },
+  { code: "de", label: "Deutsch" },
+] as const;
 
 export default function SettingsScreen() {
   const { t } = useTranslation();
   const { client, state } = useAuth();
+  const { profile, update } = usePreferences();
+  const [saveFailed, setSaveFailed] = useState(false);
+
+  const change = async (next: Partial<Profile>) => {
+    setSaveFailed(!(await update(next)));
+  };
+
   return (
     <Screen title={t("nav.settings")}>
-      {state.status === "signedIn" && state.session.email && (
-        <Text style={styles.body}>
-          {t("auth.signedInAs", { email: state.session.email })}
-        </Text>
+      <View
+        style={styles.group}
+        role="radiogroup"
+        aria-label={t("settings.language")}
+      >
+        <Text style={styles.label}>{t("settings.language")}</Text>
+        <View style={styles.chips}>
+          {LANGUAGES.map((l) => (
+            <Chip
+              key={l.code}
+              role="radio"
+              label={l.label}
+              selected={profile.locale === l.code}
+              onPress={() => void change({ locale: l.code })}
+              testID={`locale-${l.code}`}
+            />
+          ))}
+        </View>
+      </View>
+
+      <View
+        style={styles.group}
+        role="radiogroup"
+        aria-label={t("settings.units")}
+      >
+        <Text style={styles.label}>{t("settings.units")}</Text>
+        <View style={styles.chips}>
+          {(["metric", "imperial"] as const).map((u) => (
+            <Chip
+              key={u}
+              role="radio"
+              label={t(`settings.${u}`)}
+              selected={profile.units === u}
+              onPress={() => void change({ units: u })}
+              testID={`units-${u}`}
+            />
+          ))}
+        </View>
+      </View>
+
+      <View style={styles.group}>
+        <LocationPicker
+          label={t("settings.home")}
+          value={
+            profile.home
+              ? {
+                  coords: roundLocation({
+                    lat: profile.home.lat,
+                    lon: profile.home.lon,
+                  }),
+                  source: "manual_place",
+                  placeName: profile.home.placeName,
+                }
+              : null
+          }
+          onChange={(loc) =>
+            void change({
+              home: loc
+                ? {
+                    lat: loc.coords.lat,
+                    lon: loc.coords.lon,
+                    placeName: loc.placeName,
+                  }
+                : null,
+            })
+          }
+        />
+        <Text style={styles.hint}>{t("settings.homeHint")}</Text>
+      </View>
+
+      {saveFailed && (
+        <Text
+          style={styles.error}
+          role="alert"
+        >{`⚠ ${t("settings.saveFailed")}`}</Text>
       )}
-      <Text style={styles.muted}>{t("placeholder.comingSoon")}</Text>
-      <Button
-        label={t("auth.signOut")}
-        variant="secondary"
-        onPress={() => void client.signOut()}
-        testID="sign-out"
-      />
+
+      <View style={styles.group}>
+        <Text style={styles.label}>{t("settings.account")}</Text>
+        {state.status === "signedIn" && state.session.email && (
+          <Text style={styles.body}>
+            {t("auth.signedInAs", { email: state.session.email })}
+          </Text>
+        )}
+        <Button
+          label={t("auth.signOut")}
+          variant="secondary"
+          onPress={() => void client.signOut()}
+          testID="sign-out"
+        />
+      </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  group: { gap: spacing.sm },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+  label: { ...typography.label, fontSize: 16, color: colors.text },
   body: { ...typography.body, color: colors.text },
-  muted: { ...typography.body, color: colors.textMuted },
+  hint: { ...typography.body, fontSize: 14, color: colors.textMuted },
+  error: { ...typography.body, color: colors.danger, fontWeight: "600" },
 });
