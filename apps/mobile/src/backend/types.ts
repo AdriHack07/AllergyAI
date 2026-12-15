@@ -9,13 +9,20 @@ export const StoredEpisode = Episode.extend({
   updated_at: z.iso.datetime({ offset: true }),
   /** Saved on this device but not yet on the server (AAI-020 outbox). */
   pending_sync: z.boolean().optional(),
+  /** The server rejected it; it stays on this device only (AAI-022 "sync failed"). */
+  sync_failed: z.boolean().optional(),
 });
 export type StoredEpisode = z.infer<typeof StoredEpisode>;
 
 /** What a screen sends to save an episode. Ids and timestamps are set by the backend. */
 export type EpisodeInput = Omit<
   StoredEpisode,
-  "id" | "red_flag" | "created_at" | "updated_at" | "pending_sync"
+  | "id"
+  | "red_flag"
+  | "created_at"
+  | "updated_at"
+  | "pending_sync"
+  | "sync_failed"
 >;
 
 export interface CreateOptions {

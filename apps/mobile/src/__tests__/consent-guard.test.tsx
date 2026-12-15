@@ -73,4 +73,10 @@ describe("consent guard (AAI-013)", () => {
     ).toBeTruthy();
     expect(screen.queryByRole("header", { name: "Settings" })).toBeNull();
   });
+
+  it("Report asks for AI consent when only health consent is given", async () => {
+    await mockConsents.grant(["health_data"]);
+    await renderRouter("./app", { initialUrl: "/report" });
+    expect(await screen.findByText("Consent needed for reports")).toBeTruthy();
+  });
 });

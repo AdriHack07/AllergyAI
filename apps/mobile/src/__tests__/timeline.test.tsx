@@ -102,6 +102,30 @@ describe("Timeline", () => {
     expect(await screen.findByText("⟳ Not synced yet")).toBeTruthy();
   });
 
+  it("shows the offline state when nothing can be loaded (AAI-022)", async () => {
+    const offline: Backend = {
+      ...createMockBackend(memoryStore()),
+      listEpisodes: () => Promise.resolve(err("offline")),
+    };
+    await renderApp(offline, "/timeline");
+    expect(await screen.findByText("You're offline")).toBeTruthy();
+  });
+
+  it("says when the server rejected queued entries (AAI-022)", async () => {
+    let reply: "offline" | "invalid_input" = "offline";
+    const server: Backend = {
+      ...createMockBackend(memoryStore()),
+      createEpisode: () => Promise.resolve(err(reply)),
+    };
+    const outbox = createOutboxBackend(server, memoryStore());
+    expect((await outbox.createEpisode(input())).ok).toBe(true);
+    reply = "invalid_input";
+    await outbox.flush();
+    await renderApp(outbox, "/timeline");
+    expect(await screen.findByTestId("timeline-sync-failed")).toBeTruthy();
+    expect(screen.getByText("Some entries weren't sent")).toBeTruthy();
+  });
+
   it("shows an honest error when the backend isn't connected", async () => {
     await renderApp(createSupabaseBackend(null), "/timeline");
     expect(await screen.findByTestId("timeline-error")).toBeTruthy();

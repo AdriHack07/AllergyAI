@@ -90,8 +90,6 @@
   "timeline": {
     "today": "Today",
     "yesterday": "Yesterday",
-    "emptyTitle": "No episodes yet",
-    "emptyBody": "When you log symptoms, they show up here, newest first.",
     "emptyAction": "Log your first episode",
     "loadFailedTitle": "Couldn't load your episodes",
     "loadFailedBody": "Something went wrong while reading your entries. Nothing was deleted. Please try again.",
@@ -196,6 +194,32 @@
     "withdraw": "Withdraw: {{name}}",
     "give": "Give consent: {{name}}",
     "withdrawHint": "Withdrawing stops new processing straight away; without AI consent no new reports are made. Data export and account deletion will be added here."
+  },
+  "states": {
+    "noEpisodes": {
+      "title": "No episodes yet",
+      "body": "When you log symptoms, they show up here, newest first."
+    },
+    "offline": {
+      "title": "You're offline",
+      "body": "Your episodes can't be loaded from your account right now. Anything you log is kept on this device and sent when you're back online."
+    },
+    "syncFailed": {
+      "title": "Some entries weren't sent",
+      "body": "The server didn't accept these entries, so they are only on this device. Open one to check it, or delete it."
+    },
+    "contextUnavailable": {
+      "title": "No weather data for this episode",
+      "body": "Weather, pollen and air-quality data couldn't be loaded. Nothing is guessed in their place."
+    },
+    "reportUnavailable": {
+      "title": "Reports aren't available yet",
+      "body": "Evidence reports are still being built. Keep logging: every episode makes a later report more useful."
+    },
+    "consentMissing": {
+      "title": "Consent needed for reports",
+      "body": "Reports send summaries of your entries to an AI provider, which needs your consent. You can give it in Settings. Logging works without it."
+    }
   },
   "consent": {
     "v1": {
