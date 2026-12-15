@@ -1,0 +1,19 @@
+{
+  "feature_hash": "mock-valid-en",
+  "description": "Well-formed report that matches the schema.",
+  "response": {
+    "model": "claude-opus-5-5",
+    "stop_reason": "end_turn",
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"schema_version\":\"1\",\"locale\":\"en\",\"observation_window\":{\"start\":\"2026-04-01T00:00:00Z\",\"end\":\"2026-04-30T23:59:59Z\"},\"sample_size\":7,\"red_flag\":{\"present\":false,\"matched_rules\":[]},\"overall_status\":\"possible_patterns\",\"hypotheses\":[{\"rank\":1,\"trigger_id\":\"pollen_birch\",\"trigger_label\":\"Birch pollen\",\"category\":\"pollen\",\"confidence_band\":\"low\",\"association_summary\":\"Sneezing episodes may be associated with days of high birch pollen in this period. The evidence is limited.\",\"evidence\":[{\"episode_ids\":[\"e1\",\"e2\",\"e4\"],\"statement\":\"Three of seven episodes fell on days with high birch pollen.\"}],\"counterevidence\":[{\"episode_ids\":[\"e6\"],\"statement\":\"One episode happened on a day with low pollen.\"}],\"confounders\":[\"Time spent outdoors was not logged.\"],\"supporting_episode_count\":3}],\"missing_information\":[{\"key\":\"symptom_free_days\",\"explanation\":\"Days without symptoms help compare pollen levels on good and bad days.\"}],\"next_logging_step\":\"Log a short entry on days without symptoms too.\",\"limitations\":[\"Based on self-reported entries; this is not a medical assessment.\"]}"
+      }
+    ],
+    "usage": {
+      "input_tokens": 7200,
+      "output_tokens": 1800,
+      "cache_read_input_tokens": 0
+    }
+  }
+}
