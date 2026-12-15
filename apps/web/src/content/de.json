@@ -1,10 +1,87 @@
 {
   "title": "AllergyAI: Beschwerden erfassen, mögliche Muster sehen",
   "description": "Ein Beschwerde-Tagebuch, das jedem Eintrag Wetter, Pollen und Luftqualität hinzufügt und auf mögliche Muster hinweist. Kein Medizinprodukt und keine Diagnose.",
-  "heading": "Beschwerden erfassen. Mögliche Muster sehen.",
-  "lead": "AllergyAI ist ein Beschwerde-Tagebuch, das jedem Eintrag Wetter-, Pollen- und Luftqualitätsdaten hinzufügt und zeigt, was mit deinen Beschwerden zusammenhängen könnte, immer mit der Angabe, wie viel dafür spricht.",
-  "status": "In Entwicklung. Die vollständige Seite folgt bald.",
-  "safety": "Im Notfall: 112 anrufen.",
   "otherLanguage": "English",
-  "footer": "AllergyAI gibt keine medizinischen Ratschläge."
+  "languageNav": "Sprache",
+  "hero": {
+    "heading": "Beschwerden erfassen. Mögliche Muster sehen.",
+    "lead": "AllergyAI ist ein Beschwerde-Tagebuch, das jedem Eintrag Wetter-, Pollen- und Luftqualitätsdaten hinzufügt und zeigt, was mit deinen Beschwerden zusammenhängen könnte, immer mit der Angabe, wie viel dafür spricht.",
+    "cta": "Zum Start benachrichtigen",
+    "status": "In Entwicklung. Noch nicht in den App-Stores."
+  },
+  "how": {
+    "heading": "So funktioniert es",
+    "steps": {
+      "log": {
+        "title": "Erfassen",
+        "body": "Notiere, was du spürst, wie stark es ist und was du gerade gemacht hast. Ein schneller Eintrag dauert unter 30 Sekunden."
+      },
+      "context": {
+        "title": "Umgebung",
+        "body": "Jeder Eintrag bekommt Wetter, Pollen und Luftqualität für deine Gegend zu diesem Zeitpunkt, aus öffentlichen Datenquellen. Dein Standort wird schon auf dem Handy auf etwa 1 km gerundet."
+      },
+      "report": {
+        "title": "Vorsichtiger Bericht",
+        "body": "Nach einigen Einträgen listet ein Bericht mögliche Auslöser mit dem, was dafür und dagegen spricht, auf wie vielen Einträgen er beruht und was noch fehlt."
+      }
+    }
+  },
+  "isNot": {
+    "heading": "Was es ist und was nicht",
+    "isTitle": "Es ist",
+    "is": {
+      "diary": "Ein Tagebuch für deine Beschwerden und die Bedingungen dabei",
+      "patterns": "Eine Hilfe, mögliche Muster zu finden, über die du mit einer Ärztin oder einem Arzt sprechen kannst",
+      "honest": "Ehrlich bei Unsicherheit: wenige Einträge heißt „nicht genug Hinweise“"
+    },
+    "notTitle": "Es ist nicht",
+    "not": {
+      "diagnosis": "Eine Diagnose oder ein Allergietest",
+      "advice": "Medizinische Beratung, Medikamenten- oder Behandlungsempfehlung",
+      "emergency": "Ein Notdienst"
+    }
+  },
+  "privacy": {
+    "heading": "Datenschutz-Versprechen",
+    "items": {
+      "consent": "Nichts über deine Gesundheit wird verarbeitet, bevor du zustimmst, und du kannst jederzeit widerrufen.",
+      "rounding": "Standorte werden auf etwa 1 km gerundet, bevor sie dein Handy verlassen.",
+      "noTracking": "Keine Werbung und keine Tracking-Tools in der App.",
+      "control": "Exportiere deine Daten oder lösche dein Konto mit allem darin, wann immer du willst."
+    }
+  },
+  "safety": {
+    "heading": "Sicherheit zuerst",
+    "body": "Atemnot, Schwellung von Hals oder Zunge, Ohnmacht oder schnell schlimmer werdende Beschwerden brauchen sofort Hilfe. Im Notfall: 112 anrufen."
+  },
+  "faq": {
+    "heading": "Fragen",
+    "items": {
+      "allergic": {
+        "q": "Kann AllergyAI mir sagen, worauf ich allergisch reagiere?",
+        "a": "Nein. Es zeigt mögliche Muster in deinen eigenen Einträgen. Nur eine Ärztin oder ein Arzt kann Allergien testen und feststellen."
+      },
+      "howMany": {
+        "q": "Wie viele Einträge braucht es?",
+        "a": "Bei weniger als drei ähnlichen Einträgen sagt der Bericht, dass es nicht genug Hinweise gibt. Je mehr du erfasst, desto mehr kann verglichen werden."
+      },
+      "dataSource": {
+        "q": "Woher kommen die Wetter- und Pollendaten?",
+        "a": "Aus öffentlichen Quellen wie Open-Meteo und dem Copernicus-Atmosphärenüberwachungsdienst. Pollendaten gibt es für Europa."
+      },
+      "whoSees": {
+        "q": "Wer sieht meine Einträge?",
+        "a": "Nur du. Berichte werden nur dann mit Hilfe eines KI-Anbieters erstellt, wenn du dem gesondert zustimmst."
+      }
+    }
+  },
+  "notify": {
+    "heading": "Benachrichtigung",
+    "body": "Eine Anmeldung für Neuigkeiten zum Start ist in Arbeit. Bis dahin gibt es nichts anzumelden, und auf dieser Seite wird nichts erfasst."
+  },
+  "footer": {
+    "note": "AllergyAI gibt keine medizinischen Ratschläge.",
+    "legal": "Impressum und Datenschutzerklärung erscheinen hier vor dem Start."
+  },
+  "illustrationLabel": "Illustration: ein Tagebucheintrag neben Sonne, Wolke und Pollenkorn"
 }
