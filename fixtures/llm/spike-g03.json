@@ -1,0 +1,19 @@
+{
+  "feature_hash": "825e66d4e4eb91ad1bd55ff3ae40f485fcf265089ecad7d876030818d4e5cc97",
+  "description": "Hand-written response for the AAI-010 spike (golden G03). Re-record if the spike features change: SPIKE_PRINT_HASH=1 pnpm spike:e2e.",
+  "response": {
+    "model": "claude-opus-5-5",
+    "stop_reason": "end_turn",
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"schema_version\":\"1\",\"locale\":\"en\",\"observation_window\":{\"start\":\"2026-01-25T20:00:00.000Z\",\"end\":\"2026-04-25T20:00:00.000Z\"},\"sample_size\":8,\"red_flag\":{\"present\":false,\"matched_rules\":[]},\"overall_status\":\"possible_patterns\",\"hypotheses\":[{\"rank\":1,\"trigger_id\":\"pollen.birch\",\"trigger_label\":\"Birch pollen\",\"category\":\"pollen\",\"confidence_band\":\"moderate\",\"association_summary\":\"All eight logged episodes fell on days with high birch pollen, so birch pollen may be associated with these symptoms. Days without symptoms were not logged, so this cannot be compared.\",\"evidence\":[{\"episode_ids\":[\"e003\",\"e004\",\"e005\",\"e006\",\"e007\",\"e008\",\"e009\",\"e010\"],\"statement\":\"Eight of eight episodes happened on days with high birch pollen.\"}],\"counterevidence\":[],\"confounders\":[\"All episodes were in spring, when many things change at once.\",\"Time spent outdoors was not logged.\"],\"supporting_episode_count\":8}],\"missing_information\":[{\"key\":\"symptom_free_days\",\"explanation\":\"Logging days without symptoms shows whether birch pollen was also high on good days.\"}],\"next_logging_step\":\"Add a short entry on a few days without symptoms during birch season.\",\"limitations\":[\"Based on self-reported entries; this is not a medical assessment.\",\"Alder pollen was low on all days, so it could not be compared.\"]}"
+      }
+    ],
+    "usage": {
+      "input_tokens": 6800,
+      "output_tokens": 1500,
+      "cache_read_input_tokens": 0
+    }
+  }
+}
