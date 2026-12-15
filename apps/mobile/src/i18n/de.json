@@ -66,6 +66,18 @@
       "startInFuture": "Der Beginn kann nicht in der Zukunft liegen.",
       "durationInvalid": "Gib ganze Minuten ein, mindestens 1.",
       "notesTooLong": "Notizen dürfen höchstens 2000 Zeichen haben."
+    },
+    "location": {
+      "label": "Wo warst du? (optional)",
+      "useMine": "Meinen Standort verwenden",
+      "locating": "Standort wird ermittelt…",
+      "current": "Dein Standort",
+      "privacy": "Gespeichert wird nur ein gerundeter Ort (etwa 1 km), um Wetter, Pollen und Luftqualität abzurufen.",
+      "remove": "Ort entfernen",
+      "failed": "Dein Standort ist nicht verfügbar. Du kannst stattdessen eine Stadt suchen oder das überspringen.",
+      "search": "Oder nach einer Stadt suchen",
+      "searchPlaceholder": "z. B. Wien",
+      "noResults": "Keine passende Stadt gefunden."
     }
   },
   "common": {
@@ -105,5 +117,45 @@
     "notFoundBody": "Diese Episode gibt es nicht oder sie wurde gelöscht.",
     "loadFailedTitle": "Episode konnte nicht geladen werden",
     "loadFailedBody": "Beim Lesen dieses Eintrags ist etwas schiefgelaufen. Bitte versuch es erneut."
+  },
+  "context": {
+    "title": "Wetter, Pollen und Luftqualität",
+    "forTime": "Um {{time}}",
+    "weather": "Wetter",
+    "temperature": "Temperatur",
+    "humidity": "Luftfeuchtigkeit",
+    "wind": "Wind",
+    "precipitation": "Niederschlag",
+    "pressure": "Luftdruck",
+    "pollen": "Pollen",
+    "grains": "Pollen/m³",
+    "pollenType": {
+      "alder": "Erle",
+      "birch": "Birke",
+      "grass": "Gräser",
+      "mugwort": "Beifuß",
+      "olive": "Olive",
+      "ragweed": "Ragweed"
+    },
+    "pollenOutOfCoverage": "Keine Pollendaten für diesen Ort: Pollenvorhersagen gibt es nur für Europa.",
+    "pollenUnavailable": "Keine Pollendaten für diesen Zeitpunkt.",
+    "airQuality": "Luftqualität",
+    "aqi": "Europäischer Luftqualitätsindex",
+    "aqiBand": {
+      "good": "gut",
+      "fair": "ausreichend",
+      "moderate": "mäßig",
+      "poor": "schlecht",
+      "veryPoor": "sehr schlecht",
+      "extremelyPoor": "äußerst schlecht"
+    },
+    "notAvailable": "Nicht verfügbar",
+    "source": "Quelle",
+    "state": {
+      "noLocation": "Für diese Episode wurde kein Ort gespeichert, daher gibt es keine Wetter-, Pollen- oder Luftqualitätsdaten. Über „Bearbeiten“ kannst du einen Ort hinzufügen.",
+      "pending": "Wetter-, Pollen- und Luftqualitätsdaten sind noch nicht geladen.",
+      "unavailable": "Wetter-, Pollen- und Luftqualitätsdaten konnten für diese Episode nicht geladen werden. Es wird nichts geschätzt.",
+      "outOfCoverage": "Für diesen Ort gibt es keine Wetter-, Pollen- oder Luftqualitätsdaten."
+    }
   }
 }

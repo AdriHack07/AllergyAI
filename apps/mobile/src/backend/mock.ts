@@ -1,4 +1,5 @@
-import { err, ok, type Result } from "core";
+import { err, ok, type ContextSnapshot, type Result } from "core";
+import type { ProviderError, WeatherProvider } from "providers";
 import { z } from "zod";
 import {
   StoredEpisode,
@@ -49,10 +50,32 @@ function newId(): string {
  * Mock backend for the demo preview and offline E2E (DECISIONS D13/D14).
  * Data stays in this browser; every read is validated with zod.
  */
+function unavailable(error: ProviderError): ContextSnapshot {
+  return {
+    status: "unavailable",
+    reason:
+      error.kind === "rate_limited" ? "rate_limited" : "provider_unavailable",
+  };
+}
+
 export function createMockBackend(
   store: KeyValueStore = browserStore(),
   now: () => Date = () => new Date(),
+  /** Simulates the server-side context snapshot (AAI-023) when set. */
+  provider: WeatherProvider | null = null,
 ): Backend {
+  /** Attaches weather/pollen/air-quality context for episodes with a location. */
+  const withContext = async (input: EpisodeInput): Promise<EpisodeInput> => {
+    if (!input.location) return { ...input, context: null };
+    if (!provider) return input;
+    const r = await provider.getContext({
+      lat: input.location.lat,
+      lon: input.location.lon,
+      at: input.started_at,
+      variables: ["weather", "pollen", "air_quality"],
+    });
+    return { ...input, context: r.ok ? r.value : unavailable(r.error) };
+  };
   const read = (): Result<StoredEpisode[], BackendError> => {
     let raw: string | null;
     try {
@@ -110,23 +133,36 @@ export function createMockBackend(
       const found = r.value.find((e) => e.id === id);
       return Promise.resolve(found ? ok(found) : err("not_found"));
     },
-    createEpisode(input) {
+    async createEpisode(input) {
+      const episode = build(
+        await withContext(input),
+        newId(),
+        now().toISOString(),
+      );
+      if (!episode.ok) return episode;
       const r = read();
-      if (!r.ok) return Promise.resolve(r);
-      const episode = build(input, newId(), now().toISOString());
-      if (!episode.ok) return Promise.resolve(episode);
+      if (!r.ok) return r;
       const w = write([...r.value, episode.value]);
-      return Promise.resolve(w.ok ? ok(episode.value) : w);
+      return w.ok ? ok(episode.value) : w;
     },
-    updateEpisode(id, input) {
+    async updateEpisode(id, input) {
+      const before = read();
+      if (!before.ok) return before;
+      const existing = before.value.find((e) => e.id === id);
+      if (!existing) return err("not_found");
+      const sameContext =
+        existing.context !== null &&
+        existing.started_at === input.started_at &&
+        JSON.stringify(existing.location) === JSON.stringify(input.location);
+      const enriched = sameContext
+        ? { ...input, context: existing.context }
+        : await withContext(input);
+      const episode = build(enriched, id, existing.created_at);
+      if (!episode.ok) return episode;
       const r = read();
-      if (!r.ok) return Promise.resolve(r);
-      const existing = r.value.find((e) => e.id === id);
-      if (!existing) return Promise.resolve(err("not_found"));
-      const episode = build(input, id, existing.created_at);
-      if (!episode.ok) return Promise.resolve(episode);
+      if (!r.ok) return r;
       const w = write(r.value.map((e) => (e.id === id ? episode.value : e)));
-      return Promise.resolve(w.ok ? ok(episode.value) : w);
+      return w.ok ? ok(episode.value) : w;
     },
     deleteEpisode(id) {
       const r = read();

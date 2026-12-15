@@ -24,6 +24,7 @@ const CityFixture = z.object({
   lat: z.number(),
   lon: z.number(),
   pollen_coverage: z.boolean(),
+  aliases: z.array(z.string()).default([]),
   context: z.record(z.string(), z.unknown()),
 });
 const Fixtures = z.object({
@@ -32,6 +33,7 @@ const Fixtures = z.object({
 });
 
 const fixtures = Fixtures.parse(cities);
+export const MOCK_CITY_FIXTURES = fixtures.cities;
 export const MOCK_CITIES = fixtures.cities.map(
   ({ id, name, country, lat, lon }) => ({ id, name, country, lat, lon }),
 );

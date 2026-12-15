@@ -7,6 +7,7 @@ import { Button } from "../src/components/Button";
 import { EmergencyBanner } from "../src/components/EmergencyBanner";
 import { Screen } from "../src/components/Screen";
 import { StateMessage } from "../src/components/StateMessage";
+import { ContextCard } from "../src/features/episodes/ContextCard";
 import { formatDateTime, symptomLabel } from "../src/features/episodes/format";
 import { useEpisode } from "../src/features/episodes/useEpisode";
 import { isLocale } from "../src/i18n";
@@ -117,6 +118,12 @@ export default function EpisodeDetail() {
       <Field
         label={t("episode.notes")}
         value={episode.notes === "" ? t("episode.notRecorded") : episode.notes}
+      />
+
+      <ContextCard
+        context={episode.context}
+        hasLocation={episode.location !== null}
+        startedAt={episode.started_at}
       />
 
       <View style={styles.actions}>
