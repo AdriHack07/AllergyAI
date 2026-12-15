@@ -1,0 +1,13 @@
+{
+  "$comment": "Recorded-style context for the mock weather provider (AAI-006, DECISIONS D13). Values are plausible spring-day readings, not real measurements. Coordinates are city centroids rounded to 2 dp.",
+  "version": 1,
+  "attribution": "Mock data (fixtures/providers/mock); real data: Weather data by Open-Meteo.com",
+  "cities": [
+    { "id": "vienna", "name": "Vienna", "country": "AT", "lat": 48.21, "lon": 16.37, "pollen_coverage": true, "context": { "temperature_c": 14, "humidity_pct": 52, "wind_kmh": 12, "precipitation_mm": 0, "pressure_hpa": 1016, "pollen_grains_m3": { "alder": 5, "birch": 310, "grass": 4, "mugwort": 0, "olive": 0, "ragweed": 0 }, "european_aqi": 34 } },
+    { "id": "graz", "name": "Graz", "country": "AT", "lat": 47.07, "lon": 15.44, "pollen_coverage": true, "context": { "temperature_c": 15, "humidity_pct": 58, "wind_kmh": 6, "precipitation_mm": 0.2, "pressure_hpa": 1014, "pollen_grains_m3": { "alder": 3, "birch": 180, "grass": 8, "mugwort": 0, "olive": 0, "ragweed": 0 }, "european_aqi": 41 } },
+    { "id": "munich", "name": "Munich", "country": "DE", "lat": 48.14, "lon": 11.58, "pollen_coverage": true, "context": { "temperature_c": 12, "humidity_pct": 60, "wind_kmh": 9, "precipitation_mm": 1.4, "pressure_hpa": 1012, "pollen_grains_m3": { "alder": 2, "birch": 95, "grass": 3, "mugwort": 0, "olive": 0, "ragweed": 0 }, "european_aqi": 28 } },
+    { "id": "berlin", "name": "Berlin", "country": "DE", "lat": 52.52, "lon": 13.41, "pollen_coverage": true, "context": { "temperature_c": 11, "humidity_pct": 64, "wind_kmh": 15, "precipitation_mm": 0, "pressure_hpa": 1018, "pollen_grains_m3": { "alder": 1, "birch": 220, "grass": 2, "mugwort": 0, "olive": 0, "ragweed": 0 }, "european_aqi": 37 } },
+    { "id": "london", "name": "London", "country": "GB", "lat": 51.51, "lon": -0.13, "pollen_coverage": true, "context": { "temperature_c": 13, "humidity_pct": 71, "wind_kmh": 18, "precipitation_mm": 2.1, "pressure_hpa": 1009, "pollen_grains_m3": { "alder": 0, "birch": 140, "grass": 6, "mugwort": 0, "olive": 0, "ragweed": 0 }, "european_aqi": 30 } },
+    { "id": "new_york", "name": "New York", "country": "US", "lat": 40.71, "lon": -74.01, "pollen_coverage": false, "context": { "temperature_c": 16, "humidity_pct": 49, "wind_kmh": 14, "precipitation_mm": 0, "pressure_hpa": 1017, "pollen_grains_m3": null, "european_aqi": 45 } }
+  ]
+}
