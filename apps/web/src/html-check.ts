@@ -46,3 +46,37 @@ export function checkSitemap(
     problems.push("robots.txt does not point at the sitemap");
   return problems;
 }
+
+/**
+ * AAI-042: a built legal page has the right lang, exactly one h1, and, while the drafts
+ * are not approved, the visible draft banner and a noindex tag.
+ */
+export function checkLegalHtml(
+  html: string,
+  lang: "en" | "de",
+  approved: boolean,
+): string[] {
+  const problems: string[] = [];
+  const htmlLang = /<html[^>]*\slang="([^"]+)"/i.exec(html)?.[1];
+  if (htmlLang !== lang)
+    problems.push(`html lang is ${htmlLang ?? "missing"}, expected ${lang}`);
+  const h1s = html.match(/<h1\b/gi)?.length ?? 0;
+  if (h1s !== 1) problems.push(`expected exactly one h1, found ${String(h1s)}`);
+  const banner = html.includes("data-legal-draft");
+  const noindex = /<meta[^>]*name="robots"[^>]*content="noindex"/i.test(html);
+  if (!approved && !banner) problems.push("draft banner missing");
+  if (!approved && !noindex) problems.push("draft page is not noindex");
+  if (approved && banner) problems.push("draft banner shown on approved page");
+  return problems;
+}
+
+/** AAI-042: the home page links to every legal page in its language. */
+export function checkLegalLinks(
+  html: string,
+  lang: "en" | "de",
+  pages: readonly string[],
+): string[] {
+  return pages
+    .filter((p) => !html.includes(`href="/${lang}/${p}/"`))
+    .map((p) => `home page does not link to /${lang}/${p}/`);
+}
