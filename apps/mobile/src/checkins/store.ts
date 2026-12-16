@@ -13,6 +13,8 @@ export type CheckInError =
 export interface CheckInStore {
   list(): Promise<Result<CheckIn[], CheckInError>>;
   create(input: CheckInInput): Promise<Result<CheckIn, CheckInError>>;
+  /** Deleting an id that is already gone succeeds (idempotent). */
+  remove(id: string): Promise<Result<null, CheckInError>>;
 }
 
 const List = z.array(CheckIn);
@@ -82,6 +84,19 @@ export function createMockCheckInStore(
         return err("storage_unavailable");
       }
       return ok(parsed.data);
+    },
+    remove(id) {
+      const r = read();
+      if (!r.ok) return Promise.resolve(r);
+      try {
+        store.setItem(
+          DEMO_CHECKINS_KEY,
+          JSON.stringify(r.value.filter((c) => c.id !== id)),
+        );
+      } catch {
+        return Promise.resolve(err("storage_unavailable" as const));
+      }
+      return Promise.resolve(ok(null));
     },
   };
 }

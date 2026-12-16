@@ -401,6 +401,9 @@
     "saved": "Check-in saved.",
     "failed": "Couldn't save the check-in. Please try again.",
     "count_one": "{{count}} symptom-free check-in in the last {{days}} days.",
-    "count_other": "{{count}} symptom-free check-ins in the last {{days}} days."
+    "count_other": "{{count}} symptom-free check-ins in the last {{days}} days.",
+    "showList": "Show my check-ins",
+    "hideList": "Hide my check-ins",
+    "delete": "Delete check-in from {{date}}"
   }
 }
