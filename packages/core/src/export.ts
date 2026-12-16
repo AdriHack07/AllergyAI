@@ -52,7 +52,7 @@ export function exportJsonSchema(): Record<string, unknown> {
   return z.toJSONSchema(ExportBundle, {
     target: "draft-2020-12",
     io: "input",
-  }) as Record<string, unknown>;
+  });
 }
 
 /** Distinct attribution lines of all episodes with context, sorted. */
