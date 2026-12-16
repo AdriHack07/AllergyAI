@@ -19,4 +19,11 @@ test("Log: save a symptom-free check-in", async ({ page }) => {
   await expect(byTestId(page, "checkin-count")).toHaveText(
     "1 symptom-free check-in in the last 90 days.",
   );
+
+  // The user can see and delete check-ins.
+  await byTestId(page, "checkin-toggle-list").click();
+  await page.getByRole("button", { name: /^Delete check-in from / }).click();
+  await expect(byTestId(page, "checkin-count")).toHaveText(
+    "0 symptom-free check-ins in the last 90 days.",
+  );
 });

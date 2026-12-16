@@ -39,6 +39,15 @@ describe("check-in store (AAI-044, demo)", () => {
     expect(list.ok && list.value[0]?.context).toBeNull();
   });
 
+  it("deletes a check-in, and deleting it again still succeeds", async () => {
+    const store = createMockCheckInStore(memoryStore());
+    const a = await store.create({ ...input, location: null });
+    if (!a.ok) throw new Error("create failed");
+    expect(await store.remove(a.value.id)).toEqual({ ok: true, value: null });
+    expect(await store.remove(a.value.id)).toEqual({ ok: true, value: null });
+    expect(await store.list()).toEqual({ ok: true, value: [] });
+  });
+
   it("rejects unrounded locations and reports corrupt storage", async () => {
     const kv = memoryStore();
     const store = createMockCheckInStore(kv);
