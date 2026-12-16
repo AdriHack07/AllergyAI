@@ -341,5 +341,41 @@
       "association": "Things that happen at the same time are not necessarily related.",
       "window": "Only episodes from the last {{days}} days are included."
     }
+  },
+  "about": {
+    "title": "About this analysis",
+    "link": "About this analysis",
+    "back": "Back",
+    "intro": "What a report can and cannot tell you.",
+    "section": {
+      "diagnosis": {
+        "title": "Not a diagnosis",
+        "body": "This app is a symptom diary that looks for possible patterns. It does not diagnose allergies or any other condition and gives no medication or treatment advice. Please ask a doctor or pharmacist about treatment."
+      },
+      "correlation": {
+        "title": "Together is not the same as related",
+        "body": "A report lists things that were present when you had symptoms. Things that happen at the same time are not necessarily related: birch pollen and sunny spring days rise together, for example. Each possible trigger lists other things present at the same time and what speaks against it."
+      },
+      "sampleSize": {
+        "title": "How many episodes it takes",
+        "body": "With fewer than 3 episodes a report says there is not enough evidence. With 3 to 5 it says \"low\" at most, and with 6 or more \"moderate\" at most. There is no higher level. Days without symptoms aren't recorded yet, so a report can't tell how often something happens without symptoms."
+      },
+      "pollen": {
+        "title": "Pollen data: Europe only, by season",
+        "body": "Pollen values are model estimates for Europe only, for six types (alder, birch, grass, mugwort, olive, ragweed). Outside Europe they show as unavailable, never as zero. Outside a plant's flowering season its value is usually close to zero."
+      },
+      "location": {
+        "title": "Approximate location",
+        "body": "Your location is rounded to about 1 km on your device before it is saved. Weather and air-quality values are estimates for that area and hour, which can differ from what you noticed indoors or nearby."
+      },
+      "model": {
+        "title": "The AI can be wrong",
+        "body": "Reports are written by an AI model from counts that the app computes first. The app checks every report and replaces it with a cautious one if the check fails, but a report can still be wrong. In demo mode there is no AI: reports are made with simple counting rules."
+      },
+      "validation": {
+        "title": "No clinical study",
+        "body": "This app has not been tested in a clinical study, and its reports have not been compared with allergy tests or doctors' findings."
+      }
+    }
   }
 }

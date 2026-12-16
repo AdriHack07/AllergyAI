@@ -28,3 +28,20 @@ test("Report: create from sample entries, cautious and accessible", async ({
   await page.locator('[data-testid^="report-episode-"]').first().click();
   await expect(page).toHaveURL(/\/episode\?id=/);
 });
+
+// AAI-036: every report links to "About this analysis".
+test("Report links to About this analysis", async ({ page }) => {
+  await page.goto("/settings");
+  await byTestId(page, "add-samples").click();
+  await expect(byTestId(page, "samples-result")).toBeVisible();
+  await page.goto("/report");
+  await byTestId(page, "report-create").click();
+  await byTestId(page, "report-about").click();
+  await expect(page).toHaveURL(/\/about-analysis/);
+  await expect(
+    page.getByRole("heading", { name: "Together is not the same as related" }),
+  ).toBeVisible();
+  await expectNoSeriousA11yViolations(page);
+  await byTestId(page, "about-back").click();
+  await expect(byTestId(page, "report-status")).toBeVisible();
+});
