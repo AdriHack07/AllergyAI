@@ -28,6 +28,8 @@ interface ReportViewProps {
   /** Short label for an episode id ("3 Dec, 14:20"); null when the episode is gone. */
   episodeLabel: (id: string) => string | null;
   onOpenEpisode: (id: string) => void;
+  /** Opens "About this analysis" (AAI-036); every report links to it. */
+  onOpenAbout: () => void;
   /** Actions shown after the report and before the footer ("Generate again"). */
   children?: ReactNode;
 }
@@ -61,6 +63,7 @@ export function ReportView({
   report,
   episodeLabel,
   onOpenEpisode,
+  onOpenAbout,
   children,
 }: ReportViewProps) {
   const { t, i18n } = useTranslation();
@@ -197,6 +200,19 @@ export function ReportView({
 
       {children}
 
+      <Pressable
+        role="link"
+        aria-label={t("about.link")}
+        onPress={onOpenAbout}
+        style={({ focused }: PressState) => [
+          styles.aboutLink,
+          focused && styles.focused,
+        ]}
+        testID="report-about"
+      >
+        <Text style={styles.linkText}>{t("about.link")}</Text>
+      </Pressable>
+
       <Text style={styles.footer} testID="report-footer">
         {t("report.footer")}
       </Text>
@@ -240,6 +256,11 @@ const styles = StyleSheet.create({
     outlineStyle: "solid",
   },
   more: { alignSelf: "center" },
+  aboutLink: {
+    minHeight: MIN_TOUCH_TARGET,
+    justifyContent: "center",
+    alignSelf: "flex-start",
+  },
   footer: {
     ...typography.label,
     color: colors.textMuted,

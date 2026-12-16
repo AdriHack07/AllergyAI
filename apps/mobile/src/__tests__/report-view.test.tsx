@@ -113,6 +113,7 @@ async function show(
         report={report}
         episodeLabel={(id) => labels[id] ?? null}
         onOpenEpisode={onOpen}
+        onOpenAbout={() => undefined}
       />
     </AppProviders>,
   );

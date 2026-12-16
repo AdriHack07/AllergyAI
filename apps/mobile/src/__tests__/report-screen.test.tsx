@@ -6,6 +6,7 @@ import { createMockBackend, memoryStore } from "../backend/mock";
 import type { Backend, EpisodeInput } from "../backend";
 import { setReportStore } from "../features/report/store";
 import ReportScreen from "../../app/(tabs)/report";
+import AboutAnalysis, { ABOUT_SECTIONS } from "../../app/about-analysis";
 
 jest.mock("expo-localization", () => ({
   getLocales: jest.fn(() => [{ languageCode: "en", regionCode: "AT" }]),
@@ -39,6 +40,7 @@ async function open(backend: Backend) {
       report: ReportScreen,
       log: () => null,
       episode: () => null,
+      "about-analysis": AboutAnalysis,
     },
     { initialUrl: "/report" },
   );
@@ -84,6 +86,18 @@ describe("Report tab (AAI-029, demo backend)", () => {
     expect(again).toBeEnabled();
     await fireEvent.press(again);
     expect(await screen.findByTestId("report-generate-again")).toBeDisabled();
+  });
+
+  it("links every report to About this analysis (AAI-036)", async () => {
+    const backend = await seeded(2);
+    await open(backend);
+    await fireEvent.press(await screen.findByTestId("report-create"));
+    await fireEvent.press(await screen.findByTestId("report-about"));
+    expect(await screen.findByText("About this analysis")).toBeTruthy();
+    for (const key of ABOUT_SECTIONS)
+      expect(screen.getByTestId(`about-${key}`)).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("about-back"));
+    expect(await screen.findByTestId("report-status")).toBeTruthy();
   });
 
   it("stays honest on the server build until reports exist there", async () => {
