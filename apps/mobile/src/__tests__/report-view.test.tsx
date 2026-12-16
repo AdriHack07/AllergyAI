@@ -153,10 +153,10 @@ describe("ReportView behaviour", () => {
   it("shows each band as text and icon, never colour alone", async () => {
     await show(fixtures.possible);
     expect(screen.getByTestId("band-pollen.birch")).toHaveTextContent(
-      "◑ Confidence: moderate",
+      "●● Confidence: moderate",
     );
     expect(screen.getByTestId("band-animal.cat")).toHaveTextContent(
-      "◔ Confidence: low",
+      "●○ Confidence: low",
     );
   });
 
@@ -175,6 +175,24 @@ describe("ReportView behaviour", () => {
     expect(onOpen).toHaveBeenCalledWith("e2");
     // e3 has no label (deleted), so it gets no link.
     expect(screen.queryByTestId("report-episode-e3")).toBeNull();
+  });
+
+  it("shows at most 5 episode links per observation, then a count", async () => {
+    const ids = ["a", "b", "c", "d", "e", "f", "g"];
+    for (const id of ids) labels[id] = `day ${id}`;
+    const many = base({
+      sample_size: 7,
+      hypotheses: [
+        {
+          ...possible.hypotheses[0]!,
+          evidence: [{ episode_ids: ids, statement: "Seen often." }],
+        },
+      ],
+    });
+    await show(many);
+    expect(screen.getByTestId("report-episode-e")).toBeTruthy();
+    expect(screen.queryByTestId("report-episode-f")).toBeNull();
+    expect(screen.getByText("and 2 more")).toBeTruthy();
   });
 
   it("says when there is not enough evidence", async () => {

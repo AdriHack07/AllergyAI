@@ -287,6 +287,59 @@
     },
     "next": "What to log next",
     "limitations": "Limitations",
-    "footer": "This is not a diagnosis. It shows possible associations in your own entries, which can be wrong. If you are worried about your symptoms, talk to a doctor."
+    "footer": "This is not a diagnosis. It shows possible associations in your own entries, which can be wrong. If you are worried about your symptoms, talk to a doctor.",
+    "intro": "A report looks for possible patterns across your episodes, together with weather, pollen and air-quality data. It needs at least 3 episodes to say anything, and it can be wrong.",
+    "create": "Create report",
+    "generateAgain": "Generate again",
+    "upToDate": "This report already includes all your episodes. Log or edit an episode to create a new one.",
+    "createdAt": "Created {{date}}",
+    "moreEpisodes_one": "and {{count}} more",
+    "moreEpisodes_other": "and {{count}} more"
+  },
+  "demoReport": {
+    "trigger": {
+      "pollen": {
+        "alder": "Alder pollen",
+        "birch": "Birch pollen",
+        "grass": "Grass pollen",
+        "mugwort": "Mugwort pollen",
+        "olive": "Olive pollen",
+        "ragweed": "Ragweed pollen"
+      },
+      "aqi_poor": "Poor air quality",
+      "weather": {
+        "humidity_high": "High humidity",
+        "cold": "Cold weather",
+        "hot": "Hot weather",
+        "wind_strong": "Strong wind",
+        "rain": "Rain"
+      }
+    },
+    "summary": "{{label}} was present in {{count}} of your {{total}} episodes. This may be associated with your symptoms, or it may be coincidence.",
+    "evidence_one": "{{label}} was recorded with {{count}} episode:",
+    "evidence_other": "{{label}} was recorded with these {{count}} episodes:",
+    "counter_one": "It was not present in {{count}} other episode.",
+    "counter_other": "It was not present in {{count}} other episodes.",
+    "confounder": "{{label}} was also present in some of the same episodes.",
+    "missing": {
+      "more_episodes": "Fewer than 3 episodes can't show a pattern.",
+      "symptom_free_days": "Without days when you felt fine, we can't tell how often this happens without symptoms.",
+      "weather_context": "Some episodes have no weather data.",
+      "pollen_context": "Some episodes have no pollen data.",
+      "air_quality_context": "Some episodes have no air-quality data.",
+      "food_details": "Food details were missing.",
+      "exposure_details": "Exposure details were missing.",
+      "location": "Some episodes have no place, so no weather data could be added.",
+      "onset_time": "Start times were missing.",
+      "duration": "Durations were missing.",
+      "other": "Some other information was missing."
+    },
+    "nextMore": "Log your next episodes with the place and anything you were exposed to.",
+    "nextSymptomFree": "Keep logging, and note what you were exposed to on days without symptoms too.",
+    "limitation": {
+      "demo": "Demo mode: this report was drafted by simple counting rules on this device, not by the AI model.",
+      "association": "Things that happen at the same time are not necessarily related.",
+      "window": "Only episodes from the last {{days}} days are included."
+    }
   }
 }
