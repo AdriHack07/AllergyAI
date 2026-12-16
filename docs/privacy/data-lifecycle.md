@@ -36,6 +36,10 @@ Legal bases (DECISIONS D6): **Art. 6(1)(b)** (contract) for the account; **Art. 
 - **Consent withdrawn** (AAI-013): processing of health data stops at once; the user is offered export and deletion.
 - **Demo preview**: nothing on a server; clearing site data removes it.
 
+## Export
+
+- **Settings → Your data** (AAI-032): "all my data" as JSON (`schemas/export.schema.json`: profile, episodes with context, reports, data-source attribution) and "my entries" as CSV (one row per episode, metric units, UTC times; cells that a spreadsheet would run as a formula are prefixed with `'`). The file is made on the device and saved through the browser download or the share sheet; nothing is uploaded. The demo build exports what this browser holds (`source: "demo"`); the server export (edge function `export-data`) follows AAI-027.
+
 ## Processors
 
 | Processor | Role | Data | Region / transfer basis |
