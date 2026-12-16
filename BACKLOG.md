@@ -380,3 +380,12 @@ Deps: 040
 - Lighthouse CI against the static build for `/en/` and `/de/` (mobile preset); meta tags, Open Graph image, sitemap, robots.txt.
 AC:
 - [ ] Lighthouse CI assertions in `lighthouserc.json` pass: performance ≥ 0.95, accessibility ≥ 0.95 (and axe zero serious), best-practices ≥ 0.95, SEO ≥ 0.95.
+
+### AAI-044 Symptom-free check-ins
+Deps: 025, 017 · added 2026-12-16 (DECISIONS D17)
+- "I feel fine right now" check-in from the Log screen (optional exposures; uses the home location from Settings for context when set). Feature extraction counts candidates present on check-ins (`exposure_without_symptom_count`), and reports can use them as counterevidence. Included in export and deletion.
+AC:
+- [ ] Unit tests: no check-ins → identical EvidenceRecord; counts per candidate; `symptom_free_days` leaves missing data at ≥ 3 check-ins in the window; order-independent hash.
+- [ ] Log screen saves a check-in on the demo build (component test + `pnpm e2e:mock`); the report shows candidates seen on symptom-free check-ins as counterevidence.
+- [ ] Supabase: `check_ins` table with owner-only RLS and a pgTAP test; included in `export-data` and account deletion.
+
