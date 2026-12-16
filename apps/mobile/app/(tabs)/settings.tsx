@@ -6,6 +6,12 @@ import { useAuth } from "../../src/auth";
 import { useBackend } from "../../src/backend";
 import { Button } from "../../src/components/Button";
 import { addSampleEntries } from "../../src/features/demo/sampleData";
+import {
+  buildExport,
+  exportFileName,
+  exportText,
+  saveExport,
+} from "../../src/features/export/buildExport";
 import { Chip } from "../../src/components/Chip";
 import { Screen } from "../../src/components/Screen";
 import { LocationPicker } from "../../src/features/location/LocationPicker";
@@ -26,6 +32,22 @@ export default function SettingsScreen() {
   const [samplesAdded, setSamplesAdded] = useState<number | null | undefined>(
     undefined,
   );
+
+  const [exported, setExported] = useState<
+    { kind: "json" | "csv"; ok: boolean } | undefined
+  >(undefined);
+  const runExport = async (kind: "json" | "csv") => {
+    const now = new Date();
+    const bundle = await buildExport(backend, profile, now);
+    const saved =
+      bundle.ok &&
+      (await saveExport(
+        exportFileName(kind, now),
+        exportText(bundle.value, kind),
+        kind === "json" ? "application/json" : "text/csv",
+      ));
+    setExported({ kind, ok: saved });
+  };
 
   const change = async (next: Partial<Profile>) => {
     setSaveFailed(!(await update(next)));
@@ -131,6 +153,30 @@ export default function SettingsScreen() {
           )}
         </View>
       )}
+
+      <View style={styles.group}>
+        <Text style={styles.label}>{t("settings.yourData")}</Text>
+        <Text style={styles.hint}>{t("settings.exportHint")}</Text>
+        <Button
+          label={t("settings.exportJson")}
+          variant="secondary"
+          onPress={() => void runExport("json")}
+          testID="export-json"
+        />
+        <Button
+          label={t("settings.exportCsv")}
+          variant="secondary"
+          onPress={() => void runExport("csv")}
+          testID="export-csv"
+        />
+        {exported !== undefined && (
+          <Text style={styles.body} role="status" testID="export-result">
+            {exported.ok
+              ? t("settings.exportDone")
+              : `⚠ ${t("settings.exportFailed")}`}
+          </Text>
+        )}
+      </View>
 
       <View style={styles.group}>
         <Text style={styles.label}>{t("settings.account")}</Text>

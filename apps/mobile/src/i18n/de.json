@@ -192,7 +192,13 @@
     "demoDataHint": "Fügt etwa 30 erfundene Einträge aus einer Frühlings-Pollensaison hinzu, damit Verlauf und Trends etwas zeigen. Sie bleiben in diesem Browser.",
     "addSamples": "Beispieleinträge hinzufügen",
     "samplesAdded_one": "{{count}} Beispieleintrag hinzugefügt.",
-    "samplesAdded_other": "{{count}} Beispieleinträge hinzugefügt."
+    "samplesAdded_other": "{{count}} Beispieleinträge hinzugefügt.",
+    "yourData": "Deine Daten",
+    "exportHint": "Lade alles herunter, was über dich gespeichert ist: deine Einträge mit ihren Wetterdaten, deine Einstellungen und deinen letzten Bericht. JSON enthält alles; CSV hat eine Zeile pro Eintrag, für Tabellen.",
+    "exportJson": "Alle meine Daten herunterladen (JSON)",
+    "exportCsv": "Meine Einträge herunterladen (CSV)",
+    "exportDone": "Deine Datei ist fertig. Sieh in deinen Downloads nach.",
+    "exportFailed": "Die Datei konnte nicht erstellt werden. Bitte versuche es erneut."
   },
   "states": {
     "noEpisodes": {

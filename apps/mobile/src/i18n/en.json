@@ -192,7 +192,13 @@
     "demoDataHint": "Adds about 30 made-up entries from a spring pollen season, so Timeline and Trends have something to show. They stay in this browser.",
     "addSamples": "Add sample entries",
     "samplesAdded_one": "Added {{count}} sample entry.",
-    "samplesAdded_other": "Added {{count}} sample entries."
+    "samplesAdded_other": "Added {{count}} sample entries.",
+    "yourData": "Your data",
+    "exportHint": "Download everything stored about you: your entries with their weather data, your settings and your latest report. JSON has all of it; CSV has one row per entry, for spreadsheets.",
+    "exportJson": "Download all my data (JSON)",
+    "exportCsv": "Download my entries (CSV)",
+    "exportDone": "Your file is ready. Check your downloads.",
+    "exportFailed": "Couldn't create the file. Please try again."
   },
   "states": {
     "noEpisodes": {
