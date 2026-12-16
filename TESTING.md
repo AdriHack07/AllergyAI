@@ -11,7 +11,7 @@ The agent works unattended, so CI is the only reviewer most nights. Every rule i
 | Database + RLS | pgTAP via `supabase test db` | `supabase/tests/` | every PR |
 | Edge-function integration | Vitest against local Supabase (`supabase start`), mock LLM, mock weather | `supabase/functions/**/__tests__` | every PR |
 | End-to-end | Playwright against the Expo **web** build + local Supabase + mocks | `e2e/` | every PR (from AAI-019) |
-| End-to-end (mock) | Playwright against the mock-backend web build (`pnpm e2e:mock`), no network, no Supabase | `e2e-mock/` | `pnpm grind:test` (local / grinder); not a CI job yet |
+| End-to-end (mock) | Playwright against the mock-backend web build (`pnpm e2e:mock`), no network, no Supabase | `e2e-mock/` | every PR (CI `e2e-a11y`) and `pnpm grind:test` |
 | Integration (local Supabase) | Vitest against `supabase start` + Mailpit (`pnpm test:integration`), e.g. email OTP sign-in | `supabase/integration/` | locally after `supabase start`; CI step proposed in a `needs-human` PR |
 | Accessibility | `@axe-core/playwright` on every route of the web build; Lighthouse CI for the landing page | `e2e/a11y.spec.ts` (Supabase, AAI-037), `e2e-mock/a11y.spec.ts` (demo build, in `pnpm grind:test`), `apps/web` | every PR |
 | Golden eval (mock) | `pnpm eval:golden --mock` with recorded model output | `fixtures/golden/` | every PR |
@@ -87,7 +87,7 @@ Required checks on `main` (branch protection): `lint-typecheck`, `unit`, `copy-s
 | `unit` | `pnpm test -- --coverage` | test fails; coverage of `packages/core` < 90% lines, `packages/llm`/`providers` < 80% |
 | `copy-safety` | `pnpm check:phrases`, `pnpm check:i18n`, `pnpm check:docs` | banned phrase, missing translation key, required doc section missing |
 | `db` | `supabase start`, `supabase db reset`, `supabase test db` | pgTAP failure, table without RLS |
-| `e2e-a11y` | build web, `supabase start`, `pnpm e2e` (Playwright + axe) | flow fails; any serious/critical axe violation |
+| `e2e-a11y` | `pnpm e2e:mock` (demo build, offline); once `e2e/` exists also build web, `supabase start`, `pnpm e2e` (Playwright + axe) | flow fails; any serious/critical axe violation |
 | `golden-mock` | `pnpm eval:golden --mock` | any assertion fails |
 | `landing` | `pnpm --filter web build`, Lighthouse CI (`lighthouserc.json`) | perf/a11y/best-practices/SEO < 0.95 on `/en/` or `/de/` |
 | `secrets` | gitleaks, `pnpm audit --audit-level high` | secret found; high/critical advisory with a fix available |
