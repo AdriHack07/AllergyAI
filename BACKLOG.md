@@ -381,8 +381,15 @@ Deps: 040
 AC:
 - [ ] Lighthouse CI assertions in `lighthouserc.json` pass: performance ≥ 0.95, accessibility ≥ 0.95 (and axe zero serious), best-practices ≥ 0.95, SEO ≥ 0.95.
 
+---
+
+## Milestone V2 — additions after planning
+
+Issues added after the original plan. They belong to V2 but keep their numbers in order.
+
 ### AAI-044 Symptom-free check-ins
-Deps: 025, 017 · added 2026-12-16 (DECISIONS D17)
+Deps: 025, 017
+- Added on 16 Dec (DECISIONS D17).
 - "I feel fine right now" check-in from the Log screen (optional exposures; uses the home location from Settings for context when set). Feature extraction counts candidates present on check-ins (`exposure_without_symptom_count`), and reports can use them as counterevidence. Included in export and deletion.
 AC:
 - [ ] Unit tests: no check-ins → identical EvidenceRecord; counts per candidate; `symptom_free_days` leaves missing data at ≥ 3 check-ins in the window; order-independent hash.
