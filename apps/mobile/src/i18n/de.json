@@ -198,7 +198,14 @@
     "exportJson": "Alle meine Daten herunterladen (JSON)",
     "exportCsv": "Meine Einträge herunterladen (CSV)",
     "exportDone": "Deine Datei ist fertig. Sieh in deinen Downloads nach.",
-    "exportFailed": "Die Datei konnte nicht erstellt werden. Bitte versuche es erneut."
+    "exportFailed": "Die Datei konnte nicht erstellt werden. Bitte versuche es erneut.",
+    "wipeTitle": "Alles löschen",
+    "wipeHint": "Löscht alle deine Einträge, Berichte und Einstellungen aus diesem Browser. Lade deine Daten vorher herunter, wenn du eine Kopie behalten möchtest.",
+    "wipe": "Alles löschen",
+    "wipeConfirm": "Alle deine Einträge, Berichte und Einstellungen aus diesem Browser löschen? Das kann nicht rückgängig gemacht werden.",
+    "wipeYes": "Ja, alles löschen",
+    "wipeFailed": "Deine Daten konnten nicht gelöscht werden. Bitte versuche es erneut.",
+    "wipeDone": "Alles wurde aus diesem Browser gelöscht."
   },
   "states": {
     "noEpisodes": {

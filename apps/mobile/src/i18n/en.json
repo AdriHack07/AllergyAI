@@ -198,7 +198,14 @@
     "exportJson": "Download all my data (JSON)",
     "exportCsv": "Download my entries (CSV)",
     "exportDone": "Your file is ready. Check your downloads.",
-    "exportFailed": "Couldn't create the file. Please try again."
+    "exportFailed": "Couldn't create the file. Please try again.",
+    "wipeTitle": "Delete everything",
+    "wipeHint": "Deletes all your entries, reports and settings from this browser. Download your data first if you want to keep a copy.",
+    "wipe": "Delete everything",
+    "wipeConfirm": "Delete all your entries, reports and settings from this browser? This can't be undone.",
+    "wipeYes": "Yes, delete everything",
+    "wipeFailed": "Couldn't delete your data. Please try again.",
+    "wipeDone": "Everything was deleted from this browser."
   },
   "states": {
     "noEpisodes": {

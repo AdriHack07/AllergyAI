@@ -12,6 +12,10 @@ import {
   exportText,
   saveExport,
 } from "../../src/features/export/buildExport";
+import {
+  consumeWipedFlag,
+  deleteEverythingInBrowser,
+} from "../../src/features/deletion/demoWipe";
 import { Chip } from "../../src/components/Chip";
 import { Screen } from "../../src/components/Screen";
 import { LocationPicker } from "../../src/features/location/LocationPicker";
@@ -48,6 +52,9 @@ export default function SettingsScreen() {
       ));
     setExported({ kind, ok: saved });
   };
+  const [wiped] = useState(() => backend.mode === "mock" && consumeWipedFlag());
+  const [confirmWipe, setConfirmWipe] = useState(false);
+  const [wipeFailed, setWipeFailed] = useState(false);
 
   const change = async (next: Partial<Profile>) => {
     setSaveFailed(!(await update(next)));
@@ -55,6 +62,11 @@ export default function SettingsScreen() {
 
   return (
     <Screen title={t("nav.settings")}>
+      {wiped && (
+        <Text style={styles.body} role="status" testID="wipe-done">
+          {t("settings.wipeDone")}
+        </Text>
+      )}
       <View
         style={styles.group}
         role="radiogroup"
@@ -177,6 +189,50 @@ export default function SettingsScreen() {
           </Text>
         )}
       </View>
+
+      {backend.mode === "mock" && (
+        <View style={styles.group}>
+          <Text style={styles.label}>{t("settings.wipeTitle")}</Text>
+          <Text style={styles.hint}>{t("settings.wipeHint")}</Text>
+          {confirmWipe ? (
+            <>
+              <Text style={styles.body} role="alert">
+                {t("settings.wipeConfirm")}
+              </Text>
+              <Button
+                label={t("settings.wipeYes")}
+                variant="danger"
+                onPress={() => {
+                  setWipeFailed(!deleteEverythingInBrowser());
+                }}
+                testID="wipe-yes"
+              />
+              <Button
+                label={t("common.cancel")}
+                variant="secondary"
+                onPress={() => {
+                  setConfirmWipe(false);
+                }}
+                testID="wipe-cancel"
+              />
+            </>
+          ) : (
+            <Button
+              label={t("settings.wipe")}
+              variant="danger"
+              onPress={() => {
+                setConfirmWipe(true);
+              }}
+              testID="wipe"
+            />
+          )}
+          {wipeFailed && (
+            <Text style={styles.error} role="alert">
+              {`⚠ ${t("settings.wipeFailed")}`}
+            </Text>
+          )}
+        </View>
+      )}
 
       <View style={styles.group}>
         <Text style={styles.label}>{t("settings.account")}</Text>

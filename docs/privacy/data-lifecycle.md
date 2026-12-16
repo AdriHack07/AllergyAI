@@ -34,7 +34,7 @@ Legal bases (DECISIONS D6): **Art. 6(1)(b)** (contract) for the account; **Art. 
 - **One episode** (AAI-019, AAI-016): deletes the episode row, its symptoms, exposures, context snapshot and photos in Storage.
 - **Account** (AAI-033): deletes every user-owned row and the user's Storage prefix, pseudonymises audit rows; an integration test asserts every user-owned table returns 0 rows afterwards.
 - **Consent withdrawn** (AAI-013): processing of health data stops at once; the user is offered export and deletion.
-- **Demo preview**: nothing on a server; clearing site data removes it.
+- **Demo preview**: nothing on a server. Settings → "Delete everything" (AAI-033, demo half) removes every `allergyai.*` key from this browser's storage and reloads the page; clearing site data does the same.
 
 ## Export
 
