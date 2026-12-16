@@ -353,7 +353,9 @@
       "demo": "Demo mode: this report was drafted by simple counting rules on this device, not by the AI model.",
       "association": "Things that happen at the same time are not necessarily related.",
       "window": "Only episodes from the last {{days}} days are included."
-    }
+    },
+    "counterFine_one": "{{label}} was also present on {{count}} of your symptom-free check-ins.",
+    "counterFine_other": "{{label}} was also present on {{count}} of your symptom-free check-ins."
   },
   "about": {
     "title": "About this analysis",
@@ -390,5 +392,15 @@
         "body": "This app has not been tested in a clinical study, and its reports have not been compared with allergy tests or doctors' findings."
       }
     }
+  },
+  "checkin": {
+    "title": "Feeling fine right now?",
+    "hintHome": "Reports compare days you felt fine with your episodes. Uses your home location for weather and pollen.",
+    "hintNoHome": "Reports compare days you felt fine with your episodes. Set a home location in Settings to add weather and pollen.",
+    "save": "I feel fine: save a check-in",
+    "saved": "Check-in saved.",
+    "failed": "Couldn't save the check-in. Please try again.",
+    "count_one": "{{count}} symptom-free check-in in the last {{days}} days.",
+    "count_other": "{{count}} symptom-free check-ins in the last {{days}} days."
   }
 }

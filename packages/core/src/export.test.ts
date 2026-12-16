@@ -41,6 +41,7 @@ describe("export (AAI-032)", () => {
       source: "demo",
       profile: null,
       episodes,
+      check_ins: [],
       reports: [],
       attribution: exportAttribution(episodes),
     };

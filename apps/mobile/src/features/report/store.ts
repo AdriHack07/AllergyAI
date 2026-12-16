@@ -14,15 +14,18 @@ export const SavedReport = z.object({
 export type SavedReport = z.infer<typeof SavedReport>;
 
 /**
- * Changes whenever an episode is added, edited or deleted, so "Generate again"
+ * Changes whenever an episode is added, edited or deleted, or a check-in is saved, so "Generate again"
  * is offered only when there is something new to include.
  */
-export function episodeBasis(episodes: readonly StoredEpisode[]): string {
+export function episodeBasis(
+  episodes: readonly StoredEpisode[],
+  checkInCount = 0,
+): string {
   const latest = episodes.reduce(
     (max, e) => (e.updated_at > max ? e.updated_at : max),
     "",
   );
-  return `${String(episodes.length)}|${latest}`;
+  return `${String(episodes.length)}|${latest}|${String(checkInCount)}`;
 }
 
 /** Reads the saved report; anything unreadable counts as no report (validated with zod). */

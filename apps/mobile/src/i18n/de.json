@@ -353,7 +353,9 @@
       "demo": "Demo-Modus: Dieser Bericht wurde mit einfachen Zählregeln auf diesem Gerät erstellt, nicht vom KI-Modell.",
       "association": "Was gleichzeitig passiert, hängt nicht unbedingt zusammen.",
       "window": "Nur Episoden der letzten {{days}} Tage sind berücksichtigt."
-    }
+    },
+    "counterFine_one": "{{label}} kam auch bei {{count}} deiner Check-ins ohne Beschwerden vor.",
+    "counterFine_other": "{{label}} kam auch bei {{count}} deiner Check-ins ohne Beschwerden vor."
   },
   "about": {
     "title": "Über diese Auswertung",
@@ -390,5 +392,15 @@
         "body": "Diese App wurde in keiner klinischen Studie untersucht, und ihre Berichte wurden nicht mit Allergietests oder ärztlichen Befunden verglichen."
       }
     }
+  },
+  "checkin": {
+    "title": "Geht es dir gerade gut?",
+    "hintHome": "Berichte vergleichen Tage, an denen es dir gut ging, mit deinen Episoden. Verwendet deinen Heimatort für Wetter und Pollen.",
+    "hintNoHome": "Berichte vergleichen Tage, an denen es dir gut ging, mit deinen Episoden. Lege in den Einstellungen einen Heimatort fest, um Wetter und Pollen zu ergänzen.",
+    "save": "Mir geht's gut: Check-in speichern",
+    "saved": "Check-in gespeichert.",
+    "failed": "Der Check-in konnte nicht gespeichert werden. Bitte versuche es erneut.",
+    "count_one": "{{count}} Check-in ohne Beschwerden in den letzten {{days}} Tagen.",
+    "count_other": "{{count}} Check-ins ohne Beschwerden in den letzten {{days}} Tagen."
   }
 }

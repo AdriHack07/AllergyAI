@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useBackend, type StoredEpisode } from "../../src/backend";
+import { CheckInCard } from "../../src/checkins/CheckInCard";
 import { EmergencyBanner } from "../../src/components/EmergencyBanner";
 import { Screen } from "../../src/components/Screen";
 import { EpisodeForm } from "../../src/features/log/EpisodeForm";
@@ -62,6 +63,8 @@ export default function LogScreen() {
 
   return (
     <Screen title={t("nav.log")}>
+      {/* Demo build only until the Supabase check_ins table exists (AAI-044). */}
+      {backend.mode === "mock" && <CheckInCard />}
       <EpisodeForm
         key={formKey}
         initial={emptyForm()}
