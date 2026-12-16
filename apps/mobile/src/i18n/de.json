@@ -252,5 +252,41 @@
     "withoutData_one": "{{count}} Episode hatte dazu keine Daten und wird nicht gezählt.",
     "withoutData_other": "{{count}} Episoden hatten dazu keine Daten und werden nicht gezählt.",
     "disclaimer": "Diese Diagramme zeigen, was gleichzeitig passiert ist, nicht warum. Stärke: 0 keine bis 3 stark."
+  },
+  "report": {
+    "statusPossible": "Mögliche Muster, die du beobachten kannst",
+    "statusInsufficient": "Noch nicht genug Hinweise",
+    "basis_one": "Grundlage: {{count}} Episode zwischen {{start}} und {{end}}.",
+    "basis_other": "Grundlage: {{count}} Episoden zwischen {{start}} und {{end}}.",
+    "hypothesisTitle": "{{rank}}. Möglicher Auslöser: {{label}}",
+    "band": {
+      "label": "Einschätzung: {{band}}",
+      "insufficient": "zu wenige Hinweise",
+      "low": "niedrig",
+      "moderate": "mittel"
+    },
+    "supporting_one": "Kam in {{count}} deiner Episoden vor.",
+    "supporting_other": "Kam in {{count}} deiner Episoden vor.",
+    "evidence": "Was darauf hindeuten könnte",
+    "counterevidence": "Was dagegen spricht",
+    "confounders": "Was zur selben Zeit auch vorkam",
+    "openEpisode": "Episode vom {{label}} öffnen",
+    "missing": "Was noch fehlt",
+    "missingKey": {
+      "more_episodes": "Mehr Episoden",
+      "symptom_free_days": "Tage ohne Beschwerden",
+      "weather_context": "Wetterdaten",
+      "pollen_context": "Pollendaten",
+      "air_quality_context": "Luftqualitätsdaten",
+      "food_details": "Angaben zu Lebensmitteln",
+      "exposure_details": "Angaben zu Kontakten",
+      "location": "Ort",
+      "onset_time": "Beginn",
+      "duration": "Dauer",
+      "other": "Sonstiges"
+    },
+    "next": "Was du als Nächstes erfassen kannst",
+    "limitations": "Grenzen dieser Auswertung",
+    "footer": "Dies ist keine Diagnose. Es zeigt mögliche Zusammenhänge in deinen eigenen Einträgen, die falsch sein können. Wenn dich deine Beschwerden beunruhigen, sprich mit einer Ärztin oder einem Arzt."
   }
 }
