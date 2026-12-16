@@ -401,6 +401,9 @@
     "saved": "Check-in gespeichert.",
     "failed": "Der Check-in konnte nicht gespeichert werden. Bitte versuche es erneut.",
     "count_one": "{{count}} Check-in ohne Beschwerden in den letzten {{days}} Tagen.",
-    "count_other": "{{count}} Check-ins ohne Beschwerden in den letzten {{days}} Tagen."
+    "count_other": "{{count}} Check-ins ohne Beschwerden in den letzten {{days}} Tagen.",
+    "showList": "Meine Check-ins anzeigen",
+    "hideList": "Meine Check-ins ausblenden",
+    "delete": "Check-in vom {{date}} löschen"
   }
 }

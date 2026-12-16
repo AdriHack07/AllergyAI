@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
     outlineColor: colors.focus,
     outlineStyle: "solid",
   },
-  text: { ...typography.label, fontSize: 16 },
+  text: { ...typography.label, fontSize: 16, textAlign: "center" },
   primaryText: { color: colors.onPrimary },
   secondaryText: { color: colors.primary },
   dangerText: { color: colors.onDanger },
