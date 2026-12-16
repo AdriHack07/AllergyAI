@@ -1,5 +1,6 @@
 import { z } from "zod";
 import {
+  CheckIn,
   ContextSnapshot,
   Episode,
   HypothesisReport,
@@ -39,6 +40,8 @@ export const ExportBundle = z.strictObject({
     })
     .nullable(),
   episodes: z.array(ExportEpisode),
+  /** Symptom-free check-ins (AAI-044). */
+  check_ins: z.array(CheckIn),
   reports: z.array(
     z.strictObject({ created_at: IsoDateTime, report: HypothesisReport }),
   ),

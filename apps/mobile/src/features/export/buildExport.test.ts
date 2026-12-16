@@ -1,3 +1,4 @@
+import { createMockCheckInStore, setCheckInStore } from "../../checkins/store";
 import { demoEpisodes, ExportBundle } from "core";
 import type { EpisodeInput } from "../../backend";
 import { createMockBackend, memoryStore } from "../../backend/mock";
@@ -29,6 +30,7 @@ async function seeded(count: number) {
 
 beforeEach(() => {
   setReportStore(memoryStore());
+  setCheckInStore(createMockCheckInStore(memoryStore()));
 });
 
 describe("export on the demo build (AAI-032)", () => {

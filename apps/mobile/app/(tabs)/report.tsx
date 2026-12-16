@@ -7,6 +7,8 @@ import {
   type BackendError,
   type StoredEpisode,
 } from "../../src/backend";
+import type { CheckIn } from "core";
+import { checkInStore } from "../../src/checkins/store";
 import { AppState } from "../../src/components/AppState";
 import { Button } from "../../src/components/Button";
 import { Screen } from "../../src/components/Screen";
@@ -27,7 +29,12 @@ import { colors, typography } from "../../src/theme/tokens";
 type State =
   | { kind: "loading" }
   | { kind: "error"; error: BackendError }
-  | { kind: "ready"; episodes: StoredEpisode[]; saved: SavedReport | null };
+  | {
+      kind: "ready";
+      episodes: StoredEpisode[];
+      checkIns: CheckIn[];
+      saved: SavedReport | null;
+    };
 
 /**
  * AAI-029 Report tab. On the demo build the report is drafted on the device and passes
@@ -42,17 +49,21 @@ export default function ReportScreen() {
 
   const load = useCallback(() => {
     if (backend.mode !== "mock") return;
-    void backend.listEpisodes().then((r) => {
-      setState(
-        r.ok
-          ? {
-              kind: "ready",
-              episodes: r.value,
-              saved: loadReport(reportStore()),
-            }
-          : { kind: "error", error: r.error },
-      );
-    });
+    void Promise.all([backend.listEpisodes(), checkInStore().list()]).then(
+      ([r, c]) => {
+        setState(
+          r.ok
+            ? {
+                kind: "ready",
+                episodes: r.value,
+                // Unreadable check-ins only mean "none known"; the report says so.
+                checkIns: c.ok ? c.value : [],
+                saved: loadReport(reportStore()),
+              }
+            : { kind: "error", error: r.error },
+        );
+      },
+    );
   }, [backend]);
   useFocusEffect(load);
 
@@ -80,16 +91,16 @@ export default function ReportScreen() {
       </Screen>
     );
 
-  const { episodes, saved } = state;
-  const basis = episodeBasis(episodes);
+  const { episodes, checkIns, saved } = state;
+  const basis = episodeBasis(episodes, checkIns.length);
   const generate = () => {
     const next: SavedReport = {
-      report: buildDemoReport(episodes, locale, new Date(), t),
+      report: buildDemoReport(episodes, locale, new Date(), t, checkIns),
       basis,
       created_at: new Date().toISOString(),
     };
     saveReport(reportStore(), next);
-    setState({ kind: "ready", episodes, saved: next });
+    setState({ kind: "ready", episodes, checkIns, saved: next });
   };
 
   if (!saved) {

@@ -10,6 +10,7 @@ import {
 import { Platform, Share } from "react-native";
 import type { Backend, BackendError } from "../../backend";
 import type { Profile } from "../../profile";
+import { checkInStore } from "../../checkins/store";
 import { loadReport, reportStore } from "../report/store";
 
 /**
@@ -24,6 +25,8 @@ export async function buildExport(
 ): Promise<Result<ExportBundle, BackendError | "invalid_export">> {
   const episodes = await backend.listEpisodes();
   if (!episodes.ok) return episodes;
+  const checkIns = await checkInStore().list();
+  if (!checkIns.ok) return err("storage_unavailable");
   const saved = loadReport(reportStore());
   const bundle = ExportBundle.safeParse({
     format_version: EXPORT_FORMAT_VERSION,
@@ -43,10 +46,13 @@ export async function buildExport(
     episodes: [...episodes.value].sort((a, b) =>
       a.started_at.localeCompare(b.started_at),
     ),
+    check_ins: [...checkIns.value].sort((a, b) =>
+      a.checked_at.localeCompare(b.checked_at),
+    ),
     reports: saved
       ? [{ created_at: saved.created_at, report: saved.report }]
       : [],
-    attribution: exportAttribution(episodes.value),
+    attribution: exportAttribution([...episodes.value, ...checkIns.value]),
   });
   return bundle.success ? ok(bundle.data) : err("invalid_export");
 }
