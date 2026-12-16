@@ -341,5 +341,41 @@
       "association": "Was gleichzeitig passiert, hängt nicht unbedingt zusammen.",
       "window": "Nur Episoden der letzten {{days}} Tage sind berücksichtigt."
     }
+  },
+  "about": {
+    "title": "Über diese Auswertung",
+    "link": "Über diese Auswertung",
+    "back": "Zurück",
+    "intro": "Was ein Bericht aussagen kann und was nicht.",
+    "section": {
+      "diagnosis": {
+        "title": "Keine Diagnose",
+        "body": "Diese App ist ein Beschwerdetagebuch, das nach möglichen Mustern sucht. Sie stellt keine Diagnose, weder für Allergien noch für andere Erkrankungen, und gibt keine Ratschläge zu Medikamenten oder Behandlung. Bitte frag dazu eine Ärztin, einen Arzt oder in der Apotheke."
+      },
+      "correlation": {
+        "title": "Gleichzeitig heißt nicht zusammenhängend",
+        "body": "Ein Bericht zeigt, was vorhanden war, als du Beschwerden hattest. Was gleichzeitig passiert, hängt nicht unbedingt zusammen: Birkenpollen und sonnige Frühlingstage nehmen zum Beispiel gemeinsam zu. Zu jedem möglichen Auslöser steht, was zur selben Zeit auch vorkam und was dagegen spricht."
+      },
+      "sampleSize": {
+        "title": "Wie viele Episoden es braucht",
+        "body": "Mit weniger als 3 Episoden sagt ein Bericht, dass es zu wenige Hinweise gibt. Mit 3 bis 5 höchstens \"niedrig\", mit 6 oder mehr höchstens \"mittel\". Eine höhere Stufe gibt es nicht. Tage ohne Beschwerden werden noch nicht erfasst, daher lässt sich nicht sagen, wie oft etwas ohne Beschwerden vorkommt."
+      },
+      "pollen": {
+        "title": "Pollendaten: nur Europa, je nach Saison",
+        "body": "Pollenwerte sind Modellschätzungen, nur für Europa und für sechs Arten (Erle, Birke, Gräser, Beifuß, Olive, Ambrosia). Außerhalb Europas werden sie als nicht verfügbar angezeigt, nie als null. Außerhalb der Blütezeit einer Pflanze liegt ihr Wert meist nahe null."
+      },
+      "location": {
+        "title": "Ungefährer Ort",
+        "body": "Dein Ort wird auf deinem Gerät auf etwa 1 km gerundet, bevor er gespeichert wird. Wetter- und Luftqualitätswerte sind Schätzungen für dieses Gebiet und diese Stunde und können von dem abweichen, was du drinnen oder in der Nähe bemerkt hast."
+      },
+      "model": {
+        "title": "Die KI kann sich irren",
+        "body": "Berichte schreibt ein KI-Modell aus Zählungen, die die App vorher berechnet. Die App prüft jeden Bericht und ersetzt ihn durch einen vorsichtigen, wenn die Prüfung fehlschlägt, aber ein Bericht kann trotzdem falsch sein. Im Demo-Modus gibt es keine KI: Berichte entstehen mit einfachen Zählregeln."
+      },
+      "validation": {
+        "title": "Keine klinische Studie",
+        "body": "Diese App wurde in keiner klinischen Studie untersucht, und ihre Berichte wurden nicht mit Allergietests oder ärztlichen Befunden verglichen."
+      }
+    }
   }
 }

@@ -135,6 +135,9 @@ export default function ReportScreen() {
       onOpenEpisode={(id) => {
         router.push({ pathname: "/episode", params: { id } });
       }}
+      onOpenAbout={() => {
+        router.push("/about-analysis");
+      }}
     >
       <Text style={styles.muted}>
         {t("report.createdAt", {
