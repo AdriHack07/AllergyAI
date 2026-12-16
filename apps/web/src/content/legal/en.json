@@ -1,0 +1,116 @@
+{
+  "banner": "DRAFT – pending legal review. This text is a working draft and not yet valid.",
+  "back": "Back to the home page",
+  "updated": "Draft of 16 December 2026",
+  "nav": {
+    "label": "Legal",
+    "privacy": "Privacy policy",
+    "terms": "Terms of use",
+    "imprint": "Legal notice",
+    "cookies": "Cookies"
+  },
+  "privacy": {
+    "title": "Privacy policy",
+    "description": "How AllergyAI handles your personal and health data (draft).",
+    "sections": {
+      "s01": {
+        "heading": "Who is responsible",
+        "body": "Controller under the GDPR: [to be filled in before launch] (name, postal address, email). There is no data protection officer; contact the controller with any privacy question."
+      },
+      "s02": {
+        "heading": "What AllergyAI is",
+        "body": "AllergyAI is a symptom diary with a cautious pattern finder. It does not give a diagnosis, medical advice or treatment advice, and it is not for emergencies. In an emergency, call 112."
+      },
+      "s03": {
+        "heading": "What we process and why",
+        "body": "Account: your email address, to sign you in (Art. 6(1)(b) GDPR). Settings: language, time zone, units and an optional home location rounded to about 1 km. Health data you enter: symptoms, severity, times, exposures, notes, optional photos and symptom-free check-ins, to keep your diary and to look for possible patterns. Health data is special-category data; we process it only with your explicit consent (Art. 9(2)(a) GDPR), which you can withdraw at any time in the app. Locations are rounded on your device before they are saved; we never store raw GPS positions."
+      },
+      "s04": {
+        "heading": "Weather, pollen and air quality",
+        "body": "To add context, the rounded location and time of an entry are sent to Open-Meteo, which returns weather, pollen and air-quality values. No account id or health data is sent with them."
+      },
+      "s05": {
+        "heading": "Reports and the AI model",
+        "body": "When you ask for a report, a summary of your entries computed by our code (counts, rounded context, your notes) is sent to Anthropic's AI model, which writes the report text. No name, email, photo or precise location is sent. The report is checked by our code before you see it. There is no automated decision with legal or similarly significant effect on you (Art. 22 GDPR)."
+      },
+      "s06": {
+        "heading": "Processors and transfers",
+        "body": "Supabase (database, sign-in, storage; EU, Frankfurt). Anthropic (AI model; processing outside the EU on the basis of standard contractual clauses or the EU-US Data Privacy Framework, [to be filled in before launch]). Open-Meteo (weather data; rounded coordinates only). Email sender for sign-in codes ([to be filled in before launch]). Each acts on our instructions under a data processing agreement."
+      },
+      "s07": {
+        "heading": "How long we keep data",
+        "body": "Your entries, check-ins and reports are kept until you delete them or your account. Technical records about reports (model, versions, token counts; no health content) are kept for 12 months and pseudonymised when you delete your account. Backups expire on our host's schedule."
+      },
+      "s08": {
+        "heading": "Your rights",
+        "body": "You can access, correct, delete, restrict and export your data, object to processing and withdraw consent at any time, without affecting earlier processing. Export and deletion are built into the app (Settings). You can also complain to a supervisory authority; in Austria this is the Datenschutzbehörde (dsb.gv.at)."
+      },
+      "s09": {
+        "heading": "Cookies and tracking",
+        "body": "The app and this website use no tracking, no advertising and no analytics cookies. See the cookie statement."
+      }
+    }
+  },
+  "terms": {
+    "title": "Terms of use",
+    "description": "Terms for using AllergyAI (draft).",
+    "sections": {
+      "s01": {
+        "heading": "The service",
+        "body": "AllergyAI helps you keep a symptom diary and shows possible associations between your entries and weather, pollen and air quality. The provider is [to be filled in before launch]."
+      },
+      "s02": {
+        "heading": "Not medical advice",
+        "body": "Reports show possible patterns in your own entries, which can be wrong. They are not a diagnosis and no substitute for seeing a doctor. Do not start, stop or change any treatment because of a report. In an emergency, call 112."
+      },
+      "s03": {
+        "heading": "Your account and content",
+        "body": "Keep your sign-in email secure. You own what you enter. You can export and delete it at any time."
+      },
+      "s04": {
+        "heading": "Availability and changes",
+        "body": "We try to keep the service available but cannot promise it. We may change or end features; we will tell you in advance about changes that affect your data."
+      },
+      "s05": {
+        "heading": "Liability",
+        "body": "[to be filled in before launch] (to be drafted with legal advice under Austrian law)."
+      },
+      "s06": {
+        "heading": "Governing law",
+        "body": "[to be filled in before launch]."
+      }
+    }
+  },
+  "imprint": {
+    "title": "Legal notice",
+    "description": "Legal notice for AllergyAI (draft).",
+    "sections": {
+      "s01": {
+        "heading": "Provider",
+        "body": "Name: [to be filled in before launch]. Address: [to be filled in before launch]. Email: [to be filled in before launch]."
+      },
+      "s02": {
+        "heading": "Details required by law",
+        "body": "Information under § 5 E-Commerce-Gesetz and § 25 Mediengesetz (Austria): [to be filled in before launch] (business purpose, company register number and VAT number if applicable, supervisory authority, chamber membership)."
+      },
+      "s03": {
+        "heading": "Online dispute resolution",
+        "body": "[to be filled in before launch]."
+      }
+    }
+  },
+  "cookies": {
+    "title": "Cookie statement",
+    "description": "AllergyAI uses no tracking cookies (draft).",
+    "sections": {
+      "s01": {
+        "heading": "This website",
+        "body": "This website sets no cookies and loads no tracking or advertising scripts."
+      },
+      "s02": {
+        "heading": "The app",
+        "body": "The app uses no tracking, advertising or analytics. It stores what it needs to work on your device (for example your sign-in session, settings and entries waiting to be sent). The public demo keeps everything in your browser's storage only; you can remove it with \"Delete everything\" in Settings or by clearing site data."
+      }
+    }
+  }
+}

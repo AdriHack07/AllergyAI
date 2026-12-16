@@ -1,0 +1,111 @@
+---
+import Base from "./Base.astro";
+import en from "../content/legal/en.json";
+import de from "../content/legal/de.json";
+import { LEGAL_APPROVED, LEGAL_PAGES, type LegalPage } from "../legal";
+
+interface Props {
+  lang: "en" | "de";
+  page: LegalPage;
+}
+const { lang, page } = Astro.props;
+const t = lang === "de" ? de : en;
+const content = t[page];
+const other = lang === "de" ? "en" : "de";
+---
+
+<Base
+  lang={lang}
+  title={`${content.title} – AllergyAI`}
+  description={content.description}
+  path={`${page}/`}
+  noindex={!LEGAL_APPROVED}
+>
+  <header>
+    <nav aria-label={t.nav.label}>
+      <a href={`/${lang}/`}>{t.back}</a>
+      <a href={`/${other}/${page}/`} hreflang={other} lang={other}
+        >{other === "de" ? "Deutsch" : "English"}</a
+      >
+    </nav>
+  </header>
+  <main>
+    {
+      !LEGAL_APPROVED && (
+        <p class="draft" role="note" data-legal-draft>
+          {t.banner}
+        </p>
+      )
+    }
+    <h1>{content.title}</h1>
+    <p class="muted">{t.updated}</p>
+    {
+      Object.entries(content.sections).map(([id, s]) => (
+        <section aria-labelledby={id}>
+          <h2 id={id}>{s.heading}</h2>
+          <p>{s.body}</p>
+        </section>
+      ))
+    }
+  </main>
+  <footer>
+    <nav aria-label={t.nav.label}>
+      <ul>
+        {
+          LEGAL_PAGES.map((p) => (
+            <li>
+              <a
+                href={`/${lang}/${p}/`}
+                aria-current={p === page ? "page" : undefined}
+              >
+                {t.nav[p]}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </footer>
+</Base>
+
+<style>
+  header {
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: var(--space-md) var(--space-md) 0;
+  }
+  header nav {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-md);
+  }
+  header a,
+  footer a {
+    display: inline-block;
+    min-height: 44px;
+    line-height: 44px;
+  }
+  .draft {
+    border: 2px solid var(--color-danger);
+    color: var(--color-danger);
+    font-weight: 700;
+    padding: var(--space-sm) var(--space-md);
+    border-radius: 8px;
+  }
+  .muted {
+    color: var(--color-text-muted);
+  }
+  footer {
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: 0 var(--space-md) var(--space-xl);
+    border-top: 1px solid var(--color-border);
+  }
+  footer ul {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-md);
+  }
+</style>

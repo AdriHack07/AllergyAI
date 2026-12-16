@@ -1,0 +1,14 @@
+---
+// AAI-042: /en/privacy/, /de/privacy/, … (drafts until legal review).
+import Legal from "../../layouts/Legal.astro";
+import { LEGAL_PAGES, type LegalPage } from "../../legal";
+
+export function getStaticPaths() {
+  return (["en", "de"] as const).flatMap((lang) =>
+    LEGAL_PAGES.map((page) => ({ params: { lang, page } })),
+  );
+}
+const { lang, page } = Astro.params as { lang: "en" | "de"; page: LegalPage };
+---
+
+<Legal lang={lang} page={page} />

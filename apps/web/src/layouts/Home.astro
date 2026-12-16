@@ -3,12 +3,16 @@ import Base from "./Base.astro";
 import Illustration from "../components/Illustration.astro";
 import en from "../content/en.json";
 import de from "../content/de.json";
+import legalEn from "../content/legal/en.json";
+import legalDe from "../content/legal/de.json";
+import { LEGAL_PAGES } from "../legal";
 
 interface Props {
   lang: "en" | "de";
 }
 const { lang } = Astro.props;
 const t = lang === "de" ? de : en;
+const legal = lang === "de" ? legalDe : legalEn;
 const other = lang === "de" ? "en" : "de";
 ---
 
@@ -84,7 +88,17 @@ const other = lang === "de" ? "en" : "de";
   </main>
   <footer>
     <p>{t.footer.note}</p>
-    <p>{t.footer.legal}</p>
+    <nav aria-label={legal.nav.label}>
+      <ul class="legal">
+        {
+          LEGAL_PAGES.map((p) => (
+            <li>
+              <a href={`/${lang}/${p}/`}>{legal.nav[p]}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
   </footer>
 </Base>
 
@@ -147,6 +161,18 @@ const other = lang === "de" ? "en" : "de";
   }
   section {
     margin-top: var(--space-xl);
+  }
+  .legal {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-md);
+  }
+  .legal a {
+    display: inline-block;
+    min-height: 44px;
+    line-height: 44px;
   }
   footer {
     max-width: 40rem;

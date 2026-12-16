@@ -1,0 +1,116 @@
+{
+  "banner": "ENTWURF – rechtliche Prüfung ausstehend. Dieser Text ist ein Arbeitsentwurf und noch nicht gültig.",
+  "back": "Zurück zur Startseite",
+  "updated": "Entwurf vom 16. Dezember 2026",
+  "nav": {
+    "label": "Rechtliches",
+    "privacy": "Datenschutzerklärung",
+    "terms": "Nutzungsbedingungen",
+    "imprint": "Impressum",
+    "cookies": "Cookies"
+  },
+  "privacy": {
+    "title": "Datenschutzerklärung",
+    "description": "Wie AllergyAI mit deinen persönlichen und Gesundheitsdaten umgeht (Entwurf).",
+    "sections": {
+      "s01": {
+        "heading": "Wer verantwortlich ist",
+        "body": "Verantwortlicher im Sinne der DSGVO: [vor dem Start einzutragen] (Name, Postanschrift, E-Mail). Es gibt keinen Datenschutzbeauftragten; wende dich mit Datenschutzfragen an den Verantwortlichen."
+      },
+      "s02": {
+        "heading": "Was AllergyAI ist",
+        "body": "AllergyAI ist ein Beschwerdetagebuch mit einer vorsichtigen Mustersuche. Es stellt keine Diagnose, gibt keine medizinischen Ratschläge und keine Behandlungsempfehlungen und ist nicht für Notfälle gedacht. Im Notfall ruf 112 an."
+      },
+      "s03": {
+        "heading": "Was wir verarbeiten und warum",
+        "body": "Konto: deine E-Mail-Adresse, um dich anzumelden (Art. 6 Abs. 1 lit. b DSGVO). Einstellungen: Sprache, Zeitzone, Einheiten und ein optionaler Heimatort, auf etwa 1 km gerundet. Gesundheitsdaten, die du eingibst: Beschwerden, Stärke, Zeiten, Kontakte, Notizen, optionale Fotos und Check-ins ohne Beschwerden, um dein Tagebuch zu führen und nach möglichen Mustern zu suchen. Gesundheitsdaten sind besondere Kategorien personenbezogener Daten; wir verarbeiten sie nur mit deiner ausdrücklichen Einwilligung (Art. 9 Abs. 2 lit. a DSGVO), die du jederzeit in der App widerrufen kannst. Orte werden auf deinem Gerät gerundet, bevor sie gespeichert werden; genaue GPS-Positionen speichern wir nie."
+      },
+      "s04": {
+        "heading": "Wetter, Pollen und Luftqualität",
+        "body": "Für den Kontext werden der gerundete Ort und die Zeit eines Eintrags an Open-Meteo gesendet, das Wetter-, Pollen- und Luftqualitätswerte zurückgibt. Dabei werden keine Konto-ID und keine Gesundheitsdaten übermittelt."
+      },
+      "s05": {
+        "heading": "Berichte und das KI-Modell",
+        "body": "Wenn du einen Bericht anforderst, wird eine von unserem Code berechnete Zusammenfassung deiner Einträge (Zählungen, gerundeter Kontext, deine Notizen) an das KI-Modell von Anthropic gesendet, das den Berichtstext schreibt. Name, E-Mail, Fotos und genaue Orte werden nicht übermittelt. Unser Code prüft den Bericht, bevor du ihn siehst. Es gibt keine automatisierte Entscheidung mit rechtlicher oder ähnlich erheblicher Wirkung (Art. 22 DSGVO)."
+      },
+      "s06": {
+        "heading": "Auftragsverarbeiter und Übermittlungen",
+        "body": "Supabase (Datenbank, Anmeldung, Speicher; EU, Frankfurt). Anthropic (KI-Modell; Verarbeitung außerhalb der EU auf Grundlage von Standardvertragsklauseln oder des EU-US Data Privacy Framework, [vor dem Start einzutragen]). Open-Meteo (Wetterdaten; nur gerundete Koordinaten). E-Mail-Versand für Anmeldecodes ([vor dem Start einzutragen]). Alle handeln auf unsere Weisung im Rahmen eines Auftragsverarbeitungsvertrags."
+      },
+      "s07": {
+        "heading": "Wie lange wir Daten speichern",
+        "body": "Deine Einträge, Check-ins und Berichte bleiben gespeichert, bis du sie oder dein Konto löschst. Technische Aufzeichnungen zu Berichten (Modell, Versionen, Token-Zahlen; keine Gesundheitsinhalte) werden 12 Monate aufbewahrt und bei der Kontolöschung pseudonymisiert. Sicherungskopien laufen nach dem Zeitplan unseres Hosters ab."
+      },
+      "s08": {
+        "heading": "Deine Rechte",
+        "body": "Du kannst Auskunft, Berichtigung, Löschung, Einschränkung und Datenübertragbarkeit verlangen, der Verarbeitung widersprechen und deine Einwilligung jederzeit widerrufen, ohne dass die frühere Verarbeitung dadurch unrechtmäßig wird. Export und Löschung sind in der App eingebaut (Einstellungen). Du kannst dich auch bei einer Aufsichtsbehörde beschweren; in Österreich ist das die Datenschutzbehörde (dsb.gv.at)."
+      },
+      "s09": {
+        "heading": "Cookies und Tracking",
+        "body": "Die App und diese Website verwenden kein Tracking, keine Werbung und keine Analyse-Cookies. Siehe die Cookie-Erklärung."
+      }
+    }
+  },
+  "terms": {
+    "title": "Nutzungsbedingungen",
+    "description": "Bedingungen für die Nutzung von AllergyAI (Entwurf).",
+    "sections": {
+      "s01": {
+        "heading": "Der Dienst",
+        "body": "AllergyAI hilft dir, ein Beschwerdetagebuch zu führen, und zeigt mögliche Zusammenhänge zwischen deinen Einträgen und Wetter, Pollen und Luftqualität. Anbieter ist [vor dem Start einzutragen]."
+      },
+      "s02": {
+        "heading": "Kein medizinischer Rat",
+        "body": "Berichte zeigen mögliche Muster in deinen eigenen Einträgen, die falsch sein können. Sie sind keine Diagnose und kein Ersatz für einen Arztbesuch. Beginne, beende oder ändere keine Behandlung wegen eines Berichts. Im Notfall ruf 112 an."
+      },
+      "s03": {
+        "heading": "Dein Konto und deine Inhalte",
+        "body": "Schütze deine Anmelde-E-Mail. Was du eingibst, gehört dir. Du kannst es jederzeit exportieren und löschen."
+      },
+      "s04": {
+        "heading": "Verfügbarkeit und Änderungen",
+        "body": "Wir bemühen uns, den Dienst verfügbar zu halten, können das aber nicht garantieren. Wir können Funktionen ändern oder einstellen; über Änderungen, die deine Daten betreffen, informieren wir dich vorab."
+      },
+      "s05": {
+        "heading": "Haftung",
+        "body": "[vor dem Start einzutragen] (mit rechtlicher Beratung nach österreichischem Recht zu formulieren)."
+      },
+      "s06": {
+        "heading": "Anwendbares Recht",
+        "body": "[vor dem Start einzutragen]."
+      }
+    }
+  },
+  "imprint": {
+    "title": "Impressum",
+    "description": "Impressum von AllergyAI (Entwurf).",
+    "sections": {
+      "s01": {
+        "heading": "Anbieter",
+        "body": "Name: [vor dem Start einzutragen]. Anschrift: [vor dem Start einzutragen]. E-Mail: [vor dem Start einzutragen]."
+      },
+      "s02": {
+        "heading": "Gesetzliche Angaben",
+        "body": "Angaben gemäß § 5 E-Commerce-Gesetz und § 25 Mediengesetz (Österreich): [vor dem Start einzutragen] (Unternehmensgegenstand, gegebenenfalls Firmenbuchnummer und UID-Nummer, Aufsichtsbehörde, Kammerzugehörigkeit)."
+      },
+      "s03": {
+        "heading": "Online-Streitbeilegung",
+        "body": "[vor dem Start einzutragen]."
+      }
+    }
+  },
+  "cookies": {
+    "title": "Cookie-Erklärung",
+    "description": "AllergyAI verwendet keine Tracking-Cookies (Entwurf).",
+    "sections": {
+      "s01": {
+        "heading": "Diese Website",
+        "body": "Diese Website setzt keine Cookies und lädt keine Tracking- oder Werbeskripte."
+      },
+      "s02": {
+        "heading": "Die App",
+        "body": "Die App verwendet kein Tracking, keine Werbung und keine Analyse. Sie speichert auf deinem Gerät, was sie zum Funktionieren braucht (zum Beispiel deine Anmeldesitzung, Einstellungen und noch nicht gesendete Einträge). Die öffentliche Demo speichert alles nur im Speicher deines Browsers; du kannst es mit \"Alles löschen\" in den Einstellungen oder durch Löschen der Websitedaten entfernen."
+      }
+    }
+  }
+}

@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { checkPageHtml, checkSitemap } from "./html-check.js";
+import {
+  checkPageHtml,
+  checkSitemap,
+  checkLegalHtml,
+  checkLegalLinks,
+} from "./html-check.js";
 
 const page = (lang: string, extra = "") =>
   `<!doctype html><html lang="${lang}"><head>
@@ -59,5 +64,39 @@ describe("sitemap and robots check (AAI-043)", () => {
       "sitemap misses /de/",
       "robots.txt does not point at the sitemap",
     ]);
+  });
+});
+
+describe("legal pages check (AAI-042)", () => {
+  const page = (body: string) =>
+    `<html lang="en"><head>${body}</head><body><h1>Privacy</h1></body></html>`;
+  const draft = page(
+    '<meta name="robots" content="noindex" /><p data-legal-draft>DRAFT</p>',
+  );
+
+  it("accepts a draft with banner and noindex", () => {
+    expect(checkLegalHtml(draft, "en", false)).toEqual([]);
+  });
+
+  it("flags a draft without banner or noindex", () => {
+    expect(checkLegalHtml(page(""), "en", false)).toEqual([
+      "draft banner missing",
+      "draft page is not noindex",
+    ]);
+  });
+
+  it("flags the banner on an approved page", () => {
+    expect(checkLegalHtml(draft, "en", true)).toEqual([
+      "draft banner shown on approved page",
+    ]);
+  });
+
+  it("checks that the home page links every legal page", () => {
+    expect(
+      checkLegalLinks('<a href="/de/privacy/">x</a>', "de", [
+        "privacy",
+        "terms",
+      ]),
+    ).toEqual(["home page does not link to /de/terms/"]);
   });
 });
