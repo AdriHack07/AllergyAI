@@ -252,5 +252,41 @@
     "withoutData_one": "{{count}} episode had no data for this and isn't counted.",
     "withoutData_other": "{{count}} episodes had no data for this and aren't counted.",
     "disclaimer": "These charts show what happened at the same time, not why. Severity: 0 none to 3 severe."
+  },
+  "report": {
+    "statusPossible": "Possible patterns to look into",
+    "statusInsufficient": "Not enough evidence yet",
+    "basis_one": "Based on {{count}} episode logged between {{start}} and {{end}}.",
+    "basis_other": "Based on {{count}} episodes logged between {{start}} and {{end}}.",
+    "hypothesisTitle": "{{rank}}. Possible trigger: {{label}}",
+    "band": {
+      "label": "Confidence: {{band}}",
+      "insufficient": "insufficient evidence",
+      "low": "low",
+      "moderate": "moderate"
+    },
+    "supporting_one": "Present in {{count}} of your episodes.",
+    "supporting_other": "Present in {{count}} of your episodes.",
+    "evidence": "What may point to it",
+    "counterevidence": "What speaks against it",
+    "confounders": "Other things present at the same time",
+    "openEpisode": "Open episode from {{label}}",
+    "missing": "What's missing",
+    "missingKey": {
+      "more_episodes": "More episodes",
+      "symptom_free_days": "Symptom-free days",
+      "weather_context": "Weather data",
+      "pollen_context": "Pollen data",
+      "air_quality_context": "Air-quality data",
+      "food_details": "Food details",
+      "exposure_details": "Exposure details",
+      "location": "Location",
+      "onset_time": "Start time",
+      "duration": "Duration",
+      "other": "Other"
+    },
+    "next": "What to log next",
+    "limitations": "Limitations",
+    "footer": "This is not a diagnosis. It shows possible associations in your own entries, which can be wrong. If you are worried about your symptoms, talk to a doctor."
   }
 }
