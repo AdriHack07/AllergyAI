@@ -78,6 +78,40 @@ describe("demo report (AAI-029 on the mock backend)", () => {
     });
   });
 
+  it("uses symptom-free check-ins as counterevidence (AAI-044)", () => {
+    const episodes = stored();
+    const birchDay = episodes.find(
+      (e) =>
+        e.context?.status === "ok" &&
+        (e.context.pollen_grains_m3?.birch ?? 0) >= 100,
+    );
+    if (!birchDay) throw new Error("no high-birch episode");
+    const checkIns = [1, 2].map((i) => ({
+      id: `c${String(i)}`,
+      checked_at: new Date(
+        Date.parse(birchDay.started_at) + i * 3_600_000,
+      ).toISOString(),
+      timezone: "Europe/Vienna",
+      exposures: [],
+      location: birchDay.location,
+      context: birchDay.context,
+    }));
+    const report = buildDemoReport(
+      episodes,
+      "en",
+      asOf,
+      createI18n("en").t,
+      checkIns,
+    );
+    const birch = report.hypotheses.find(
+      (h) => h.trigger_id === "pollen.birch",
+    );
+    expect(birch?.counterevidence[0]?.statement).toBe(
+      "Birch pollen was also present on 2 of your symptom-free check-ins.",
+    );
+    expect(bannedPhraseHits(report)).toEqual([]);
+  });
+
   it("changes its basis when an episode is added, edited or deleted", () => {
     const episodes = stored(3);
     const before = episodeBasis(episodes);
@@ -87,5 +121,6 @@ describe("demo report (AAI-029 on the mock backend)", () => {
     );
     expect(episodeBasis(edited)).not.toBe(before);
     expect(episodeBasis([...episodes])).toBe(before);
+    expect(episodeBasis(episodes, 1)).not.toBe(before);
   });
 });

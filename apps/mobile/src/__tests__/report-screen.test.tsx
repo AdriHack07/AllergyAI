@@ -1,3 +1,4 @@
+import { createMockCheckInStore, setCheckInStore } from "../checkins/store";
 import { Slot } from "expo-router";
 import { fireEvent, renderRouter, screen } from "expo-router/testing-library";
 import { demoEpisodes, type DemoEpisode } from "core";
@@ -14,6 +15,7 @@ jest.mock("expo-localization", () => ({
 
 beforeEach(() => {
   setReportStore(memoryStore());
+  setCheckInStore(createMockCheckInStore(memoryStore()));
 });
 
 // The extra demo_key is dropped when the backend validates the episode.

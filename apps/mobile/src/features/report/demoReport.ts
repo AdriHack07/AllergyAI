@@ -1,5 +1,6 @@
 import {
   applySafetyRules,
+  type CheckIn,
   extractFeatures,
   MissingInformationKey,
   slug,
@@ -80,8 +81,19 @@ export function draftDemoReport(
           }),
         },
       ],
-      counterevidence:
-        n > c.co_occurrence_count
+      counterevidence: [
+        ...(c.exposure_without_symptom_count
+          ? [
+              {
+                episode_ids: [],
+                statement: t("demoReport.counterFine", {
+                  label: label(c.trigger_id),
+                  count: c.exposure_without_symptom_count,
+                }),
+              },
+            ]
+          : []),
+        ...(n > c.co_occurrence_count
           ? [
               {
                 episode_ids: [],
@@ -90,7 +102,8 @@ export function draftDemoReport(
                 }),
               },
             ]
-          : [],
+          : []),
+      ],
       confounders: c.confounders
         .slice(0, 3)
         .map((id) => t("demoReport.confounder", { label: label(id) })),
@@ -139,9 +152,11 @@ export function buildDemoReport(
   locale: Locale,
   asOf: Date,
   t: TFunction,
+  checkIns: readonly CheckIn[] = [],
 ): HypothesisReport {
   const evidence = extractFeatures({
     episodes,
+    checkIns,
     locale,
     asOf: asOf.toISOString(),
   });
