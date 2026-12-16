@@ -13,11 +13,14 @@ import {
   type PressState,
 } from "../../theme/tokens";
 
+/** Evidence links shown per observation before "and N more". */
+export const MAX_EPISODE_LINKS = 5;
+
 /** Text + icon for each band, so meaning never depends on colour alone. */
 export const BAND_ICON: Record<ConfidenceBand, string> = {
-  insufficient: "○",
-  low: "◔",
-  moderate: "◑",
+  insufficient: "○○",
+  low: "●○",
+  moderate: "●●",
 };
 
 interface ReportViewProps {
@@ -77,7 +80,7 @@ export function ReportView({
         <View key={i} role="listitem" style={styles.observation}>
           <Text style={styles.body}>{`• ${o.statement}`}</Text>
           <View style={styles.links}>
-            {o.episode_ids.map((id) => {
+            {o.episode_ids.slice(0, MAX_EPISODE_LINKS).map((id) => {
               const label = episodeLabel(id);
               return label === null ? null : (
                 <Pressable
@@ -97,6 +100,13 @@ export function ReportView({
                 </Pressable>
               );
             })}
+            {o.episode_ids.length > MAX_EPISODE_LINKS && (
+              <Text style={[styles.muted, styles.more]}>
+                {t("report.moreEpisodes", {
+                  count: o.episode_ids.length - MAX_EPISODE_LINKS,
+                })}
+              </Text>
+            )}
           </View>
         </View>
       ))}
@@ -229,6 +239,7 @@ const styles = StyleSheet.create({
     outlineWidth: 3,
     outlineStyle: "solid",
   },
+  more: { alignSelf: "center" },
   footer: {
     ...typography.label,
     color: colors.textMuted,

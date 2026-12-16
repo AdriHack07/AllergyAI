@@ -115,6 +115,10 @@ AAI-025 (`packages/core/src/features.ts`, `FEATURE_VERSION = "features-1"`). Cha
 
 ---
 
+## D16. Reports on the demo build — rule-based stand-in, real safety engine — Proposed (agent, 2026-12-16)
+
+The demo build (mock backend, D13/D14) has no LLM and no API key, so its Report tab drafts reports on the device with simple counting rules (`apps/mobile/src/features/report/demoReport.ts`): top 3 candidates from the real feature extraction (D15), band from the share of episodes (≥ 60 % moderate, ≥ 40 % low), all text from i18n. The draft then goes through the same `applySafetyRules` as real reports (band clamp by sample size, unknown ids dropped, banned phrases, fallback), and red flags come from the episodes' detector results. Every demo report's first limitation says it was drafted by counting rules, not by the AI model. The Supabase build keeps the "reports aren't available yet" state until AAI-027. Not used for any real user data.
+
 ## What only Adrien supplies
 
 The agent can build everything up to these items and will label dependent issues `blocked` until they exist.

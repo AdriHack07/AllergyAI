@@ -287,6 +287,59 @@
     },
     "next": "Was du als Nächstes erfassen kannst",
     "limitations": "Grenzen dieser Auswertung",
-    "footer": "Dies ist keine Diagnose. Es zeigt mögliche Zusammenhänge in deinen eigenen Einträgen, die falsch sein können. Wenn dich deine Beschwerden beunruhigen, sprich mit einer Ärztin oder einem Arzt."
+    "footer": "Dies ist keine Diagnose. Es zeigt mögliche Zusammenhänge in deinen eigenen Einträgen, die falsch sein können. Wenn dich deine Beschwerden beunruhigen, sprich mit einer Ärztin oder einem Arzt.",
+    "intro": "Ein Bericht sucht nach möglichen Mustern in deinen Episoden, zusammen mit Wetter-, Pollen- und Luftqualitätsdaten. Er braucht mindestens 3 Episoden, um etwas zu sagen, und kann falsch liegen.",
+    "create": "Bericht erstellen",
+    "generateAgain": "Neu erstellen",
+    "upToDate": "Dieser Bericht enthält bereits alle deine Episoden. Erfasse oder bearbeite eine Episode, um einen neuen zu erstellen.",
+    "createdAt": "Erstellt am {{date}}",
+    "moreEpisodes_one": "und {{count}} weitere",
+    "moreEpisodes_other": "und {{count}} weitere"
+  },
+  "demoReport": {
+    "trigger": {
+      "pollen": {
+        "alder": "Erlenpollen",
+        "birch": "Birkenpollen",
+        "grass": "Gräserpollen",
+        "mugwort": "Beifußpollen",
+        "olive": "Olivenpollen",
+        "ragweed": "Ambrosiapollen"
+      },
+      "aqi_poor": "Schlechte Luftqualität",
+      "weather": {
+        "humidity_high": "Hohe Luftfeuchtigkeit",
+        "cold": "Kälte",
+        "hot": "Hitze",
+        "wind_strong": "Starker Wind",
+        "rain": "Regen"
+      }
+    },
+    "summary": "{{label}} kam in {{count}} von {{total}} deiner Episoden vor. Das kann mit deinen Beschwerden zusammenhängen oder Zufall sein.",
+    "evidence_one": "{{label}} wurde bei {{count}} Episode festgehalten:",
+    "evidence_other": "{{label}} wurde bei diesen {{count}} Episoden festgehalten:",
+    "counter_one": "In {{count}} anderen Episode kam es nicht vor.",
+    "counter_other": "In {{count}} anderen Episoden kam es nicht vor.",
+    "confounder": "{{label}} kam in einigen derselben Episoden ebenfalls vor.",
+    "missing": {
+      "more_episodes": "Weniger als 3 Episoden können kein Muster zeigen.",
+      "symptom_free_days": "Ohne Tage, an denen es dir gut ging, lässt sich nicht sagen, wie oft das ohne Beschwerden vorkommt.",
+      "weather_context": "Für einige Episoden fehlen Wetterdaten.",
+      "pollen_context": "Für einige Episoden fehlen Pollendaten.",
+      "air_quality_context": "Für einige Episoden fehlen Luftqualitätsdaten.",
+      "food_details": "Angaben zu Lebensmitteln fehlten.",
+      "exposure_details": "Angaben zu Kontakten fehlten.",
+      "location": "Einige Episoden haben keinen Ort, daher konnten keine Wetterdaten ergänzt werden.",
+      "onset_time": "Angaben zum Beginn fehlten.",
+      "duration": "Angaben zur Dauer fehlten.",
+      "other": "Einige andere Angaben fehlten."
+    },
+    "nextMore": "Erfasse deine nächsten Episoden mit Ort und allem, womit du in Kontakt warst.",
+    "nextSymptomFree": "Erfasse weiter, und notiere auch an Tagen ohne Beschwerden, womit du in Kontakt warst.",
+    "limitation": {
+      "demo": "Demo-Modus: Dieser Bericht wurde mit einfachen Zählregeln auf diesem Gerät erstellt, nicht vom KI-Modell.",
+      "association": "Was gleichzeitig passiert, hängt nicht unbedingt zusammen.",
+      "window": "Nur Episoden der letzten {{days}} Tage sind berücksichtigt."
+    }
   }
 }
