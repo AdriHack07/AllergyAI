@@ -1,7 +1,13 @@
 import { Tabs } from "expo-router";
-import { Text } from "react-native";
+import { Text, useWindowDimensions } from "react-native";
 import { useTranslation } from "react-i18next";
 import { colors } from "../../src/theme/tokens";
+
+/**
+ * Below this width (a small phone at large text or 200% zoom) five labels can't fit,
+ * so the tab bar shows icons only. Each tab keeps its label as its accessible name.
+ */
+export const MIN_WIDTH_FOR_TAB_LABELS = 320;
 
 const TABS = ["log", "timeline", "trends", "report", "settings"] as const;
 
@@ -19,10 +25,12 @@ export const TAB_ICONS: Record<(typeof TABS)[number], string> = {
 
 export default function TabsLayout() {
   const { t } = useTranslation();
+  const { width } = useWindowDimensions();
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
+        tabBarShowLabel: width >= MIN_WIDTH_FOR_TAB_LABELS,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,
       }}
