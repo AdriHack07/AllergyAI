@@ -93,3 +93,8 @@ Append one dated entry per run. Newest at the bottom.
 3. Read the consent wording in #70 and merge it (legal review before launch stays open).
 4. Skim the landing page draft copy (AAI-040, screenshots in #80) when convenient; tone and branding are yours to change. A domain (for the landing URL and email) is needed before it goes live.
 5. Still open from before: `ANTHROPIC_API_KEY` secret + $50/month Console cap (for live eval), and the app name.
+
+## 2026-12-17 — token budget rules (Claude, planner)
+
+- Added the "Token budget" section to `AGENTS.md` and recorded it as DECISIONS D18 (Adrien's call): one session per issue/PR, push then end without waiting on CI, read only the files needed, small models for routine coding, Opus only for planning and review.
+- The scheduled nightly task stays paused (Adrien's choice); nothing was rescheduled.
