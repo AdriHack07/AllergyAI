@@ -128,6 +128,16 @@ AAI-044. A check-in is "I feel fine right now": time, timezone, optional exposur
 - `FEATURE_VERSION` stays `features-1`: with no check-ins the output is byte-identical (tests assert it), so recorded LLM fixtures keyed by `feature_hash` stay valid. With check-ins, the filled counts and missing data are part of the hashed body.
 - The demo build stores check-ins in the browser like episodes; the Supabase table (owner-only RLS, pgTAP) follows in its own PR.
 
+## D18. Token budget — Decided (Adrien), 2026-12-17
+
+Adrien wants the build to be careful with tokens. The rules live in `AGENTS.md` ("Token budget") so every agent reads them.
+
+- One fresh session per issue or PR; no long multi-issue sessions.
+- Push the PR and end the session; never wait on CI in-session. The next session merges or fixes.
+- Read only the exact files and line ranges needed; never whole docs or large fixtures such as `fixtures/golden/episodes.json`.
+- Routine coding on a small or mid-size model at low effort (Sonnet/Haiku or equivalent); the largest model (Opus) only for planning and review.
+- JARVIS codes, Claude plans and reviews (restates D12).
+
 ## What only Adrien supplies
 
 The agent can build everything up to these items and will label dependent issues `blocked` until they exist.
