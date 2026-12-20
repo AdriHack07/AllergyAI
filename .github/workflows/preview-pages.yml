@@ -3,6 +3,8 @@ name: preview-pages
 # Public demo preview on GitHub Pages (DECISIONS D14): the Expo web build on the
 # mock backend and mock providers. Offline build, no secrets, no real user data.
 # https://adrihack07.github.io/AllergyAI/
+# It also publishes the Astro landing page (apps/web) at
+# https://adrihack07.github.io/AllergyAI/landing/ (DECISIONS D20).
 
 on:
   push:
@@ -33,6 +35,13 @@ jobs:
         run: |
           cd apps/mobile/dist
           if [ -f +not-found.html ]; then cp +not-found.html 404.html; else cp index.html 404.html; fi
+      - name: Build landing page into /landing/
+        run: |
+          pnpm --filter web build
+          rm -rf apps/mobile/dist/landing
+          cp -r apps/web/dist apps/mobile/dist/landing
+        env:
+          LANDING_BASE: /AllergyAI/landing
       - uses: actions/upload-pages-artifact@v4
         with:
           path: apps/mobile/dist

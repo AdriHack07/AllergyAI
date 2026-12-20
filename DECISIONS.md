@@ -156,6 +156,12 @@ Adrien found the placeholder UI poor and wants it to feel like a polished iOS ap
 - Safety copy (emergency message, red flags, consent, report limitations) keeps its wording; only neutral copy gets the warmer tone.
 - Built by JARVIS (or any agent) from BACKLOG "Milestone Design" (AAI-045 to AAI-054).
 
+## D20. Landing page on the GitHub Pages site — Proposed (agent, 2026-12-20)
+
+- `preview-pages.yml` also builds `apps/web` (Astro, static) with `LANDING_BASE=/AllergyAI/landing` and copies it into the Pages artifact, so the landing page is live at https://adrihack07.github.io/AllergyAI/landing/ (`/landing/en/`, `/landing/de/`). The demo stays at the site root (D14).
+- `LANDING_BASE` sets Astro's `base`; internal links use `import.meta.env.BASE_URL`. Every other build keeps base `/`. Canonical, hreflang, sitemap and OG URLs keep pointing at the production `site` until the real domain is chosen (Adrien's call), so the Pages copy is never declared canonical.
+- This is a preview host, not the launch host. Moving to a real domain later only changes `site` and drops `LANDING_BASE`.
+
 ## What only Adrien supplies
 
 The agent can build everything up to these items and will label dependent issues `blocked` until they exist.
