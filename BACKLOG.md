@@ -396,3 +396,87 @@ AC:
 - [ ] Log screen saves a check-in on the demo build (component test + `pnpm e2e:mock`); the report shows candidates seen on symptom-free check-ins as counterevidence.
 - [ ] Supabase: `check_ins` table with owner-only RLS and a pgTAP test; included in `export-data` and account deletion.
 
+
+## Milestone Design — "Clear Bloom" visual redesign
+
+Parked for later (not scheduled, no AAI numbers yet): `docs/design/DELIGHT-BACKLOG.md`, 12 ideas for a lovable experience. Adrien moves one here when it is time.
+
+Added on 20 Dec (DECISIONS D19). Spec: `docs/design/DESIGN-SYSTEM.md`; picture: board "D4" in the canvas linked there. Read only the spec sections an issue names. Behaviour, routes, test ids and safety copy do not change; only looks, layout and the neutral copy listed in spec §6. Every UI issue attaches before/after web-build screenshots (390×844, light and dark) and keeps axe at zero serious/critical violations.
+
+Milestone check: on the Pages demo, Log, Timeline, Trends and Settings match the D4 board in light mode, dark mode follows the system, and C21–C23 still pass.
+
+### AAI-045 Theme tokens (light + dark)
+Deps: none
+- Spec §1, §3. Replace `apps/mobile/src/theme/tokens.ts` with the Clear Bloom tokens: colours (light/dark), severity scale, spacing steps, radii, heights, shadows. Add `useTheme()` that picks light/dark from `useColorScheme()`. Keep existing export names working until AAI-047 migrates the components, then delete the aliases there.
+AC:
+- [ ] Unit test computes WCAG contrast for every text/background pair listed in spec §1 (both schemes) and asserts ≥ 4.5 (≥ 3 for `heroNumber`/`largeTitle`).
+- [ ] Unit test: the severity scale's relative luminance strictly decreases from level 0 to 3 in light mode and increases in dark mode.
+- [ ] `pnpm --filter mobile test`, `pnpm typecheck` pass; app renders unchanged apart from colours.
+
+### AAI-046 Fonts and type scale
+Deps: 045
+- Spec §2. Bundle Fraunces 600, Inter 400/600 and Nunito 700/800 via `expo-font` + `@expo-google-fonts/*` (install with `npx expo install`, pin exact versions). iOS uses the system font and `ui-rounded`; Android/web use Inter/Nunito. Export a `Text` wrapper with `variant` = the type tokens; keep `allowFontScaling`.
+AC:
+- [ ] Fonts load before first paint (splash held; web uses `font-display: swap`); no network request for fonts at runtime (`pnpm grind:build` output is self-contained).
+- [ ] Component test: each variant maps to the right family/size per platform.
+- [ ] Screenshots at 200 % text show no clipped titles on Log and Settings.
+
+### AAI-047 Icon set and core components
+Deps: 045, 046
+- Spec §4. `react-native-svg` icon set (names on the canvas), plus `LargeTitle`, `SectionHeader`, `ListGroup`/`ListRow`, `Chip`, `InfoNote`, `PrimaryButton`, `ProfileCard`. Restyle the existing `Button`, `Chip`, `Checkbox`, `StateMessage`, `ErrorFallback` onto them. Remove the text-glyph tab icons and the placeholder tokens aliases.
+AC:
+- [ ] Each component has a test for its accessible role/label and selected/disabled state; decorative icons are hidden from screen readers.
+- [ ] All touch targets ≥ 44 pt (test or axe).
+- [ ] No hex colour literals outside `src/theme/` (add an ESLint `no-restricted-syntax` rule or a script check in this PR).
+
+### AAI-048 Floating tab bar and screen shell
+Deps: 047
+- Spec §4 `TabBar`, §3 screen margins. Floating capsule with blur (solid fallback), active pill, new tab labels from §6 (EN + DE). `Screen` component gets the stone background, safe-area handling and bottom inset so content clears the tab bar. Replace the purple demo bar with `DemoMarker`.
+AC:
+- [ ] Existing tab tests pass with updated labels; labels still hide under 320 pt and stay as accessible names.
+- [ ] The demo marker is still visible on every signed-in screen of the mock build (existing demo-banner test updated, not removed).
+- [ ] `EmergencyBanner` is untouched except colours/radius, still renders first (existing tests pass unchanged).
+
+### AAI-049 Motion and haptics
+Deps: 047
+- Spec §5. `src/theme/motion.ts`: spring presets, `usePressScale`, `usePop`, `useReducedMotion` (native + web media query), `haptics.selection/light/success` wrappers (no-op on web).
+AC:
+- [ ] Unit tests: with reduced motion on, every helper returns final values immediately; haptics never throw on web.
+- [ ] No animation blocks input (buttons are pressable on first frame; component test).
+
+### AAI-050 Log screen
+Deps: 047, 048, 049
+- Spec §4 `SymptomCard`, `SeverityPicker`, `InfoNote`, `PrimaryButton`; §6 copy. Greeting eyebrow by local time; pollen note only when a pollen level for the current/home location is high (uses the existing context provider; hidden when unknown); keep onset, duration, exposures, location and notes below the fold in inset groups.
+AC:
+- [ ] Existing log-screen tests pass (selectors may change, assertions may not be weakened); C07 still takes ≤ 5 interactions.
+- [ ] Severity word always visible; selected state announced (`aria-pressed`/`accessibilityState`).
+- [ ] Pollen note: tests for high (shown), low (hidden), unknown (hidden). Copy passes `pnpm check:phrases`.
+
+### AAI-051 Timeline and episode detail
+Deps: 047, 048
+- Spec §4 `EpisodeRow` grouped per day in `ListGroup`s; footnote copy from §6. Detail screen uses `LargeTitle`, `ListGroup` rows and the context card restyled as `MetricCard`s.
+AC:
+- [ ] Existing timeline/detail tests pass; "Today"/"Yesterday" grouping (C13) and severity as text (C07) unchanged.
+- [ ] Not-synced marker still visible on rows.
+
+### AAI-052 Trends (Patterns)
+Deps: 047, 049
+- Spec §4 `MetricCard`, `BarChart`, `Chip`. Episodes card with hero number and bars; condition card with horizontal bars; the "not why" footnote stays.
+AC:
+- [ ] Existing trends tests pass; text summaries stay available to screen readers.
+- [ ] Bars animate once and not at all with reduced motion (test via `useReducedMotion` mock).
+
+### AAI-053 Settings ("You & your data")
+Deps: 047, 048
+- Spec §4 `ProfileCard`, `ListGroup` with icon badges; destructive row style for delete. Consent, export and delete flows keep their wording and confirmations.
+AC:
+- [ ] Existing settings, consent-withdrawal (C20), export and delete tests pass.
+- [ ] German screenshots attached (longest strings fit at 390 pt).
+
+### AAI-054 Remaining screens and visual QA
+Deps: 050, 051, 052, 053
+- Onboarding, sign-in, consent, report, about-analysis, edit and not-found on the new components (copy unchanged). Refresh `docs/screenshots/` with a `design-v1/` set (light + dark, EN) for all routes.
+AC:
+- [ ] axe: zero serious/critical on every route in both schemes; `pnpm --filter mobile build:web` passes.
+- [ ] Report: red-flag emergency message still renders before anything else (existing tests pass unchanged).
+- [ ] RUN-LOG entry lists the screenshots.

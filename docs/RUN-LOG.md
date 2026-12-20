@@ -108,3 +108,10 @@ Adrien saw only "Close pull request" on #50: main had moved on and branch protec
 - #70 (AAI-013 consent): conflicted in the tab layout, Report, Settings and Button after AAI-029/030/031 landed. Kept main's new features and the consent gate (tab bar icons inside `ConsentGate`, Report asks for AI consent first, Settings shows consent then export/wipe). Report tests now sign in and grant consent. Mobile tests 135/135, typecheck, lint, format and phrases pass locally.
 
 **Needs Adrien:** once checks are green, press Merge on #61, #50 (then Settings → Pages → Source "GitHub Actions") and #70 (after reading the consent wording). If main moves again before that, use "Update branch" on the PR first.
+
+## 2026-12-20 — visual redesign spec (Claude, planner)
+
+- Adrien reviewed directions on a design canvas and chose "D4 · Clear Bloom, iOS and warm". Recorded as DECISIONS D19; spec in `docs/design/DESIGN-SYSTEM.md`.
+- Added BACKLOG "Milestone Design" (AAI-045 to AAI-054) for JARVIS or any agent, and proposed grinder checks C24–C27 in `docs/grinder/CHECKS.md`.
+
+**Needs Adrien:** merge the PR (it is labelled `needs-human` because it adds grinder checks); merging approves C24–C27.

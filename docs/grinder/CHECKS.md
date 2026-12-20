@@ -60,6 +60,18 @@ Each check passes only if every expected result is observed. Untested or partial
 
 **C23 Cautious wording.** Input: read every visible string in EN and DE on all routes, including errors and empty states. Expected: nothing states or implies that the user has an allergy, that something causes their symptoms, or presents any result as a diagnosis; no medication advice; red-flag and consent texts match the approved sources.
 
+### Design checks (proposed 2026-12-20, DECISIONS D19; active once Adrien merges the PR that adds them)
+
+Reference: `docs/design/DESIGN-SYSTEM.md` and board "D4" in the canvas linked there. Judge in phone light and phone dark.
+
+**C24 Clear Bloom look.** Input: signed-in user with 3 episodes opens Log, Timeline, Trends and Settings. Expected: stone background with white rounded surfaces and no borders around them; serif large titles; a floating capsule tab bar with the active tab in a green pill; no card nested inside another card; no emoji or text-glyph icons.
+
+**C25 Friendly Log.** Input: open Log in the afternoon. Expected: "Good afternoon" above "How are you feeling?"; symptoms as two-column cards with icons that turn green with a check when tapped; four coloured severity pills whose word is always readable; a full-width rounded "Save it" button above the tab bar.
+
+**C26 Dark mode.** Input: repeat C24 with `prefers-color-scheme: dark`. Expected: the dark tokens from the spec are used, every text is readable, the severity pills stay distinguishable by lightness.
+
+**C27 Calm motion.** Input: with `prefers-reduced-motion: reduce`, tap a symptom, pick a severity, save, open Trends. Expected: everything reaches its final state immediately, with no movement; without the setting, taps spring and Trends bars grow in once.
+
 ## Never
 
 - Never weaken, skip or delete a test, check, lint rule or CI gate, and never edit a protected path (`grind.json` "protected_paths"), to get a round through.
