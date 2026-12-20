@@ -147,6 +147,14 @@ Adrien wants the build to be careful with tokens. The rules live in `AGENTS.md` 
 - Routine coding on a small or mid-size model at low effort (Sonnet/Haiku or equivalent); the largest model (Opus) only for planning and review.
 - JARVIS codes, Claude plans and reviews (restates D12).
 
+## D20. Landing page on the GitHub Pages site — Proposed (agent, 2026-12-20)
+
+(D19 is the design system, PR 111.)
+
+- `preview-pages.yml` also builds `apps/web` (Astro, static) with `LANDING_BASE=/AllergyAI/landing` and copies it into the Pages artifact, so the landing page is live at https://adrihack07.github.io/AllergyAI/landing/ (`/landing/en/`, `/landing/de/`). The demo stays at the site root (D14).
+- `LANDING_BASE` sets Astro's `base`; internal links use `import.meta.env.BASE_URL`. Every other build keeps base `/`. Canonical, hreflang, sitemap and OG URLs keep pointing at the production `site` until the real domain is chosen (Adrien's call), so the Pages copy is never declared canonical.
+- This is a preview host, not the launch host. Moving to a real domain later only changes `site` and drops `LANDING_BASE`.
+
 ## What only Adrien supplies
 
 The agent can build everything up to these items and will label dependent issues `blocked` until they exist.

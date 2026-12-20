@@ -34,7 +34,7 @@ const href = (l: string) => new URL(`/${l}/`, site).href;
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={title} />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="sitemap" href="/sitemap.xml" />
+    <link rel="sitemap" href={`${import.meta.env.BASE_URL.replace(/\/?$/, "/")}sitemap.xml`} />
   </head>
   <body>
     <slot />
