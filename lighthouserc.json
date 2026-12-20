@@ -4,7 +4,7 @@
       "staticDistDir": "apps/web/dist",
       "url": ["http://localhost/en/", "http://localhost/de/"],
       "numberOfRuns": 3,
-      "settings": { "preset": "perf", "formFactor": "mobile", "screenEmulation": { "mobile": true } }
+      "settings": { "formFactor": "mobile", "screenEmulation": { "mobile": true } }
     },
     "assert": {
       "assertions": {

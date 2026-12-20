@@ -6,6 +6,16 @@ import { useAuth } from "../../src/auth";
 import { useBackend } from "../../src/backend";
 import { Button } from "../../src/components/Button";
 import { addSampleEntries } from "../../src/features/demo/sampleData";
+import {
+  buildExport,
+  exportFileName,
+  exportText,
+  saveExport,
+} from "../../src/features/export/buildExport";
+import {
+  consumeWipedFlag,
+  deleteEverythingInBrowser,
+} from "../../src/features/deletion/demoWipe";
 import { Chip } from "../../src/components/Chip";
 import { Screen } from "../../src/components/Screen";
 import { useConsent } from "../../src/consent";
@@ -47,12 +57,36 @@ export default function SettingsScreen() {
     undefined,
   );
 
+  const [exported, setExported] = useState<
+    { kind: "json" | "csv"; ok: boolean } | undefined
+  >(undefined);
+  const runExport = async (kind: "json" | "csv") => {
+    const now = new Date();
+    const bundle = await buildExport(backend, profile, now);
+    const saved =
+      bundle.ok &&
+      (await saveExport(
+        exportFileName(kind, now),
+        exportText(bundle.value, kind),
+        kind === "json" ? "application/json" : "text/csv",
+      ));
+    setExported({ kind, ok: saved });
+  };
+  const [wiped] = useState(() => backend.mode === "mock" && consumeWipedFlag());
+  const [confirmWipe, setConfirmWipe] = useState(false);
+  const [wipeFailed, setWipeFailed] = useState(false);
+
   const change = async (next: Partial<Profile>) => {
     setSaveFailed(!(await update(next)));
   };
 
   return (
     <Screen title={t("nav.settings")}>
+      {wiped && (
+        <Text style={styles.body} role="status" testID="wipe-done">
+          {t("settings.wipeDone")}
+        </Text>
+      )}
       <View
         style={styles.group}
         role="radiogroup"
@@ -182,6 +216,74 @@ export default function SettingsScreen() {
           </Text>
         )}
       </View>
+
+      <View style={styles.group}>
+        <Text style={styles.label}>{t("settings.yourData")}</Text>
+        <Text style={styles.hint}>{t("settings.exportHint")}</Text>
+        <Button
+          label={t("settings.exportJson")}
+          variant="secondary"
+          onPress={() => void runExport("json")}
+          testID="export-json"
+        />
+        <Button
+          label={t("settings.exportCsv")}
+          variant="secondary"
+          onPress={() => void runExport("csv")}
+          testID="export-csv"
+        />
+        {exported !== undefined && (
+          <Text style={styles.body} role="status" testID="export-result">
+            {exported.ok
+              ? t("settings.exportDone")
+              : `⚠ ${t("settings.exportFailed")}`}
+          </Text>
+        )}
+      </View>
+
+      {backend.mode === "mock" && (
+        <View style={styles.group}>
+          <Text style={styles.label}>{t("settings.wipeTitle")}</Text>
+          <Text style={styles.hint}>{t("settings.wipeHint")}</Text>
+          {confirmWipe ? (
+            <>
+              <Text style={styles.body} role="alert">
+                {t("settings.wipeConfirm")}
+              </Text>
+              <Button
+                label={t("settings.wipeYes")}
+                variant="danger"
+                onPress={() => {
+                  setWipeFailed(!deleteEverythingInBrowser());
+                }}
+                testID="wipe-yes"
+              />
+              <Button
+                label={t("common.cancel")}
+                variant="secondary"
+                onPress={() => {
+                  setConfirmWipe(false);
+                }}
+                testID="wipe-cancel"
+              />
+            </>
+          ) : (
+            <Button
+              label={t("settings.wipe")}
+              variant="danger"
+              onPress={() => {
+                setConfirmWipe(true);
+              }}
+              testID="wipe"
+            />
+          )}
+          {wipeFailed && (
+            <Text style={styles.error} role="alert">
+              {`⚠ ${t("settings.wipeFailed")}`}
+            </Text>
+          )}
+        </View>
+      )}
 
       <View style={styles.group}>
         <Text style={styles.label}>{t("settings.account")}</Text>

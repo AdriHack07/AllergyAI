@@ -115,6 +115,29 @@ AAI-025 (`packages/core/src/features.ts`, `FEATURE_VERSION = "features-1"`). Cha
 
 ---
 
+## D16. Reports on the demo build — rule-based stand-in, real safety engine — Proposed (agent, 2026-12-16)
+
+The demo build (mock backend, D13/D14) has no LLM and no API key, so its Report tab drafts reports on the device with simple counting rules (`apps/mobile/src/features/report/demoReport.ts`): top 3 candidates from the real feature extraction (D15), band from the share of episodes (≥ 60 % moderate, ≥ 40 % low), all text from i18n. The draft then goes through the same `applySafetyRules` as real reports (band clamp by sample size, unknown ids dropped, banned phrases, fallback), and red flags come from the episodes' detector results. Every demo report's first limitation says it was drafted by counting rules, not by the AI model. The Supabase build keeps the "reports aren't available yet" state until AAI-027. Not used for any real user data.
+
+## D17. Symptom-free check-ins — Proposed (agent, 2026-12-16)
+
+AAI-044. A check-in is "I feel fine right now": time, timezone, optional exposures, rounded location and its context, no symptoms. It fills what D15 left open ("symptom-free days always until check-ins exist").
+
+- Check-ins in the observation window set each candidate's `exposure_without_symptom_count` (how many check-ins had that trigger). They never create candidates and never change `sample_size` (which stays the number of episodes).
+- `symptom_free_days` stays in `missing_data` until there are at least **3** check-ins in the window (`MIN_CHECK_INS`).
+- `FEATURE_VERSION` stays `features-1`: with no check-ins the output is byte-identical (tests assert it), so recorded LLM fixtures keyed by `feature_hash` stay valid. With check-ins, the filled counts and missing data are part of the hashed body.
+- The demo build stores check-ins in the browser like episodes; the Supabase table (owner-only RLS, pgTAP) follows in its own PR.
+
+## D18. Token budget — Decided (Adrien), 2026-12-17
+
+Adrien wants the build to be careful with tokens. The rules live in `AGENTS.md` ("Token budget") so every agent reads them.
+
+- One fresh session per issue or PR; no long multi-issue sessions.
+- Push the PR and end the session; never wait on CI in-session. The next session merges or fixes.
+- Read only the exact files and line ranges needed; never whole docs or large fixtures such as `fixtures/golden/episodes.json`.
+- Routine coding on a small or mid-size model at low effort (Sonnet/Haiku or equivalent); the largest model (Opus) only for planning and review.
+- JARVIS codes, Claude plans and reviews (restates D12).
+
 ## What only Adrien supplies
 
 The agent can build everything up to these items and will label dependent issues `blocked` until they exist.

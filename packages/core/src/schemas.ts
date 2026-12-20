@@ -144,6 +144,20 @@ export const Episode = z.object({
 });
 export type Episode = z.infer<typeof Episode>;
 
+/**
+ * A symptom-free check-in (AAI-044): "I feel fine right now", with what the user was
+ * exposed to and the context of that moment. Lets reports count exposure without symptoms.
+ */
+export const CheckIn = z.object({
+  id: z.string().min(1),
+  checked_at: IsoDateTime,
+  timezone: IanaTimezone,
+  exposures: z.array(Exposure),
+  location: RoundedLocation.nullable(),
+  context: ContextSnapshot.nullable(),
+});
+export type CheckIn = z.infer<typeof CheckIn>;
+
 export const TriggerCategory = z.enum([
   "pollen",
   "air_quality",

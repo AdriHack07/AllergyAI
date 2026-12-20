@@ -198,7 +198,20 @@
     "demoDataHint": "Adds about 30 made-up entries from a spring pollen season, so Timeline and Trends have something to show. They stay in this browser.",
     "addSamples": "Add sample entries",
     "samplesAdded_one": "Added {{count}} sample entry.",
-    "samplesAdded_other": "Added {{count}} sample entries."
+    "samplesAdded_other": "Added {{count}} sample entries.",
+    "yourData": "Your data",
+    "exportHint": "Download everything stored about you: your entries with their weather data, your settings and your latest report. JSON has all of it; CSV has one row per entry, for spreadsheets.",
+    "exportJson": "Download all my data (JSON)",
+    "exportCsv": "Download my entries (CSV)",
+    "exportDone": "Your file is ready. Check your downloads.",
+    "exportFailed": "Couldn't create the file. Please try again.",
+    "wipeTitle": "Delete everything",
+    "wipeHint": "Deletes all your entries, reports and settings from this browser. Download your data first if you want to keep a copy.",
+    "wipe": "Delete everything",
+    "wipeConfirm": "Delete all your entries, reports and settings from this browser? This can't be undone.",
+    "wipeYes": "Yes, delete everything",
+    "wipeFailed": "Couldn't delete your data. Please try again.",
+    "wipeDone": "Everything was deleted from this browser."
   },
   "states": {
     "noEpisodes": {
@@ -284,5 +297,145 @@
     "withoutData_one": "{{count}} episode had no data for this and isn't counted.",
     "withoutData_other": "{{count}} episodes had no data for this and aren't counted.",
     "disclaimer": "These charts show what happened at the same time, not why. Severity: 0 none to 3 severe."
+  },
+  "report": {
+    "statusPossible": "Possible patterns to look into",
+    "statusInsufficient": "Not enough evidence yet",
+    "basis_one": "Based on {{count}} episode logged between {{start}} and {{end}}.",
+    "basis_other": "Based on {{count}} episodes logged between {{start}} and {{end}}.",
+    "hypothesisTitle": "{{rank}}. Possible trigger: {{label}}",
+    "band": {
+      "label": "Confidence: {{band}}",
+      "insufficient": "insufficient evidence",
+      "low": "low",
+      "moderate": "moderate"
+    },
+    "supporting_one": "Present in {{count}} of your episodes.",
+    "supporting_other": "Present in {{count}} of your episodes.",
+    "evidence": "What may point to it",
+    "counterevidence": "What speaks against it",
+    "confounders": "Other things present at the same time",
+    "openEpisode": "Open episode from {{label}}",
+    "missing": "What's missing",
+    "missingKey": {
+      "more_episodes": "More episodes",
+      "symptom_free_days": "Symptom-free days",
+      "weather_context": "Weather data",
+      "pollen_context": "Pollen data",
+      "air_quality_context": "Air-quality data",
+      "food_details": "Food details",
+      "exposure_details": "Exposure details",
+      "location": "Location",
+      "onset_time": "Start time",
+      "duration": "Duration",
+      "other": "Other"
+    },
+    "next": "What to log next",
+    "limitations": "Limitations",
+    "footer": "This is not a diagnosis. It shows possible associations in your own entries, which can be wrong. If you are worried about your symptoms, talk to a doctor.",
+    "intro": "A report looks for possible patterns across your episodes, together with weather, pollen and air-quality data. It needs at least 3 episodes to say anything, and it can be wrong.",
+    "create": "Create report",
+    "generateAgain": "Generate again",
+    "upToDate": "This report already includes all your episodes. Log or edit an episode to create a new one.",
+    "createdAt": "Created {{date}}",
+    "moreEpisodes_one": "and {{count}} more",
+    "moreEpisodes_other": "and {{count}} more"
+  },
+  "demoReport": {
+    "trigger": {
+      "pollen": {
+        "alder": "Alder pollen",
+        "birch": "Birch pollen",
+        "grass": "Grass pollen",
+        "mugwort": "Mugwort pollen",
+        "olive": "Olive pollen",
+        "ragweed": "Ragweed pollen"
+      },
+      "aqi_poor": "Poor air quality",
+      "weather": {
+        "humidity_high": "High humidity",
+        "cold": "Cold weather",
+        "hot": "Hot weather",
+        "wind_strong": "Strong wind",
+        "rain": "Rain"
+      }
+    },
+    "summary": "{{label}} was present in {{count}} of your {{total}} episodes. This may be associated with your symptoms, or it may be coincidence.",
+    "evidence_one": "{{label}} was recorded with {{count}} episode:",
+    "evidence_other": "{{label}} was recorded with these {{count}} episodes:",
+    "counter_one": "It was not present in {{count}} other episode.",
+    "counter_other": "It was not present in {{count}} other episodes.",
+    "confounder": "{{label}} was also present in some of the same episodes.",
+    "missing": {
+      "more_episodes": "Fewer than 3 episodes can't show a pattern.",
+      "symptom_free_days": "Without days when you felt fine, we can't tell how often this happens without symptoms.",
+      "weather_context": "Some episodes have no weather data.",
+      "pollen_context": "Some episodes have no pollen data.",
+      "air_quality_context": "Some episodes have no air-quality data.",
+      "food_details": "Food details were missing.",
+      "exposure_details": "Exposure details were missing.",
+      "location": "Some episodes have no place, so no weather data could be added.",
+      "onset_time": "Start times were missing.",
+      "duration": "Durations were missing.",
+      "other": "Some other information was missing."
+    },
+    "nextMore": "Log your next episodes with the place and anything you were exposed to.",
+    "nextSymptomFree": "Keep logging, and note what you were exposed to on days without symptoms too.",
+    "limitation": {
+      "demo": "Demo mode: this report was drafted by simple counting rules on this device, not by the AI model.",
+      "association": "Things that happen at the same time are not necessarily related.",
+      "window": "Only episodes from the last {{days}} days are included."
+    },
+    "counterFine_one": "{{label}} was also present on {{count}} of your symptom-free check-ins.",
+    "counterFine_other": "{{label}} was also present on {{count}} of your symptom-free check-ins."
+  },
+  "about": {
+    "title": "About this analysis",
+    "link": "About this analysis",
+    "back": "Back",
+    "intro": "What a report can and cannot tell you.",
+    "section": {
+      "diagnosis": {
+        "title": "Not a diagnosis",
+        "body": "This app is a symptom diary that looks for possible patterns. It does not diagnose allergies or any other condition and gives no medication or treatment advice. Please ask a doctor or pharmacist about treatment."
+      },
+      "correlation": {
+        "title": "Together is not the same as related",
+        "body": "A report lists things that were present when you had symptoms. Things that happen at the same time are not necessarily related: birch pollen and sunny spring days rise together, for example. Each possible trigger lists other things present at the same time and what speaks against it."
+      },
+      "sampleSize": {
+        "title": "How many episodes it takes",
+        "body": "With fewer than 3 episodes a report says there is not enough evidence. With 3 to 5 it says \"low\" at most, and with 6 or more \"moderate\" at most. There is no higher level. Days without symptoms aren't recorded yet, so a report can't tell how often something happens without symptoms."
+      },
+      "pollen": {
+        "title": "Pollen data: Europe only, by season",
+        "body": "Pollen values are model estimates for Europe only, for six types (alder, birch, grass, mugwort, olive, ragweed). Outside Europe they show as unavailable, never as zero. Outside a plant's flowering season its value is usually close to zero."
+      },
+      "location": {
+        "title": "Approximate location",
+        "body": "Your location is rounded to about 1 km on your device before it is saved. Weather and air-quality values are estimates for that area and hour, which can differ from what you noticed indoors or nearby."
+      },
+      "model": {
+        "title": "The AI can be wrong",
+        "body": "Reports are written by an AI model from counts that the app computes first. The app checks every report and replaces it with a cautious one if the check fails, but a report can still be wrong. In demo mode there is no AI: reports are made with simple counting rules."
+      },
+      "validation": {
+        "title": "No clinical study",
+        "body": "This app has not been tested in a clinical study, and its reports have not been compared with allergy tests or doctors' findings."
+      }
+    }
+  },
+  "checkin": {
+    "title": "Feeling fine right now?",
+    "hintHome": "Reports compare days you felt fine with your episodes. Uses your home location for weather and pollen.",
+    "hintNoHome": "Reports compare days you felt fine with your episodes. Set a home location in Settings to add weather and pollen.",
+    "save": "I feel fine: save a check-in",
+    "saved": "Check-in saved.",
+    "failed": "Couldn't save the check-in. Please try again.",
+    "count_one": "{{count}} symptom-free check-in in the last {{days}} days.",
+    "count_other": "{{count}} symptom-free check-ins in the last {{days}} days.",
+    "showList": "Show my check-ins",
+    "hideList": "Hide my check-ins",
+    "delete": "Delete check-in from {{date}}"
   }
 }

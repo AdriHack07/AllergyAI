@@ -1,17 +1,184 @@
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useState } from "react";
+import { StyleSheet, Text } from "react-native";
 import { useTranslation } from "react-i18next";
+import {
+  useBackend,
+  type BackendError,
+  type StoredEpisode,
+} from "../../src/backend";
+import type { CheckIn } from "core";
+import { checkInStore } from "../../src/checkins/store";
 import { AppState } from "../../src/components/AppState";
+import { Button } from "../../src/components/Button";
 import { Screen } from "../../src/components/Screen";
 import { useConsent } from "../../src/consent";
+import { StateMessage } from "../../src/components/StateMessage";
+import { formatDateTime } from "../../src/features/episodes/format";
+import { buildDemoReport } from "../../src/features/report/demoReport";
+import { ReportView } from "../../src/features/report/ReportView";
+import {
+  episodeBasis,
+  loadReport,
+  reportStore,
+  saveReport,
+  type SavedReport,
+} from "../../src/features/report/store";
+import { isLocale } from "../../src/i18n";
+import { colors, typography } from "../../src/theme/tokens";
 
-/** Until AAI-029 builds the report, say so honestly (AAI-022). */
+type State =
+  | { kind: "loading" }
+  | { kind: "error"; error: BackendError }
+  | {
+      kind: "ready";
+      episodes: StoredEpisode[];
+      checkIns: CheckIn[];
+      saved: SavedReport | null;
+    };
+
+/**
+ * AAI-029 Report tab. On the demo build the report is drafted on the device and passes
+ * the same safety engine as real reports; with Supabase it waits for AAI-027.
+ */
 export default function ReportScreen() {
-  const { t } = useTranslation();
-  const { state } = useConsent();
+  const { t, i18n } = useTranslation();
+  const locale = isLocale(i18n.language) ? i18n.language : "en";
+  const backend = useBackend();
+  const router = useRouter();
+  const [state, setState] = useState<State>({ kind: "loading" });
+
+  const load = useCallback(() => {
+    if (backend.mode !== "mock") return;
+    void Promise.all([backend.listEpisodes(), checkInStore().list()]).then(
+      ([r, c]) => {
+        setState(
+          r.ok
+            ? {
+                kind: "ready",
+                episodes: r.value,
+                // Unreadable check-ins only mean "none known"; the report says so.
+                checkIns: c.ok ? c.value : [],
+                saved: loadReport(reportStore()),
+              }
+            : { kind: "error", error: r.error },
+        );
+      },
+    );
+  }, [backend]);
+  useFocusEffect(load);
+  const { state: consent } = useConsent();
   const aiConsent =
-    state.status === "ready" && state.active.has("ai_processing");
+    consent.status === "ready" && consent.active.has("ai_processing");
+
+  if (!aiConsent)
+    return (
+      <Screen title={t("nav.report")}>
+        <AppState kind="consentMissing" />
+      </Screen>
+    );
+
+  if (backend.mode !== "mock")
+    return (
+      <Screen title={t("nav.report")}>
+        <AppState kind="reportUnavailable" />
+      </Screen>
+    );
+  if (state.kind === "loading")
+    return (
+      <Screen title={t("nav.report")}>
+        <Text style={styles.muted}>{t("common.loading")}</Text>
+      </Screen>
+    );
+  if (state.kind === "error")
+    return (
+      <Screen title={t("nav.report")}>
+        <StateMessage
+          icon="⚠"
+          title={t("timeline.loadFailedTitle")}
+          body={t("timeline.loadFailedBody")}
+          action={{ label: t("common.retry"), onPress: load }}
+        />
+      </Screen>
+    );
+
+  const { episodes, checkIns, saved } = state;
+  const basis = episodeBasis(episodes, checkIns.length);
+  const generate = () => {
+    const next: SavedReport = {
+      report: buildDemoReport(episodes, locale, new Date(), t, checkIns),
+      basis,
+      created_at: new Date().toISOString(),
+    };
+    saveReport(reportStore(), next);
+    setState({ kind: "ready", episodes, checkIns, saved: next });
+  };
+
+  if (!saved) {
+    if (episodes.length === 0)
+      return (
+        <Screen title={t("nav.report")}>
+          <AppState
+            kind="noEpisodes"
+            action={{
+              label: t("timeline.emptyAction"),
+              onPress: () => {
+                router.push("/log");
+              },
+            }}
+          />
+        </Screen>
+      );
+    return (
+      <Screen title={t("nav.report")}>
+        <Text style={styles.body}>{t("report.intro")}</Text>
+        <Button
+          label={t("report.create")}
+          onPress={generate}
+          testID="report-create"
+        />
+      </Screen>
+    );
+  }
+
+  const byId = new Map(episodes.map((e) => [e.id, e]));
+  const upToDate = saved.basis === basis;
+  const shortDay = new Intl.DateTimeFormat(locale, {
+    day: "numeric",
+    month: "short",
+  });
   return (
-    <Screen title={t("nav.report")}>
-      <AppState kind={aiConsent ? "reportUnavailable" : "consentMissing"} />
-    </Screen>
+    <ReportView
+      report={saved.report}
+      episodeLabel={(id) => {
+        const e = byId.get(id);
+        return e ? shortDay.format(new Date(e.started_at)) : null;
+      }}
+      onOpenEpisode={(id) => {
+        router.push({ pathname: "/episode", params: { id } });
+      }}
+      onOpenAbout={() => {
+        router.push("/about-analysis");
+      }}
+    >
+      <Text style={styles.muted}>
+        {t("report.createdAt", {
+          date: formatDateTime(saved.created_at, locale),
+        })}
+      </Text>
+      <Button
+        label={t("report.generateAgain")}
+        onPress={generate}
+        disabled={upToDate}
+        variant="secondary"
+        testID="report-generate-again"
+      />
+      {upToDate && <Text style={styles.muted}>{t("report.upToDate")}</Text>}
+    </ReportView>
   );
 }
+
+const styles = StyleSheet.create({
+  body: { ...typography.body, color: colors.text },
+  muted: { ...typography.body, color: colors.textMuted },
+});

@@ -1,6 +1,7 @@
 import { canonicalJson, sha256Hex } from "./hash.js";
 import {
   POLLEN_TYPES,
+  type CheckIn,
   type ContextSnapshot,
   type Episode,
   type EvidenceRecord,
@@ -48,8 +49,13 @@ const EXPOSURE_TO_TRIGGER: Record<ExposureCategory, TriggerCategory> = {
   other: "other",
 };
 
+/** Symptom-free check-ins in the window before "symptom-free days" counts as known (D17). */
+export const MIN_CHECK_INS = 3;
+
 export interface FeatureInput {
   episodes: readonly Episode[];
+  /** Symptom-free check-ins (AAI-044). Absent or empty: output is exactly as before. */
+  checkIns?: readonly CheckIn[];
   locale: "en" | "de";
   /** End of the observation window (UTC ISO). */
   asOf: string;
@@ -73,11 +79,13 @@ export function slug(text: string): string {
   return s === "" ? "unspecified" : s;
 }
 
-const okContext = (e: Episode): OkContext | null =>
+const okContext = (e: Pick<Episode, "context">): OkContext | null =>
   e.context?.status === "ok" ? e.context : null;
 
-/** Candidate trigger ids present in one episode. */
-function triggersOf(e: Episode): Map<string, TriggerCategory> {
+/** Candidate trigger ids present in one episode or check-in. */
+function triggersOf(
+  e: Pick<Episode, "exposures" | "context">,
+): Map<string, TriggerCategory> {
   const out = new Map<string, TriggerCategory>();
   for (const x of e.exposures) {
     const category = EXPOSURE_TO_TRIGGER[x.category];
@@ -99,8 +107,12 @@ function triggersOf(e: Episode): Map<string, TriggerCategory> {
   return out;
 }
 
-function missingData(episodes: readonly Episode[]): string[] {
-  const missing = new Set<string>(["symptom_free_days"]);
+function missingData(
+  episodes: readonly Episode[],
+  checkInCount: number,
+): string[] {
+  const missing = new Set<string>();
+  if (checkInCount < MIN_CHECK_INS) missing.add("symptom_free_days");
   if (episodes.length < 3) missing.add("more_episodes");
   for (const e of episodes) {
     if (!e.location) missing.add("location");
@@ -133,6 +145,12 @@ export function extractFeatures(input: FeatureInput): EvidenceWithNotes {
         : a.started_at.localeCompare(b.started_at),
     );
 
+  const checkIns = (input.checkIns ?? []).filter((c) => {
+    const t = Date.parse(c.checked_at);
+    return t >= start.getTime() && t <= end.getTime();
+  });
+  const fineTriggers = checkIns.map(triggersOf);
+
   const perEpisode = episodes.map((e) => ({
     id: e.id,
     triggers: triggersOf(e),
@@ -153,8 +171,11 @@ export function extractFeatures(input: FeatureInput): EvidenceWithNotes {
         category,
         episode_ids: withIt.map((p) => p.id).sort(),
         co_occurrence_count: withIt.length,
-        // Needs symptom-free check-ins, which the app doesn't record yet.
-        exposure_without_symptom_count: null,
+        // Known only when the user records symptom-free check-ins (AAI-044).
+        exposure_without_symptom_count:
+          checkIns.length === 0
+            ? null
+            : fineTriggers.filter((t) => t.has(trigger_id)).length,
         confounders: [...confounders].sort(),
       };
     })
@@ -177,7 +198,7 @@ export function extractFeatures(input: FeatureInput): EvidenceWithNotes {
     observation_window: { start: start.toISOString(), end: end.toISOString() },
     sample_size: episodes.length,
     candidates,
-    missing_data: missingData(episodes),
+    missing_data: missingData(episodes, checkIns.length),
     episode_notes,
   };
   return { ...body, feature_hash: sha256Hex(canonicalJson(body)) };
