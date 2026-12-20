@@ -56,7 +56,7 @@ There are two ways to work in this repo. The rules below apply to both, except w
 - Do not wait for CI inside a session (see "Token budget"). Push, open the PR, end the session; the next session checks it once with `gh pr checks <pr>` and merges with `gh pr merge <pr> --squash --delete-branch` only when every required check is green and rule 4 allows it.
 - Progress log: append to `docs/RUN-LOG.md` at the end of every run (its own small PR).
 - Expo telemetry is disabled in `build:web` (`EXPO_NO_TELEMETRY=1`); the build needs no Expo account.
-- Offline preview: `pnpm grind:build` (web build with `EXPO_PUBLIC_BACKEND=mock` and `EXPO_PUBLIC_PROVIDERS=mock`), then `PORT=4173 pnpm grind:start`. The mock backend is a test double for previews and E2E only (DECISIONS D13); production builds use Supabase.
+- Offline preview: `pnpm grind:build` (web build with `EXPO_PUBLIC_BACKEND=mock` and `EXPO_PUBLIC_PROVIDERS=mock`), then `PORT=4173 pnpm grind:start`. The mock backend is a test double for previews and E2E only (DECISIONS D13); production builds use Supabase. The same build is published as a public demo at https://adrihack07.github.io/AllergyAI/ on every push to `main` (DECISIONS D14, `.github/workflows/preview-pages.yml`).
 
 ## Token budget
 
