@@ -13,6 +13,12 @@ jest.mock("expo-localization", () => ({
 
 let mockStore = createMockProfileStore(memoryStore());
 jest.mock("./create", () => ({ createProfileStore: () => mockStore }));
+jest.mock("../consent/create", () => ({
+  createConsentStore: () =>
+    jest
+      .requireActual<typeof import("../consent/mock")>("../consent/mock")
+      .createGrantedMockConsentStore(),
+}));
 jest.mock("../auth/create", () => ({
   createAuth: () =>
     jest

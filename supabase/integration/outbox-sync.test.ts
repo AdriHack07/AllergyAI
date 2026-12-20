@@ -4,6 +4,7 @@ import { memoryStore } from "../../apps/mobile/src/backend/mock";
 import { createOutboxBackend } from "../../apps/mobile/src/backend/outbox";
 import { createSupabaseBackend } from "../../apps/mobile/src/backend/supabase";
 import type { EpisodeInput } from "../../apps/mobile/src/backend/types";
+import { createSupabaseConsentStore } from "../../apps/mobile/src/consent/supabase";
 import { localSupabase, signInFreshUser } from "./local";
 
 // AAI-020: idempotent creates and offline detection against local Supabase.
@@ -32,6 +33,10 @@ describe("outbox sync (local Supabase)", () => {
       });
       await signInFreshUser(a, mailpitUrl);
       const backend = createSupabaseBackend(a);
+      // Episodes need health-data consent (AAI-013).
+      expect(
+        (await createSupabaseConsentStore(a).grant(["health_data"])).ok,
+      ).toBe(true);
 
       const first = await backend.createEpisode(input, {
         idempotencyKey: "k1",

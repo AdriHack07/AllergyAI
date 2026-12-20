@@ -2,7 +2,9 @@ import { Slot } from "expo-router";
 import { fireEvent, renderRouter, screen } from "expo-router/testing-library";
 import { err } from "core";
 import { AppProviders } from "../AppProviders";
+import { createMockAuth } from "../auth/mock";
 import { createOutboxBackend } from "../backend/outbox";
+import { createGrantedMockConsentStore } from "../consent/mock";
 import { createMockBackend, memoryStore } from "../backend/mock";
 import type { Backend, EpisodeInput } from "../backend";
 import TimelineScreen from "../../app/(tabs)/timeline";
@@ -33,10 +35,18 @@ async function renderApp(
   initialUrl: string,
   locale: "en" | "de" = "en",
 ) {
+  // Episode screens are behind sign-in and consent (AAI-012/013).
+  const auth = createMockAuth();
+  const consentStore = createGrantedMockConsentStore();
   await renderRouter(
     {
       _layout: () => (
-        <AppProviders locale={locale} backend={backend}>
+        <AppProviders
+          locale={locale}
+          backend={backend}
+          auth={auth}
+          consentStore={consentStore}
+        >
           <Slot />
         </AppProviders>
       ),

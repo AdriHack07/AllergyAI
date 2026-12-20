@@ -188,6 +188,12 @@
     "homeHint": "Used for weather and pollen when an entry has no location. Stored rounded to about 1 km.",
     "saveFailed": "Couldn't save this setting. Please try again.",
     "account": "Account",
+    "privacy": "Privacy and consent",
+    "consentGiven": "{{name}}: consent given",
+    "consentNotGiven": "{{name}}: no consent",
+    "withdraw": "Withdraw: {{name}}",
+    "give": "Give consent: {{name}}",
+    "withdrawHint": "Withdrawing stops new processing straight away; without AI consent no new reports are made. Data export and account deletion will be added here.",
     "demoData": "Sample data (demo only)",
     "demoDataHint": "Adds about 30 made-up entries from a spring pollen season, so Timeline and Trends have something to show. They stay in this browser.",
     "addSamples": "Add sample entries",
@@ -231,6 +237,32 @@
     "consentMissing": {
       "title": "Consent needed for reports",
       "body": "Reports send summaries of your entries to an AI provider, which needs your consent. You can give it in Settings. Logging works without it."
+    }
+  },
+  "consent": {
+    "v1": {
+      "title": "Your consent",
+      "draft": "Draft wording, pending legal review.",
+      "intro": "AllergyAI works with health information about you. The law asks for your explicit consent first. Each choice below is separate, nothing is ticked for you, and you can withdraw any of them later in Settings.",
+      "health": {
+        "label": "I agree that AllergyAI stores and processes the symptoms, times, notes and rounded locations (about 1 km) that I log, to show my history and possible patterns.",
+        "note": "Required to use the app",
+        "short": "Health data"
+      },
+      "ai": {
+        "label": "I agree that summaries made from my entries, including my notes, are sent to an AI provider (Anthropic) to write my evidence reports. The provider may process them outside the EU. They contain no name, email or photos, and locations stay rounded to about 1 km.",
+        "note": "Needed for reports only. Logging works without it.",
+        "short": "AI reports"
+      },
+      "photos": {
+        "label": "I agree that photos I attach to entries are stored privately in my account.",
+        "note": "Optional",
+        "short": "Photo storage"
+      },
+      "withdrawHint": "Withdrawing stops new processing from that moment on. It doesn't change what was processed before.",
+      "needHealth": "Tick the first box to start logging.",
+      "continue": "Continue",
+      "saveFailed": "Couldn't save your choices. Please try again."
     }
   },
   "trends": {

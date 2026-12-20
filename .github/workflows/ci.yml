@@ -82,9 +82,18 @@ jobs:
           if [ -f supabase/config.toml ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "skipped: not yet implemented (AAI-004)"; fi
       - uses: supabase/setup-cli@v1
         if: steps.gate.outputs.run == 'true'
-        with: { version: latest }
+        with: { version: 3.6.0 } # pinned: "latest" hits the GitHub API rate limit (flaky db job)
+      - uses: pnpm/action-setup@v4
+        if: steps.gate.outputs.run == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.run == 'true'
+        with: { node-version-file: .nvmrc, cache: pnpm }
       - if: steps.gate.outputs.run == 'true'
         run: supabase start && supabase db reset && supabase test db
+      # Integration tests against the running local stack (AAI-012 email OTP via Mailpit).
+      # Runs only once supabase/integration exists, so this works before and after AAI-012 merges.
+      - if: steps.gate.outputs.run == 'true' && hashFiles('supabase/integration/vitest.config.ts') != ''
+        run: pnpm install --frozen-lockfile && pnpm test:integration
 
   e2e-a11y:
     runs-on: ubuntu-latest
@@ -101,7 +110,7 @@ jobs:
         with: { node-version-file: .nvmrc, cache: pnpm }
       - uses: supabase/setup-cli@v1
         if: steps.gate.outputs.run == 'true'
-        with: { version: latest }
+        with: { version: 3.6.0 } # pinned: "latest" hits the GitHub API rate limit (flaky db job)
       - if: steps.gate.outputs.run == 'true'
         run: |
           pnpm install --frozen-lockfile

@@ -1,0 +1,82 @@
+import { fireEvent } from "@testing-library/react-native";
+import { renderRouter, screen } from "expo-router/testing-library";
+import { createMockConsentStore } from "../consent/mock";
+import type { ConsentStore } from "../consent/types";
+import { memoryStore } from "../backend/mock";
+
+jest.mock("expo-localization", () => ({
+  getLocales: jest.fn(() => [{ languageCode: "en" }]),
+}));
+
+// Signed in (demo auth), so only the consent guard is under test.
+jest.mock("../auth/create", () => ({
+  createAuth: () =>
+    jest
+      .requireActual<typeof import("../auth/mock")>("../auth/mock")
+      .createMockAuth(),
+}));
+
+let mockConsents: ConsentStore = createMockConsentStore(memoryStore());
+jest.mock("../consent/create", () => ({
+  createConsentStore: () => mockConsents,
+}));
+
+describe("consent guard (AAI-013)", () => {
+  beforeEach(() => {
+    mockConsents = createMockConsentStore(memoryStore());
+  });
+
+  it.each(["/log", "/timeline", "/report", "/episode?id=x", "/edit?id=x"])(
+    "without health consent %s is unreachable and shows the consent screen",
+    async (url) => {
+      await renderRouter("./app", { initialUrl: url });
+      expect(
+        await screen.findByRole("header", { name: "Your consent" }),
+      ).toBeTruthy();
+      expect(screen.queryByRole("header", { name: "Log" })).toBeNull();
+    },
+  );
+
+  it("boxes start unticked and Continue needs the health box", async () => {
+    await renderRouter("./app", { initialUrl: "/log" });
+    await screen.findByRole("header", { name: "Your consent" });
+    expect(screen.getAllByRole("checkbox", { checked: false })).toHaveLength(3);
+    expect(screen.queryAllByRole("checkbox", { checked: true })).toHaveLength(
+      0,
+    );
+    await fireEvent.press(screen.getByTestId("consent-continue"));
+    expect(screen.queryByRole("header", { name: "Log" })).toBeNull();
+    const records = await mockConsents.list();
+    expect(records.ok && records.value).toEqual([]);
+  });
+
+  it("granting health consent only opens Log and records just that consent", async () => {
+    await renderRouter("./app", { initialUrl: "/log" });
+    await fireEvent.press(await screen.findByTestId("consent-health_data"));
+    await fireEvent.press(screen.getByTestId("consent-continue"));
+    expect(await screen.findByRole("header", { name: "Log" })).toBeTruthy();
+    const records = await mockConsents.list();
+    expect(records.ok && records.value.map((r) => r.consent_type)).toEqual([
+      "health_data",
+    ]);
+  });
+
+  it("withdrawing health consent in Settings closes Log again", async () => {
+    await mockConsents.grant(["health_data", "ai_processing"]);
+    await renderRouter("./app", { initialUrl: "/settings" });
+    expect(await screen.findByText("AI reports: consent given")).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("consent-toggle-ai_processing"));
+    expect(await screen.findByText("AI reports: no consent")).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("consent-toggle-health_data"));
+    expect(
+      await screen.findByRole("header", { name: "Your consent" }),
+    ).toBeTruthy();
+    expect(screen.queryByRole("header", { name: "Settings" })).toBeNull();
+  });
+
+  it("Report asks for AI consent when only health consent is given", async () => {
+    await mockConsents.grant(["health_data"]);
+    await renderRouter("./app", { initialUrl: "/report" });
+    expect(await screen.findByText("Consent needed for reports")).toBeTruthy();
+  });
+});

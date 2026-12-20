@@ -12,6 +12,7 @@ import { checkInStore } from "../../src/checkins/store";
 import { AppState } from "../../src/components/AppState";
 import { Button } from "../../src/components/Button";
 import { Screen } from "../../src/components/Screen";
+import { useConsent } from "../../src/consent";
 import { StateMessage } from "../../src/components/StateMessage";
 import { formatDateTime } from "../../src/features/episodes/format";
 import { buildDemoReport } from "../../src/features/report/demoReport";
@@ -66,6 +67,16 @@ export default function ReportScreen() {
     );
   }, [backend]);
   useFocusEffect(load);
+  const { state: consent } = useConsent();
+  const aiConsent =
+    consent.status === "ready" && consent.active.has("ai_processing");
+
+  if (!aiConsent)
+    return (
+      <Screen title={t("nav.report")}>
+        <AppState kind="consentMissing" />
+      </Screen>
+    );
 
   if (backend.mode !== "mock")
     return (
