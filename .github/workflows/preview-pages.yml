@@ -1,0 +1,51 @@
+name: preview-pages
+
+# Public demo preview on GitHub Pages (DECISIONS D14): the Expo web build on the
+# mock backend and mock providers. Offline build, no secrets, no real user data.
+# https://adrihack07.github.io/AllergyAI/
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: preview-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Build mock-backend web preview
+        run: pnpm grind:build
+        env:
+          PREVIEW_BASE_URL: /AllergyAI
+      - name: Fallback page for unknown paths
+        run: |
+          cd apps/mobile/dist
+          if [ -f +not-found.html ]; then cp +not-found.html 404.html; else cp index.html 404.html; fi
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: apps/mobile/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
