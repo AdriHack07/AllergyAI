@@ -1,0 +1,162 @@
+import type { RoundedCoords } from "core";
+import type { Place, PlaceSearch } from "providers";
+import { useMemo, useState } from "react";
+import { StyleSheet, Text, TextInput, View } from "react-native";
+import { useTranslation } from "react-i18next";
+import { Button } from "../../components/Button";
+import { Chip } from "../../components/Chip";
+import {
+  colors,
+  MIN_TOUCH_TARGET,
+  spacing,
+  typography,
+} from "../../theme/tokens";
+import { defaultPlaceSearch, locateDevice, type Locate } from "./locate";
+
+export interface ChosenLocation {
+  coords: RoundedCoords;
+  source: "gps_rounded" | "manual_place";
+  /** Place name for manual choices; null for device location. */
+  placeName: string | null;
+}
+
+interface LocationPickerProps {
+  value: ChosenLocation | null;
+  onChange: (value: ChosenLocation | null) => void;
+  locate?: Locate;
+  placeSearch?: PlaceSearch;
+  /** Heading above the picker; defaults to the Log screen's question. */
+  label?: string;
+}
+
+export function LocationPicker({
+  value,
+  onChange,
+  locate = locateDevice,
+  placeSearch,
+  label,
+}: LocationPickerProps) {
+  const { t } = useTranslation();
+  const heading = label ?? t("log.location.label");
+  const search = useMemo(
+    () => placeSearch ?? defaultPlaceSearch(),
+    [placeSearch],
+  );
+  const [status, setStatus] = useState<"idle" | "locating" | "failed">("idle");
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState<Place[] | null>(null);
+
+  const useDevice = async () => {
+    setStatus("locating");
+    const r = await locate();
+    if (r.ok) {
+      setStatus("idle");
+      onChange({ coords: r.value, source: "gps_rounded", placeName: null });
+    } else {
+      setStatus("failed");
+    }
+  };
+
+  const runSearch = async (text: string) => {
+    setQuery(text);
+    if (text.trim().length < 2) {
+      setResults(null);
+      return;
+    }
+    setResults(await search.search(text));
+  };
+
+  if (value)
+    return (
+      <View style={styles.group}>
+        <Text style={styles.label}>{heading}</Text>
+        <Text style={styles.value} testID="location-chosen">
+          {`📍 ${value.placeName ?? t("log.location.current")}`}
+        </Text>
+        <Text style={styles.hint}>{t("log.location.privacy")}</Text>
+        <Button
+          label={t("log.location.remove")}
+          variant="secondary"
+          onPress={() => {
+            onChange(null);
+          }}
+          testID="location-remove"
+        />
+      </View>
+    );
+
+  return (
+    <View style={styles.group}>
+      <Text style={styles.label}>{heading}</Text>
+      <Button
+        label={
+          status === "locating"
+            ? t("log.location.locating")
+            : t("log.location.useMine")
+        }
+        variant="secondary"
+        onPress={() => void useDevice()}
+        testID="location-use-mine"
+      />
+      {status === "failed" && (
+        <Text style={styles.notice} role="alert" testID="location-failed">
+          {`ℹ ${t("log.location.failed")}`}
+        </Text>
+      )}
+      <Text style={styles.hint} nativeID="place-search-label">
+        {t("log.location.search")}
+      </Text>
+      <TextInput
+        accessibilityLabel={t("log.location.search")}
+        aria-labelledby="place-search-label"
+        value={query}
+        onChangeText={(text) => void runSearch(text)}
+        placeholder={t("log.location.searchPlaceholder")}
+        style={styles.input}
+        testID="place-search"
+      />
+      {results !== null && results.length === 0 && (
+        <Text style={styles.hint}>{t("log.location.noResults")}</Text>
+      )}
+      {results !== null && results.length > 0 && (
+        <View style={styles.chips}>
+          {results.slice(0, 5).map((place) => (
+            <Chip
+              key={place.id}
+              role="radio"
+              selected={false}
+              label={`${place.name} (${place.country})`}
+              onPress={() => {
+                onChange({
+                  coords: place.coords,
+                  source: "manual_place",
+                  placeName: place.name,
+                });
+              }}
+              testID={`place-${place.id}`}
+            />
+          ))}
+        </View>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  group: { gap: spacing.sm },
+  label: { ...typography.label, fontSize: 16, color: colors.text },
+  value: { ...typography.body, color: colors.text, fontWeight: "600" },
+  hint: { ...typography.body, fontSize: 14, color: colors.textMuted },
+  notice: { ...typography.body, color: colors.text },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+  input: {
+    ...typography.body,
+    minHeight: MIN_TOUCH_TARGET,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 8,
+    paddingHorizontal: spacing.md,
+    color: colors.text,
+    backgroundColor: colors.background,
+  },
+});

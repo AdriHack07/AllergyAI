@@ -1,7 +1,12 @@
 import { Stack, type ErrorBoundaryProps } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import { AppProviders } from "../src/AppProviders";
+import { useAuth } from "../src/auth";
+import { DemoBanner } from "../src/components/DemoBanner";
 import { ErrorFallback } from "../src/components/ErrorFallback";
+import { colors } from "../src/theme/tokens";
 
 export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
   return (
@@ -11,11 +16,48 @@ export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
   );
 }
 
+/** Signed-out users can reach only onboarding and sign-in (AAI-012). */
+function Routes() {
+  const { state } = useAuth();
+  const { t } = useTranslation();
+  if (state.status === "loading") {
+    return (
+      <View style={styles.loading}>
+        <ActivityIndicator
+          accessibilityLabel={t("common.loading")}
+          color={colors.primary}
+        />
+      </View>
+    );
+  }
+  const signedIn = state.status === "signedIn";
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="index" />
+      <Stack.Screen name="onboarding" />
+      <Stack.Screen name="about-analysis" />
+      <Stack.Protected guard={!signedIn}>
+        <Stack.Screen name="sign-in" />
+      </Stack.Protected>
+      <Stack.Protected guard={signedIn}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="episode" />
+        <Stack.Screen name="edit" />
+      </Stack.Protected>
+    </Stack>
+  );
+}
+
 export default function RootLayout() {
   return (
     <AppProviders>
       <StatusBar style="auto" />
-      <Stack screenOptions={{ headerShown: false }} />
+      <DemoBanner />
+      <Routes />
     </AppProviders>
   );
 }
+
+const styles = StyleSheet.create({
+  loading: { flex: 1, alignItems: "center", justifyContent: "center" },
+});

@@ -30,6 +30,8 @@ pnpm grind:build                 # Expo web build with mock backend + mock provi
 PORT=4173 pnpm grind:start       # http://127.0.0.1:4173
 ```
 
+`pnpm grind:test` also runs `pnpm e2e:mock`: Playwright (`e2e-mock/`, phone viewport, Chromium) builds the mock web preview, serves it on port 4175 and checks C07 and C09–C15 plus axe. One-time setup on a new machine: `pnpm exec playwright install chromium`. This suite is separate from CI's `e2e/` job, which needs local Supabase (AAI-004).
+
 `GRIND_DB=1 pnpm grind:test` also runs `supabase test db` when Docker and the Supabase CLI are available; GitHub CI always runs it.
 
 ## Changing the checks

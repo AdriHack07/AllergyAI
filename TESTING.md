@@ -11,7 +11,9 @@ The agent works unattended, so CI is the only reviewer most nights. Every rule i
 | Database + RLS | pgTAP via `supabase test db` | `supabase/tests/` | every PR |
 | Edge-function integration | Vitest against local Supabase (`supabase start`), mock LLM, mock weather | `supabase/functions/**/__tests__` | every PR |
 | End-to-end | Playwright against the Expo **web** build + local Supabase + mocks | `e2e/` | every PR (from AAI-019) |
-| Accessibility | `@axe-core/playwright` on every route of the web build; Lighthouse CI for the landing page | `e2e/a11y.spec.ts`, `apps/web` | every PR |
+| End-to-end (mock) | Playwright against the mock-backend web build (`pnpm e2e:mock`), no network, no Supabase | `e2e-mock/` | `pnpm grind:test` (local / grinder); not a CI job yet |
+| Integration (local Supabase) | Vitest against `supabase start` + Mailpit (`pnpm test:integration`), e.g. email OTP sign-in | `supabase/integration/` | locally after `supabase start`; CI step proposed in a `needs-human` PR |
+| Accessibility | `@axe-core/playwright` on every route of the web build; Lighthouse CI for the landing page | `e2e/a11y.spec.ts` (Supabase, AAI-037), `e2e-mock/a11y.spec.ts` (demo build, in `pnpm grind:test`), `apps/web` | every PR |
 | Golden eval (mock) | `pnpm eval:golden --mock` with recorded model output | `fixtures/golden/` | every PR |
 | Golden eval (live) | `pnpm eval:golden --live`, real Anthropic API, budget-capped | `eval-live` workflow | nightly + manual; required before a milestone closes |
 | Copy safety | `pnpm check:phrases`, `pnpm check:i18n` | repo-wide | every PR |
@@ -98,7 +100,7 @@ Jobs whose code doesn't exist yet exit 0 with a "skipped: not yet implemented" m
 - axe: zero `serious` or `critical` violations on every route of the web build and every landing page.
 - Lighthouse accessibility ≥ 0.95 on landing pages.
 - Touch targets ≥ 44×44 pt (component test helper `expectMinTouchTarget`).
-- Text scale 200% on Log and Report screens without clipped text (snapshot).
+- Text scale 200% on Log and Report screens without clipped text. Checked as 200% browser zoom (the viewport halves) in `e2e-mock/a11y.spec.ts`: no element that hides overflow may cut off its text, and the page may not scroll sideways. Below 320 px wide the tab bar shows icons only; each tab keeps its label as its accessible name.
 - Confidence bands and red-flag state use text + icon, never colour alone (component tests query by text).
 
 ## Performance thresholds

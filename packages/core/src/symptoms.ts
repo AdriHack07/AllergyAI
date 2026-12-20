@@ -149,3 +149,15 @@ const CODES: ReadonlySet<string> = new Set(SYMPTOMS.map((s) => s.code));
 export function isSymptomCode(code: string): boolean {
   return CODES.has(code);
 }
+
+/**
+ * Accepted synonyms for older or external data (e.g. the golden set uses
+ * `stuffy_nose`). Parsing maps them to the canonical code; the UI never shows them.
+ */
+export const SYMPTOM_ALIASES: Readonly<Record<string, string>> = {
+  stuffy_nose: "blocked_nose",
+};
+
+export function canonicalSymptomCode(code: string): string {
+  return SYMPTOM_ALIASES[code] ?? code;
+}

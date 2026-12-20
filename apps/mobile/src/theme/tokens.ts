@@ -9,6 +9,11 @@ export const colors = {
   danger: "#B3261E",
   onDanger: "#FFFFFF",
   border: "#C9CED6",
+  selected: "#E3ECF8",
+  focus: "#E8A400",
+  success: "#1E6B34",
+  demo: "#5B3E96",
+  onDemo: "#FFFFFF",
 } as const;
 
 export const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 } as const;
@@ -21,3 +26,9 @@ export const typography = {
 
 /** Minimum touch target in points (CLAUDE.md accessibility rules). */
 export const MIN_TOUCH_TARGET = 44;
+
+/** Pressable state on web (react-native-web also reports keyboard focus). */
+export interface PressState {
+  pressed: boolean;
+  focused?: boolean;
+}

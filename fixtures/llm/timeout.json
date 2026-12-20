@@ -1,0 +1,5 @@
+{
+  "feature_hash": "mock-timeout",
+  "description": "Transport timeout.",
+  "simulate": "timeout"
+}

@@ -1,0 +1,253 @@
+/**
+ * Open-Meteo adapter (AAI-007, DECISIONS D5).
+ * Forecast API for episodes up to 2 days old, Archive API for older ones, Air Quality
+ * API for pollen (Europe only, CAMS), PM2.5, PM10 and the European AQI.
+ * Coordinates must be rounded to 2 dp before any request; every response is validated
+ * with zod; failures are values (ProviderError), never thrown.
+ */
+import { ContextSnapshot, err, ok, POLLEN_TYPES, type Result } from "core";
+import { z } from "zod";
+import { cacheKey, type ContextCache } from "./cache.js";
+import { validateRequest } from "./request.js";
+import type {
+  ContextRequest,
+  ProviderError,
+  WeatherProvider,
+} from "./types.js";
+
+export const OPEN_METEO_PROVIDER_VERSION = "open-meteo-1";
+export const OPEN_METEO_ATTRIBUTION =
+  "Weather data by Open-Meteo.com (CC BY 4.0); air quality and pollen: CAMS European air quality forecast (Copernicus)";
+
+const FORECAST_MAX_AGE_MS = 2 * 24 * 3600 * 1000;
+const HOUR_MS = 3600 * 1000;
+
+type FetchLike = (
+  url: string,
+  init: { signal: AbortSignal },
+) => Promise<{
+  status: number;
+  headers: { get(name: string): string | null };
+  json(): Promise<unknown>;
+}>;
+
+export interface OpenMeteoOptions {
+  /** Commercial plan key (OPEN_METEO_API_KEY); switches to the customer endpoints. */
+  apiKey?: string | null;
+  fetch?: FetchLike;
+  cache?: ContextCache | null;
+  timeoutMs?: number;
+  maxTries?: number;
+  baseDelayMs?: number;
+  sleep?: (ms: number) => Promise<void>;
+  now?: () => number;
+}
+
+const nums = z.array(z.number().nullable());
+const WeatherBody = z.object({
+  hourly: z.object({
+    time: z.array(z.string()),
+    temperature_2m: nums,
+    relative_humidity_2m: nums,
+    wind_speed_10m: nums,
+    precipitation: nums,
+    surface_pressure: nums,
+  }),
+});
+const AirBody = z.object({
+  hourly: z.object({
+    time: z.array(z.string()),
+    pm10: nums,
+    pm2_5: nums,
+    european_aqi: nums,
+    alder_pollen: nums,
+    birch_pollen: nums,
+    grass_pollen: nums,
+    mugwort_pollen: nums,
+    olive_pollen: nums,
+    ragweed_pollen: nums,
+  }),
+});
+
+const WEATHER_VARS =
+  "temperature_2m,relative_humidity_2m,wind_speed_10m,precipitation,surface_pressure";
+const AIR_VARS = [
+  "pm10",
+  "pm2_5",
+  "european_aqi",
+  ...POLLEN_TYPES.map((p) => `${p}_pollen`),
+].join(",");
+
+function endpoints(apiKey: string | null) {
+  const prefix = apiKey ? "customer-" : "";
+  return {
+    forecast: `https://${prefix}api.open-meteo.com/v1/forecast`,
+    archive: `https://${prefix}archive-api.open-meteo.com/v1/archive`,
+    air: `https://${prefix}air-quality-api.open-meteo.com/v1/air-quality`,
+  };
+}
+
+/** Builds a request URL. Coordinates are written with at most 2 decimals. */
+export function buildUrl(
+  base: string,
+  request: ContextRequest,
+  hourly: string,
+  apiKey: string | null,
+): string {
+  const day = new Date(request.at).toISOString().slice(0, 10);
+  const params = new URLSearchParams({
+    latitude: request.lat.toFixed(2),
+    longitude: request.lon.toFixed(2),
+    hourly,
+    start_date: day,
+    end_date: day,
+    timezone: "GMT",
+    wind_speed_unit: "kmh",
+  });
+  if (apiKey) params.set("apikey", apiKey);
+  return `${base}?${params.toString()}`;
+}
+
+/** Index of the hourly slot for `at` (UTC hour), or -1. */
+function hourIndex(times: readonly string[], at: string): number {
+  const hour = new Date(at).toISOString().slice(0, 13);
+  return times.findIndex((t) => t.startsWith(hour));
+}
+
+const pick = (values: readonly (number | null)[], i: number): number | null =>
+  values[i] ?? null;
+
+export function createOpenMeteoProvider(
+  options: OpenMeteoOptions = {},
+): WeatherProvider {
+  const apiKey = options.apiKey ?? null;
+  const doFetch: FetchLike =
+    options.fetch ?? ((url, init) => globalThis.fetch(url, init));
+  const cache = options.cache ?? null;
+  const timeoutMs = options.timeoutMs ?? 8000;
+  const maxTries = options.maxTries ?? 3;
+  const baseDelayMs = options.baseDelayMs ?? 500;
+  const sleep =
+    options.sleep ??
+    ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+  const now = options.now ?? Date.now;
+  const urls = endpoints(apiKey);
+
+  /** GET with timeout and retry on 429/5xx (max `maxTries`, exponential backoff, honours Retry-After). */
+  async function getJson(url: string): Promise<Result<unknown, ProviderError>> {
+    let last: ProviderError = { kind: "server_error", status: 0 };
+    for (let attempt = 1; attempt <= maxTries; attempt++) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => {
+        controller.abort();
+      }, timeoutMs);
+      let res: Awaited<ReturnType<FetchLike>>;
+      try {
+        res = await doFetch(url, { signal: controller.signal });
+      } catch {
+        clearTimeout(timer);
+        last = controller.signal.aborted
+          ? { kind: "timeout" }
+          : { kind: "server_error", status: 0 };
+        if (attempt < maxTries) await sleep(baseDelayMs * 2 ** (attempt - 1));
+        continue;
+      }
+      clearTimeout(timer);
+      if (res.status === 200) {
+        try {
+          return ok(await res.json());
+        } catch {
+          return err({ kind: "malformed_response" });
+        }
+      }
+      const retryAfter = Number(res.headers.get("retry-after"));
+      const retryAfterSeconds =
+        Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : null;
+      if (res.status === 429)
+        last = { kind: "rate_limited", retryAfterSeconds };
+      else if (res.status >= 500)
+        last = { kind: "server_error", status: res.status };
+      else return err({ kind: "server_error", status: res.status });
+      if (attempt < maxTries)
+        await sleep(
+          retryAfterSeconds !== null
+            ? retryAfterSeconds * 1000
+            : baseDelayMs * 2 ** (attempt - 1),
+        );
+    }
+    return err(last);
+  }
+
+  return {
+    name: "open-meteo",
+    async getContext(request) {
+      const invalid = validateRequest(request);
+      if (invalid) return err(invalid);
+      const key = cacheKey(request);
+      const cached = cache ? await cache.get(key) : null;
+      if (cached) return ok(cached);
+
+      const ageMs = now() - Date.parse(request.at);
+      const isArchive = ageMs > FORECAST_MAX_AGE_MS;
+      const weatherUrl = buildUrl(
+        isArchive ? urls.archive : urls.forecast,
+        request,
+        WEATHER_VARS,
+        apiKey,
+      );
+      const airUrl = buildUrl(urls.air, request, AIR_VARS, apiKey);
+
+      const [weatherRaw, airRaw] = await Promise.all([
+        getJson(weatherUrl),
+        getJson(airUrl),
+      ]);
+      if (!weatherRaw.ok) return weatherRaw;
+      const weather = WeatherBody.safeParse(weatherRaw.value);
+      if (!weather.success) return err({ kind: "malformed_response" });
+      const wi = hourIndex(weather.data.hourly.time, request.at);
+      if (wi === -1) return err({ kind: "malformed_response" });
+      const w = weather.data.hourly;
+
+      // Air quality failing still leaves useful weather; record it as missing, never guess.
+      const air = airRaw.ok ? AirBody.safeParse(airRaw.value) : null;
+      const a = air?.success ? air.data.hourly : null;
+      const ai = a ? hourIndex(a.time, request.at) : -1;
+      const pollenValues =
+        a && ai !== -1
+          ? POLLEN_TYPES.map((p) => pick(a[`${p}_pollen`], ai))
+          : null;
+      const pollen = pollenValues?.every((v) => v !== null)
+        ? Object.fromEntries(
+            POLLEN_TYPES.map((p, i) => [p, pollenValues[i] ?? 0]),
+          )
+        : null;
+      const pollenCovered = pollen !== null;
+
+      const snapshot = ContextSnapshot.safeParse({
+        status: "ok",
+        temperature_c: pick(w.temperature_2m, wi),
+        humidity_pct: pick(w.relative_humidity_2m, wi),
+        wind_kmh: pick(w.wind_speed_10m, wi),
+        precipitation_mm: pick(w.precipitation, wi),
+        pressure_hpa: pick(w.surface_pressure, wi),
+        pollen_grains_m3: pollen,
+        pollen_status: pollenCovered
+          ? "ok"
+          : a && ai !== -1
+            ? "out_of_coverage"
+            : "unavailable",
+        european_aqi: a && ai !== -1 ? pick(a.european_aqi, ai) : null,
+        pm2_5_ugm3: a && ai !== -1 ? pick(a.pm2_5, ai) : null,
+        pm10_ugm3: a && ai !== -1 ? pick(a.pm10, ai) : null,
+        source: isArchive ? "open-meteo-archive" : "open-meteo-forecast",
+        attribution: OPEN_METEO_ATTRIBUTION,
+        fetched_at: new Date(now()).toISOString(),
+        provider_version: OPEN_METEO_PROVIDER_VERSION,
+      });
+      if (!snapshot.success) return err({ kind: "malformed_response" });
+      if (cache)
+        await cache.set(key, snapshot.data, isArchive ? null : HOUR_MS);
+      return ok(snapshot.data);
+    },
+  };
+}
