@@ -100,6 +100,15 @@ Adrien agreed to these points on 2026-12-13; the details are the planner's engin
 - **Red-flag contract (Proposed).** AAI-018 must export `detectRedFlags({ symptoms, severity, onset_to_peak_minutes, notes }) → { red_flag, rule_ids }` from `packages/core/src/redflags.ts`, matching keywords in both languages whatever the UI locale and normalising umlauts to `ae/oe/ue/ss`. `fixtures/redflags/contract-cases.json` (23 cases, locked) is run by `scripts/__tests__/redflag-contract.test.ts` from the moment the module exists.
 - **Regression guard.** A candidate never replaces the incumbent if it loses any check the incumbent passes in the same judgement (GRINDER-SPEC §3).
 
+## D14. Public demo preview on GitHub Pages — Proposed (agent, 2026-12-15)
+
+- `.github/workflows/preview-pages.yml` builds `pnpm grind:build` (mock backend + mock providers, offline, no secrets) on every push to `main` and on manual dispatch, and deploys `apps/mobile/dist` to https://adrihack07.github.io/AllergyAI/ so Adrien can try each night's features on his phone.
+- The base path comes from `PREVIEW_BASE_URL` (read by `apps/mobile/app.config.js` into `experiments.baseUrl`), set only in that workflow; local, E2E and store builds are unchanged.
+- The preview is a demo: it shows the visible "Demo mode" marker, holds no real user data (everything stays in the visitor's browser storage), needs no keys, is not a shipped product build and never goes to app stores. This refines D13's "the mock is never shipped": the mock may be published as this public demo preview, nothing else.
+- Only this workflow gets `pages: write` and `id-token: write`, on its deploy job. One-time setup by Adrien: repo Settings → Pages → Source "GitHub Actions".
+
+---
+
 ## D15. Evidence features — thresholds and trigger ids — Proposed (agent, 2026-12-15)
 
 AAI-025 (`packages/core/src/features.ts`, `FEATURE_VERSION = "features-1"`). Changing any value bumps the feature version.
