@@ -162,6 +162,16 @@ Adrien found the placeholder UI poor and wants it to feel like a polished iOS ap
 - `LANDING_BASE` sets Astro's `base`; internal links use `import.meta.env.BASE_URL`. Every other build keeps base `/`. Canonical, hreflang, sitemap and OG URLs keep pointing at the production `site` until the real domain is chosen (Adrien's call), so the Pages copy is never declared canonical.
 - This is a preview host, not the launch host. Moving to a real domain later only changes `site` and drops `LANDING_BASE`.
 
+## D21. Landing page v2 — "One day with AllergyAI" — Decided (Adrien), 2026-12-20
+
+After several rounds on the directions canvas, Adrien chose the board "Landing page · final v2": the Clear Bloom look (D19) told as one day in birch season (07:30 hero to night), with a tilted hero phone, an illustrated little world that changes with the time of day, real-looking pollen grains, a clean map for the environment data, its own statistics section, more CTAs, and seven interactive touches (try-it phone, scrolling day, sign-up meadow, live air for a city, pollen field guide, shake the birch, pollen year slider).
+
+- The spec is `docs/design/LANDING.md` (story, copy EN/DE, visuals, interaction rules), with screenshots in `docs/design/landing/`. Built from BACKLOG "Milestone Landing v2" (AAI-055 to AAI-064).
+- Engineering choices (agent): illustrations and app pictures as inline SVG/HTML Astro components (no images except the OG image); interactions as plain Astro `<script>` modules, no framework or animation library, ≤ 25 KB gzipped client JS checked in CI; progressive enhancement (complete with JS off) and `prefers-reduced-motion` respected; no cookies or storage. Lighthouse thresholds (AAI-043) unchanged.
+- FAQ and "is / is not" move from the home page to `/faq/` (EN/DE). The emergency (112) strip stays on every page.
+- The one-primary-CTA rule (AAI-040) stays: the hero CTA is primary; the repeats are `data-cta="secondary"`.
+- Live air for a city (AAI-063) makes the visitor's browser call Open-Meteo after a button press. It is `needs-human` because the privacy policy must name that call before it ships, and it falls under the Open-Meteo commercial-plan item before launch.
+
 ## What only Adrien supplies
 
 The agent can build everything up to these items and will label dependent issues `blocked` until they exist.

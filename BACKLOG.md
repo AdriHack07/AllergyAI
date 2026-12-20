@@ -480,3 +480,77 @@ AC:
 - [ ] axe: zero serious/critical on every route in both schemes; `pnpm --filter mobile build:web` passes.
 - [ ] Report: red-flag emergency message still renders before anything else (existing tests pass unchanged).
 - [ ] RUN-LOG entry lists the screenshots.
+
+## Milestone Landing v2 — "One day with AllergyAI"
+
+Added on 20 Dec (DECISIONS D21). Spec: `docs/design/LANDING.md`; pictures: `docs/design/landing/*.jpg`. Read only the spec sections an issue names. Work in `apps/web` only. Every issue attaches before/after screenshots at 1440 and 390 px wide, keeps `pnpm check:phrases`, the AAI-040 HTML checks and the AAI-043 Lighthouse thresholds green, and leaves the emergency (112) strip on every page.
+
+Milestone check: `/landing/en/` and `/landing/de/` on the Pages site match the screenshots; with JS off every section reads complete; with reduced motion nothing moves on its own; Lighthouse CI and axe pass.
+
+### AAI-055 Illustration kit
+Deps: 039
+- Spec §3. Astro components in `apps/web/src/components/world/`: `PollenGrain`, `Birch` (with catkins), `RoundTree`, `Grass`, `Cloud`, `Hills`, `House`, `Sky`, and `World` with `time="dawn|morning|evening|night"`. Inline SVG, `aria-hidden`, colours from tokens (add the illustration accents to `styles/tokens.css`). Drifting grains and clouds via CSS keyframes, off under reduced motion. Replace `Illustration.astro`.
+AC:
+- [ ] Unit/build test: each `World` time renders, contains no `<script>`, and every SVG has `aria-hidden="true"`.
+- [ ] Built CSS wraps every animation in a `prefers-reduced-motion: no-preference` query, or disables it under `reduce` (test on built CSS).
+
+### AAI-056 Page structure, copy and CTAs
+Deps: 055
+- Spec §1, §2, §3. Rebuild `layouts/Home.astro` as the 7-part story with caption pills, alternating sections, hero with tilted static phone picture and underlined keyword, mid CTA band, closing band. Replace the content JSON keys with §2 (EN + DE); keep `safety`, `faq`, `isNot` keys for AAI-058. Hero CTA keeps `data-cta="primary"`; the repeats use `data-cta="secondary"`.
+AC:
+- [ ] Built `/en/` and `/de/` each have one h1, one primary CTA, ≥ 3 secondary CTAs linking to `#notify`, and the 112 text (test on built HTML).
+- [ ] `pnpm check:i18n` and `pnpm check:phrases` pass.
+
+### AAI-057 Section visuals
+Deps: 056
+- Spec §4 items 1–8 as Astro components (static, example data, "Example" label): hero phone, log card, map + readings sheet, patterns chart + tiles, evidence card, "Your data" card, bands. Decorative controls are `aria-hidden` and not focusable.
+AC:
+- [ ] axe on built `/en/` and `/de/`: zero serious/critical.
+- [ ] Test: the map sheet lists exactly the 14 readings fetched by `packages/providers` (compare against its exported field list, so copy can't drift).
+
+### AAI-058 FAQ page and footer
+Deps: 056
+- Spec §4 item 9, §6. `/en/faq/` and `/de/faq/` with the FAQ items and the "is / is not" lists; footer links Questions/Privacy/legal; sitemap lists the new pages with hreflang.
+AC:
+- [ ] Build check passes for all four pages (h1, primary CTA, lang, hreflang, sitemap entries).
+
+### AAI-059 Try-it phone
+Deps: 057
+- Spec §5 idea 1. First client JS on the page: add a build check that fails when the landing's total client JS is over 25 KB gzipped (D21).
+AC:
+- [ ] Playwright (web build): toggle Sneezing, pick Moderate, press Save, see "Saved" announced in the live region, phone resets after 3 s; works by keyboard only.
+- [ ] JS budget check runs in `pnpm --filter web build` and passes.
+
+### AAI-060 The day moves as you scroll
+Deps: 057
+- Spec §5 idea 2. One CSS custom property driven by `IntersectionObserver`; no scroll listeners that block; decorative layer `aria-hidden`.
+AC:
+- [ ] Playwright: scrolling to the privacy section switches the sky to night; with `reducedMotion: 'reduce'` the layer is not shown.
+- [ ] Lighthouse CI still meets AAI-043 thresholds (CLS < 0.05).
+
+### AAI-061 Pollen field guide and shake the birch
+Deps: 057
+- Spec §5 ideas 5 and 6. Plant names and months from the same JSON as AAI-062 (create it here if AAI-062 hasn't).
+AC:
+- [ ] Playwright: focusing a grain shows its plant bubble; activating a birch adds the shake class; "Bless you!" on every third activation.
+
+### AAI-062 Pollen year slider
+Deps: 057
+- Spec §5 idea 7. `apps/web/src/data/pollen-calendar.json`: six plants × 12 months, levels 0–3, with `source` (a public pollen calendar for Austria/Central Europe, URL cited) and `note`. Native `<input type="range">` with month names as value text.
+AC:
+- [ ] Unit test: JSON has 6 plants × 12 months, levels 0–3, non-empty `source`.
+- [ ] Playwright: moving to April lights birch; the "Typical for Central Europe" note is visible.
+
+### AAI-063 Live air for a city
+Deps: 057 · label `needs-human`
+- Spec §5 idea 4. Client calls Open-Meteo geocoding + air-quality only after the button press; zod-validates responses; falls back to the example. Add the third-party call to the privacy policy draft (AAI-042). Needs Adrien's OK on that privacy text and the Open-Meteo commercial plan before launch (DECISIONS "What only Adrien supplies").
+AC:
+- [ ] Unit test with recorded Open-Meteo responses (fixtures) maps them to the 3 sheet rows; error path shows the fallback text.
+- [ ] No request to Open-Meteo is made on page load (Playwright request log).
+
+### AAI-064 Sign-up meadow
+Deps: 041, 057
+- Spec §5 idea 3. Edge function `waitlist-count` returns only the number of confirmed sign-ups (cached ≥ 10 min, no other data); the closing band draws one flower per sign-up (cap 500, "+N more"); the visitor's flower grows in after confirming. Hidden until AAI-041 is live.
+AC:
+- [ ] Test: the count endpoint returns `{ count }` only and works for the anon role without reading rows (pgTAP or function test).
+- [ ] Playwright on mock count: N flowers render; reduced motion shows them without the grow animation.
