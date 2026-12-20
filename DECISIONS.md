@@ -147,6 +147,15 @@ Adrien wants the build to be careful with tokens. The rules live in `AGENTS.md` 
 - Routine coding on a small or mid-size model at low effort (Sonnet/Haiku or equivalent); the largest model (Opus) only for planning and review.
 - JARVIS codes, Claude plans and reviews (restates D12).
 
+## D19. Visual design — "Clear Bloom" — Decided (Adrien), 2026-12-20
+
+Adrien found the placeholder UI poor and wants it to feel like a polished iOS app, but friendlier. After four rounds on a directions canvas he chose "D4 · Clear Bloom, iOS and warm": A's palette (warm stone, white, leaf green `#1E7A52`) with B's friendliness (Fraunces soft serif titles, colourful severity scale, round symptom cards, warm copy), on native iOS structure (large titles, inset grouped lists, floating glass tab bar, SF Pro text).
+
+- The spec is `docs/design/DESIGN-SYSTEM.md` (tokens, components, motion, copy). It replaces the neutral placeholder tokens ("What only Adrien supplies" #11: colours and tone are now supplied; a logo is still open).
+- Engineering choices (agent): fonts bundled with `expo-font` (Fraunces, Inter and Nunito for Android/web; system SF Pro and `ui-rounded` on iOS); icons with `react-native-svg`; motion with React Native `Animated` (no animation library); haptics with `expo-haptics`. Light and dark themes from the same token file.
+- Safety copy (emergency message, red flags, consent, report limitations) keeps its wording; only neutral copy gets the warmer tone.
+- Built by JARVIS (or any agent) from BACKLOG "Milestone Design" (AAI-045 to AAI-054).
+
 ## What only Adrien supplies
 
 The agent can build everything up to these items and will label dependent issues `blocked` until they exist.
@@ -163,5 +172,5 @@ The agent can build everything up to these items and will label dependent issues
 | 8 | **Email sender** (Resend account or SMTP) + verified domain | Magic links in production, waitlist double opt-in | V1 / Landing |
 | 9 | **Open-Meteo commercial plan** + `OPEN_METEO_API_KEY` | Any commercial launch | Before launch |
 | 10 | **Legal sign-off**: privacy policy, terms, Impressum (Austrian/German law requires one), consent text, MDR intended-purpose wording | Public launch, store submission | Before launch |
-| 11 | **Brand inputs** (optional): logo, colours, tone. Without them the agent uses a neutral placeholder design system | Landing polish | Any time |
+| 11 | **Brand inputs** (optional): logo. Colours and tone were supplied on 2026-12-20 (D19, `docs/design/DESIGN-SYSTEM.md`) | Landing polish, app icon | Any time |
 | 12 | Answers to any `needs-human` PRs | Merging safety-critical changes | Ongoing |
