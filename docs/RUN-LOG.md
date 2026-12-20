@@ -98,3 +98,13 @@ Append one dated entry per run. Newest at the bottom.
 
 - Added the "Token budget" section to `AGENTS.md` and recorded it as DECISIONS D18 (Adrien's call): one session per issue/PR, push then end without waiting on CI, read only the files needed, small models for routine coding, Opus only for planning and review.
 - The scheduled nightly task stays paused (Adrien's choice); nothing was rescheduled.
+
+## 2026-12-20 — unblock the waiting PRs (Claude)
+
+Adrien saw only "Close pull request" on #50: main had moved on and branch protection requires branches to be up to date (strict) with the 8 checks green. All three waiting PRs were brought up to date with main; none merged, because all three carry `needs-human`.
+
+- #61 (CI pins Supabase CLI): was behind main only, no conflicts. Updated.
+- #50 (GitHub Pages demo, D14): DECISIONS.md conflicted with D15 from main; kept both entries. Updated.
+- #70 (AAI-013 consent): conflicted in the tab layout, Report, Settings and Button after AAI-029/030/031 landed. Kept main's new features and the consent gate (tab bar icons inside `ConsentGate`, Report asks for AI consent first, Settings shows consent then export/wipe). Report tests now sign in and grant consent. Mobile tests 135/135, typecheck, lint, format and phrases pass locally.
+
+**Needs Adrien:** once checks are green, press Merge on #61, #50 (then Settings → Pages → Source "GitHub Actions") and #70 (after reading the consent wording). If main moves again before that, use "Update branch" on the PR first.
