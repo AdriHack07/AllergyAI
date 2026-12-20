@@ -22,10 +22,10 @@ describe("parseBacklog", () => {
     readFileSync(resolve(import.meta.dirname, "../../BACKLOG.md"), "utf8"),
   );
 
-  it("finds all 44 issues in order with milestones", () => {
-    expect(issues).toHaveLength(44);
+  it("finds all 54 issues in order with milestones", () => {
+    expect(issues).toHaveLength(54);
     expect(issues.map((i) => i.number)).toEqual(
-      Array.from({ length: 44 }, (_, k) => k + 1),
+      Array.from({ length: 54 }, (_, k) => k + 1),
     );
     expect(issues.every((i) => i.milestone?.startsWith("milestone:"))).toBe(
       true,
@@ -44,6 +44,9 @@ describe("parseBacklog", () => {
     );
     // Issues added after planning sit under a later "Milestone V2" header.
     expect(issues.find((i) => i.number === 44)!.milestone).toBe("milestone:V2");
+    expect(issues.find((i) => i.number === 45)!.milestone).toBe(
+      "milestone:design",
+    );
   });
 
   it("every dependency points to an earlier issue", () => {

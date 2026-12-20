@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Creates one GitHub issue per `### AAI-NNN Title` heading in BACKLOG.md, labelled with its milestone
-// (`milestone:V0..V3|landing`). Skips issues whose title already exists. Uses the `gh` CLI (REST only).
+// (`milestone:V0..V3|landing|design`). Skips issues whose title already exists. Uses the `gh` CLI (REST only).
 //
 // Usage: node scripts/backlog-to-issues.mjs [--repo owner/name] [--dry-run]
 import { execFileSync } from "node:child_process";
@@ -12,10 +12,11 @@ const REPO_ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 
 /** Maps a `## Milestone ...` heading to its label. */
 export function milestoneLabel(heading) {
-  const m = /^Milestone\s+(V\d+|Landing)\b/i.exec(heading.trim());
+  const m = /^Milestone\s+(V\d+|Landing|Design)\b/i.exec(heading.trim());
   if (!m?.[1]) return undefined;
-  return m[1].toLowerCase() === "landing"
-    ? "milestone:landing"
+  const name = m[1].toLowerCase();
+  return name === "landing" || name === "design"
+    ? `milestone:${name}`
     : `milestone:${m[1].toUpperCase()}`;
 }
 
