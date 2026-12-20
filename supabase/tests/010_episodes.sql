@@ -6,6 +6,10 @@ select plan(19);
 insert into auth.users (id, email) values
   ('11111111-1111-1111-1111-111111111111', 'a@example.test'),
   ('22222222-2222-2222-2222-222222222222', 'b@example.test');
+-- Both have health-data consent (AAI-013; 030_consents.sql tests the missing-consent case).
+insert into public.consents (user_id, consent_type, version) values
+  ('11111111-1111-1111-1111-111111111111', 'health_data', 'v1'),
+  ('22222222-2222-2222-2222-222222222222', 'health_data', 'v1');
 
 create function pg_temp.act_as(uid uuid) returns void language plpgsql as $$
 begin

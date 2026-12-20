@@ -4,6 +4,8 @@ import { fireEvent, renderRouter, screen } from "expo-router/testing-library";
 import { demoEpisodes, type DemoEpisode } from "core";
 import { AppProviders } from "../AppProviders";
 import { createMockBackend, memoryStore } from "../backend/mock";
+import { createMockAuth } from "../auth/mock";
+import { createGrantedMockConsentStore } from "../consent/mock";
 import type { Backend, EpisodeInput } from "../backend";
 import { setReportStore } from "../features/report/store";
 import ReportScreen from "../../app/(tabs)/report";
@@ -32,10 +34,17 @@ async function seeded(count: number) {
 }
 
 async function open(backend: Backend) {
+  const auth = createMockAuth();
+  const consentStore = createGrantedMockConsentStore();
   await renderRouter(
     {
       _layout: () => (
-        <AppProviders locale="en" backend={backend}>
+        <AppProviders
+          locale="en"
+          backend={backend}
+          auth={auth}
+          consentStore={consentStore}
+        >
           <Slot />
         </AppProviders>
       ),

@@ -1,6 +1,7 @@
 import { Tabs } from "expo-router";
 import { Text, useWindowDimensions } from "react-native";
 import { useTranslation } from "react-i18next";
+import { ConsentGate } from "../../src/consent/ConsentGate";
 import { colors } from "../../src/theme/tokens";
 
 /**
@@ -27,35 +28,37 @@ export default function TabsLayout() {
   const { t } = useTranslation();
   const { width } = useWindowDimensions();
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarShowLabel: width >= MIN_WIDTH_FOR_TAB_LABELS,
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textMuted,
-      }}
-    >
-      {TABS.map((name) => (
-        <Tabs.Screen
-          key={name}
-          name={name}
-          options={{
-            title: t(`nav.${name}`),
-            tabBarAccessibilityLabel: t(`nav.${name}`),
-            tabBarIcon: ({ color }) => (
-              <Text
-                style={{ color, fontSize: 22, lineHeight: 26 }}
-                aria-hidden
-                accessibilityElementsHidden
-                importantForAccessibility="no"
-                testID={`tab-icon-${name}`}
-              >
-                {TAB_ICONS[name]}
-              </Text>
-            ),
-          }}
-        />
-      ))}
-    </Tabs>
+    <ConsentGate>
+      <Tabs
+        screenOptions={{
+          headerShown: false,
+          tabBarShowLabel: width >= MIN_WIDTH_FOR_TAB_LABELS,
+          tabBarActiveTintColor: colors.primary,
+          tabBarInactiveTintColor: colors.textMuted,
+        }}
+      >
+        {TABS.map((name) => (
+          <Tabs.Screen
+            key={name}
+            name={name}
+            options={{
+              title: t(`nav.${name}`),
+              tabBarAccessibilityLabel: t(`nav.${name}`),
+              tabBarIcon: ({ color }) => (
+                <Text
+                  style={{ color, fontSize: 22, lineHeight: 26 }}
+                  aria-hidden
+                  accessibilityElementsHidden
+                  importantForAccessibility="no"
+                  testID={`tab-icon-${name}`}
+                >
+                  {TAB_ICONS[name]}
+                </Text>
+              ),
+            }}
+          />
+        ))}
+      </Tabs>
+    </ConsentGate>
   );
 }

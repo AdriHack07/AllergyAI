@@ -3,6 +3,7 @@ import { createMockProvider } from "providers";
 import { describe, expect, it } from "vitest";
 import { createSupabaseBackend } from "../../apps/mobile/src/backend/supabase";
 import type { EpisodeInput } from "../../apps/mobile/src/backend/types";
+import { createSupabaseConsentStore } from "../../apps/mobile/src/consent/supabase";
 import {
   createPostgresCache,
   snapshotEpisode,
@@ -36,6 +37,10 @@ describe("context snapshot service (local)", () => {
       const user = createClient(apiUrl, anonKey, options);
       await signInFreshUser(user, mailpitUrl);
       const backend = createSupabaseBackend(user);
+      // Episodes need health-data consent (AAI-013).
+      expect(
+        (await createSupabaseConsentStore(user).grant(["health_data"])).ok,
+      ).toBe(true);
 
       const created = await backend.createEpisode(input(48.21));
       if (!created.ok) throw new Error(`setup: ${created.error}`);

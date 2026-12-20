@@ -6,6 +6,7 @@ export * from "./json-schema.js";
 export * from "./result.js";
 export * from "./redflags.js";
 export * from "./location.js";
+export * from "./consent.js";
 export * from "./hash.js";
 export * from "./features.js";
 export * from "./safety.js";
