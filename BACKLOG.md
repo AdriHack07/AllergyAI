@@ -399,6 +399,8 @@ AC:
 
 ## Milestone Design — "Clear Bloom" visual redesign
 
+Parked for later (not scheduled, no AAI numbers yet): `docs/design/DELIGHT-BACKLOG.md`, 11 ideas for a lovable experience. Adrien moves one here when it is time.
+
 Added on 20 Dec (DECISIONS D19). Spec: `docs/design/DESIGN-SYSTEM.md`; picture: board "D4" in the canvas linked there. Read only the spec sections an issue names. Behaviour, routes, test ids and safety copy do not change; only looks, layout and the neutral copy listed in spec §6. Every UI issue attaches before/after web-build screenshots (390×844, light and dark) and keeps axe at zero serious/critical violations.
 
 Milestone check: on the Pages demo, Log, Timeline, Trends and Settings match the D4 board in light mode, dark mode follows the system, and C21–C23 still pass.
