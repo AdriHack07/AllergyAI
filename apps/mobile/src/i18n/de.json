@@ -78,7 +78,8 @@
       "search": "Oder nach einer Stadt suchen",
       "searchPlaceholder": "z. B. Wien",
       "noResults": "Keine passende Stadt gefunden."
-    }
+    },
+    "savedOffline": "Auf diesem Gerät gespeichert. Es wird an dein Konto gesendet, sobald du online bist."
   },
   "common": {
     "loading": "Wird geladen…",
@@ -89,11 +90,10 @@
   "timeline": {
     "today": "Heute",
     "yesterday": "Gestern",
-    "emptyTitle": "Noch keine Episoden",
-    "emptyBody": "Wenn du Beschwerden erfasst, erscheinen sie hier, die neuesten zuerst.",
     "emptyAction": "Erste Episode erfassen",
     "loadFailedTitle": "Episoden konnten nicht geladen werden",
-    "loadFailedBody": "Beim Lesen deiner Einträge ist etwas schiefgelaufen. Es wurde nichts gelöscht. Bitte versuch es erneut."
+    "loadFailedBody": "Beim Lesen deiner Einträge ist etwas schiefgelaufen. Es wurde nichts gelöscht. Bitte versuch es erneut.",
+    "notSynced": "Noch nicht synchronisiert"
   },
   "episode": {
     "title": "Episode",
@@ -157,5 +157,253 @@
       "unavailable": "Wetter-, Pollen- und Luftqualitätsdaten konnten für diese Episode nicht geladen werden. Es wird nichts geschätzt.",
       "outOfCoverage": "Für diesen Ort gibt es keine Wetter-, Pollen- oder Luftqualitätsdaten."
     }
+  },
+  "auth": {
+    "title": "Anmelden",
+    "intro": "Gib deine E-Mail-Adresse ein. Wir schicken dir einen 6-stelligen Code, ganz ohne Passwort.",
+    "email": "E-Mail",
+    "sendCode": "Code senden",
+    "codeSent": "Wir haben einen 6-stelligen Code an {{email}} geschickt. Gib ihn unten ein.",
+    "code": "6-stelliger Code",
+    "verify": "Anmelden",
+    "changeEmail": "Andere E-Mail verwenden",
+    "signOut": "Abmelden",
+    "signedInAs": "Angemeldet als {{email}}",
+    "error": {
+      "invalid_email": "Bitte gib eine gültige E-Mail-Adresse ein.",
+      "invalid_code": "Dieser Code hat nicht funktioniert. Prüfe ihn oder fordere einen neuen an.",
+      "rate_limited": "Zu viele Versuche. Bitte warte eine Minute und versuche es erneut.",
+      "network": "Keine Verbindung. Bitte versuche es erneut.",
+      "not_configured": "Diese Version ist noch mit keinem Server verbunden, daher ist die Anmeldung nicht verfügbar.",
+      "unknown": "Die Anmeldung hat nicht funktioniert. Bitte versuche es erneut."
+    },
+    "demoHint": "Demo: Es wird keine E-Mail verschickt. Gib beliebige 6 Ziffern ein."
+  },
+  "settings": {
+    "language": "Sprache",
+    "units": "Einheiten",
+    "metric": "Metrisch (°C, km/h, mm)",
+    "imperial": "Imperial (°F, mph, in)",
+    "home": "Wohnort (optional)",
+    "homeHint": "Wird für Wetter und Pollen genutzt, wenn ein Eintrag keinen Ort hat. Auf etwa 1 km gerundet gespeichert.",
+    "saveFailed": "Diese Einstellung konnte nicht gespeichert werden. Bitte versuche es erneut.",
+    "account": "Konto",
+    "demoData": "Beispieldaten (nur Demo)",
+    "demoDataHint": "Fügt etwa 30 erfundene Einträge aus einer Frühlings-Pollensaison hinzu, damit Verlauf und Trends etwas zeigen. Sie bleiben in diesem Browser.",
+    "addSamples": "Beispieleinträge hinzufügen",
+    "samplesAdded_one": "{{count}} Beispieleintrag hinzugefügt.",
+    "samplesAdded_other": "{{count}} Beispieleinträge hinzugefügt.",
+    "yourData": "Deine Daten",
+    "exportHint": "Lade alles herunter, was über dich gespeichert ist: deine Einträge mit ihren Wetterdaten, deine Einstellungen und deinen letzten Bericht. JSON enthält alles; CSV hat eine Zeile pro Eintrag, für Tabellen.",
+    "exportJson": "Alle meine Daten herunterladen (JSON)",
+    "exportCsv": "Meine Einträge herunterladen (CSV)",
+    "exportDone": "Deine Datei ist fertig. Sieh in deinen Downloads nach.",
+    "exportFailed": "Die Datei konnte nicht erstellt werden. Bitte versuche es erneut.",
+    "wipeTitle": "Alles löschen",
+    "wipeHint": "Löscht alle deine Einträge, Berichte und Einstellungen aus diesem Browser. Lade deine Daten vorher herunter, wenn du eine Kopie behalten möchtest.",
+    "wipe": "Alles löschen",
+    "wipeConfirm": "Alle deine Einträge, Berichte und Einstellungen aus diesem Browser löschen? Das kann nicht rückgängig gemacht werden.",
+    "wipeYes": "Ja, alles löschen",
+    "wipeFailed": "Deine Daten konnten nicht gelöscht werden. Bitte versuche es erneut.",
+    "wipeDone": "Alles wurde aus diesem Browser gelöscht."
+  },
+  "states": {
+    "noEpisodes": {
+      "title": "Noch keine Episoden",
+      "body": "Wenn du Beschwerden erfasst, erscheinen sie hier, die neuesten zuerst."
+    },
+    "offline": {
+      "title": "Du bist offline",
+      "body": "Deine Episoden können gerade nicht aus deinem Konto geladen werden. Was du erfasst, bleibt auf diesem Gerät und wird gesendet, sobald du wieder online bist."
+    },
+    "syncFailed": {
+      "title": "Einige Einträge wurden nicht gesendet",
+      "body": "Der Server hat diese Einträge nicht angenommen, deshalb sind sie nur auf diesem Gerät. Öffne einen, um ihn zu prüfen, oder lösche ihn."
+    },
+    "contextUnavailable": {
+      "title": "Keine Wetterdaten für diese Episode",
+      "body": "Wetter-, Pollen- und Luftqualitätsdaten konnten nicht geladen werden. Es wird nichts geschätzt."
+    },
+    "reportUnavailable": {
+      "title": "Auswertungen sind noch nicht verfügbar",
+      "body": "Die Auswertungen werden noch gebaut. Erfasse weiter: Jede Episode macht eine spätere Auswertung aussagekräftiger."
+    },
+    "consentMissing": {
+      "title": "Einwilligung für Auswertungen nötig",
+      "body": "Für Auswertungen werden Zusammenfassungen deiner Einträge an einen KI-Anbieter gesendet; dafür braucht es deine Einwilligung. Du kannst sie in den Einstellungen geben. Erfassen funktioniert auch ohne."
+    }
+  },
+  "trends": {
+    "weeklyTitle": "Episoden pro Woche",
+    "symptomFilter": "Symptom anzeigen",
+    "allSymptoms": "Alle Symptome",
+    "episodes_one": "{{count}} Episode",
+    "episodes_other": "{{count}} Episoden",
+    "weeklySummary_one": "{{subject}}: {{count}} Episode in den letzten 8 Wochen. Die meisten in der Woche ab {{week}} ({{max}}).",
+    "weeklySummary_other": "{{subject}}: {{count}} Episoden in den letzten 8 Wochen. Die meisten in der Woche ab {{week}} ({{max}}).",
+    "weeklyNone": "{{subject}}: keine Episoden in den letzten 8 Wochen.",
+    "contextTitle": "Stärke und Bedingungen",
+    "variableFilter": "Vergleichen mit",
+    "variable": {
+      "birch": "Birkenpollen",
+      "grass": "Gräserpollen",
+      "humidity": "Luftfeuchtigkeit",
+      "aqi": "Luftqualitätsindex"
+    },
+    "level": {
+      "low": "Niedrig",
+      "medium": "Mittel",
+      "high": "Hoch"
+    },
+    "noEpisodes": "keine Episoden",
+    "levelValue_one": "Ø {{mean}} · {{count}} Episode",
+    "levelValue_other": "Ø {{mean}} · {{count}} Episoden",
+    "contextPart_one": "{{level}}: durchschnittliche Stärke {{mean}} ({{count}} Episode)",
+    "contextPart_other": "{{level}}: durchschnittliche Stärke {{mean}} ({{count}} Episoden)",
+    "contextSummary": "{{variable}} am Tag jeder Episode. {{parts}}.",
+    "contextNone": "Noch keine Daten zu {{variable}} für deine Episoden.",
+    "withoutData_one": "{{count}} Episode hatte dazu keine Daten und wird nicht gezählt.",
+    "withoutData_other": "{{count}} Episoden hatten dazu keine Daten und werden nicht gezählt.",
+    "disclaimer": "Diese Diagramme zeigen, was gleichzeitig passiert ist, nicht warum. Stärke: 0 keine bis 3 stark."
+  },
+  "report": {
+    "statusPossible": "Mögliche Muster, die du beobachten kannst",
+    "statusInsufficient": "Noch nicht genug Hinweise",
+    "basis_one": "Grundlage: {{count}} Episode zwischen {{start}} und {{end}}.",
+    "basis_other": "Grundlage: {{count}} Episoden zwischen {{start}} und {{end}}.",
+    "hypothesisTitle": "{{rank}}. Möglicher Auslöser: {{label}}",
+    "band": {
+      "label": "Einschätzung: {{band}}",
+      "insufficient": "zu wenige Hinweise",
+      "low": "niedrig",
+      "moderate": "mittel"
+    },
+    "supporting_one": "Kam in {{count}} deiner Episoden vor.",
+    "supporting_other": "Kam in {{count}} deiner Episoden vor.",
+    "evidence": "Was darauf hindeuten könnte",
+    "counterevidence": "Was dagegen spricht",
+    "confounders": "Was zur selben Zeit auch vorkam",
+    "openEpisode": "Episode vom {{label}} öffnen",
+    "missing": "Was noch fehlt",
+    "missingKey": {
+      "more_episodes": "Mehr Episoden",
+      "symptom_free_days": "Tage ohne Beschwerden",
+      "weather_context": "Wetterdaten",
+      "pollen_context": "Pollendaten",
+      "air_quality_context": "Luftqualitätsdaten",
+      "food_details": "Angaben zu Lebensmitteln",
+      "exposure_details": "Angaben zu Kontakten",
+      "location": "Ort",
+      "onset_time": "Beginn",
+      "duration": "Dauer",
+      "other": "Sonstiges"
+    },
+    "next": "Was du als Nächstes erfassen kannst",
+    "limitations": "Grenzen dieser Auswertung",
+    "footer": "Dies ist keine Diagnose. Es zeigt mögliche Zusammenhänge in deinen eigenen Einträgen, die falsch sein können. Wenn dich deine Beschwerden beunruhigen, sprich mit einer Ärztin oder einem Arzt.",
+    "intro": "Ein Bericht sucht nach möglichen Mustern in deinen Episoden, zusammen mit Wetter-, Pollen- und Luftqualitätsdaten. Er braucht mindestens 3 Episoden, um etwas zu sagen, und kann falsch liegen.",
+    "create": "Bericht erstellen",
+    "generateAgain": "Neu erstellen",
+    "upToDate": "Dieser Bericht enthält bereits alle deine Episoden. Erfasse oder bearbeite eine Episode, um einen neuen zu erstellen.",
+    "createdAt": "Erstellt am {{date}}",
+    "moreEpisodes_one": "und {{count}} weitere",
+    "moreEpisodes_other": "und {{count}} weitere"
+  },
+  "demoReport": {
+    "trigger": {
+      "pollen": {
+        "alder": "Erlenpollen",
+        "birch": "Birkenpollen",
+        "grass": "Gräserpollen",
+        "mugwort": "Beifußpollen",
+        "olive": "Olivenpollen",
+        "ragweed": "Ambrosiapollen"
+      },
+      "aqi_poor": "Schlechte Luftqualität",
+      "weather": {
+        "humidity_high": "Hohe Luftfeuchtigkeit",
+        "cold": "Kälte",
+        "hot": "Hitze",
+        "wind_strong": "Starker Wind",
+        "rain": "Regen"
+      }
+    },
+    "summary": "{{label}} kam in {{count}} von {{total}} deiner Episoden vor. Das kann mit deinen Beschwerden zusammenhängen oder Zufall sein.",
+    "evidence_one": "{{label}} wurde bei {{count}} Episode festgehalten:",
+    "evidence_other": "{{label}} wurde bei diesen {{count}} Episoden festgehalten:",
+    "counter_one": "In {{count}} anderen Episode kam es nicht vor.",
+    "counter_other": "In {{count}} anderen Episoden kam es nicht vor.",
+    "confounder": "{{label}} kam in einigen derselben Episoden ebenfalls vor.",
+    "missing": {
+      "more_episodes": "Weniger als 3 Episoden können kein Muster zeigen.",
+      "symptom_free_days": "Ohne Tage, an denen es dir gut ging, lässt sich nicht sagen, wie oft das ohne Beschwerden vorkommt.",
+      "weather_context": "Für einige Episoden fehlen Wetterdaten.",
+      "pollen_context": "Für einige Episoden fehlen Pollendaten.",
+      "air_quality_context": "Für einige Episoden fehlen Luftqualitätsdaten.",
+      "food_details": "Angaben zu Lebensmitteln fehlten.",
+      "exposure_details": "Angaben zu Kontakten fehlten.",
+      "location": "Einige Episoden haben keinen Ort, daher konnten keine Wetterdaten ergänzt werden.",
+      "onset_time": "Angaben zum Beginn fehlten.",
+      "duration": "Angaben zur Dauer fehlten.",
+      "other": "Einige andere Angaben fehlten."
+    },
+    "nextMore": "Erfasse deine nächsten Episoden mit Ort und allem, womit du in Kontakt warst.",
+    "nextSymptomFree": "Erfasse weiter, und notiere auch an Tagen ohne Beschwerden, womit du in Kontakt warst.",
+    "limitation": {
+      "demo": "Demo-Modus: Dieser Bericht wurde mit einfachen Zählregeln auf diesem Gerät erstellt, nicht vom KI-Modell.",
+      "association": "Was gleichzeitig passiert, hängt nicht unbedingt zusammen.",
+      "window": "Nur Episoden der letzten {{days}} Tage sind berücksichtigt."
+    },
+    "counterFine_one": "{{label}} kam auch bei {{count}} deiner Check-ins ohne Beschwerden vor.",
+    "counterFine_other": "{{label}} kam auch bei {{count}} deiner Check-ins ohne Beschwerden vor."
+  },
+  "about": {
+    "title": "Über diese Auswertung",
+    "link": "Über diese Auswertung",
+    "back": "Zurück",
+    "intro": "Was ein Bericht aussagen kann und was nicht.",
+    "section": {
+      "diagnosis": {
+        "title": "Keine Diagnose",
+        "body": "Diese App ist ein Beschwerdetagebuch, das nach möglichen Mustern sucht. Sie stellt keine Diagnose, weder für Allergien noch für andere Erkrankungen, und gibt keine Ratschläge zu Medikamenten oder Behandlung. Bitte frag dazu eine Ärztin, einen Arzt oder in der Apotheke."
+      },
+      "correlation": {
+        "title": "Gleichzeitig heißt nicht zusammenhängend",
+        "body": "Ein Bericht zeigt, was vorhanden war, als du Beschwerden hattest. Was gleichzeitig passiert, hängt nicht unbedingt zusammen: Birkenpollen und sonnige Frühlingstage nehmen zum Beispiel gemeinsam zu. Zu jedem möglichen Auslöser steht, was zur selben Zeit auch vorkam und was dagegen spricht."
+      },
+      "sampleSize": {
+        "title": "Wie viele Episoden es braucht",
+        "body": "Mit weniger als 3 Episoden sagt ein Bericht, dass es zu wenige Hinweise gibt. Mit 3 bis 5 höchstens \"niedrig\", mit 6 oder mehr höchstens \"mittel\". Eine höhere Stufe gibt es nicht. Tage ohne Beschwerden werden noch nicht erfasst, daher lässt sich nicht sagen, wie oft etwas ohne Beschwerden vorkommt."
+      },
+      "pollen": {
+        "title": "Pollendaten: nur Europa, je nach Saison",
+        "body": "Pollenwerte sind Modellschätzungen, nur für Europa und für sechs Arten (Erle, Birke, Gräser, Beifuß, Olive, Ambrosia). Außerhalb Europas werden sie als nicht verfügbar angezeigt, nie als null. Außerhalb der Blütezeit einer Pflanze liegt ihr Wert meist nahe null."
+      },
+      "location": {
+        "title": "Ungefährer Ort",
+        "body": "Dein Ort wird auf deinem Gerät auf etwa 1 km gerundet, bevor er gespeichert wird. Wetter- und Luftqualitätswerte sind Schätzungen für dieses Gebiet und diese Stunde und können von dem abweichen, was du drinnen oder in der Nähe bemerkt hast."
+      },
+      "model": {
+        "title": "Die KI kann sich irren",
+        "body": "Berichte schreibt ein KI-Modell aus Zählungen, die die App vorher berechnet. Die App prüft jeden Bericht und ersetzt ihn durch einen vorsichtigen, wenn die Prüfung fehlschlägt, aber ein Bericht kann trotzdem falsch sein. Im Demo-Modus gibt es keine KI: Berichte entstehen mit einfachen Zählregeln."
+      },
+      "validation": {
+        "title": "Keine klinische Studie",
+        "body": "Diese App wurde in keiner klinischen Studie untersucht, und ihre Berichte wurden nicht mit Allergietests oder ärztlichen Befunden verglichen."
+      }
+    }
+  },
+  "checkin": {
+    "title": "Geht es dir gerade gut?",
+    "hintHome": "Berichte vergleichen Tage, an denen es dir gut ging, mit deinen Episoden. Verwendet deinen Heimatort für Wetter und Pollen.",
+    "hintNoHome": "Berichte vergleichen Tage, an denen es dir gut ging, mit deinen Episoden. Lege in den Einstellungen einen Heimatort fest, um Wetter und Pollen zu ergänzen.",
+    "save": "Mir geht's gut: Check-in speichern",
+    "saved": "Check-in gespeichert.",
+    "failed": "Der Check-in konnte nicht gespeichert werden. Bitte versuche es erneut.",
+    "count_one": "{{count}} Check-in ohne Beschwerden in den letzten {{days}} Tagen.",
+    "count_other": "{{count}} Check-ins ohne Beschwerden in den letzten {{days}} Tagen.",
+    "showList": "Meine Check-ins anzeigen",
+    "hideList": "Meine Check-ins ausblenden",
+    "delete": "Check-in vom {{date}} löschen"
   }
 }

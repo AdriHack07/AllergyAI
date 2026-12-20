@@ -5,6 +5,14 @@ jest.mock("expo-localization", () => ({
   getLocales: jest.fn(() => [{ languageCode: "en" }]),
 }));
 
+// Tab screens need a session (AAI-012); the demo mock starts signed in.
+jest.mock("../auth/create", () => ({
+  createAuth: () =>
+    jest
+      .requireActual<typeof import("../auth/mock")>("../auth/mock")
+      .createMockAuth(),
+}));
+
 const mockedGetLocales = Localization.getLocales as jest.Mock;
 
 describe("root layout", () => {

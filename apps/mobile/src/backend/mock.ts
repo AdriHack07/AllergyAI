@@ -133,9 +133,9 @@ export function createMockBackend(
       const found = r.value.find((e) => e.id === id);
       return Promise.resolve(found ? ok(found) : err("not_found"));
     },
-    async createEpisode(input) {
+    async createEpisode(input, options) {
       const episode = build(
-        await withContext(input),
+        options?.keepContext ? input : await withContext(input),
         newId(),
         now().toISOString(),
       );

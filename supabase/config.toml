@@ -23,6 +23,24 @@ enabled = true
 site_url = "http://127.0.0.1:8081"
 enable_signup = true
 
+[auth.email]
+enable_signup = true
+enable_confirmations = false
+otp_length = 6
+otp_expiry = 600
+
+# Emails carry a 6-digit code (AAI-012); copy is a draft until Adrien's legal/tone review.
+[auth.email.template.magic_link]
+subject = "Your AllergyAI sign-in code"
+content_path = "./supabase/templates/magic-link.html"
+
+[auth.email.template.confirmation]
+subject = "Your AllergyAI sign-in code"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.rate_limit]
+email_sent = 30
+
 [studio]
 enabled = false
 
@@ -32,5 +50,7 @@ enabled = false
 [edge_runtime]
 enabled = false
 
+# Local mail catcher (Mailpit) for OTP emails in dev and the auth integration test.
 [local_smtp]
-enabled = false
+enabled = true
+port = 54324

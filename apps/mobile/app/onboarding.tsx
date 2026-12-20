@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 import { Pressable, StyleSheet, Text } from "react-native";
 import { useTranslation } from "react-i18next";
+import { useAuth } from "../src/auth";
 import { Screen } from "../src/components/Screen";
 import {
   colors,
@@ -12,6 +13,7 @@ import {
 export default function Onboarding() {
   const { t } = useTranslation();
   const router = useRouter();
+  const { state } = useAuth();
   return (
     <Screen title={t("onboarding.title")}>
       <Text style={styles.body}>{t("onboarding.body")}</Text>
@@ -19,7 +21,7 @@ export default function Onboarding() {
         accessibilityRole="button"
         accessibilityLabel={t("onboarding.continue")}
         onPress={() => {
-          router.replace("/log");
+          router.replace(state.status === "signedIn" ? "/log" : "/sign-in");
         }}
         style={styles.button}
       >

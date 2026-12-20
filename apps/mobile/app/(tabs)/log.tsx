@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useBackend, type StoredEpisode } from "../../src/backend";
+import { CheckInCard } from "../../src/checkins/CheckInCard";
 import { EmergencyBanner } from "../../src/components/EmergencyBanner";
 import { Screen } from "../../src/components/Screen";
 import { EpisodeForm } from "../../src/features/log/EpisodeForm";
@@ -30,6 +31,11 @@ export default function LogScreen() {
         <Text style={styles.success} role="status" testID="save-success">
           {`✓ ${t("log.saved")}`}
         </Text>
+        {saved.pending_sync && (
+          <Text style={styles.pending} testID="save-pending">
+            {t("log.savedOffline")}
+          </Text>
+        )}
         <View style={styles.actions}>
           <Pressable
             accessibilityRole="button"
@@ -57,6 +63,8 @@ export default function LogScreen() {
 
   return (
     <Screen title={t("nav.log")}>
+      {/* Demo build only until the Supabase check_ins table exists (AAI-044). */}
+      {backend.mode === "mock" && <CheckInCard />}
       <EpisodeForm
         key={formKey}
         initial={emptyForm()}
@@ -73,6 +81,7 @@ export default function LogScreen() {
 
 const styles = StyleSheet.create({
   success: { ...typography.title, fontSize: 20, color: colors.success },
+  pending: { ...typography.body, color: colors.text },
   actions: { gap: spacing.sm },
   primary: {
     minHeight: MIN_TOUCH_TARGET,

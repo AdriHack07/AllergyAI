@@ -8,7 +8,7 @@
   },
   "scripts": {
     "lint": "eslint .",
-    "typecheck": "tsc -p tsconfig.json --noEmit && pnpm --filter mobile typecheck",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p supabase/integration --noEmit && tsc -p supabase/functions --noEmit && pnpm --filter mobile typecheck",
     "test": "vitest run --coverage && pnpm --filter mobile test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -22,12 +22,15 @@
     "grind:build": "EXPO_PUBLIC_BACKEND=mock EXPO_PUBLIC_PROVIDERS=mock pnpm --filter mobile build:web",
     "grind:start": "node scripts/grind/serve-static.mjs apps/mobile/dist",
     "e2e:mock": "playwright test -c e2e-mock/playwright.config.ts",
-    "spike:e2e": "tsx scripts/spike-e2e.ts"
+    "test:integration": "vitest run -c supabase/integration/vitest.config.ts",
+    "spike:e2e": "tsx scripts/spike-e2e.ts",
+    "seed:demo": "tsx scripts/seed/demo.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.63.0",
+    "@supabase/supabase-js": "2.120.0",
     "@types/node": "24.19.5",
     "@vitest/coverage-v8": "5.1.2",
     "ajv": "8.20.0",

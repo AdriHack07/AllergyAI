@@ -26,6 +26,28 @@ export const REQUIRED_DOCS = [
     headings: ["Data items", "Retention", "Deletion", "Processors"],
   },
   {
+    path: "docs/V0-REPORT.md",
+    headings: [
+      "Mobile stack",
+      "Provider",
+      "LLM structured output",
+      "Privacy",
+      "Open risks",
+    ],
+  },
+  {
+    path: "docs/KNOWN-LIMITATIONS.md",
+    headings: [
+      "Not a diagnosis",
+      "Correlation is not causation",
+      "Sample size and confidence",
+      "Pollen data: Europe only and seasonal",
+      "Coarse location",
+      "The AI model can be wrong",
+      "No clinical validation",
+    ],
+  },
+  {
     path: "docs/grinder/CHECKS.md",
     headings: ["End state (scope)", "Checks", "Never", "Quality guidance"],
   },

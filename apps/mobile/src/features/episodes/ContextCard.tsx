@@ -2,6 +2,7 @@ import { POLLEN_TYPES, type ContextSnapshot } from "core";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { isLocale } from "../../i18n";
+import { displayValue, useUnits } from "../../profile";
 import { colors, spacing, typography } from "../../theme/tokens";
 import { formatDateTime } from "./format";
 
@@ -44,6 +45,7 @@ export function ContextCard({
   startedAt: string;
 }) {
   const { t, i18n } = useTranslation();
+  const units = useUnits();
   const locale = isLocale(i18n.language) ? i18n.language : "en";
   const num = (n: number, digits = 0) =>
     new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(n);
@@ -68,8 +70,15 @@ export function ContextCard({
   }
 
   const missing = t("context.notAvailable");
-  const show = (v: number | null, unit: string, digits = 0) =>
-    v === null ? missing : `${num(v, digits)} ${unit}`;
+  const show = (
+    v: number | null,
+    kind: Parameters<typeof displayValue>[0],
+    digits = 0,
+  ) => {
+    if (v === null) return missing;
+    const d = displayValue(kind, v, units);
+    return `${num(d.value, digits)} ${d.unit}`;
+  };
   const pollen = context.pollen_grains_m3;
   const pollenRows = pollen
     ? POLLEN_TYPES.map((type) => ({ type, value: pollen[type] })).sort(
@@ -89,20 +98,24 @@ export function ContextCard({
       <Text style={styles.section}>{t("context.weather")}</Text>
       <Row
         label={t("context.temperature")}
-        value={show(context.temperature_c, "°C", 1)}
+        value={show(context.temperature_c, "temperature", 1)}
       />
       <Row
         label={t("context.humidity")}
-        value={show(context.humidity_pct, "%")}
+        value={show(context.humidity_pct, "humidity")}
       />
-      <Row label={t("context.wind")} value={show(context.wind_kmh, "km/h")} />
+      <Row label={t("context.wind")} value={show(context.wind_kmh, "wind")} />
       <Row
         label={t("context.precipitation")}
-        value={show(context.precipitation_mm, "mm", 1)}
+        value={show(
+          context.precipitation_mm,
+          "precipitation",
+          units === "imperial" ? 2 : 1,
+        )}
       />
       <Row
         label={t("context.pressure")}
-        value={show(context.pressure_hpa, "hPa")}
+        value={show(context.pressure_hpa, "pressure")}
       />
 
       <Text style={styles.section}>{t("context.pollen")}</Text>

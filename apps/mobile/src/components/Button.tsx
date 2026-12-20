@@ -12,6 +12,8 @@ interface ButtonProps {
   onPress: () => void;
   variant?: "primary" | "secondary" | "danger";
   testID?: string;
+  /** Not pressable; announced as disabled. */
+  disabled?: boolean;
 }
 
 export function Button({
@@ -19,20 +21,30 @@ export function Button({
   onPress,
   variant = "primary",
   testID,
+  disabled = false,
 }: ButtonProps) {
   return (
     <Pressable
       role="button"
       aria-label={label}
+      aria-disabled={disabled}
+      disabled={disabled}
       onPress={onPress}
       testID={testID}
       style={({ focused }: PressState) => [
         styles.base,
-        styles[variant],
+        disabled ? styles.disabled : styles[variant],
         focused && styles.focused,
       ]}
     >
-      <Text style={[styles.text, styles[`${variant}Text`]]}>{label}</Text>
+      <Text
+        style={[
+          styles.text,
+          disabled ? styles.disabledText : styles[`${variant}Text`],
+        ]}
+      >
+        {label}
+      </Text>
     </Pressable>
   );
 }
@@ -57,8 +69,10 @@ const styles = StyleSheet.create({
     outlineColor: colors.focus,
     outlineStyle: "solid",
   },
-  text: { ...typography.label, fontSize: 16 },
+  text: { ...typography.label, fontSize: 16, textAlign: "center" },
   primaryText: { color: colors.onPrimary },
   secondaryText: { color: colors.primary },
   dangerText: { color: colors.onDanger },
+  disabled: { backgroundColor: colors.surface, borderColor: colors.border },
+  disabledText: { color: colors.textMuted },
 });

@@ -1,0 +1,69 @@
+---
+import "../styles/tokens.css";
+
+interface Props {
+  lang: "en" | "de";
+  title: string;
+  description: string;
+}
+const { lang, title, description } = Astro.props;
+const site = Astro.site ?? new URL("https://allergyai.example");
+const href = (l: string) => new URL(`/${l}/`, site).href;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={href(lang)} />
+    <link rel="alternate" hreflang="en" href={href("en")} />
+    <link rel="alternate" hreflang="de" href={href("de")} />
+    <link rel="alternate" hreflang="x-default" href={href("en")} />
+    <meta name="theme-color" content="#1f5fad" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="AllergyAI" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={href(lang)} />
+    <meta property="og:locale" content={lang === "de" ? "de_AT" : "en_GB"} />
+    <meta property="og:image" content={new URL("/og.png", site).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="sitemap" href="/sitemap.xml" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
+
+<style is:global>
+  body {
+    margin: 0;
+    font-family:
+      system-ui,
+      -apple-system,
+      "Segoe UI",
+      Roboto,
+      sans-serif;
+    color: var(--color-text);
+    background: var(--color-background);
+    line-height: 1.5;
+  }
+  main {
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: var(--space-xl) var(--space-md);
+  }
+  a {
+    color: var(--color-primary);
+  }
+  a:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+</style>

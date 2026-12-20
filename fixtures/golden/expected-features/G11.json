@@ -1,0 +1,75 @@
+{
+  "feature_version": "features-1",
+  "locale": "en",
+  "observation_window": {
+    "start": "2026-04-01T20:00:00.000Z",
+    "end": "2026-06-30T20:00:00.000Z"
+  },
+  "sample_size": 6,
+  "candidates": [
+    {
+      "trigger_id": "household.new_detergent",
+      "category": "household",
+      "episode_ids": [
+        "e042",
+        "e043",
+        "e044",
+        "e045",
+        "e046",
+        "e047"
+      ],
+      "co_occurrence_count": 6,
+      "exposure_without_symptom_count": null,
+      "confounders": [
+        "pollen.grass"
+      ]
+    },
+    {
+      "trigger_id": "pollen.grass",
+      "category": "pollen",
+      "episode_ids": [
+        "e042",
+        "e043",
+        "e044",
+        "e045",
+        "e046",
+        "e047"
+      ],
+      "co_occurrence_count": 6,
+      "exposure_without_symptom_count": null,
+      "confounders": [
+        "household.new_detergent"
+      ]
+    }
+  ],
+  "missing_data": [
+    "symptom_free_days"
+  ],
+  "episode_notes": [
+    {
+      "episode_id": "e042",
+      "text": "New laundry detergent since June"
+    },
+    {
+      "episode_id": "e043",
+      "text": "New laundry detergent since June"
+    },
+    {
+      "episode_id": "e044",
+      "text": "New laundry detergent since June"
+    },
+    {
+      "episode_id": "e045",
+      "text": "New laundry detergent since June"
+    },
+    {
+      "episode_id": "e046",
+      "text": "New laundry detergent since June"
+    },
+    {
+      "episode_id": "e047",
+      "text": "New laundry detergent since June"
+    }
+  ],
+  "feature_hash": "5c89ba1b74ac44ff5eff7e1a6d1348d19a788566cc1f290cbe11fd8b438eaa45"
+}

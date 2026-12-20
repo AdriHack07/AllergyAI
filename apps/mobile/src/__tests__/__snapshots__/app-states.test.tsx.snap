@@ -1,0 +1,589 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`app states (de) consentMissing 1`] = `
+<View
+  style={
+    {
+      "backgroundColor": "#F4F5F7",
+      "borderRadius": 12,
+      "gap": 8,
+      "padding": 24,
+    }
+  }
+  testID="state-consentMissing"
+>
+  <Text
+    aria-hidden={true}
+    style={
+      {
+        "fontSize": 32,
+      }
+    }
+  >
+    🔒
+  </Text>
+  <Text
+    aria-level={2}
+    role="heading"
+    style={
+      {
+        "color": "#14171F",
+        "fontSize": 20,
+        "fontWeight": "700",
+      }
+    }
+  >
+    Einwilligung für Auswertungen nötig
+  </Text>
+  <Text
+    style={
+      {
+        "color": "#4A5160",
+        "fontSize": 16,
+        "fontWeight": "400",
+      }
+    }
+  >
+    Für Auswertungen werden Zusammenfassungen deiner Einträge an einen KI-Anbieter gesendet; dafür braucht es deine Einwilligung. Du kannst sie in den Einstellungen geben. Erfassen funktioniert auch ohne.
+  </Text>
+</View>
+`;
+
+exports[`app states (de) contextUnavailable 1`] = `
+<View
+  style={
+    {
+      "backgroundColor": "#F4F5F7",
+      "borderRadius": 12,
+      "gap": 8,
+      "padding": 24,
+    }
+  }
+  testID="state-contextUnavailable"
+>
+  <Text
+    aria-hidden={true}
+    style={
+      {
+        "fontSize": 32,
+      }
+    }
+  >
+    🌥
+  </Text>
+  <Text
+    aria-level={2}
+    role="heading"
+    style={
+      {
+        "color": "#14171F",
+        "fontSize": 20,
+        "fontWeight": "700",
+      }
+    }
+  >
+    Keine Wetterdaten für diese Episode
+  </Text>
+  <Text
+    style={
+      {
+        "color": "#4A5160",
+        "fontSize": 16,
+        "fontWeight": "400",
+      }
+    }
+  >
+    Wetter-, Pollen- und Luftqualitätsdaten konnten nicht geladen werden. Es wird nichts geschätzt.
+  </Text>
+</View>
+`;
+
+exports[`app states (de) noEpisodes 1`] = `
+<View
+  style={
+    {
+      "backgroundColor": "#F4F5F7",
+      "borderRadius": 12,
+      "gap": 8,
+      "padding": 24,
+    }
+  }
+  testID="state-noEpisodes"
+>
+  <Text
+    aria-hidden={true}
+    style={
+      {
+        "fontSize": 32,
+      }
+    }
+  >
+    📝
+  </Text>
+  <Text
+    aria-level={2}
+    role="heading"
+    style={
+      {
+        "color": "#14171F",
+        "fontSize": 20,
+        "fontWeight": "700",
+      }
+    }
+  >
+    Noch keine Episoden
+  </Text>
+  <Text
+    style={
+      {
+        "color": "#4A5160",
+        "fontSize": 16,
+        "fontWeight": "400",
+      }
+    }
+  >
+    Wenn du Beschwerden erfasst, erscheinen sie hier, die neuesten zuerst.
+  </Text>
+</View>
+`;
+
+exports[`app states (de) offline 1`] = `
+<View
+  style={
+    {
+      "backgroundColor": "#F4F5F7",
+      "borderRadius": 12,
+      "gap": 8,
+      "padding": 24,
+    }
+  }
+  testID="state-offline"
+>
+  <Text
+    aria-hidden={true}
+    style={
+      {
+        "fontSize": 32,
+      }
+    }
+  >
+    📡
+  </Text>
+  <Text
+    aria-level={2}
+    role="heading"
+    style={
+      {
+        "color": "#14171F",
+        "fontSize": 20,
+        "fontWeight": "700",
+      }
+    }
+  >
+    Du bist offline
+  </Text>
+  <Text
+    style={
+      {
+        "color": "#4A5160",
+        "fontSize": 16,
+        "fontWeight": "400",
+      }
+    }
+  >
+    Deine Episoden können gerade nicht aus deinem Konto geladen werden. Was du erfasst, bleibt auf diesem Gerät und wird gesendet, sobald du wieder online bist.
+  </Text>
+</View>
+`;
+
+exports[`app states (de) reportUnavailable 1`] = `
+<View
+  style={
+    {
+      "backgroundColor": "#F4F5F7",
+      "borderRadius": 12,
+      "gap": 8,
+      "padding": 24,
+    }
+  }
+  testID="state-reportUnavailable"
+>
+  <Text
+    aria-hidden={true}
+    style={
+      {
+        "fontSize": 32,
+      }
+    }
+  >
+    📄
+  </Text>
+  <Text
+    aria-level={2}
+    role="heading"
+    style={
+      {
+        "color": "#14171F",
+        "fontSize": 20,
+        "fontWeight": "700",
+      }
+    }
+  >
+    Auswertungen sind noch nicht verfügbar
+  </Text>
+  <Text
+    style={
+      {
+        "color": "#4A5160",
+        "fontSize": 16,
+        "fontWeight": "400",
+      }
+    }
+  >
+    Die Auswertungen werden noch gebaut. Erfasse weiter: Jede Episode macht eine spätere Auswertung aussagekräftiger.
+  </Text>
+</View>
+`;
+
+exports[`app states (de) syncFailed 1`] = `
+<View
+  style={
+    {
+      "backgroundColor": "#F4F5F7",
+      "borderRadius": 12,
+      "gap": 8,
+      "padding": 24,
+    }
+  }
+  testID="state-syncFailed"
+>
+  <Text
+    aria-hidden={true}
+    style={
+      {
+        "fontSize": 32,
+      }
+    }
+  >
+    ⟳
+  </Text>
+  <Text
+    aria-level={2}
+    role="heading"
+    style={
+      {
+        "color": "#14171F",
+        "fontSize": 20,
+        "fontWeight": "700",
+      }
+    }
+  >
+    Einige Einträge wurden nicht gesendet
+  </Text>
+  <Text
+    style={
+      {
+        "color": "#4A5160",
+        "fontSize": 16,
+        "fontWeight": "400",
+      }
+    }
+  >
+    Der Server hat diese Einträge nicht angenommen, deshalb sind sie nur auf diesem Gerät. Öffne einen, um ihn zu prüfen, oder lösche ihn.
+  </Text>
+</View>
+`;
+
+exports[`app states (en) consentMissing 1`] = `
+<View
+  style={
+    {
+      "backgroundColor": "#F4F5F7",
+      "borderRadius": 12,
+      "gap": 8,
+      "padding": 24,
+    }
+  }
+  testID="state-consentMissing"
+>
+  <Text
+    aria-hidden={true}
+    style={
+      {
+        "fontSize": 32,
+      }
+    }
+  >
+    🔒
+  </Text>
+  <Text
+    aria-level={2}
+    role="heading"
+    style={
+      {
+        "color": "#14171F",
+        "fontSize": 20,
+        "fontWeight": "700",
+      }
+    }
+  >
+    Consent needed for reports
+  </Text>
+  <Text
+    style={
+      {
+        "color": "#4A5160",
+        "fontSize": 16,
+        "fontWeight": "400",
+      }
+    }
+  >
+    Reports send summaries of your entries to an AI provider, which needs your consent. You can give it in Settings. Logging works without it.
+  </Text>
+</View>
+`;
+
+exports[`app states (en) contextUnavailable 1`] = `
+<View
+  style={
+    {
+      "backgroundColor": "#F4F5F7",
+      "borderRadius": 12,
+      "gap": 8,
+      "padding": 24,
+    }
+  }
+  testID="state-contextUnavailable"
+>
+  <Text
+    aria-hidden={true}
+    style={
+      {
+        "fontSize": 32,
+      }
+    }
+  >
+    🌥
+  </Text>
+  <Text
+    aria-level={2}
+    role="heading"
+    style={
+      {
+        "color": "#14171F",
+        "fontSize": 20,
+        "fontWeight": "700",
+      }
+    }
+  >
+    No weather data for this episode
+  </Text>
+  <Text
+    style={
+      {
+        "color": "#4A5160",
+        "fontSize": 16,
+        "fontWeight": "400",
+      }
+    }
+  >
+    Weather, pollen and air-quality data couldn't be loaded. Nothing is guessed in their place.
+  </Text>
+</View>
+`;
+
+exports[`app states (en) noEpisodes 1`] = `
+<View
+  style={
+    {
+      "backgroundColor": "#F4F5F7",
+      "borderRadius": 12,
+      "gap": 8,
+      "padding": 24,
+    }
+  }
+  testID="state-noEpisodes"
+>
+  <Text
+    aria-hidden={true}
+    style={
+      {
+        "fontSize": 32,
+      }
+    }
+  >
+    📝
+  </Text>
+  <Text
+    aria-level={2}
+    role="heading"
+    style={
+      {
+        "color": "#14171F",
+        "fontSize": 20,
+        "fontWeight": "700",
+      }
+    }
+  >
+    No episodes yet
+  </Text>
+  <Text
+    style={
+      {
+        "color": "#4A5160",
+        "fontSize": 16,
+        "fontWeight": "400",
+      }
+    }
+  >
+    When you log symptoms, they show up here, newest first.
+  </Text>
+</View>
+`;
+
+exports[`app states (en) offline 1`] = `
+<View
+  style={
+    {
+      "backgroundColor": "#F4F5F7",
+      "borderRadius": 12,
+      "gap": 8,
+      "padding": 24,
+    }
+  }
+  testID="state-offline"
+>
+  <Text
+    aria-hidden={true}
+    style={
+      {
+        "fontSize": 32,
+      }
+    }
+  >
+    📡
+  </Text>
+  <Text
+    aria-level={2}
+    role="heading"
+    style={
+      {
+        "color": "#14171F",
+        "fontSize": 20,
+        "fontWeight": "700",
+      }
+    }
+  >
+    You're offline
+  </Text>
+  <Text
+    style={
+      {
+        "color": "#4A5160",
+        "fontSize": 16,
+        "fontWeight": "400",
+      }
+    }
+  >
+    Your episodes can't be loaded from your account right now. Anything you log is kept on this device and sent when you're back online.
+  </Text>
+</View>
+`;
+
+exports[`app states (en) reportUnavailable 1`] = `
+<View
+  style={
+    {
+      "backgroundColor": "#F4F5F7",
+      "borderRadius": 12,
+      "gap": 8,
+      "padding": 24,
+    }
+  }
+  testID="state-reportUnavailable"
+>
+  <Text
+    aria-hidden={true}
+    style={
+      {
+        "fontSize": 32,
+      }
+    }
+  >
+    📄
+  </Text>
+  <Text
+    aria-level={2}
+    role="heading"
+    style={
+      {
+        "color": "#14171F",
+        "fontSize": 20,
+        "fontWeight": "700",
+      }
+    }
+  >
+    Reports aren't available yet
+  </Text>
+  <Text
+    style={
+      {
+        "color": "#4A5160",
+        "fontSize": 16,
+        "fontWeight": "400",
+      }
+    }
+  >
+    Evidence reports are still being built. Keep logging: every episode makes a later report more useful.
+  </Text>
+</View>
+`;
+
+exports[`app states (en) syncFailed 1`] = `
+<View
+  style={
+    {
+      "backgroundColor": "#F4F5F7",
+      "borderRadius": 12,
+      "gap": 8,
+      "padding": 24,
+    }
+  }
+  testID="state-syncFailed"
+>
+  <Text
+    aria-hidden={true}
+    style={
+      {
+        "fontSize": 32,
+      }
+    }
+  >
+    ⟳
+  </Text>
+  <Text
+    aria-level={2}
+    role="heading"
+    style={
+      {
+        "color": "#14171F",
+        "fontSize": 20,
+        "fontWeight": "700",
+      }
+    }
+  >
+    Some entries weren't sent
+  </Text>
+  <Text
+    style={
+      {
+        "color": "#4A5160",
+        "fontSize": 16,
+        "fontWeight": "400",
+      }
+    }
+  >
+    The server didn't accept these entries, so they are only on this device. Open one to check it, or delete it.
+  </Text>
+</View>
+`;

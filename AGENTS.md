@@ -53,10 +53,20 @@ There are two ways to work in this repo. The rules below apply to both, except w
 - Node 24 (`.nvmrc`), pnpm 10 (`corepack enable`), Docker running (the Supabase CLI needs it for `supabase start` / `supabase test db`), Supabase CLI, GitHub CLI `gh` authenticated with a token that can push branches, open/merge PRs, edit labels and issues, and read Actions results (see `docs/KICKOFF.md`).
 - Install: `pnpm install --frozen-lockfile`. Full local gate before opening a PR: `pnpm grind:test` (safety lock, phrases, i18n, docs, lint, typecheck, format, unit tests, and the golden mock eval and spike once they exist), plus `supabase test db` for DB changes and `pnpm --filter mobile build:web` for app changes.
 - GitHub issues mirror `BACKLOG.md` (titles `AAI-NNN: Title`). Link the issue in the PR body (`Closes #N`).
-- Wait for CI with `gh pr checks <pr> --watch` (or poll the check-runs API every few minutes); merge with `gh pr merge <pr> --squash --delete-branch` only when every required check is green and rule 4 allows it.
+- Do not wait for CI inside a session (see "Token budget"). Push, open the PR, end the session; the next session checks it once with `gh pr checks <pr>` and merges with `gh pr merge <pr> --squash --delete-branch` only when every required check is green and rule 4 allows it.
 - Progress log: append to `docs/RUN-LOG.md` at the end of every run (its own small PR).
 - Expo telemetry is disabled in `build:web` (`EXPO_NO_TELEMETRY=1`); the build needs no Expo account.
 - Offline preview: `pnpm grind:build` (web build with `EXPO_PUBLIC_BACKEND=mock` and `EXPO_PUBLIC_PROVIDERS=mock`), then `PORT=4173 pnpm grind:start`. The mock backend is a test double for previews and E2E only (DECISIONS D13); production builds use Supabase.
+
+## Token budget
+
+Tokens are a real cost (DECISIONS D18). Every agent, whatever the vendor, follows these rules.
+
+- **One fresh session per issue or PR.** Do not chain issues in one long session: every step re-reads the whole conversation so far, so cost grows with session length.
+- **Push, then end.** Open the PR and end the session. Never wait on CI in-session (no `--watch`, no polling, no sleeping). The next session checks the PR once, merges it if green, or fixes it.
+- **Read only what the task needs.** Open the exact files and line ranges the issue touches (`grep -n`, `sed -n`, `head`), not whole docs. Never read large fixtures such as `fixtures/golden/episodes.json` or lockfiles; query them with `jq` or a script if needed. Read the BACKLOG entry for your issue, not the whole file.
+- **Right model for the job.** Routine coding runs on a small or mid-size model at low effort (e.g. Sonnet or Haiku, or the vendor equivalent). The largest model at high effort (e.g. Opus) is for planning and review only.
+- **Roles.** JARVIS does the coding (D12, D13). Claude plans and reviews and does not take routine implementation issues.
 
 ## Code conventions
 

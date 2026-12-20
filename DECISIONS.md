@@ -100,7 +100,43 @@ Adrien agreed to these points on 2026-12-13; the details are the planner's engin
 - **Red-flag contract (Proposed).** AAI-018 must export `detectRedFlags({ symptoms, severity, onset_to_peak_minutes, notes }) → { red_flag, rule_ids }` from `packages/core/src/redflags.ts`, matching keywords in both languages whatever the UI locale and normalising umlauts to `ae/oe/ue/ss`. `fixtures/redflags/contract-cases.json` (23 cases, locked) is run by `scripts/__tests__/redflag-contract.test.ts` from the moment the module exists.
 - **Regression guard.** A candidate never replaces the incumbent if it loses any check the incumbent passes in the same judgement (GRINDER-SPEC §3).
 
+## D15. Evidence features — thresholds and trigger ids — Proposed (agent, 2026-12-15)
+
+AAI-025 (`packages/core/src/features.ts`, `FEATURE_VERSION = "features-1"`). Changing any value bumps the feature version.
+
+- **Window**: 90 days before the report date by default.
+- **Pollen** candidate when grains/m³ reach: alder 100, birch 100, grass 50, mugwort 50, olive 100, ragweed 20 (rough "high" levels used by European pollen services; only when pollen data is in coverage).
+- **Air quality**: European AQI ≥ 60 ("poor" or worse) → `air_quality.aqi_poor`.
+- **Weather**: humidity ≥ 80 % (`humidity_high`), ≤ 5 °C (`cold`), ≥ 30 °C (`hot`), wind ≥ 30 km/h (`wind_strong`), precipitation ≥ 1 mm (`rain`).
+- **Exposures** become `<category>.<slug(item)>`; `outdoors` maps to `activity`, `cosmetics` to `household`.
+- **Confounders** of a candidate = every other candidate present in the same episodes. **Missing data** is listed (never filled in): symptom-free days always until check-ins exist; weather/pollen/air-quality context and location when any episode lacks them; more episodes when n < 3.
+- **Notes** pass through as `episode_notes` (≤ 500 chars per episode), as data only.
+- **feature_hash** = SHA-256 of canonical JSON (sorted keys, episodes sorted), implemented in pure TypeScript in `packages/core/src/hash.ts`.
+
 ---
+
+## D16. Reports on the demo build — rule-based stand-in, real safety engine — Proposed (agent, 2026-12-16)
+
+The demo build (mock backend, D13/D14) has no LLM and no API key, so its Report tab drafts reports on the device with simple counting rules (`apps/mobile/src/features/report/demoReport.ts`): top 3 candidates from the real feature extraction (D15), band from the share of episodes (≥ 60 % moderate, ≥ 40 % low), all text from i18n. The draft then goes through the same `applySafetyRules` as real reports (band clamp by sample size, unknown ids dropped, banned phrases, fallback), and red flags come from the episodes' detector results. Every demo report's first limitation says it was drafted by counting rules, not by the AI model. The Supabase build keeps the "reports aren't available yet" state until AAI-027. Not used for any real user data.
+
+## D17. Symptom-free check-ins — Proposed (agent, 2026-12-16)
+
+AAI-044. A check-in is "I feel fine right now": time, timezone, optional exposures, rounded location and its context, no symptoms. It fills what D15 left open ("symptom-free days always until check-ins exist").
+
+- Check-ins in the observation window set each candidate's `exposure_without_symptom_count` (how many check-ins had that trigger). They never create candidates and never change `sample_size` (which stays the number of episodes).
+- `symptom_free_days` stays in `missing_data` until there are at least **3** check-ins in the window (`MIN_CHECK_INS`).
+- `FEATURE_VERSION` stays `features-1`: with no check-ins the output is byte-identical (tests assert it), so recorded LLM fixtures keyed by `feature_hash` stay valid. With check-ins, the filled counts and missing data are part of the hashed body.
+- The demo build stores check-ins in the browser like episodes; the Supabase table (owner-only RLS, pgTAP) follows in its own PR.
+
+## D18. Token budget — Decided (Adrien), 2026-12-17
+
+Adrien wants the build to be careful with tokens. The rules live in `AGENTS.md` ("Token budget") so every agent reads them.
+
+- One fresh session per issue or PR; no long multi-issue sessions.
+- Push the PR and end the session; never wait on CI in-session. The next session merges or fixes.
+- Read only the exact files and line ranges needed; never whole docs or large fixtures such as `fixtures/golden/episodes.json`.
+- Routine coding on a small or mid-size model at low effort (Sonnet/Haiku or equivalent); the largest model (Opus) only for planning and review.
+- JARVIS codes, Claude plans and reviews (restates D12).
 
 ## What only Adrien supplies
 
