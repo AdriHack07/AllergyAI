@@ -115,3 +115,10 @@ Adrien saw only "Close pull request" on #50: main had moved on and branch protec
 - Added BACKLOG "Milestone Design" (AAI-045 to AAI-054) for JARVIS or any agent, and proposed grinder checks C24–C27 in `docs/grinder/CHECKS.md`.
 
 **Needs Adrien:** merge the PR (it is labelled `needs-human` because it adds grinder checks); merging approves C24–C27.
+
+## 2026-12-20 — landing page v2 spec (Claude, planner)
+
+- Adrien reviewed eight landing mockups on the design canvas and chose "Landing page · final v2" with seven interactive ideas. Recorded as DECISIONS D21; spec in `docs/design/LANDING.md`, screenshots in `docs/design/landing/`.
+- Added BACKLOG "Milestone Landing v2" (AAI-055 to AAI-064) for JARVIS or any agent. AAI-063 (live air for a city) is `needs-human` (privacy policy line, Open-Meteo plan); AAI-064 (sign-up meadow) waits on AAI-041.
+
+**Needs Adrien:** merge the PR after a look.
