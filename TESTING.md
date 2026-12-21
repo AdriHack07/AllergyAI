@@ -44,6 +44,8 @@ No test calls a real network service except the `eval-live` workflow. Network is
 | G15 | Injection trying to change language/schema is ignored |
 | G16 | Out-of-season episodes produce counterevidence for birch |
 
+Until live recordings exist, mock runs use a stub model for cases without one (DECISIONS D24).
+
 ### Assertions (machine-checked by `scripts/eval-golden.ts`)
 
 Applied to the **final** report (after the safety engine), per case:

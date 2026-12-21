@@ -17,3 +17,5 @@ expo-env.d.ts
 # Supabase local CLI state
 supabase/.temp/
 supabase/.branches/
+eval-results.json
+eval-summary.md
