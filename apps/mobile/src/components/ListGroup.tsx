@@ -40,6 +40,56 @@ export function ListGroup({
   );
 }
 
+function Badge({
+  icon,
+  destructive = false,
+}: {
+  icon: IconName;
+  destructive?: boolean;
+}) {
+  const styles = useStyles(makeStyles);
+  const { colors } = useTheme();
+  return (
+    <View style={[styles.badge, destructive && styles.dangerBadge]}>
+      <Icon
+        name={icon}
+        size={18}
+        color={destructive ? colors.danger : colors.onNeutralBadge}
+      />
+    </View>
+  );
+}
+
+/** A group item with its controls under an icon-badge label (radios, inputs, buttons). */
+export function ListSection({
+  icon,
+  label,
+  role,
+  labelTestID,
+  children,
+}: {
+  icon: IconName;
+  label?: string;
+  role?: "radiogroup";
+  labelTestID?: string;
+  children: ReactNode;
+}) {
+  const styles = useStyles(makeStyles);
+  return (
+    <View style={styles.section} role={role} aria-label={role && label}>
+      <Badge icon={icon} />
+      <View style={styles.sectionBody}>
+        {label !== undefined && (
+          <Text style={styles.sectionLabel} testID={labelTestID}>
+            {label}
+          </Text>
+        )}
+        {children}
+      </View>
+    </View>
+  );
+}
+
 interface ListRowProps {
   label: string;
   value?: string;
@@ -68,15 +118,7 @@ export function ListRow({
   const name = value === undefined ? label : `${label}, ${value}`;
   const content = (
     <>
-      {icon !== undefined && (
-        <View style={[styles.badge, destructive && styles.dangerBadge]}>
-          <Icon
-            name={icon}
-            size={18}
-            color={destructive ? colors.danger : colors.onNeutralBadge}
-          />
-        </View>
-      )}
+      {icon !== undefined && <Badge icon={icon} destructive={destructive} />}
       <View style={styles.texts}>
         <Text
           style={[
@@ -144,6 +186,15 @@ const makeStyles = ({ colors }: Theme) =>
       paddingHorizontal: 16,
       paddingVertical: 10,
     },
+    section: {
+      flexDirection: "row",
+      gap: 12,
+      paddingHorizontal: 16,
+      paddingVertical: 10,
+    },
+    sectionBody: { flex: 1, gap: 8 },
+    // Keeps the label centred on the 30 pt badge.
+    sectionLabel: { color: colors.text, paddingTop: 3 },
     badge: {
       width: 30,
       height: 30,

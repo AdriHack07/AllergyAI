@@ -44,7 +44,7 @@ describe("root layout", () => {
     mockedGetLocales.mockReturnValue([{ languageCode: "de" }]);
     await renderRouter("./app", { initialUrl: "/settings" });
     expect(
-      await screen.findByRole("header", { name: "Einstellungen" }),
+      await screen.findByRole("header", { name: "Du & deine Daten" }),
     ).toBeTruthy();
   });
 });

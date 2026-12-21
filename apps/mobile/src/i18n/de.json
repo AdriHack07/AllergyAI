@@ -199,6 +199,8 @@
     "demoHint": "Demo: Es wird keine E-Mail verschickt. Gib beliebige 6 Ziffern ein."
   },
   "settings": {
+    "title": "Du & deine Daten",
+    "profile": "Dein Profil",
     "language": "Sprache",
     "units": "Einheiten",
     "metric": "Metrisch (°C, km/h, mm)",
