@@ -5,12 +5,9 @@ import { StyleSheet, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Button } from "../../components/Button";
 import { Chip } from "../../components/Chip";
-import {
-  colors,
-  MIN_TOUCH_TARGET,
-  spacing,
-  typography,
-} from "../../theme/tokens";
+import { MIN_TOUCH_TARGET, type Theme } from "../../theme/tokens";
+import { useStyles } from "../../theme/useStyles";
+import { textStyle } from "../../theme/typography";
 import { defaultPlaceSearch, locateDevice, type Locate } from "./locate";
 
 export interface ChosenLocation {
@@ -36,6 +33,7 @@ export function LocationPicker({
   placeSearch,
   label,
 }: LocationPickerProps) {
+  const styles = useStyles(makeStyles);
   const { t } = useTranslation();
   const heading = label ?? t("log.location.label");
   const search = useMemo(
@@ -142,21 +140,22 @@ export function LocationPicker({
   );
 }
 
-const styles = StyleSheet.create({
-  group: { gap: spacing.sm },
-  label: { ...typography.label, fontSize: 16, color: colors.text },
-  value: { ...typography.body, color: colors.text, fontWeight: "600" },
-  hint: { ...typography.body, fontSize: 14, color: colors.textMuted },
-  notice: { ...typography.body, color: colors.text },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  input: {
-    ...typography.body,
-    minHeight: MIN_TOUCH_TARGET,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 8,
-    paddingHorizontal: spacing.md,
-    color: colors.text,
-    backgroundColor: colors.background,
-  },
-});
+const makeStyles = ({ colors }: Theme) =>
+  StyleSheet.create({
+    group: { gap: 8 },
+    label: { ...textStyle("headline"), color: colors.text },
+    value: { ...textStyle("headline"), color: colors.text },
+    hint: { ...textStyle("subhead"), color: colors.textSecondary },
+    notice: { ...textStyle("body"), color: colors.text },
+    chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+    input: {
+      ...textStyle("body"),
+      minHeight: MIN_TOUCH_TARGET,
+      borderWidth: 1,
+      borderColor: colors.chevron,
+      borderRadius: 8,
+      paddingHorizontal: 16,
+      color: colors.text,
+      backgroundColor: colors.bg,
+    },
+  });

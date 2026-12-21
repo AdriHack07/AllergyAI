@@ -8,14 +8,12 @@ import { EmergencyBanner } from "../../src/components/EmergencyBanner";
 import { Screen } from "../../src/components/Screen";
 import { EpisodeForm } from "../../src/features/log/EpisodeForm";
 import { emptyForm } from "../../src/features/log/form";
-import {
-  colors,
-  MIN_TOUCH_TARGET,
-  spacing,
-  typography,
-} from "../../src/theme/tokens";
+import { MIN_TOUCH_TARGET, type Theme } from "../../src/theme/tokens";
+import { useStyles } from "../../src/theme/useStyles";
+import { textStyle } from "../../src/theme/typography";
 
 export default function LogScreen() {
+  const styles = useStyles(makeStyles);
   const { t } = useTranslation();
   const backend = useBackend();
   const router = useRouter();
@@ -79,25 +77,26 @@ export default function LogScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  success: { ...typography.title, fontSize: 20, color: colors.success },
-  pending: { ...typography.body, color: colors.text },
-  actions: { gap: spacing.sm },
-  primary: {
-    minHeight: MIN_TOUCH_TARGET,
-    justifyContent: "center",
-    alignItems: "center",
-    borderRadius: 8,
-    backgroundColor: colors.primary,
-  },
-  primaryText: { ...typography.label, fontSize: 16, color: colors.onPrimary },
-  secondary: {
-    minHeight: MIN_TOUCH_TARGET,
-    justifyContent: "center",
-    alignItems: "center",
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: colors.primary,
-  },
-  secondaryText: { ...typography.label, fontSize: 16, color: colors.primary },
-});
+const makeStyles = ({ colors }: Theme) =>
+  StyleSheet.create({
+    success: { ...textStyle("headline"), color: colors.primary },
+    pending: { ...textStyle("body"), color: colors.text },
+    actions: { gap: 8 },
+    primary: {
+      minHeight: MIN_TOUCH_TARGET,
+      justifyContent: "center",
+      alignItems: "center",
+      borderRadius: 8,
+      backgroundColor: colors.primary,
+    },
+    primaryText: { ...textStyle("headline"), color: colors.onPrimary },
+    secondary: {
+      minHeight: MIN_TOUCH_TARGET,
+      justifyContent: "center",
+      alignItems: "center",
+      borderRadius: 8,
+      borderWidth: 1,
+      borderColor: colors.primary,
+    },
+    secondaryText: { ...textStyle("headline"), color: colors.primary },
+  });

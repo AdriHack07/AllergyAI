@@ -3,7 +3,9 @@ import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Button } from "../src/components/Button";
 import { Screen } from "../src/components/Screen";
-import { colors, spacing, typography } from "../src/theme/tokens";
+import { type Theme } from "../src/theme/tokens";
+import { useStyles } from "../src/theme/useStyles";
+import { textStyle } from "../src/theme/typography";
 
 /** Same order as docs/KNOWN-LIMITATIONS.md (AAI-036). */
 export const ABOUT_SECTIONS = [
@@ -18,6 +20,7 @@ export const ABOUT_SECTIONS = [
 
 /** AAI-036: what a report can and cannot tell you. Reachable from every report. */
 export default function AboutAnalysis() {
+  const styles = useStyles(makeStyles);
   const { t } = useTranslation();
   const router = useRouter();
   return (
@@ -44,8 +47,9 @@ export default function AboutAnalysis() {
   );
 }
 
-const styles = StyleSheet.create({
-  section: { gap: spacing.xs },
-  heading: { ...typography.title, fontSize: 20, color: colors.text },
-  body: { ...typography.body, color: colors.text },
-});
+const makeStyles = ({ colors }: Theme) =>
+  StyleSheet.create({
+    section: { gap: 4 },
+    heading: { ...textStyle("headline"), color: colors.text },
+    body: { ...textStyle("body"), color: colors.text },
+  });

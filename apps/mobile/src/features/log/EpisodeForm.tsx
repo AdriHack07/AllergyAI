@@ -7,12 +7,12 @@ import { Chip } from "../../components/Chip";
 import { LocationPicker } from "../location/LocationPicker";
 import { isLocale } from "../../i18n";
 import {
-  colors,
   MIN_TOUCH_TARGET,
-  spacing,
-  typography,
   type PressState,
+  type Theme,
 } from "../../theme/tokens";
+import { useStyles } from "../../theme/useStyles";
+import { textStyle } from "../../theme/typography";
 import {
   COMMON_SYMPTOMS,
   EARLIER_OPTIONS_MIN,
@@ -34,6 +34,7 @@ const toggle = <T,>(list: readonly T[], item: T): T[] =>
   list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
 
 function FieldErrorText({ error }: { error: FieldError | undefined }) {
+  const styles = useStyles(makeStyles);
   const { t } = useTranslation();
   if (!error) return null;
   return (
@@ -48,6 +49,7 @@ export function EpisodeForm({
   submitLabel,
   onSubmit,
 }: EpisodeFormProps) {
+  const styles = useStyles(makeStyles);
   const { t, i18n } = useTranslation();
   const locale = isLocale(i18n.language) ? i18n.language : "en";
   const [form, setForm] = useState<LogForm>(initial);
@@ -293,45 +295,46 @@ export function EpisodeForm({
   );
 }
 
-const styles = StyleSheet.create({
-  form: { gap: spacing.lg },
-  group: { gap: spacing.sm },
-  label: { ...typography.label, fontSize: 16, color: colors.text },
-  hint: { ...typography.body, fontSize: 14, color: colors.textMuted },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  input: {
-    ...typography.body,
-    minHeight: MIN_TOUCH_TARGET,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 8,
-    paddingHorizontal: spacing.md,
-    color: colors.text,
-    backgroundColor: colors.background,
-  },
-  notes: { minHeight: 88, paddingTop: spacing.sm, textAlignVertical: "top" },
-  error: { ...typography.body, color: colors.danger, fontWeight: "600" },
-  linkButton: {
-    minHeight: MIN_TOUCH_TARGET,
-    justifyContent: "center",
-    alignSelf: "flex-start",
-  },
-  link: {
-    ...typography.label,
-    color: colors.primary,
-    textDecorationLine: "underline",
-  },
-  save: {
-    minHeight: MIN_TOUCH_TARGET + 8,
-    justifyContent: "center",
-    alignItems: "center",
-    borderRadius: 8,
-    backgroundColor: colors.primary,
-  },
-  focused: {
-    outlineWidth: 3,
-    outlineColor: colors.focus,
-    outlineStyle: "solid",
-  },
-  saveText: { ...typography.label, fontSize: 16, color: colors.onPrimary },
-});
+const makeStyles = ({ colors }: Theme) =>
+  StyleSheet.create({
+    form: { gap: 24 },
+    group: { gap: 8 },
+    label: { ...textStyle("headline"), color: colors.text },
+    hint: { ...textStyle("subhead"), color: colors.textSecondary },
+    chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+    input: {
+      ...textStyle("body"),
+      minHeight: MIN_TOUCH_TARGET,
+      borderWidth: 1,
+      borderColor: colors.chevron,
+      borderRadius: 8,
+      paddingHorizontal: 16,
+      color: colors.text,
+      backgroundColor: colors.bg,
+    },
+    notes: { minHeight: 88, paddingTop: 8, textAlignVertical: "top" },
+    error: { ...textStyle("headline"), color: colors.danger },
+    linkButton: {
+      minHeight: MIN_TOUCH_TARGET,
+      justifyContent: "center",
+      alignSelf: "flex-start",
+    },
+    link: {
+      ...textStyle("subhead", { strong: true }),
+      color: colors.primary,
+      textDecorationLine: "underline",
+    },
+    save: {
+      minHeight: MIN_TOUCH_TARGET + 8,
+      justifyContent: "center",
+      alignItems: "center",
+      borderRadius: 8,
+      backgroundColor: colors.primary,
+    },
+    focused: {
+      outlineWidth: 3,
+      outlineColor: colors.focus,
+      outlineStyle: "solid",
+    },
+    saveText: { ...textStyle("headline"), color: colors.onPrimary },
+  });

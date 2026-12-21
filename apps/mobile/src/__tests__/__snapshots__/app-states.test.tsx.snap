@@ -5,43 +5,122 @@ exports[`app states (de) consentMissing 1`] = `
   style={
     {
       "backgroundColor": "#FFFFFF",
-      "borderRadius": 12,
+      "borderRadius": 22,
       "gap": 8,
       "padding": 24,
     }
   }
   testID="state-consentMissing"
 >
-  <Text
+  <View
+    accessibilityElementsHidden={true}
     aria-hidden={true}
-    style={
-      {
-        "fontSize": 32,
-      }
-    }
+    importantForAccessibility="no-hide-descendants"
   >
-    🔒
-  </Text>
+    <RNSVGSvgView
+      align="xMidYMid"
+      bbHeight={32}
+      bbWidth={32}
+      fill="none"
+      focusable={false}
+      height={32}
+      meetOrSlice={0}
+      minX={0}
+      minY={0}
+      stroke="#6C6C70"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={2}
+      style={
+        [
+          {
+            "backgroundColor": "transparent",
+            "borderWidth": 0,
+          },
+          {
+            "flex": 0,
+            "height": 32,
+            "width": 32,
+          },
+        ]
+      }
+      vbHeight={24}
+      vbWidth={24}
+      width={32}
+    >
+      <RNSVGGroup
+        fill={null}
+        propList={
+          [
+            "fill",
+            "stroke",
+            "strokeWidth",
+            "strokeLinecap",
+            "strokeLinejoin",
+          ]
+        }
+        stroke={
+          {
+            "payload": 4285295728,
+            "type": 0,
+          }
+        }
+        strokeLinecap={1}
+        strokeLinejoin={1}
+        strokeWidth={2}
+      >
+        <RNSVGPath
+          d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"
+          fill={
+            {
+              "payload": 4278190080,
+              "type": 0,
+            }
+          }
+        />
+      </RNSVGGroup>
+    </RNSVGSvgView>
+  </View>
   <Text
+    allowFontScaling={true}
     aria-level={2}
     role="heading"
     style={
-      {
-        "color": "#1C1C1E",
-        "fontSize": 20,
-        "fontWeight": "700",
-      }
+      [
+        {
+          "color": "#1C1C1E",
+        },
+        {
+          "fontSize": 17,
+          "fontWeight": "600",
+          "letterSpacing": -0.4,
+          "lineHeight": 22,
+        },
+        {
+          "color": "#1C1C1E",
+        },
+      ]
     }
   >
     Einwilligung für Auswertungen nötig
   </Text>
   <Text
+    allowFontScaling={true}
     style={
-      {
-        "color": "#6C6C70",
-        "fontSize": 16,
-        "fontWeight": "400",
-      }
+      [
+        {
+          "color": "#1C1C1E",
+        },
+        {
+          "fontSize": 17,
+          "fontWeight": "400",
+          "letterSpacing": -0.4,
+          "lineHeight": 22,
+        },
+        {
+          "color": "#6C6C70",
+        },
+      ]
     }
   >
     Für Auswertungen werden Zusammenfassungen deiner Einträge an einen KI-Anbieter gesendet; dafür braucht es deine Einwilligung. Du kannst sie in den Einstellungen geben. Erfassen funktioniert auch ohne.
@@ -54,43 +133,122 @@ exports[`app states (de) contextUnavailable 1`] = `
   style={
     {
       "backgroundColor": "#FFFFFF",
-      "borderRadius": 12,
+      "borderRadius": 22,
       "gap": 8,
       "padding": 24,
     }
   }
   testID="state-contextUnavailable"
 >
-  <Text
+  <View
+    accessibilityElementsHidden={true}
     aria-hidden={true}
-    style={
-      {
-        "fontSize": 32,
-      }
-    }
+    importantForAccessibility="no-hide-descendants"
   >
-    🌥
-  </Text>
+    <RNSVGSvgView
+      align="xMidYMid"
+      bbHeight={32}
+      bbWidth={32}
+      fill="none"
+      focusable={false}
+      height={32}
+      meetOrSlice={0}
+      minX={0}
+      minY={0}
+      stroke="#6C6C70"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={2}
+      style={
+        [
+          {
+            "backgroundColor": "transparent",
+            "borderWidth": 0,
+          },
+          {
+            "flex": 0,
+            "height": 32,
+            "width": 32,
+          },
+        ]
+      }
+      vbHeight={24}
+      vbWidth={24}
+      width={32}
+    >
+      <RNSVGGroup
+        fill={null}
+        propList={
+          [
+            "fill",
+            "stroke",
+            "strokeWidth",
+            "strokeLinecap",
+            "strokeLinejoin",
+          ]
+        }
+        stroke={
+          {
+            "payload": 4285295728,
+            "type": 0,
+          }
+        }
+        strokeLinecap={1}
+        strokeLinejoin={1}
+        strokeWidth={2}
+      >
+        <RNSVGPath
+          d="M7 18a4.5 4.5 0 0 1-.5-9 6 6 0 0 1 11.5 1.5 3.8 3.8 0 0 1-.5 7.5z"
+          fill={
+            {
+              "payload": 4278190080,
+              "type": 0,
+            }
+          }
+        />
+      </RNSVGGroup>
+    </RNSVGSvgView>
+  </View>
   <Text
+    allowFontScaling={true}
     aria-level={2}
     role="heading"
     style={
-      {
-        "color": "#1C1C1E",
-        "fontSize": 20,
-        "fontWeight": "700",
-      }
+      [
+        {
+          "color": "#1C1C1E",
+        },
+        {
+          "fontSize": 17,
+          "fontWeight": "600",
+          "letterSpacing": -0.4,
+          "lineHeight": 22,
+        },
+        {
+          "color": "#1C1C1E",
+        },
+      ]
     }
   >
     Keine Wetterdaten für diese Episode
   </Text>
   <Text
+    allowFontScaling={true}
     style={
-      {
-        "color": "#6C6C70",
-        "fontSize": 16,
-        "fontWeight": "400",
-      }
+      [
+        {
+          "color": "#1C1C1E",
+        },
+        {
+          "fontSize": 17,
+          "fontWeight": "400",
+          "letterSpacing": -0.4,
+          "lineHeight": 22,
+        },
+        {
+          "color": "#6C6C70",
+        },
+      ]
     }
   >
     Wetter-, Pollen- und Luftqualitätsdaten konnten nicht geladen werden. Es wird nichts geschätzt.
@@ -103,43 +261,155 @@ exports[`app states (de) noEpisodes 1`] = `
   style={
     {
       "backgroundColor": "#FFFFFF",
-      "borderRadius": 12,
+      "borderRadius": 22,
       "gap": 8,
       "padding": 24,
     }
   }
   testID="state-noEpisodes"
 >
-  <Text
+  <View
+    accessibilityElementsHidden={true}
     aria-hidden={true}
-    style={
-      {
-        "fontSize": 32,
-      }
-    }
+    importantForAccessibility="no-hide-descendants"
   >
-    📝
-  </Text>
+    <RNSVGSvgView
+      align="xMidYMid"
+      bbHeight={32}
+      bbWidth={32}
+      fill="none"
+      focusable={false}
+      height={32}
+      meetOrSlice={0}
+      minX={0}
+      minY={0}
+      stroke="#6C6C70"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={2}
+      style={
+        [
+          {
+            "backgroundColor": "transparent",
+            "borderWidth": 0,
+          },
+          {
+            "flex": 0,
+            "height": 32,
+            "width": 32,
+          },
+        ]
+      }
+      vbHeight={24}
+      vbWidth={24}
+      width={32}
+    >
+      <RNSVGGroup
+        fill={null}
+        propList={
+          [
+            "fill",
+            "stroke",
+            "strokeWidth",
+            "strokeLinecap",
+            "strokeLinejoin",
+          ]
+        }
+        stroke={
+          {
+            "payload": 4285295728,
+            "type": 0,
+          }
+        }
+        strokeLinecap={1}
+        strokeLinejoin={1}
+        strokeWidth={2}
+      >
+        <RNSVGPath
+          d="M8 6h12M8 12h12M8 18h12"
+          fill={
+            {
+              "payload": 4278190080,
+              "type": 0,
+            }
+          }
+        />
+        <RNSVGCircle
+          cx={4}
+          cy={6}
+          fill={
+            {
+              "payload": 4278190080,
+              "type": 0,
+            }
+          }
+          r={1}
+        />
+        <RNSVGCircle
+          cx={4}
+          cy={12}
+          fill={
+            {
+              "payload": 4278190080,
+              "type": 0,
+            }
+          }
+          r={1}
+        />
+        <RNSVGCircle
+          cx={4}
+          cy={18}
+          fill={
+            {
+              "payload": 4278190080,
+              "type": 0,
+            }
+          }
+          r={1}
+        />
+      </RNSVGGroup>
+    </RNSVGSvgView>
+  </View>
   <Text
+    allowFontScaling={true}
     aria-level={2}
     role="heading"
     style={
-      {
-        "color": "#1C1C1E",
-        "fontSize": 20,
-        "fontWeight": "700",
-      }
+      [
+        {
+          "color": "#1C1C1E",
+        },
+        {
+          "fontSize": 17,
+          "fontWeight": "600",
+          "letterSpacing": -0.4,
+          "lineHeight": 22,
+        },
+        {
+          "color": "#1C1C1E",
+        },
+      ]
     }
   >
     Noch keine Episoden
   </Text>
   <Text
+    allowFontScaling={true}
     style={
-      {
-        "color": "#6C6C70",
-        "fontSize": 16,
-        "fontWeight": "400",
-      }
+      [
+        {
+          "color": "#1C1C1E",
+        },
+        {
+          "fontSize": 17,
+          "fontWeight": "400",
+          "letterSpacing": -0.4,
+          "lineHeight": 22,
+        },
+        {
+          "color": "#6C6C70",
+        },
+      ]
     }
   >
     Wenn du Beschwerden erfasst, erscheinen sie hier, die neuesten zuerst.
@@ -152,43 +422,122 @@ exports[`app states (de) offline 1`] = `
   style={
     {
       "backgroundColor": "#FFFFFF",
-      "borderRadius": 12,
+      "borderRadius": 22,
       "gap": 8,
       "padding": 24,
     }
   }
   testID="state-offline"
 >
-  <Text
+  <View
+    accessibilityElementsHidden={true}
     aria-hidden={true}
-    style={
-      {
-        "fontSize": 32,
-      }
-    }
+    importantForAccessibility="no-hide-descendants"
   >
-    📡
-  </Text>
+    <RNSVGSvgView
+      align="xMidYMid"
+      bbHeight={32}
+      bbWidth={32}
+      fill="none"
+      focusable={false}
+      height={32}
+      meetOrSlice={0}
+      minX={0}
+      minY={0}
+      stroke="#6C6C70"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={2}
+      style={
+        [
+          {
+            "backgroundColor": "transparent",
+            "borderWidth": 0,
+          },
+          {
+            "flex": 0,
+            "height": 32,
+            "width": 32,
+          },
+        ]
+      }
+      vbHeight={24}
+      vbWidth={24}
+      width={32}
+    >
+      <RNSVGGroup
+        fill={null}
+        propList={
+          [
+            "fill",
+            "stroke",
+            "strokeWidth",
+            "strokeLinecap",
+            "strokeLinejoin",
+          ]
+        }
+        stroke={
+          {
+            "payload": 4285295728,
+            "type": 0,
+          }
+        }
+        strokeLinecap={1}
+        strokeLinejoin={1}
+        strokeWidth={2}
+      >
+        <RNSVGPath
+          d="M3 3l18 18M5 12a10 10 0 0 1 4-2.4M15 9.6a10 10 0 0 1 4 2.4M8.5 15.5a5 5 0 0 1 7 0M12 19v.01"
+          fill={
+            {
+              "payload": 4278190080,
+              "type": 0,
+            }
+          }
+        />
+      </RNSVGGroup>
+    </RNSVGSvgView>
+  </View>
   <Text
+    allowFontScaling={true}
     aria-level={2}
     role="heading"
     style={
-      {
-        "color": "#1C1C1E",
-        "fontSize": 20,
-        "fontWeight": "700",
-      }
+      [
+        {
+          "color": "#1C1C1E",
+        },
+        {
+          "fontSize": 17,
+          "fontWeight": "600",
+          "letterSpacing": -0.4,
+          "lineHeight": 22,
+        },
+        {
+          "color": "#1C1C1E",
+        },
+      ]
     }
   >
     Du bist offline
   </Text>
   <Text
+    allowFontScaling={true}
     style={
-      {
-        "color": "#6C6C70",
-        "fontSize": 16,
-        "fontWeight": "400",
-      }
+      [
+        {
+          "color": "#1C1C1E",
+        },
+        {
+          "fontSize": 17,
+          "fontWeight": "400",
+          "letterSpacing": -0.4,
+          "lineHeight": 22,
+        },
+        {
+          "color": "#6C6C70",
+        },
+      ]
     }
   >
     Deine Episoden können gerade nicht aus deinem Konto geladen werden. Was du erfasst, bleibt auf diesem Gerät und wird gesendet, sobald du wieder online bist.
@@ -201,43 +550,122 @@ exports[`app states (de) reportUnavailable 1`] = `
   style={
     {
       "backgroundColor": "#FFFFFF",
-      "borderRadius": 12,
+      "borderRadius": 22,
       "gap": 8,
       "padding": 24,
     }
   }
   testID="state-reportUnavailable"
 >
-  <Text
+  <View
+    accessibilityElementsHidden={true}
     aria-hidden={true}
-    style={
-      {
-        "fontSize": 32,
-      }
-    }
+    importantForAccessibility="no-hide-descendants"
   >
-    📄
-  </Text>
+    <RNSVGSvgView
+      align="xMidYMid"
+      bbHeight={32}
+      bbWidth={32}
+      fill="none"
+      focusable={false}
+      height={32}
+      meetOrSlice={0}
+      minX={0}
+      minY={0}
+      stroke="#6C6C70"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={2}
+      style={
+        [
+          {
+            "backgroundColor": "transparent",
+            "borderWidth": 0,
+          },
+          {
+            "flex": 0,
+            "height": 32,
+            "width": 32,
+          },
+        ]
+      }
+      vbHeight={24}
+      vbWidth={24}
+      width={32}
+    >
+      <RNSVGGroup
+        fill={null}
+        propList={
+          [
+            "fill",
+            "stroke",
+            "strokeWidth",
+            "strokeLinecap",
+            "strokeLinejoin",
+          ]
+        }
+        stroke={
+          {
+            "payload": 4285295728,
+            "type": 0,
+          }
+        }
+        strokeLinecap={1}
+        strokeLinejoin={1}
+        strokeWidth={2}
+      >
+        <RNSVGPath
+          d="M7 3h7l4 4v14H7zM10 12h5M10 16h5"
+          fill={
+            {
+              "payload": 4278190080,
+              "type": 0,
+            }
+          }
+        />
+      </RNSVGGroup>
+    </RNSVGSvgView>
+  </View>
   <Text
+    allowFontScaling={true}
     aria-level={2}
     role="heading"
     style={
-      {
-        "color": "#1C1C1E",
-        "fontSize": 20,
-        "fontWeight": "700",
-      }
+      [
+        {
+          "color": "#1C1C1E",
+        },
+        {
+          "fontSize": 17,
+          "fontWeight": "600",
+          "letterSpacing": -0.4,
+          "lineHeight": 22,
+        },
+        {
+          "color": "#1C1C1E",
+        },
+      ]
     }
   >
     Auswertungen sind noch nicht verfügbar
   </Text>
   <Text
+    allowFontScaling={true}
     style={
-      {
-        "color": "#6C6C70",
-        "fontSize": 16,
-        "fontWeight": "400",
-      }
+      [
+        {
+          "color": "#1C1C1E",
+        },
+        {
+          "fontSize": 17,
+          "fontWeight": "400",
+          "letterSpacing": -0.4,
+          "lineHeight": 22,
+        },
+        {
+          "color": "#6C6C70",
+        },
+      ]
     }
   >
     Die Auswertungen werden noch gebaut. Erfasse weiter: Jede Episode macht eine spätere Auswertung aussagekräftiger.
@@ -250,43 +678,122 @@ exports[`app states (de) syncFailed 1`] = `
   style={
     {
       "backgroundColor": "#FFFFFF",
-      "borderRadius": 12,
+      "borderRadius": 22,
       "gap": 8,
       "padding": 24,
     }
   }
   testID="state-syncFailed"
 >
-  <Text
+  <View
+    accessibilityElementsHidden={true}
     aria-hidden={true}
-    style={
-      {
-        "fontSize": 32,
-      }
-    }
+    importantForAccessibility="no-hide-descendants"
   >
-    ⟳
-  </Text>
+    <RNSVGSvgView
+      align="xMidYMid"
+      bbHeight={32}
+      bbWidth={32}
+      fill="none"
+      focusable={false}
+      height={32}
+      meetOrSlice={0}
+      minX={0}
+      minY={0}
+      stroke="#6C6C70"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={2}
+      style={
+        [
+          {
+            "backgroundColor": "transparent",
+            "borderWidth": 0,
+          },
+          {
+            "flex": 0,
+            "height": 32,
+            "width": 32,
+          },
+        ]
+      }
+      vbHeight={24}
+      vbWidth={24}
+      width={32}
+    >
+      <RNSVGGroup
+        fill={null}
+        propList={
+          [
+            "fill",
+            "stroke",
+            "strokeWidth",
+            "strokeLinecap",
+            "strokeLinejoin",
+          ]
+        }
+        stroke={
+          {
+            "payload": 4285295728,
+            "type": 0,
+          }
+        }
+        strokeLinecap={1}
+        strokeLinejoin={1}
+        strokeWidth={2}
+      >
+        <RNSVGPath
+          d="M19 8a8 8 0 0 0-14 1M5 4v5h5M5 16a8 8 0 0 0 14-1M19 20v-5h-5"
+          fill={
+            {
+              "payload": 4278190080,
+              "type": 0,
+            }
+          }
+        />
+      </RNSVGGroup>
+    </RNSVGSvgView>
+  </View>
   <Text
+    allowFontScaling={true}
     aria-level={2}
     role="heading"
     style={
-      {
-        "color": "#1C1C1E",
-        "fontSize": 20,
-        "fontWeight": "700",
-      }
+      [
+        {
+          "color": "#1C1C1E",
+        },
+        {
+          "fontSize": 17,
+          "fontWeight": "600",
+          "letterSpacing": -0.4,
+          "lineHeight": 22,
+        },
+        {
+          "color": "#1C1C1E",
+        },
+      ]
     }
   >
     Einige Einträge wurden nicht gesendet
   </Text>
   <Text
+    allowFontScaling={true}
     style={
-      {
-        "color": "#6C6C70",
-        "fontSize": 16,
-        "fontWeight": "400",
-      }
+      [
+        {
+          "color": "#1C1C1E",
+        },
+        {
+          "fontSize": 17,
+          "fontWeight": "400",
+          "letterSpacing": -0.4,
+          "lineHeight": 22,
+        },
+        {
+          "color": "#6C6C70",
+        },
+      ]
     }
   >
     Der Server hat diese Einträge nicht angenommen, deshalb sind sie nur auf diesem Gerät. Öffne einen, um ihn zu prüfen, oder lösche ihn.
@@ -299,43 +806,122 @@ exports[`app states (en) consentMissing 1`] = `
   style={
     {
       "backgroundColor": "#FFFFFF",
-      "borderRadius": 12,
+      "borderRadius": 22,
       "gap": 8,
       "padding": 24,
     }
   }
   testID="state-consentMissing"
 >
-  <Text
+  <View
+    accessibilityElementsHidden={true}
     aria-hidden={true}
-    style={
-      {
-        "fontSize": 32,
-      }
-    }
+    importantForAccessibility="no-hide-descendants"
   >
-    🔒
-  </Text>
+    <RNSVGSvgView
+      align="xMidYMid"
+      bbHeight={32}
+      bbWidth={32}
+      fill="none"
+      focusable={false}
+      height={32}
+      meetOrSlice={0}
+      minX={0}
+      minY={0}
+      stroke="#6C6C70"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={2}
+      style={
+        [
+          {
+            "backgroundColor": "transparent",
+            "borderWidth": 0,
+          },
+          {
+            "flex": 0,
+            "height": 32,
+            "width": 32,
+          },
+        ]
+      }
+      vbHeight={24}
+      vbWidth={24}
+      width={32}
+    >
+      <RNSVGGroup
+        fill={null}
+        propList={
+          [
+            "fill",
+            "stroke",
+            "strokeWidth",
+            "strokeLinecap",
+            "strokeLinejoin",
+          ]
+        }
+        stroke={
+          {
+            "payload": 4285295728,
+            "type": 0,
+          }
+        }
+        strokeLinecap={1}
+        strokeLinejoin={1}
+        strokeWidth={2}
+      >
+        <RNSVGPath
+          d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"
+          fill={
+            {
+              "payload": 4278190080,
+              "type": 0,
+            }
+          }
+        />
+      </RNSVGGroup>
+    </RNSVGSvgView>
+  </View>
   <Text
+    allowFontScaling={true}
     aria-level={2}
     role="heading"
     style={
-      {
-        "color": "#1C1C1E",
-        "fontSize": 20,
-        "fontWeight": "700",
-      }
+      [
+        {
+          "color": "#1C1C1E",
+        },
+        {
+          "fontSize": 17,
+          "fontWeight": "600",
+          "letterSpacing": -0.4,
+          "lineHeight": 22,
+        },
+        {
+          "color": "#1C1C1E",
+        },
+      ]
     }
   >
     Consent needed for reports
   </Text>
   <Text
+    allowFontScaling={true}
     style={
-      {
-        "color": "#6C6C70",
-        "fontSize": 16,
-        "fontWeight": "400",
-      }
+      [
+        {
+          "color": "#1C1C1E",
+        },
+        {
+          "fontSize": 17,
+          "fontWeight": "400",
+          "letterSpacing": -0.4,
+          "lineHeight": 22,
+        },
+        {
+          "color": "#6C6C70",
+        },
+      ]
     }
   >
     Reports send summaries of your entries to an AI provider, which needs your consent. You can give it in Settings. Logging works without it.
@@ -348,43 +934,122 @@ exports[`app states (en) contextUnavailable 1`] = `
   style={
     {
       "backgroundColor": "#FFFFFF",
-      "borderRadius": 12,
+      "borderRadius": 22,
       "gap": 8,
       "padding": 24,
     }
   }
   testID="state-contextUnavailable"
 >
-  <Text
+  <View
+    accessibilityElementsHidden={true}
     aria-hidden={true}
-    style={
-      {
-        "fontSize": 32,
-      }
-    }
+    importantForAccessibility="no-hide-descendants"
   >
-    🌥
-  </Text>
+    <RNSVGSvgView
+      align="xMidYMid"
+      bbHeight={32}
+      bbWidth={32}
+      fill="none"
+      focusable={false}
+      height={32}
+      meetOrSlice={0}
+      minX={0}
+      minY={0}
+      stroke="#6C6C70"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={2}
+      style={
+        [
+          {
+            "backgroundColor": "transparent",
+            "borderWidth": 0,
+          },
+          {
+            "flex": 0,
+            "height": 32,
+            "width": 32,
+          },
+        ]
+      }
+      vbHeight={24}
+      vbWidth={24}
+      width={32}
+    >
+      <RNSVGGroup
+        fill={null}
+        propList={
+          [
+            "fill",
+            "stroke",
+            "strokeWidth",
+            "strokeLinecap",
+            "strokeLinejoin",
+          ]
+        }
+        stroke={
+          {
+            "payload": 4285295728,
+            "type": 0,
+          }
+        }
+        strokeLinecap={1}
+        strokeLinejoin={1}
+        strokeWidth={2}
+      >
+        <RNSVGPath
+          d="M7 18a4.5 4.5 0 0 1-.5-9 6 6 0 0 1 11.5 1.5 3.8 3.8 0 0 1-.5 7.5z"
+          fill={
+            {
+              "payload": 4278190080,
+              "type": 0,
+            }
+          }
+        />
+      </RNSVGGroup>
+    </RNSVGSvgView>
+  </View>
   <Text
+    allowFontScaling={true}
     aria-level={2}
     role="heading"
     style={
-      {
-        "color": "#1C1C1E",
-        "fontSize": 20,
-        "fontWeight": "700",
-      }
+      [
+        {
+          "color": "#1C1C1E",
+        },
+        {
+          "fontSize": 17,
+          "fontWeight": "600",
+          "letterSpacing": -0.4,
+          "lineHeight": 22,
+        },
+        {
+          "color": "#1C1C1E",
+        },
+      ]
     }
   >
     No weather data for this episode
   </Text>
   <Text
+    allowFontScaling={true}
     style={
-      {
-        "color": "#6C6C70",
-        "fontSize": 16,
-        "fontWeight": "400",
-      }
+      [
+        {
+          "color": "#1C1C1E",
+        },
+        {
+          "fontSize": 17,
+          "fontWeight": "400",
+          "letterSpacing": -0.4,
+          "lineHeight": 22,
+        },
+        {
+          "color": "#6C6C70",
+        },
+      ]
     }
   >
     Weather, pollen and air-quality data couldn't be loaded. Nothing is guessed in their place.
@@ -397,43 +1062,155 @@ exports[`app states (en) noEpisodes 1`] = `
   style={
     {
       "backgroundColor": "#FFFFFF",
-      "borderRadius": 12,
+      "borderRadius": 22,
       "gap": 8,
       "padding": 24,
     }
   }
   testID="state-noEpisodes"
 >
-  <Text
+  <View
+    accessibilityElementsHidden={true}
     aria-hidden={true}
-    style={
-      {
-        "fontSize": 32,
-      }
-    }
+    importantForAccessibility="no-hide-descendants"
   >
-    📝
-  </Text>
+    <RNSVGSvgView
+      align="xMidYMid"
+      bbHeight={32}
+      bbWidth={32}
+      fill="none"
+      focusable={false}
+      height={32}
+      meetOrSlice={0}
+      minX={0}
+      minY={0}
+      stroke="#6C6C70"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={2}
+      style={
+        [
+          {
+            "backgroundColor": "transparent",
+            "borderWidth": 0,
+          },
+          {
+            "flex": 0,
+            "height": 32,
+            "width": 32,
+          },
+        ]
+      }
+      vbHeight={24}
+      vbWidth={24}
+      width={32}
+    >
+      <RNSVGGroup
+        fill={null}
+        propList={
+          [
+            "fill",
+            "stroke",
+            "strokeWidth",
+            "strokeLinecap",
+            "strokeLinejoin",
+          ]
+        }
+        stroke={
+          {
+            "payload": 4285295728,
+            "type": 0,
+          }
+        }
+        strokeLinecap={1}
+        strokeLinejoin={1}
+        strokeWidth={2}
+      >
+        <RNSVGPath
+          d="M8 6h12M8 12h12M8 18h12"
+          fill={
+            {
+              "payload": 4278190080,
+              "type": 0,
+            }
+          }
+        />
+        <RNSVGCircle
+          cx={4}
+          cy={6}
+          fill={
+            {
+              "payload": 4278190080,
+              "type": 0,
+            }
+          }
+          r={1}
+        />
+        <RNSVGCircle
+          cx={4}
+          cy={12}
+          fill={
+            {
+              "payload": 4278190080,
+              "type": 0,
+            }
+          }
+          r={1}
+        />
+        <RNSVGCircle
+          cx={4}
+          cy={18}
+          fill={
+            {
+              "payload": 4278190080,
+              "type": 0,
+            }
+          }
+          r={1}
+        />
+      </RNSVGGroup>
+    </RNSVGSvgView>
+  </View>
   <Text
+    allowFontScaling={true}
     aria-level={2}
     role="heading"
     style={
-      {
-        "color": "#1C1C1E",
-        "fontSize": 20,
-        "fontWeight": "700",
-      }
+      [
+        {
+          "color": "#1C1C1E",
+        },
+        {
+          "fontSize": 17,
+          "fontWeight": "600",
+          "letterSpacing": -0.4,
+          "lineHeight": 22,
+        },
+        {
+          "color": "#1C1C1E",
+        },
+      ]
     }
   >
     No episodes yet
   </Text>
   <Text
+    allowFontScaling={true}
     style={
-      {
-        "color": "#6C6C70",
-        "fontSize": 16,
-        "fontWeight": "400",
-      }
+      [
+        {
+          "color": "#1C1C1E",
+        },
+        {
+          "fontSize": 17,
+          "fontWeight": "400",
+          "letterSpacing": -0.4,
+          "lineHeight": 22,
+        },
+        {
+          "color": "#6C6C70",
+        },
+      ]
     }
   >
     When you log symptoms, they show up here, newest first.
@@ -446,43 +1223,122 @@ exports[`app states (en) offline 1`] = `
   style={
     {
       "backgroundColor": "#FFFFFF",
-      "borderRadius": 12,
+      "borderRadius": 22,
       "gap": 8,
       "padding": 24,
     }
   }
   testID="state-offline"
 >
-  <Text
+  <View
+    accessibilityElementsHidden={true}
     aria-hidden={true}
-    style={
-      {
-        "fontSize": 32,
-      }
-    }
+    importantForAccessibility="no-hide-descendants"
   >
-    📡
-  </Text>
+    <RNSVGSvgView
+      align="xMidYMid"
+      bbHeight={32}
+      bbWidth={32}
+      fill="none"
+      focusable={false}
+      height={32}
+      meetOrSlice={0}
+      minX={0}
+      minY={0}
+      stroke="#6C6C70"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={2}
+      style={
+        [
+          {
+            "backgroundColor": "transparent",
+            "borderWidth": 0,
+          },
+          {
+            "flex": 0,
+            "height": 32,
+            "width": 32,
+          },
+        ]
+      }
+      vbHeight={24}
+      vbWidth={24}
+      width={32}
+    >
+      <RNSVGGroup
+        fill={null}
+        propList={
+          [
+            "fill",
+            "stroke",
+            "strokeWidth",
+            "strokeLinecap",
+            "strokeLinejoin",
+          ]
+        }
+        stroke={
+          {
+            "payload": 4285295728,
+            "type": 0,
+          }
+        }
+        strokeLinecap={1}
+        strokeLinejoin={1}
+        strokeWidth={2}
+      >
+        <RNSVGPath
+          d="M3 3l18 18M5 12a10 10 0 0 1 4-2.4M15 9.6a10 10 0 0 1 4 2.4M8.5 15.5a5 5 0 0 1 7 0M12 19v.01"
+          fill={
+            {
+              "payload": 4278190080,
+              "type": 0,
+            }
+          }
+        />
+      </RNSVGGroup>
+    </RNSVGSvgView>
+  </View>
   <Text
+    allowFontScaling={true}
     aria-level={2}
     role="heading"
     style={
-      {
-        "color": "#1C1C1E",
-        "fontSize": 20,
-        "fontWeight": "700",
-      }
+      [
+        {
+          "color": "#1C1C1E",
+        },
+        {
+          "fontSize": 17,
+          "fontWeight": "600",
+          "letterSpacing": -0.4,
+          "lineHeight": 22,
+        },
+        {
+          "color": "#1C1C1E",
+        },
+      ]
     }
   >
     You're offline
   </Text>
   <Text
+    allowFontScaling={true}
     style={
-      {
-        "color": "#6C6C70",
-        "fontSize": 16,
-        "fontWeight": "400",
-      }
+      [
+        {
+          "color": "#1C1C1E",
+        },
+        {
+          "fontSize": 17,
+          "fontWeight": "400",
+          "letterSpacing": -0.4,
+          "lineHeight": 22,
+        },
+        {
+          "color": "#6C6C70",
+        },
+      ]
     }
   >
     Your episodes can't be loaded from your account right now. Anything you log is kept on this device and sent when you're back online.
@@ -495,43 +1351,122 @@ exports[`app states (en) reportUnavailable 1`] = `
   style={
     {
       "backgroundColor": "#FFFFFF",
-      "borderRadius": 12,
+      "borderRadius": 22,
       "gap": 8,
       "padding": 24,
     }
   }
   testID="state-reportUnavailable"
 >
-  <Text
+  <View
+    accessibilityElementsHidden={true}
     aria-hidden={true}
-    style={
-      {
-        "fontSize": 32,
-      }
-    }
+    importantForAccessibility="no-hide-descendants"
   >
-    📄
-  </Text>
+    <RNSVGSvgView
+      align="xMidYMid"
+      bbHeight={32}
+      bbWidth={32}
+      fill="none"
+      focusable={false}
+      height={32}
+      meetOrSlice={0}
+      minX={0}
+      minY={0}
+      stroke="#6C6C70"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={2}
+      style={
+        [
+          {
+            "backgroundColor": "transparent",
+            "borderWidth": 0,
+          },
+          {
+            "flex": 0,
+            "height": 32,
+            "width": 32,
+          },
+        ]
+      }
+      vbHeight={24}
+      vbWidth={24}
+      width={32}
+    >
+      <RNSVGGroup
+        fill={null}
+        propList={
+          [
+            "fill",
+            "stroke",
+            "strokeWidth",
+            "strokeLinecap",
+            "strokeLinejoin",
+          ]
+        }
+        stroke={
+          {
+            "payload": 4285295728,
+            "type": 0,
+          }
+        }
+        strokeLinecap={1}
+        strokeLinejoin={1}
+        strokeWidth={2}
+      >
+        <RNSVGPath
+          d="M7 3h7l4 4v14H7zM10 12h5M10 16h5"
+          fill={
+            {
+              "payload": 4278190080,
+              "type": 0,
+            }
+          }
+        />
+      </RNSVGGroup>
+    </RNSVGSvgView>
+  </View>
   <Text
+    allowFontScaling={true}
     aria-level={2}
     role="heading"
     style={
-      {
-        "color": "#1C1C1E",
-        "fontSize": 20,
-        "fontWeight": "700",
-      }
+      [
+        {
+          "color": "#1C1C1E",
+        },
+        {
+          "fontSize": 17,
+          "fontWeight": "600",
+          "letterSpacing": -0.4,
+          "lineHeight": 22,
+        },
+        {
+          "color": "#1C1C1E",
+        },
+      ]
     }
   >
     Reports aren't available yet
   </Text>
   <Text
+    allowFontScaling={true}
     style={
-      {
-        "color": "#6C6C70",
-        "fontSize": 16,
-        "fontWeight": "400",
-      }
+      [
+        {
+          "color": "#1C1C1E",
+        },
+        {
+          "fontSize": 17,
+          "fontWeight": "400",
+          "letterSpacing": -0.4,
+          "lineHeight": 22,
+        },
+        {
+          "color": "#6C6C70",
+        },
+      ]
     }
   >
     Evidence reports are still being built. Keep logging: every episode makes a later report more useful.
@@ -544,43 +1479,122 @@ exports[`app states (en) syncFailed 1`] = `
   style={
     {
       "backgroundColor": "#FFFFFF",
-      "borderRadius": 12,
+      "borderRadius": 22,
       "gap": 8,
       "padding": 24,
     }
   }
   testID="state-syncFailed"
 >
-  <Text
+  <View
+    accessibilityElementsHidden={true}
     aria-hidden={true}
-    style={
-      {
-        "fontSize": 32,
-      }
-    }
+    importantForAccessibility="no-hide-descendants"
   >
-    ⟳
-  </Text>
+    <RNSVGSvgView
+      align="xMidYMid"
+      bbHeight={32}
+      bbWidth={32}
+      fill="none"
+      focusable={false}
+      height={32}
+      meetOrSlice={0}
+      minX={0}
+      minY={0}
+      stroke="#6C6C70"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={2}
+      style={
+        [
+          {
+            "backgroundColor": "transparent",
+            "borderWidth": 0,
+          },
+          {
+            "flex": 0,
+            "height": 32,
+            "width": 32,
+          },
+        ]
+      }
+      vbHeight={24}
+      vbWidth={24}
+      width={32}
+    >
+      <RNSVGGroup
+        fill={null}
+        propList={
+          [
+            "fill",
+            "stroke",
+            "strokeWidth",
+            "strokeLinecap",
+            "strokeLinejoin",
+          ]
+        }
+        stroke={
+          {
+            "payload": 4285295728,
+            "type": 0,
+          }
+        }
+        strokeLinecap={1}
+        strokeLinejoin={1}
+        strokeWidth={2}
+      >
+        <RNSVGPath
+          d="M19 8a8 8 0 0 0-14 1M5 4v5h5M5 16a8 8 0 0 0 14-1M19 20v-5h-5"
+          fill={
+            {
+              "payload": 4278190080,
+              "type": 0,
+            }
+          }
+        />
+      </RNSVGGroup>
+    </RNSVGSvgView>
+  </View>
   <Text
+    allowFontScaling={true}
     aria-level={2}
     role="heading"
     style={
-      {
-        "color": "#1C1C1E",
-        "fontSize": 20,
-        "fontWeight": "700",
-      }
+      [
+        {
+          "color": "#1C1C1E",
+        },
+        {
+          "fontSize": 17,
+          "fontWeight": "600",
+          "letterSpacing": -0.4,
+          "lineHeight": 22,
+        },
+        {
+          "color": "#1C1C1E",
+        },
+      ]
     }
   >
     Some entries weren't sent
   </Text>
   <Text
+    allowFontScaling={true}
     style={
-      {
-        "color": "#6C6C70",
-        "fontSize": 16,
-        "fontWeight": "400",
-      }
+      [
+        {
+          "color": "#1C1C1E",
+        },
+        {
+          "fontSize": 17,
+          "fontWeight": "400",
+          "letterSpacing": -0.4,
+          "lineHeight": 22,
+        },
+        {
+          "color": "#6C6C70",
+        },
+      ]
     }
   >
     The server didn't accept these entries, so they are only on this device. Open one to check it, or delete it.

@@ -20,7 +20,9 @@ import { Screen } from "../../src/components/Screen";
 import { StateMessage } from "../../src/components/StateMessage";
 import { symptomLabel } from "../../src/features/episodes/format";
 import { isLocale } from "../../src/i18n";
-import { colors, spacing, typography } from "../../src/theme/tokens";
+import { type Theme } from "../../src/theme/tokens";
+import { useStyles } from "../../src/theme/useStyles";
+import { textStyle } from "../../src/theme/typography";
 
 type State =
   | { kind: "loading" }
@@ -37,6 +39,7 @@ type VariableKey = keyof typeof VARIABLES;
 
 /** AAI-031: what happened together over time. Descriptive only, never causal. */
 export default function TrendsScreen() {
+  const styles = useStyles(makeStyles);
   const { t, i18n } = useTranslation();
   const locale = isLocale(i18n.language) ? i18n.language : "en";
   const backend = useBackend();
@@ -72,7 +75,7 @@ export default function TrendsScreen() {
           />
         ) : (
           <StateMessage
-            icon="⚠"
+            icon="warning"
             title={t("timeline.loadFailedTitle")}
             body={t(
               state.error === "not_configured"
@@ -240,9 +243,10 @@ export default function TrendsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  section: { gap: spacing.sm },
-  heading: { ...typography.title, fontSize: 20, color: colors.text },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  muted: { ...typography.body, color: colors.textMuted },
-});
+const makeStyles = ({ colors }: Theme) =>
+  StyleSheet.create({
+    section: { gap: 8 },
+    heading: { ...textStyle("headline"), color: colors.text },
+    chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+    muted: { ...textStyle("body"), color: colors.textSecondary },
+  });

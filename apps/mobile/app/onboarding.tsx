@@ -3,14 +3,12 @@ import { Pressable, StyleSheet, Text } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../src/auth";
 import { Screen } from "../src/components/Screen";
-import {
-  colors,
-  MIN_TOUCH_TARGET,
-  spacing,
-  typography,
-} from "../src/theme/tokens";
+import { MIN_TOUCH_TARGET, type Theme } from "../src/theme/tokens";
+import { useStyles } from "../src/theme/useStyles";
+import { textStyle } from "../src/theme/typography";
 
 export default function Onboarding() {
+  const styles = useStyles(makeStyles);
   const { t } = useTranslation();
   const router = useRouter();
   const { state } = useAuth();
@@ -31,15 +29,19 @@ export default function Onboarding() {
   );
 }
 
-const styles = StyleSheet.create({
-  body: { ...typography.body, color: colors.text },
-  button: {
-    minHeight: MIN_TOUCH_TARGET,
-    paddingHorizontal: spacing.lg,
-    justifyContent: "center",
-    alignItems: "center",
-    borderRadius: 8,
-    backgroundColor: colors.primary,
-  },
-  buttonText: { ...typography.label, color: colors.onPrimary },
-});
+const makeStyles = ({ colors }: Theme) =>
+  StyleSheet.create({
+    body: { ...textStyle("body"), color: colors.text },
+    button: {
+      minHeight: MIN_TOUCH_TARGET,
+      paddingHorizontal: 24,
+      justifyContent: "center",
+      alignItems: "center",
+      borderRadius: 8,
+      backgroundColor: colors.primary,
+    },
+    buttonText: {
+      ...textStyle("subhead", { strong: true }),
+      color: colors.onPrimary,
+    },
+  });

@@ -1,7 +1,6 @@
 /**
  * "Clear Bloom" design tokens (docs/design/DESIGN-SYSTEM.md §1 and §3, DECISIONS D19).
- * Components read colours through `useTheme()`; the names under "Aliases" are for the
- * components that AAI-047 has not migrated yet.
+ * Components read colours through `useTheme()` / `useStyles()`.
  */
 export const lightColors = {
   bg: "#F3F2EE",
@@ -81,6 +80,7 @@ export const radii = {
   group: 22,
   symptomCard: 24,
   iconBadge: 8,
+  note: 18,
   full: 9999,
 } as const;
 
@@ -130,34 +130,6 @@ export const themes: Record<Theme["scheme"], Theme> = {
     shadows: darkShadows,
   },
 };
-
-// Aliases: the pre-Clear-Bloom names. Light values only, because these are read once
-// when a stylesheet is created (DECISIONS D23). AAI-047 removes them.
-export const colors = {
-  background: lightColors.bg,
-  surface: lightColors.surface,
-  text: lightColors.text,
-  textMuted: lightColors.textSecondary,
-  primary: lightColors.primary,
-  onPrimary: lightColors.onPrimary,
-  danger: lightColors.danger,
-  onDanger: lightColors.onDangerFill,
-  // Darker than `separator`, which would make input outlines vanish on `bg`.
-  border: lightColors.chevron,
-  selected: lightColors.primarySoft,
-  focus: lightColors.focus,
-  success: lightColors.primary,
-  demo: lightColors.onPrimarySoft,
-  onDemo: lightColors.primarySoft,
-} as const;
-
-export const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 } as const;
-
-export const typography = {
-  title: { fontSize: 24, fontWeight: "700" },
-  body: { fontSize: 16, fontWeight: "400" },
-  label: { fontSize: 14, fontWeight: "600" },
-} as const;
 
 /** Minimum touch target in points (CLAUDE.md accessibility rules). */
 export const MIN_TOUCH_TARGET = 44;

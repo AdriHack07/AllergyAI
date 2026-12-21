@@ -7,7 +7,9 @@ import { formatDateTime } from "../features/episodes/format";
 import { deviceTimezone } from "../features/log/form";
 import { isLocale } from "../i18n";
 import { usePreferences } from "../profile";
-import { colors, spacing, typography } from "../theme/tokens";
+import { type Theme } from "../theme/tokens";
+import { useStyles } from "../theme/useStyles";
+import { textStyle } from "../theme/typography";
 import { checkInStore } from "./store";
 
 type Status = "idle" | "saving" | "saved" | "failed";
@@ -20,6 +22,7 @@ const systemNow = () => new Date();
  * if set, so the check-in gets the same weather/pollen context as an episode.
  */
 export function CheckInCard({ now = systemNow }: { now?: () => Date }) {
+  const styles = useStyles(makeStyles);
   const { t, i18n } = useTranslation();
   const locale = isLocale(i18n.language) ? i18n.language : "en";
   const { profile } = usePreferences();
@@ -117,20 +120,21 @@ export function CheckInCard({ now = systemNow }: { now?: () => Date }) {
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    gap: spacing.sm,
-    padding: spacing.md,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  title: { ...typography.title, fontSize: 18, color: colors.text },
-  body: { ...typography.body, color: colors.text },
-  muted: { ...typography.body, fontSize: 14, color: colors.textMuted },
-  success: { ...typography.body, color: colors.success, fontWeight: "600" },
-  error: { ...typography.body, color: colors.danger, fontWeight: "600" },
-  list: { gap: spacing.sm },
-  row: { gap: spacing.xs },
-});
+const makeStyles = ({ colors }: Theme) =>
+  StyleSheet.create({
+    card: {
+      gap: 8,
+      padding: 16,
+      borderRadius: 8,
+      borderWidth: 1,
+      borderColor: colors.chevron,
+      backgroundColor: colors.surface,
+    },
+    title: { ...textStyle("headline"), color: colors.text },
+    body: { ...textStyle("body"), color: colors.text },
+    muted: { ...textStyle("subhead"), color: colors.textSecondary },
+    success: { ...textStyle("headline"), color: colors.primary },
+    error: { ...textStyle("headline"), color: colors.danger },
+    list: { gap: 8 },
+    row: { gap: 4 },
+  });

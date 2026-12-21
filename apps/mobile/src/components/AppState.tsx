@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import type { IconName } from "./Icon";
 import { StateMessage } from "./StateMessage";
 
 /**
@@ -6,13 +7,13 @@ import { StateMessage } from "./StateMessage";
  * or lost, and offers one next step. Copy lives in i18n `states.<kind>.*` (EN + DE).
  */
 export const STATE_KINDS = {
-  noEpisodes: "📝",
-  offline: "📡",
-  syncFailed: "⟳",
-  contextUnavailable: "🌥",
-  reportUnavailable: "📄",
-  consentMissing: "🔒",
-} as const;
+  noEpisodes: "list",
+  offline: "offline",
+  syncFailed: "sync",
+  contextUnavailable: "cloud",
+  reportUnavailable: "report",
+  consentMissing: "lock",
+} as const satisfies Record<string, IconName>;
 export type StateKind = keyof typeof STATE_KINDS;
 
 export function AppState({

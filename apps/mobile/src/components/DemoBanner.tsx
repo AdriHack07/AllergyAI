@@ -1,10 +1,13 @@
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useBackend } from "../backend";
-import { colors, spacing, typography } from "../theme/tokens";
+import { type Theme } from "../theme/tokens";
+import { useStyles } from "../theme/useStyles";
+import { textStyle } from "../theme/typography";
 
 /** Visible "Demo mode" marker whenever the mock backend is active (DECISIONS D13/D14). */
 export function DemoBanner() {
+  const styles = useStyles(makeStyles);
   const { t } = useTranslation();
   const backend = useBackend();
   if (backend.mode !== "mock") return null;
@@ -20,11 +23,16 @@ export function DemoBanner() {
   );
 }
 
-const styles = StyleSheet.create({
-  bar: {
-    backgroundColor: colors.demo,
-    paddingVertical: spacing.xs,
-    paddingHorizontal: spacing.md,
-  },
-  text: { ...typography.label, color: colors.onDemo, textAlign: "center" },
-});
+const makeStyles = ({ colors }: Theme) =>
+  StyleSheet.create({
+    bar: {
+      backgroundColor: colors.onPrimarySoft,
+      paddingVertical: 4,
+      paddingHorizontal: 16,
+    },
+    text: {
+      ...textStyle("subhead", { strong: true }),
+      color: colors.primarySoft,
+      textAlign: "center",
+    },
+  });

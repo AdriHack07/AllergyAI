@@ -7,7 +7,9 @@ import { Button } from "../src/components/Button";
 import { Checkbox } from "../src/components/Checkbox";
 import { Screen } from "../src/components/Screen";
 import { useConsent } from "../src/consent";
-import { colors, typography } from "../src/theme/tokens";
+import { type Theme } from "../src/theme/tokens";
+import { useStyles } from "../src/theme/useStyles";
+import { textStyle } from "../src/theme/typography";
 
 const KEY: Record<ConsentType, "health" | "ai" | "photos"> = {
   health_data: "health",
@@ -17,6 +19,7 @@ const KEY: Record<ConsentType, "health" | "ai" | "photos"> = {
 
 /** AAI-013: separate, unticked boxes; health data is required, the others are not. */
 export default function ConsentScreen() {
+  const styles = useStyles(makeStyles);
   const { t } = useTranslation();
   const router = useRouter();
   const { state, grant } = useConsent();
@@ -81,14 +84,14 @@ export default function ConsentScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  draft: {
-    ...typography.body,
-    fontSize: 14,
-    color: colors.textMuted,
-    fontStyle: "italic",
-  },
-  body: { ...typography.body, color: colors.text },
-  muted: { ...typography.body, color: colors.textMuted },
-  error: { ...typography.body, color: colors.danger, fontWeight: "600" },
-});
+const makeStyles = ({ colors }: Theme) =>
+  StyleSheet.create({
+    draft: {
+      ...textStyle("subhead"),
+      color: colors.textSecondary,
+      fontStyle: "italic",
+    },
+    body: { ...textStyle("body"), color: colors.text },
+    muted: { ...textStyle("body"), color: colors.textSecondary },
+    error: { ...textStyle("headline"), color: colors.danger },
+  });
