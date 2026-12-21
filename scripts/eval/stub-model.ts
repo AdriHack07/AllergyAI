@@ -1,5 +1,5 @@
 /**
- * Stand-in for the model in `eval:golden --mock` when no recording exists (DECISIONS D23).
+ * Stand-in for the model in `eval:golden --mock` when no recording exists (DECISIONS D24).
  * It only restates the evidence record, so the mock run checks the pipeline (features, red
  * flags, safety engine, schema), not how well a real model reasons.
  */

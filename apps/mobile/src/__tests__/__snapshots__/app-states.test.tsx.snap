@@ -4,7 +4,7 @@ exports[`app states (de) consentMissing 1`] = `
 <View
   style={
     {
-      "backgroundColor": "#F4F5F7",
+      "backgroundColor": "#FFFFFF",
       "borderRadius": 12,
       "gap": 8,
       "padding": 24,
@@ -27,7 +27,7 @@ exports[`app states (de) consentMissing 1`] = `
     role="heading"
     style={
       {
-        "color": "#14171F",
+        "color": "#1C1C1E",
         "fontSize": 20,
         "fontWeight": "700",
       }
@@ -38,7 +38,7 @@ exports[`app states (de) consentMissing 1`] = `
   <Text
     style={
       {
-        "color": "#4A5160",
+        "color": "#6C6C70",
         "fontSize": 16,
         "fontWeight": "400",
       }
@@ -53,7 +53,7 @@ exports[`app states (de) contextUnavailable 1`] = `
 <View
   style={
     {
-      "backgroundColor": "#F4F5F7",
+      "backgroundColor": "#FFFFFF",
       "borderRadius": 12,
       "gap": 8,
       "padding": 24,
@@ -76,7 +76,7 @@ exports[`app states (de) contextUnavailable 1`] = `
     role="heading"
     style={
       {
-        "color": "#14171F",
+        "color": "#1C1C1E",
         "fontSize": 20,
         "fontWeight": "700",
       }
@@ -87,7 +87,7 @@ exports[`app states (de) contextUnavailable 1`] = `
   <Text
     style={
       {
-        "color": "#4A5160",
+        "color": "#6C6C70",
         "fontSize": 16,
         "fontWeight": "400",
       }
@@ -102,7 +102,7 @@ exports[`app states (de) noEpisodes 1`] = `
 <View
   style={
     {
-      "backgroundColor": "#F4F5F7",
+      "backgroundColor": "#FFFFFF",
       "borderRadius": 12,
       "gap": 8,
       "padding": 24,
@@ -125,7 +125,7 @@ exports[`app states (de) noEpisodes 1`] = `
     role="heading"
     style={
       {
-        "color": "#14171F",
+        "color": "#1C1C1E",
         "fontSize": 20,
         "fontWeight": "700",
       }
@@ -136,7 +136,7 @@ exports[`app states (de) noEpisodes 1`] = `
   <Text
     style={
       {
-        "color": "#4A5160",
+        "color": "#6C6C70",
         "fontSize": 16,
         "fontWeight": "400",
       }
@@ -151,7 +151,7 @@ exports[`app states (de) offline 1`] = `
 <View
   style={
     {
-      "backgroundColor": "#F4F5F7",
+      "backgroundColor": "#FFFFFF",
       "borderRadius": 12,
       "gap": 8,
       "padding": 24,
@@ -174,7 +174,7 @@ exports[`app states (de) offline 1`] = `
     role="heading"
     style={
       {
-        "color": "#14171F",
+        "color": "#1C1C1E",
         "fontSize": 20,
         "fontWeight": "700",
       }
@@ -185,7 +185,7 @@ exports[`app states (de) offline 1`] = `
   <Text
     style={
       {
-        "color": "#4A5160",
+        "color": "#6C6C70",
         "fontSize": 16,
         "fontWeight": "400",
       }
@@ -200,7 +200,7 @@ exports[`app states (de) reportUnavailable 1`] = `
 <View
   style={
     {
-      "backgroundColor": "#F4F5F7",
+      "backgroundColor": "#FFFFFF",
       "borderRadius": 12,
       "gap": 8,
       "padding": 24,
@@ -223,7 +223,7 @@ exports[`app states (de) reportUnavailable 1`] = `
     role="heading"
     style={
       {
-        "color": "#14171F",
+        "color": "#1C1C1E",
         "fontSize": 20,
         "fontWeight": "700",
       }
@@ -234,7 +234,7 @@ exports[`app states (de) reportUnavailable 1`] = `
   <Text
     style={
       {
-        "color": "#4A5160",
+        "color": "#6C6C70",
         "fontSize": 16,
         "fontWeight": "400",
       }
@@ -249,7 +249,7 @@ exports[`app states (de) syncFailed 1`] = `
 <View
   style={
     {
-      "backgroundColor": "#F4F5F7",
+      "backgroundColor": "#FFFFFF",
       "borderRadius": 12,
       "gap": 8,
       "padding": 24,
@@ -272,7 +272,7 @@ exports[`app states (de) syncFailed 1`] = `
     role="heading"
     style={
       {
-        "color": "#14171F",
+        "color": "#1C1C1E",
         "fontSize": 20,
         "fontWeight": "700",
       }
@@ -283,7 +283,7 @@ exports[`app states (de) syncFailed 1`] = `
   <Text
     style={
       {
-        "color": "#4A5160",
+        "color": "#6C6C70",
         "fontSize": 16,
         "fontWeight": "400",
       }
@@ -298,7 +298,7 @@ exports[`app states (en) consentMissing 1`] = `
 <View
   style={
     {
-      "backgroundColor": "#F4F5F7",
+      "backgroundColor": "#FFFFFF",
       "borderRadius": 12,
       "gap": 8,
       "padding": 24,
@@ -321,7 +321,7 @@ exports[`app states (en) consentMissing 1`] = `
     role="heading"
     style={
       {
-        "color": "#14171F",
+        "color": "#1C1C1E",
         "fontSize": 20,
         "fontWeight": "700",
       }
@@ -332,7 +332,7 @@ exports[`app states (en) consentMissing 1`] = `
   <Text
     style={
       {
-        "color": "#4A5160",
+        "color": "#6C6C70",
         "fontSize": 16,
         "fontWeight": "400",
       }
@@ -347,7 +347,7 @@ exports[`app states (en) contextUnavailable 1`] = `
 <View
   style={
     {
-      "backgroundColor": "#F4F5F7",
+      "backgroundColor": "#FFFFFF",
       "borderRadius": 12,
       "gap": 8,
       "padding": 24,
@@ -370,7 +370,7 @@ exports[`app states (en) contextUnavailable 1`] = `
     role="heading"
     style={
       {
-        "color": "#14171F",
+        "color": "#1C1C1E",
         "fontSize": 20,
         "fontWeight": "700",
       }
@@ -381,7 +381,7 @@ exports[`app states (en) contextUnavailable 1`] = `
   <Text
     style={
       {
-        "color": "#4A5160",
+        "color": "#6C6C70",
         "fontSize": 16,
         "fontWeight": "400",
       }
@@ -396,7 +396,7 @@ exports[`app states (en) noEpisodes 1`] = `
 <View
   style={
     {
-      "backgroundColor": "#F4F5F7",
+      "backgroundColor": "#FFFFFF",
       "borderRadius": 12,
       "gap": 8,
       "padding": 24,
@@ -419,7 +419,7 @@ exports[`app states (en) noEpisodes 1`] = `
     role="heading"
     style={
       {
-        "color": "#14171F",
+        "color": "#1C1C1E",
         "fontSize": 20,
         "fontWeight": "700",
       }
@@ -430,7 +430,7 @@ exports[`app states (en) noEpisodes 1`] = `
   <Text
     style={
       {
-        "color": "#4A5160",
+        "color": "#6C6C70",
         "fontSize": 16,
         "fontWeight": "400",
       }
@@ -445,7 +445,7 @@ exports[`app states (en) offline 1`] = `
 <View
   style={
     {
-      "backgroundColor": "#F4F5F7",
+      "backgroundColor": "#FFFFFF",
       "borderRadius": 12,
       "gap": 8,
       "padding": 24,
@@ -468,7 +468,7 @@ exports[`app states (en) offline 1`] = `
     role="heading"
     style={
       {
-        "color": "#14171F",
+        "color": "#1C1C1E",
         "fontSize": 20,
         "fontWeight": "700",
       }
@@ -479,7 +479,7 @@ exports[`app states (en) offline 1`] = `
   <Text
     style={
       {
-        "color": "#4A5160",
+        "color": "#6C6C70",
         "fontSize": 16,
         "fontWeight": "400",
       }
@@ -494,7 +494,7 @@ exports[`app states (en) reportUnavailable 1`] = `
 <View
   style={
     {
-      "backgroundColor": "#F4F5F7",
+      "backgroundColor": "#FFFFFF",
       "borderRadius": 12,
       "gap": 8,
       "padding": 24,
@@ -517,7 +517,7 @@ exports[`app states (en) reportUnavailable 1`] = `
     role="heading"
     style={
       {
-        "color": "#14171F",
+        "color": "#1C1C1E",
         "fontSize": 20,
         "fontWeight": "700",
       }
@@ -528,7 +528,7 @@ exports[`app states (en) reportUnavailable 1`] = `
   <Text
     style={
       {
-        "color": "#4A5160",
+        "color": "#6C6C70",
         "fontSize": 16,
         "fontWeight": "400",
       }
@@ -543,7 +543,7 @@ exports[`app states (en) syncFailed 1`] = `
 <View
   style={
     {
-      "backgroundColor": "#F4F5F7",
+      "backgroundColor": "#FFFFFF",
       "borderRadius": 12,
       "gap": 8,
       "padding": 24,
@@ -566,7 +566,7 @@ exports[`app states (en) syncFailed 1`] = `
     role="heading"
     style={
       {
-        "color": "#14171F",
+        "color": "#1C1C1E",
         "fontSize": 20,
         "fontWeight": "700",
       }
@@ -577,7 +577,7 @@ exports[`app states (en) syncFailed 1`] = `
   <Text
     style={
       {
-        "color": "#4A5160",
+        "color": "#6C6C70",
         "fontSize": 16,
         "fontWeight": "400",
       }

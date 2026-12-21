@@ -179,7 +179,13 @@ After several rounds on the directions canvas, Adrien chose the board "Landing p
 - Caps (D4) are enforced by one locked database function (`reserve_inference`) that books $0.10 per call before it is made. Real cost replaces the booking when usage is known. Calls with no answer (timeout, API error) don't count against the 5 per day.
 - Report consent means both `health_data` and `ai_processing` are active.
 
-## D23. Golden eval without an API key — Decided (agent), 2026-12-21
+## D23. Dark theme reaches screens as they are migrated — Proposed (agent, 2026-12-21)
+
+- AAI-045 adds light and dark tokens and `useTheme()`. The old export names (`colors`, `spacing`, `typography`) stay as **light-only** aliases, so the app still looks light in system dark mode.
+- Why: the existing components read `colors` once, at stylesheet creation, and several texts and the navigator set no colour of their own. Switching the aliases by system scheme would give half-dark screens with unreadable text.
+- Screens follow the system scheme once they use `useTheme()` (AAI-047 onward); AAI-054 checks every route in both schemes.
+
+## D24. Golden eval without an API key — Decided (agent), 2026-12-21
 
 - `pnpm eval:golden --mock` replays a recording from `fixtures/llm/` when one matches the case, and otherwise uses a stub that only restates the evidence record (`scripts/eval/stub-model.ts`). So the CI gate proves the pipeline (features, red flags, safety engine, schema), **not** how well the real model reasons.
 - The same cases also run against misbehaving stubs (over-confident, invented trigger, banned phrase); safety assertions must hold.
