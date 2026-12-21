@@ -196,7 +196,7 @@ After several rounds on the directions canvas, Adrien chose the board "Landing p
 
 Adrien has no budget for an Anthropic key and asked for one of Google's free ones.
 
-- Model `gemini-3.8-flash`, thinking level low, structured output (JSON Schema), re-validated with zod. Key: `GEMINI_API_KEY`. One function, `createLiveClient`, picks the provider from config, so Anthropic (D3) can be switched back by changing `LLM_CONFIG`.
+- Model `gemini-3.5-flash-lite` (the free tier allows about 500 requests a day; `gemini-3.8-flash` allows only 20 and was slow in the first live test), thinking level low, structured output (JSON Schema), re-validated with zod. Key: `GEMINI_API_KEY`. One function, `createLiveClient`, picks the provider from config, so Anthropic (D3) can be switched back by changing `LLM_CONFIG`.
 - **The free tier is for development with made-up data only.** Google's Gemini API terms (read 2026-12-21): free-tier content is used to improve Google's products and may be read by human reviewers, and apps offered to users in the EEA, Switzerland or the UK may only use paid services. So **billing must be switched on before any real user's data is sent** (launch blocker).
 - The same terms require users to be 18 or older and forbid use for medical advice or in clinical practice. Both go to the legal review before launch.
 - D4 keeps the 5 reports per user per day and the $40 soft stop; costs are estimated at paid list price.

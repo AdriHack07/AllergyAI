@@ -43,9 +43,9 @@ export const ANTHROPIC_CONFIG: LlmConfig = {
 export const GEMINI_CONFIG: LlmConfig = {
   ...ANTHROPIC_CONFIG,
   provider: "gemini",
-  model: "gemini-3.8-flash",
+  model: "gemini-3.5-flash-lite",
   serverSideFallbacks: false,
-  // Paid-tier list price from 2027, so the spend guard holds once billing is on.
+  // Deliberately high estimate (3.8 Flash list price), so the spend guard never undercounts.
   pricing: { inputPerMTok: 1.5, outputPerMTok: 7.5 },
 };
 
