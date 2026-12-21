@@ -12,10 +12,7 @@ import {
   exportText,
   saveExport,
 } from "../../src/features/export/buildExport";
-import {
-  consumeWipedFlag,
-  deleteEverythingInBrowser,
-} from "../../src/features/deletion/demoWipe";
+import { deleteEverythingInBrowser } from "../../src/features/deletion/demoWipe";
 import { Chip } from "../../src/components/Chip";
 import {
   ListGroup,
@@ -82,7 +79,6 @@ export default function SettingsScreen() {
       ));
     setExported({ kind, ok: saved });
   };
-  const [wiped] = useState(() => backend.mode === "mock" && consumeWipedFlag());
   const [confirmWipe, setConfirmWipe] = useState(false);
   const [wipeFailed, setWipeFailed] = useState(false);
 
@@ -98,11 +94,6 @@ export default function SettingsScreen() {
       heading={t("settings.title")}
       hideDemoMarker
     >
-      {wiped && (
-        <Text style={styles.body} role="status" testID="wipe-done">
-          {t("settings.wipeDone")}
-        </Text>
-      )}
       <ProfileCard
         title={t("settings.profile")}
         subtitle={

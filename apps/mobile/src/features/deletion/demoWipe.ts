@@ -1,6 +1,6 @@
 /** Every key the app writes starts with this (episodes, outbox, profile, report). */
 export const APP_STORAGE_PREFIX = "allergyai.";
-/** Set for one page load after a wipe, so Settings can confirm it. */
+/** Set for one page load after a wipe, so the next screen can confirm it. */
 export const WIPED_FLAG = "allergyai.wiped";
 
 /** The parts of the Web Storage API a wipe needs. */

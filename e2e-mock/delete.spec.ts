@@ -28,6 +28,16 @@ test("Settings: delete everything, with confirmation", async ({ page }) => {
   );
   expect(left).toEqual([]);
 
+  // Consent was deleted too, so health screens stay closed until it is given again.
+  await page.goto("/timeline");
+  await expect(byTestId(page, "consent-health_data")).toBeVisible();
+  await expect(byTestId(page, "timeline-empty")).toHaveCount(0);
+  await expect(byTestId(page, "wipe-done")).toHaveCount(0);
+  await byTestId(page, "consent-health_data").click();
+  await byTestId(page, "consent-ai_processing").click();
+  await byTestId(page, "consent-continue").click();
+  await expect(byTestId(page, "save-episode")).toBeVisible();
+
   await page.goto("/timeline");
   await expect(byTestId(page, "timeline-empty")).toBeVisible();
   await page.goto("/report");
