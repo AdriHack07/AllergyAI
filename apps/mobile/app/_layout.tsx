@@ -1,12 +1,19 @@
+import { useFonts } from "expo-font";
 import { Stack, type ErrorBoundaryProps } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { useEffect } from "react";
+import { ActivityIndicator, Platform, StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { AppProviders } from "../src/AppProviders";
 import { useAuth } from "../src/auth";
 import { DemoBanner } from "../src/components/DemoBanner";
 import { ErrorFallback } from "../src/components/ErrorFallback";
+import { fontMap } from "../src/theme/fonts";
 import { colors } from "../src/theme/tokens";
+
+// Native keeps the splash screen up until the fonts are ready.
+void SplashScreen.preventAutoHideAsync();
 
 export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
   return (
@@ -53,6 +60,14 @@ function Routes() {
 }
 
 export default function RootLayout() {
+  const [loaded, error] = useFonts(fontMap);
+  // A font that fails to load must not block the app: the system font stands in.
+  const ready = loaded || error !== null;
+  useEffect(() => {
+    if (ready) void SplashScreen.hideAsync();
+  }, [ready]);
+  // Web renders at once and swaps the font in (`font-display: swap`).
+  if (!ready && Platform.OS !== "web") return null;
   return (
     <AppProviders>
       <StatusBar style="auto" />

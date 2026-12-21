@@ -65,6 +65,8 @@ Load bundled fonts with `expo-font` and the `@expo-google-fonts/*` packages (no 
 | `button` | Rounded | 17 / 22 | 700 | 0 |
 | `tabLabel` | Text | 10 / 12 | 500 (700 active) | 0 |
 
+On Android and web only Inter 400 and 600 are bundled, so `tabLabel` renders 500 as 400 and 700 as 600.
+
 Text scales with the system size (Dynamic Type); layouts must hold at 200 %.
 
 ## 3. Spacing and shape
