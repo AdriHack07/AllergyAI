@@ -122,3 +122,9 @@ Adrien saw only "Close pull request" on #50: main had moved on and branch protec
 - Added BACKLOG "Milestone Landing v2" (AAI-055 to AAI-064) for JARVIS or any agent. AAI-063 (live air for a city) is `needs-human` (privacy policy line, Open-Meteo plan); AAI-064 (sign-up meadow) waits on AAI-041.
 
 **Needs Adrien:** merge the PR after a look.
+
+## 2026-12-21 — Milestone Design, AAI-045 to AAI-054 (Claude)
+
+- Delivered in PRs #125, #128, #130-#136 and the AAI-054 PR. Audit overrides added for plist and parse5.
+- Screenshots, `docs/screenshots/design-v1/<name>-{light,dark}.png`: about-analysis, consent, edit, episode, log, not-found, onboarding, report, report-intro, settings, sign-in, timeline, trends. Regenerate with `node scripts/screenshot-design.mjs` (also runs axe on each).
+- Open: `delete.spec.ts` fails (delete confirmation hidden by the consent screen); the pollen note is only in the mock build; no save-label morph or severity ring spring; the 200% tab label fix is not checked on a device; Dynamic Type and the native splash are untested.

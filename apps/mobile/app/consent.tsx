@@ -4,6 +4,7 @@ import { useState } from "react";
 import { StyleSheet, Text } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Button } from "../src/components/Button";
+import { Card } from "../src/components/Card";
 import { Checkbox } from "../src/components/Checkbox";
 import { Screen } from "../src/components/Screen";
 import { useConsent } from "../src/consent";
@@ -52,7 +53,9 @@ export default function ConsentScreen() {
   return (
     <Screen title={t("consent.v1.title")}>
       <Text style={styles.draft}>{t("consent.v1.draft")}</Text>
-      <Text style={styles.body}>{t("consent.v1.intro")}</Text>
+      <Card>
+        <Text style={styles.body}>{t("consent.v1.intro")}</Text>
+      </Card>
       {CONSENT_TYPES.map((type) => (
         <Checkbox
           key={type}
@@ -65,7 +68,7 @@ export default function ConsentScreen() {
           testID={`consent-${type}`}
         />
       ))}
-      <Text style={styles.body}>{t("consent.v1.withdrawHint")}</Text>
+      <Text style={styles.muted}>{t("consent.v1.withdrawHint")}</Text>
       {!ticked.has("health_data") && (
         <Text style={styles.muted}>{t("consent.v1.needHealth")}</Text>
       )}

@@ -3,10 +3,13 @@ import type { ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { EmergencyBanner } from "../../components/EmergencyBanner";
+import { Card } from "../../components/Card";
+import { SectionHeader } from "../../components/SectionHeader";
 import { Screen } from "../../components/Screen";
 import { isLocale } from "../../i18n";
 import {
   MIN_TOUCH_TARGET,
+  radii,
   type PressState,
   type Theme,
 } from "../../theme/tokens";
@@ -32,15 +35,6 @@ interface ReportViewProps {
   onOpenAbout: () => void;
   /** Actions shown after the report and before the footer ("Generate again"). */
   children?: ReactNode;
-}
-
-function Heading({ children }: { children: string }) {
-  const styles = useStyles(makeStyles);
-  return (
-    <Text style={styles.heading} role="heading" aria-level={2}>
-      {children}
-    </Text>
-  );
 }
 
 function Bullets({ items, testID }: { items: string[]; testID?: string }) {
@@ -102,7 +96,7 @@ export function ReportView({
                   ]}
                   testID={`report-episode-${id}`}
                 >
-                  <Text style={styles.linkText}>{label}</Text>
+                  <Text style={styles.episodeText}>{label}</Text>
                 </Pressable>
               );
             })}
@@ -125,10 +119,10 @@ export function ReportView({
       title={t("nav.report")}
       banner={report.red_flag.present ? <EmergencyBanner /> : undefined}
     >
-      <View style={styles.status} testID="report-status">
-        <Heading>
+      <Card testID="report-status">
+        <Text style={styles.heading} role="heading" aria-level={2}>
           {t(possible ? "report.statusPossible" : "report.statusInsufficient")}
-        </Heading>
+        </Text>
         <Text style={styles.body}>
           {t("report.basis", {
             count: report.sample_size,
@@ -136,14 +130,10 @@ export function ReportView({
             end: day.format(new Date(report.observation_window.end)),
           })}
         </Text>
-      </View>
+      </Card>
 
       {report.hypotheses.map((h) => (
-        <View
-          key={h.trigger_id}
-          style={styles.card}
-          testID={`hypothesis-${h.trigger_id}`}
-        >
+        <Card key={h.trigger_id} testID={`hypothesis-${h.trigger_id}`}>
           <Text style={styles.cardTitle} role="heading" aria-level={3}>
             {t("report.hypothesisTitle", {
               rank: h.rank,
@@ -177,28 +167,34 @@ export function ReportView({
               <Bullets items={h.confounders} />
             </>
           )}
-        </View>
+        </Card>
       ))}
 
       {report.missing_information.length > 0 && (
         <View style={styles.section} testID="report-missing">
-          <Heading>{t("report.missing")}</Heading>
-          <Bullets
-            items={report.missing_information.map(
-              (m) => `${t(`report.missingKey.${m.key}`)}: ${m.explanation}`,
-            )}
-          />
+          <SectionHeader title={t("report.missing")} />
+          <Card>
+            <Bullets
+              items={report.missing_information.map(
+                (m) => `${t(`report.missingKey.${m.key}`)}: ${m.explanation}`,
+              )}
+            />
+          </Card>
         </View>
       )}
 
       <View style={styles.section} testID="report-next">
-        <Heading>{t("report.next")}</Heading>
-        <Text style={styles.body}>{report.next_logging_step}</Text>
+        <SectionHeader title={t("report.next")} />
+        <Card>
+          <Text style={styles.body}>{report.next_logging_step}</Text>
+        </Card>
       </View>
 
       <View style={styles.section} testID="report-limitations">
-        <Heading>{t("report.limitations")}</Heading>
-        <Bullets items={report.limitations} />
+        <SectionHeader title={t("report.limitations")} />
+        <Card>
+          <Bullets items={report.limitations} />
+        </Card>
       </View>
 
       {children}
@@ -225,17 +221,8 @@ export function ReportView({
 
 const makeStyles = ({ colors }: Theme) =>
   StyleSheet.create({
-    status: { gap: 4 },
     section: { gap: 8 },
     heading: { ...textStyle("headline"), color: colors.text },
-    card: {
-      gap: 8,
-      padding: 16,
-      borderRadius: 8,
-      borderWidth: 1,
-      borderColor: colors.chevron,
-      backgroundColor: colors.surface,
-    },
     cardTitle: { ...textStyle("headline"), color: colors.text },
     band: { ...textStyle("subhead", { strong: true }), color: colors.text },
     label: {
@@ -251,7 +238,13 @@ const makeStyles = ({ colors }: Theme) =>
     link: {
       minHeight: MIN_TOUCH_TARGET,
       justifyContent: "center",
-      paddingHorizontal: 8,
+      paddingHorizontal: 14,
+      borderRadius: radii.full,
+      backgroundColor: colors.primarySoft,
+    },
+    episodeText: {
+      ...textStyle("subhead", { strong: true }),
+      color: colors.onPrimarySoft,
     },
     linkText: {
       ...textStyle("subhead", { strong: true }),
@@ -272,8 +265,6 @@ const makeStyles = ({ colors }: Theme) =>
     footer: {
       ...textStyle("subhead", { strong: true }),
       color: colors.textSecondary,
-      borderTopWidth: 1,
-      borderTopColor: colors.chevron,
-      paddingTop: 16,
+      paddingHorizontal: 4,
     },
   });

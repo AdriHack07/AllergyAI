@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { Text } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useBackend } from "../src/backend";
+import { Card } from "../src/components/Card";
 import { Screen } from "../src/components/Screen";
 import { StateMessage } from "../src/components/StateMessage";
 import { useEpisode } from "../src/features/episodes/useEpisode";
@@ -22,9 +23,11 @@ function EditEpisode() {
   if (state.kind === "loading")
     return (
       <Screen title={t("episode.editTitle")}>
-        <Text style={{ ...textStyle("body"), color: colors.text }}>
-          {t("common.loading")}
-        </Text>
+        <Card>
+          <Text style={{ ...textStyle("body"), color: colors.text }}>
+            {t("common.loading")}
+          </Text>
+        </Card>
       </Screen>
     );
   if (state.kind === "error")

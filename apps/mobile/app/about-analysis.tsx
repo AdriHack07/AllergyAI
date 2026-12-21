@@ -1,7 +1,8 @@
 import { useRouter } from "expo-router";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Button } from "../src/components/Button";
+import { Card } from "../src/components/Card";
 import { Screen } from "../src/components/Screen";
 import { type Theme } from "../src/theme/tokens";
 import { useStyles } from "../src/theme/useStyles";
@@ -27,12 +28,12 @@ export default function AboutAnalysis() {
     <Screen title={t("about.title")}>
       <Text style={styles.body}>{t("about.intro")}</Text>
       {ABOUT_SECTIONS.map((key) => (
-        <View key={key} style={styles.section} testID={`about-${key}`}>
+        <Card key={key} testID={`about-${key}`}>
           <Text style={styles.heading} role="heading" aria-level={2}>
             {t(`about.section.${key}.title`)}
           </Text>
           <Text style={styles.body}>{t(`about.section.${key}.body`)}</Text>
-        </View>
+        </Card>
       ))}
       <Button
         label={t("about.back")}
@@ -49,7 +50,6 @@ export default function AboutAnalysis() {
 
 const makeStyles = ({ colors }: Theme) =>
   StyleSheet.create({
-    section: { gap: 4 },
     heading: { ...textStyle("headline"), color: colors.text },
     body: { ...textStyle("body"), color: colors.text },
   });

@@ -1,9 +1,11 @@
 import { useRouter } from "expo-router";
-import { Pressable, StyleSheet, Text } from "react-native";
+import { StyleSheet, Text } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../src/auth";
+import { Card } from "../src/components/Card";
+import { PrimaryButton } from "../src/components/PrimaryButton";
 import { Screen } from "../src/components/Screen";
-import { MIN_TOUCH_TARGET, type Theme } from "../src/theme/tokens";
+import { type Theme } from "../src/theme/tokens";
 import { useStyles } from "../src/theme/useStyles";
 import { textStyle } from "../src/theme/typography";
 
@@ -14,17 +16,15 @@ export default function Onboarding() {
   const { state } = useAuth();
   return (
     <Screen title={t("onboarding.title")}>
-      <Text style={styles.body}>{t("onboarding.body")}</Text>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t("onboarding.continue")}
+      <Card>
+        <Text style={styles.body}>{t("onboarding.body")}</Text>
+      </Card>
+      <PrimaryButton
+        label={t("onboarding.continue")}
         onPress={() => {
           router.replace(state.status === "signedIn" ? "/log" : "/sign-in");
         }}
-        style={styles.button}
-      >
-        <Text style={styles.buttonText}>{t("onboarding.continue")}</Text>
-      </Pressable>
+      />
     </Screen>
   );
 }
@@ -32,16 +32,4 @@ export default function Onboarding() {
 const makeStyles = ({ colors }: Theme) =>
   StyleSheet.create({
     body: { ...textStyle("body"), color: colors.text },
-    button: {
-      minHeight: MIN_TOUCH_TARGET,
-      paddingHorizontal: 24,
-      justifyContent: "center",
-      alignItems: "center",
-      borderRadius: 8,
-      backgroundColor: colors.primary,
-    },
-    buttonText: {
-      ...textStyle("subhead", { strong: true }),
-      color: colors.onPrimary,
-    },
   });
