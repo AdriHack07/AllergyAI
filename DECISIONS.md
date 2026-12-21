@@ -172,6 +172,12 @@ After several rounds on the directions canvas, Adrien chose the board "Landing p
 - The one-primary-CTA rule (AAI-040) stays: the hero CTA is primary; the repeats are `data-cta="secondary"`.
 - Live air for a city (AAI-063) makes the visitor's browser call Open-Meteo after a button press. It is `needs-human` because the privacy policy must name that call before it ships, and it falls under the Open-Meteo commercial-plan item before launch.
 
+## D22. Dark theme reaches screens as they are migrated — Proposed (agent, 2026-12-21)
+
+- AAI-045 adds light and dark tokens and `useTheme()`. The old export names (`colors`, `spacing`, `typography`) stay as **light-only** aliases, so the app still looks light in system dark mode.
+- Why: the existing components read `colors` once, at stylesheet creation, and several texts and the navigator set no colour of their own. Switching the aliases by system scheme would give half-dark screens with unreadable text.
+- Screens follow the system scheme once they use `useTheme()` (AAI-047 onward); AAI-054 checks every route in both schemes.
+
 ## What only Adrien supplies
 
 The agent can build everything up to these items and will label dependent issues `blocked` until they exist.
