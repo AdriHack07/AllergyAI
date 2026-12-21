@@ -5,3 +5,5 @@ packages:
 # plist < 5.0.1 has a high-severity advisory (GHSA-rwwr-mcmf-whxp); only Expo's native tooling uses it.
 overrides:
   "plist@<5.0.1": "5.0.1"
+  # parse5 < 8.1.1: GHSA-wp8c-jm64-5g84 (high), test tooling only.
+  "parse5@>=7.0.0 <8.1.1": "8.1.1"
