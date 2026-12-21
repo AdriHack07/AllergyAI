@@ -1,13 +1,13 @@
 /* Shared design tokens: same values as apps/mobile/src/theme/tokens.ts (tokens.test.ts checks). */
 :root {
-  --color-background: #ffffff;
-  --color-surface: #f4f5f7;
-  --color-text: #14171f;
-  --color-text-muted: #4a5160;
-  --color-primary: #1f5fad;
+  --color-background: #f3f2ee;
+  --color-surface: #ffffff;
+  --color-text: #1c1c1e;
+  --color-text-muted: #6c6c70;
+  --color-primary: #1e7a52;
   --color-on-primary: #ffffff;
-  --color-danger: #b3261e;
-  --color-border: #c9ced6;
+  --color-danger: #c42b1c;
+  --color-border: #bdbdc2;
   --color-focus: #e8a400;
   --space-xs: 4px;
   --space-sm: 8px;

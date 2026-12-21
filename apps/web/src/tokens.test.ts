@@ -12,12 +12,12 @@ describe("shared design tokens (AAI-039)", () => {
     const colors = [...app.matchAll(/^\s+(\w+): "(#[0-9a-f]{6})",$/gm)];
     expect(colors.length).toBeGreaterThan(8);
     for (const key of [
-      "background",
+      "bg",
       "surface",
       "text",
       "primary",
       "danger",
-      "border",
+      "chevron",
       "focus",
     ]) {
       const hex = colors.find((m) => m[1] === key.toLowerCase())?.[2];
