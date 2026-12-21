@@ -6,7 +6,7 @@ import { Text } from "./Text";
 
 /** Rough advance width of one title character, as a share of the font size. */
 const CHAR_WIDTH = 0.58;
-const SCREEN_PADDING = 32;
+const SCREEN_PADDING = 40;
 
 /**
  * Title size at which the longest word still fits on one line, so long German words
@@ -67,7 +67,8 @@ export function LargeTitle({
 
 const makeStyles = ({ colors }: Theme) =>
   StyleSheet.create({
-    wrap: { gap: 4 },
+    // Titles sit 20 from the edge, surfaces 16 (DESIGN-SYSTEM.md §3).
+    wrap: { gap: 4, paddingHorizontal: 4 },
     title: { color: colors.text },
     secondary: { color: colors.textSecondary },
   });

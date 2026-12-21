@@ -2,6 +2,7 @@
 
 exports[`ReportView (de) renders the fallback report 1`] = `
 [
+  "Demo-Modus: Deine Einträge bleiben nur in diesem Browser.",
   "Bericht",
   "Noch nicht genug Hinweise",
   "Grundlage: 4 Episoden zwischen 1. Sept. 2026 und 30. Nov. 2026.",
@@ -18,6 +19,7 @@ exports[`ReportView (de) renders the fallback report 1`] = `
 
 exports[`ReportView (de) renders the insufficient report 1`] = `
 [
+  "Demo-Modus: Deine Einträge bleiben nur in diesem Browser.",
   "Bericht",
   "Noch nicht genug Hinweise",
   "Grundlage: 2 Episoden zwischen 1. Sept. 2026 und 30. Nov. 2026.",
@@ -34,6 +36,7 @@ exports[`ReportView (de) renders the insufficient report 1`] = `
 
 exports[`ReportView (de) renders the possible report 1`] = `
 [
+  "Demo-Modus: Deine Einträge bleiben nur in diesem Browser.",
   "Bericht",
   "Mögliche Muster, die du beobachten kannst",
   "Grundlage: 7 Episoden zwischen 1. Sept. 2026 und 30. Nov. 2026.",
@@ -69,6 +72,7 @@ exports[`ReportView (de) renders the redFlag report 1`] = `
   "⚠",
   "Einige deiner Angaben können auf eine schwere allergische Reaktion hindeuten. Bei Atemnot, Schwellung von Rachen, Zunge oder Lippen, Schwindel oder Ohnmachtsgefühl oder sich schnell verschlechternden Beschwerden ruf sofort 112 / 144 an oder geh in die nächste Notaufnahme. Diese App kann in einem Notfall nicht helfen.",
   "☎ 112",
+  "Demo-Modus: Deine Einträge bleiben nur in diesem Browser.",
   "Bericht",
   "Noch nicht genug Hinweise",
   "Grundlage: 2 Episoden zwischen 1. Sept. 2026 und 30. Nov. 2026.",
@@ -85,6 +89,7 @@ exports[`ReportView (de) renders the redFlag report 1`] = `
 
 exports[`ReportView (en) renders the fallback report 1`] = `
 [
+  "Demo mode: your entries stay in this browser only.",
   "Report",
   "Not enough evidence yet",
   "Based on 4 episodes logged between Sep 1, 2026 and Nov 30, 2026.",
@@ -101,6 +106,7 @@ exports[`ReportView (en) renders the fallback report 1`] = `
 
 exports[`ReportView (en) renders the insufficient report 1`] = `
 [
+  "Demo mode: your entries stay in this browser only.",
   "Report",
   "Not enough evidence yet",
   "Based on 2 episodes logged between Sep 1, 2026 and Nov 30, 2026.",
@@ -117,6 +123,7 @@ exports[`ReportView (en) renders the insufficient report 1`] = `
 
 exports[`ReportView (en) renders the possible report 1`] = `
 [
+  "Demo mode: your entries stay in this browser only.",
   "Report",
   "Possible patterns to look into",
   "Based on 7 episodes logged between Sep 1, 2026 and Nov 30, 2026.",
@@ -152,6 +159,7 @@ exports[`ReportView (en) renders the redFlag report 1`] = `
   "⚠",
   "Some of what you logged can be a sign of a severe allergic reaction. If you have trouble breathing, swelling of the throat, tongue or lips, feel faint, or symptoms are getting worse quickly, call 112 / 144 or go to the nearest emergency department now. This app cannot help in an emergency.",
   "☎ 112",
+  "Demo mode: your entries stay in this browser only.",
   "Report",
   "Not enough evidence yet",
   "Based on 2 episodes logged between Sep 1, 2026 and Nov 30, 2026.",
