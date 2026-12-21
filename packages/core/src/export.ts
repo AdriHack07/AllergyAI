@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ConsentRecord } from "./consent.js";
 import {
   CheckIn,
   ContextSnapshot,
@@ -45,6 +46,8 @@ export const ExportBundle = z.strictObject({
   reports: z.array(
     z.strictObject({ created_at: IsoDateTime, report: HypothesisReport }),
   ),
+  /** Consent history. Server exports only. */
+  consents: z.array(ConsentRecord).optional(),
   /** Data sources to credit (Open-Meteo, CAMS), from the episodes' context. */
   attribution: z.array(z.string()),
 });

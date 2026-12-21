@@ -13,6 +13,39 @@ const iso = (v: unknown) =>
   typeof v === "string" ? new Date(v).toISOString() : v;
 const CheckIns = z.array(CheckIn);
 
+/** The signed-in user's episodes and check-ins (RLS limits the rows). */
+export async function loadDiary(
+  user: SupabaseClient,
+): ReturnType<ReportRepo["loadDiary"]> {
+  const episodes = await createSupabaseBackend(user).listEpisodes();
+  const rows = await user
+    .from("check_ins")
+    .select(
+      "id, checked_at, timezone, exposures, location_lat, location_lon, location_source, context",
+    )
+    .overrideTypes<Record<string, unknown>[], { merge: false }>();
+  if (!episodes.ok || rows.error) return err("storage_unavailable");
+  const checkIns = CheckIns.safeParse(
+    rows.data.map((r) => ({
+      id: r.id,
+      checked_at: iso(r.checked_at),
+      timezone: r.timezone,
+      exposures: r.exposures,
+      location:
+        r.location_lat === null
+          ? null
+          : {
+              lat: Number(r.location_lat),
+              lon: Number(r.location_lon),
+              source: r.location_source,
+            },
+      context: r.context,
+    })),
+  );
+  if (!checkIns.success) return err("storage_unavailable");
+  return ok({ episodes: episodes.value, checkIns: checkIns.data });
+}
+
 export function createSupabaseReportRepo(
   user: SupabaseClient,
   admin: SupabaseClient,
@@ -29,35 +62,7 @@ export function createSupabaseReportRepo(
       );
       return ok(active.has("health_data") && active.has("ai_processing"));
     },
-    async loadDiary() {
-      const episodes = await createSupabaseBackend(user).listEpisodes();
-      const rows = await user
-        .from("check_ins")
-        .select(
-          "id, checked_at, timezone, exposures, location_lat, location_lon, location_source, context",
-        )
-        .overrideTypes<Record<string, unknown>[], { merge: false }>();
-      if (!episodes.ok || rows.error) return err("storage_unavailable");
-      const checkIns = CheckIns.safeParse(
-        rows.data.map((r) => ({
-          id: r.id,
-          checked_at: iso(r.checked_at),
-          timezone: r.timezone,
-          exposures: r.exposures,
-          location:
-            r.location_lat === null
-              ? null
-              : {
-                  lat: Number(r.location_lat),
-                  lon: Number(r.location_lon),
-                  source: r.location_source,
-                },
-          context: r.context,
-        })),
-      );
-      if (!checkIns.success) return err("storage_unavailable");
-      return ok({ episodes: episodes.value, checkIns: checkIns.data });
-    },
+    loadDiary: () => loadDiary(user),
     async reserve({ perDay, monthlyUsd, reservedUsd }) {
       const reservation = await admin.rpc("reserve_inference", {
         target_user: userId,
