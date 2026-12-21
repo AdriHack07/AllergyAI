@@ -132,7 +132,7 @@ export const themes: Record<Theme["scheme"], Theme> = {
 };
 
 // Aliases: the pre-Clear-Bloom names. Light values only, because these are read once
-// when a stylesheet is created (DECISIONS D22). AAI-047 removes them.
+// when a stylesheet is created (DECISIONS D23). AAI-047 removes them.
 export const colors = {
   background: lightColors.bg,
   surface: lightColors.surface,
