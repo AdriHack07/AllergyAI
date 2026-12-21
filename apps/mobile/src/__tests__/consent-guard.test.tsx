@@ -77,7 +77,9 @@ describe("consent guard (AAI-013)", () => {
     expect(
       await screen.findByRole("header", { name: "Your consent" }),
     ).toBeTruthy();
-    expect(screen.queryByRole("header", { name: "Settings" })).toBeNull();
+    expect(
+      screen.queryByRole("header", { name: "You & your data" }),
+    ).toBeNull();
   });
 
   it("Report asks for AI consent when only health consent is given", async () => {

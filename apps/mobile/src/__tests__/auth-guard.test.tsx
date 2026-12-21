@@ -30,7 +30,9 @@ describe("auth guard (AAI-012)", () => {
       expect(
         await screen.findByRole("header", { name: "Welcome" }),
       ).toBeTruthy();
-      expect(screen.queryByRole("header", { name: "Settings" })).toBeNull();
+      expect(
+        screen.queryByRole("header", { name: "You & your data" }),
+      ).toBeNull();
     },
   );
 
@@ -68,7 +70,7 @@ describe("auth guard (AAI-012)", () => {
     expect(screen.queryByRole("header", { name: "Sign in" })).toBeNull();
     await renderRouter("./app", { initialUrl: "/settings" });
     expect(
-      await screen.findByRole("header", { name: "Settings" }),
+      await screen.findByRole("header", { name: "You & your data" }),
     ).toBeTruthy();
     await act(async () => {
       await mockAuth.signOut();
