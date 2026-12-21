@@ -33,7 +33,9 @@ describe("consent guard (AAI-013)", () => {
       expect(
         await screen.findByRole("header", { name: "Your consent" }),
       ).toBeTruthy();
-      expect(screen.queryByRole("header", { name: "Log" })).toBeNull();
+      expect(
+        screen.queryByRole("header", { name: "How are you feeling?" }),
+      ).toBeNull();
     },
   );
 
@@ -45,7 +47,9 @@ describe("consent guard (AAI-013)", () => {
       0,
     );
     await fireEvent.press(screen.getByTestId("consent-continue"));
-    expect(screen.queryByRole("header", { name: "Log" })).toBeNull();
+    expect(
+      screen.queryByRole("header", { name: "How are you feeling?" }),
+    ).toBeNull();
     const records = await mockConsents.list();
     expect(records.ok && records.value).toEqual([]);
   });
@@ -54,7 +58,9 @@ describe("consent guard (AAI-013)", () => {
     await renderRouter("./app", { initialUrl: "/log" });
     await fireEvent.press(await screen.findByTestId("consent-health_data"));
     await fireEvent.press(screen.getByTestId("consent-continue"));
-    expect(await screen.findByRole("header", { name: "Log" })).toBeTruthy();
+    expect(
+      await screen.findByRole("header", { name: "How are you feeling?" }),
+    ).toBeTruthy();
     const records = await mockConsents.list();
     expect(records.ok && records.value.map((r) => r.consent_type)).toEqual([
       "health_data",

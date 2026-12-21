@@ -47,7 +47,9 @@ describe("auth guard (AAI-012)", () => {
       "123456",
     );
     await fireEvent.press(screen.getByTestId("auth-verify"));
-    expect(await screen.findByRole("header", { name: "Log" })).toBeTruthy();
+    expect(
+      await screen.findByRole("header", { name: "How are you feeling?" }),
+    ).toBeTruthy();
   });
 
   it("shows a translated error for a bad email", async () => {

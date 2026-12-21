@@ -7,7 +7,7 @@ import { formatDateTime } from "../features/episodes/format";
 import { deviceTimezone } from "../features/log/form";
 import { isLocale } from "../i18n";
 import { usePreferences } from "../profile";
-import { type Theme } from "../theme/tokens";
+import { radii, type Theme } from "../theme/tokens";
 import { useStyles } from "../theme/useStyles";
 import { textStyle } from "../theme/typography";
 import { checkInStore } from "./store";
@@ -125,9 +125,7 @@ const makeStyles = ({ colors }: Theme) =>
     card: {
       gap: 8,
       padding: 16,
-      borderRadius: 8,
-      borderWidth: 1,
-      borderColor: colors.chevron,
+      borderRadius: radii.group,
       backgroundColor: colors.surface,
     },
     title: { ...textStyle("headline"), color: colors.text },

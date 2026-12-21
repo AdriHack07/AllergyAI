@@ -16,5 +16,7 @@ test("sign out, guarded routes, sign in with a code", async ({ page }) => {
   await byTestId(page, "auth-code").fill("123456");
   await expectNoSeriousA11yViolations(page);
   await byTestId(page, "auth-verify").click();
-  await expect(page.getByRole("heading", { name: "Log" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "How are you feeling?" }),
+  ).toBeVisible();
 });

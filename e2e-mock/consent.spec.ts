@@ -15,7 +15,9 @@ test("consent first, then Log; withdraw closes Log", async ({ page }) => {
 
   await byTestId(page, "consent-health_data").click();
   await byTestId(page, "consent-continue").click();
-  await expect(page.getByRole("heading", { name: "Log" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "How are you feeling?" }),
+  ).toBeVisible();
 
   await page.goto("/settings");
   await expect(page.getByText("AI reports: no consent")).toBeVisible();
