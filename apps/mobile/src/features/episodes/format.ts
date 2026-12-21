@@ -1,4 +1,5 @@
-import { SYMPTOMS } from "core";
+import { HIGH_POLLEN, POLLEN_TYPES, POOR_AQI, SYMPTOMS } from "core";
+import type { ContextSnapshot } from "core";
 import type { Locale } from "../../i18n";
 import type { StoredEpisode } from "../../backend";
 
@@ -66,4 +67,28 @@ export function formatDateTime(iso: string, locale: Locale): string {
 
 export function symptomLabel(code: string, locale: Locale): string {
   return SYMPTOMS.find((s) => s.code === code)?.label[locale] ?? code;
+}
+
+export type TopContext =
+  { kind: "pollen"; type: (typeof POLLEN_TYPES)[number] } | { kind: "poorAir" };
+
+/**
+ * The one notable thing recorded around an episode, for its timeline row: the pollen
+ * type furthest above its "high" threshold, else poor air. It says what was present,
+ * not that it is related to the symptoms.
+ */
+export function topContext(context: ContextSnapshot | null): TopContext | null {
+  if (context?.status !== "ok") return null;
+  const grains = context.pollen_grains_m3;
+  if (grains) {
+    const ratio = (t: (typeof POLLEN_TYPES)[number]) =>
+      grains[t] / HIGH_POLLEN[t];
+    const [type] = POLLEN_TYPES.filter((t) => ratio(t) >= 1).sort(
+      (a, b) => ratio(b) - ratio(a),
+    );
+    if (type) return { kind: "pollen", type };
+  }
+  return context.european_aqi !== null && context.european_aqi >= POOR_AQI
+    ? { kind: "poorAir" }
+    : null;
 }

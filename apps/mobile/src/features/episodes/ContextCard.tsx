@@ -1,11 +1,14 @@
 import { POLLEN_TYPES, type ContextSnapshot } from "core";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { Icon } from "../../components/Icon";
+import { MetricCard } from "../../components/MetricCard";
+import { Text } from "../../components/Text";
 import { isLocale } from "../../i18n";
 import { displayValue, useUnits } from "../../profile";
-import { type Theme } from "../../theme/tokens";
+import { radii, type Theme } from "../../theme/tokens";
 import { useStyles } from "../../theme/useStyles";
-import { textStyle } from "../../theme/typography";
+import { useTheme } from "../../theme/useTheme";
 import { formatDateTime } from "./format";
 
 /** European AQI bands (EEA): upper bounds of good … very poor; above is extremely poor. */
@@ -29,7 +32,7 @@ function Row({ label, value }: { label: string; value: string }) {
   return (
     <View style={styles.row}>
       <Text style={styles.rowLabel}>{label}</Text>
-      <Text style={styles.rowValue}>{value}</Text>
+      <Text variant="headline">{value}</Text>
     </View>
   );
 }
@@ -50,6 +53,7 @@ export function ContextCard({
   const styles = useStyles(makeStyles);
   const { t, i18n } = useTranslation();
   const units = useUnits();
+  const { colors } = useTheme();
   const locale = isLocale(i18n.language) ? i18n.language : "en";
   const num = (n: number, digits = 0) =>
     new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(n);
@@ -65,23 +69,27 @@ export function ContextCard({
           : "unavailable";
     return (
       <View style={styles.card} testID="context-unavailable">
-        <Text style={styles.title} role="heading" aria-level={2}>
+        <Text variant="headline" role="heading" aria-level={2}>
           {t("context.title")}
         </Text>
-        <Text style={styles.body}>{`ℹ ${t(`context.state.${reason}`)}`}</Text>
+        <Text>{`ℹ ${t(`context.state.${reason}`)}`}</Text>
       </View>
     );
   }
 
   const missing = t("context.notAvailable");
-  const show = (
+  const measure = (
     v: number | null,
     kind: Parameters<typeof displayValue>[0],
     digits = 0,
   ) => {
-    if (v === null) return missing;
+    if (v === null) return null;
     const d = displayValue(kind, v, units);
-    return `${num(d.value, digits)} ${d.unit}`;
+    return { value: num(d.value, digits), unit: ` ${d.unit}` };
+  };
+  const show = (...args: Parameters<typeof measure>) => {
+    const m = measure(...args);
+    return m ? `${m.value}${m.unit}` : missing;
   };
   const pollen = context.pollen_grains_m3;
   const pollenRows = pollen
@@ -89,69 +97,108 @@ export function ContextCard({
         (a, b) => b.value - a.value,
       )
     : [];
+  // The highest pollen type is the card's number, unless there is none at all.
+  const topPollen =
+    pollenRows[0] && pollenRows[0].value > 0 ? pollenRows[0] : null;
+  const temperature = measure(context.temperature_c, "temperature", 1);
+  const aqi = context.european_aqi;
 
   return (
-    <View style={styles.card} testID="context-card">
-      <Text style={styles.title} role="heading" aria-level={2}>
-        {t("context.title")}
-      </Text>
-      <Text style={styles.subtle}>
-        {t("context.forTime", { time: formatDateTime(startedAt, locale) })}
-      </Text>
-
-      <Text style={styles.section}>{t("context.weather")}</Text>
-      <Row
-        label={t("context.temperature")}
-        value={show(context.temperature_c, "temperature", 1)}
-      />
-      <Row
-        label={t("context.humidity")}
-        value={show(context.humidity_pct, "humidity")}
-      />
-      <Row label={t("context.wind")} value={show(context.wind_kmh, "wind")} />
-      <Row
-        label={t("context.precipitation")}
-        value={show(
-          context.precipitation_mm,
-          "precipitation",
-          units === "imperial" ? 2 : 1,
-        )}
-      />
-      <Row
-        label={t("context.pressure")}
-        value={show(context.pressure_hpa, "pressure")}
-      />
-
-      <Text style={styles.section}>{t("context.pollen")}</Text>
-      {pollen ? (
-        pollenRows.map(({ type, value }) => (
-          <Row
-            key={type}
-            label={t(`context.pollenType.${type}`)}
-            value={`${num(value)} ${t("context.grains")}`}
-          />
-        ))
-      ) : (
-        <Text style={styles.body} testID="pollen-unavailable">
-          {`ℹ ${t(
-            context.pollen_status === "out_of_coverage"
-              ? "context.pollenOutOfCoverage"
-              : "context.pollenUnavailable",
-          )}`}
+    <View style={styles.wrap} testID="context-card">
+      <View style={styles.heading}>
+        <Text variant="headline" role="heading" aria-level={2}>
+          {t("context.title")}
         </Text>
-      )}
+        <Text variant="subhead" style={styles.secondary}>
+          {t("context.forTime", { time: formatDateTime(startedAt, locale) })}
+        </Text>
+      </View>
 
-      <Text style={styles.section}>{t("context.airQuality")}</Text>
-      <Row
-        label={t("context.aqi")}
-        value={
-          context.european_aqi === null
-            ? missing
-            : `${num(context.european_aqi)} · ${t(`context.aqiBand.${aqiBand(context.european_aqi)}`)}`
+      <MetricCard
+        icon={<Icon name="sun" size={17} color={colors.primary} />}
+        title={t("context.weather")}
+        hero={temperature ?? undefined}
+        heroLabel={t("context.temperature")}
+      >
+        {!temperature && (
+          <Row label={t("context.temperature")} value={missing} />
+        )}
+        <Row
+          label={t("context.humidity")}
+          value={show(context.humidity_pct, "humidity")}
+        />
+        <Row label={t("context.wind")} value={show(context.wind_kmh, "wind")} />
+        <Row
+          label={t("context.precipitation")}
+          value={show(
+            context.precipitation_mm,
+            "precipitation",
+            units === "imperial" ? 2 : 1,
+          )}
+        />
+        <Row
+          label={t("context.pressure")}
+          value={show(context.pressure_hpa, "pressure")}
+        />
+      </MetricCard>
+
+      <MetricCard
+        icon={<Icon name="flower" size={17} color={colors.primary} />}
+        title={t("context.pollen")}
+        hero={
+          topPollen
+            ? {
+                value: num(topPollen.value),
+                unit: ` ${t("context.grains")}`,
+              }
+            : undefined
         }
-      />
+        heroLabel={
+          topPollen ? t(`context.pollenType.${topPollen.type}`) : undefined
+        }
+      >
+        {pollen ? (
+          pollenRows
+            .slice(topPollen ? 1 : 0)
+            .map(({ type, value }) => (
+              <Row
+                key={type}
+                label={t(`context.pollenType.${type}`)}
+                value={`${num(value)} ${t("context.grains")}`}
+              />
+            ))
+        ) : (
+          <Text testID="pollen-unavailable">
+            {`ℹ ${t(
+              context.pollen_status === "out_of_coverage"
+                ? "context.pollenOutOfCoverage"
+                : "context.pollenUnavailable",
+            )}`}
+          </Text>
+        )}
+      </MetricCard>
 
-      <Text style={styles.attribution} testID="context-attribution">
+      <MetricCard
+        icon={<Icon name="wind" size={17} color={colors.primary} />}
+        title={t("context.airQuality")}
+        hero={
+          aqi === null
+            ? undefined
+            : {
+                value: num(aqi),
+                unit: ` · ${t(`context.aqiBand.${aqiBand(aqi)}`)}`,
+              }
+        }
+        heroLabel={t("context.aqi")}
+      >
+        {aqi === null && <Row label={t("context.aqi")} value={missing} />}
+      </MetricCard>
+
+      <Text
+        variant="footnote"
+        style={styles.attribution}
+        testID="context-attribution"
+      >
         {`${t("context.source")}: ${context.source}. ${context.attribution}`}
       </Text>
     </View>
@@ -160,35 +207,21 @@ export function ContextCard({
 
 const makeStyles = ({ colors }: Theme) =>
   StyleSheet.create({
+    wrap: { gap: 12 },
+    heading: { gap: 4, paddingHorizontal: 4 },
     card: {
-      gap: 4,
+      gap: 8,
       padding: 16,
-      borderRadius: 12,
+      borderRadius: radii.group,
       backgroundColor: colors.surface,
-    },
-    title: { ...textStyle("headline"), color: colors.text },
-    section: {
-      ...textStyle("headline"),
-      color: colors.text,
-      marginTop: 8,
     },
     row: {
       flexDirection: "row",
+      flexWrap: "wrap",
       justifyContent: "space-between",
-      gap: 16,
-      paddingVertical: 2,
+      columnGap: 16,
     },
-    rowLabel: {
-      ...textStyle("body"),
-      color: colors.textSecondary,
-      flexShrink: 1,
-    },
-    rowValue: { ...textStyle("headline"), color: colors.text },
-    body: { ...textStyle("body"), color: colors.text },
-    subtle: { ...textStyle("subhead"), color: colors.textSecondary },
-    attribution: {
-      ...textStyle("body"),
-      color: colors.textSecondary,
-      marginTop: 8,
-    },
+    rowLabel: { color: colors.textSecondary, flexShrink: 1 },
+    secondary: { color: colors.textSecondary },
+    attribution: { color: colors.textSecondary, paddingHorizontal: 4 },
   });
