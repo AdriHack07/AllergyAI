@@ -9,7 +9,14 @@ import { Icon, type IconName } from "./Icon";
 import { Text } from "./Text";
 
 /** Inset grouped list with a hairline between rows. */
-export function ListGroup({ children }: { children: ReactNode }) {
+export function ListGroup({
+  children,
+  separatorInset,
+}: {
+  children: ReactNode;
+  /** Where the hairline starts, for rows whose label is not where ListRow's is. */
+  separatorInset?: number;
+}) {
   const styles = useStyles(makeStyles);
   return (
     <View style={styles.group}>
@@ -22,6 +29,7 @@ export function ListGroup({ children }: { children: ReactNode }) {
                 isValidElement<ListRowProps>(child) &&
                   child.props.icon !== undefined &&
                   styles.separatorAfterIcon,
+                separatorInset !== undefined && { marginLeft: separatorInset },
               ]}
             />
           )}

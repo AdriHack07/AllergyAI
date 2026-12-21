@@ -59,7 +59,7 @@
     },
     "notes": "Notizen (optional)",
     "notesHint": "Bitte lass Namen und andere persönliche Angaben weg.",
-    "save": "Episode speichern",
+    "save": "Speichern",
     "saving": "Wird gespeichert…",
     "saved": "Episode gespeichert.",
     "viewTimeline": "Im Verlauf ansehen",
@@ -86,7 +86,16 @@
       "searchPlaceholder": "z. B. Wien",
       "noResults": "Keine passende Stadt gefunden."
     },
-    "savedOffline": "Auf diesem Gerät gespeichert. Es wird an dein Konto gesendet, sobald du online bist."
+    "savedOffline": "Auf diesem Gerät gespeichert. Es wird an dein Konto gesendet, sobald du online bist.",
+    "title": "Wie geht's dir gerade?",
+    "subtitle": "Tipp an, was dich gerade plagt.",
+    "pollenNote": "{{pollen}} ist heute rund um {{place}} stark. Taschentücher dabei?",
+    "pollenNoteHere": "{{pollen}} ist heute rund um dich stark. Taschentücher dabei?",
+    "greeting": {
+      "morning": "Guten Morgen",
+      "afternoon": "Guten Tag",
+      "evening": "Guten Abend"
+    }
   },
   "common": {
     "loading": "Wird geladen…",
@@ -95,6 +104,9 @@
     "notConfigured": "Diese Version ist noch mit keinem Server verbunden, daher kann nichts geladen oder gespeichert werden."
   },
   "timeline": {
+    "title": "Deine Tage",
+    "footnote": "Tipp auf einen Eintrag, um Wetter und Pollen dazu zu sehen.",
+    "highPollen": "{{pollen}} stark",
     "today": "Heute",
     "yesterday": "Gestern",
     "emptyAction": "Erste Episode erfassen",
@@ -273,6 +285,10 @@
     }
   },
   "trends": {
+    "title": "Muster",
+    "lastWeeks": "Letzte 8 Wochen",
+    "heroUnit_one": "Episode",
+    "heroUnit_other": "Episoden",
     "weeklyTitle": "Episoden pro Woche",
     "symptomFilter": "Symptom anzeigen",
     "allSymptoms": "Alle Symptome",

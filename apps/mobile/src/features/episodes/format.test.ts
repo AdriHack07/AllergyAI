@@ -1,5 +1,12 @@
 import type { StoredEpisode } from "../../backend";
-import { dayLabel, groupByDay, localDayKey, symptomLabel } from "./format";
+import {
+  dayLabel,
+  groupByDay,
+  localDayKey,
+  symptomLabel,
+  topContext,
+} from "./format";
+import type { ContextSnapshot } from "core";
 
 const ep = (id: string, started: Date): StoredEpisode => ({
   id,
@@ -44,5 +51,39 @@ describe("timeline grouping", () => {
 
   it("labels symptoms in the UI language", () => {
     expect(symptomLabel("itchy_eyes", "de")).toBe("Juckende Augen");
+  });
+});
+
+describe("topContext", () => {
+  const ok: ContextSnapshot = {
+    status: "ok",
+    temperature_c: 14,
+    humidity_pct: 52,
+    wind_kmh: 12,
+    precipitation_mm: 0,
+    pressure_hpa: 1016,
+    pollen_grains_m3: {
+      alder: 0,
+      birch: 9999,
+      grass: 0,
+      mugwort: 0,
+      olive: 0,
+      ragweed: 0,
+    },
+    pollen_status: "ok",
+    european_aqi: 140,
+    source: "mock",
+    attribution: "mock",
+  };
+
+  it("prefers high pollen, then poor air, and never guesses", () => {
+    expect(topContext(ok)).toEqual({ kind: "pollen", type: "birch" });
+    expect(topContext({ ...ok, pollen_grains_m3: null })).toEqual({
+      kind: "poorAir",
+    });
+    expect(
+      topContext({ ...ok, pollen_grains_m3: null, european_aqi: 20 }),
+    ).toBeNull();
+    expect(topContext(null)).toBeNull();
   });
 });

@@ -7,7 +7,9 @@ test("C11 red flag from German notes shows the German message first", async ({
   page,
 }) => {
   await page.goto("/log");
-  await expect(page.getByText("Beschwerden", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Wie geht's dir gerade?" }),
+  ).toBeVisible();
   await byTestId(page, "symptom-hives").click();
   await byTestId(page, "severity-2").click();
   await byTestId(page, "notes").fill(

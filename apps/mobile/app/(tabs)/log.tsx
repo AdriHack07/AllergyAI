@@ -1,16 +1,25 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useBackend, type StoredEpisode } from "../../src/backend";
 import { CheckInCard } from "../../src/checkins/CheckInCard";
+import { Button } from "../../src/components/Button";
 import { EmergencyBanner } from "../../src/components/EmergencyBanner";
 import { Screen } from "../../src/components/Screen";
 import { EpisodeForm } from "../../src/features/log/EpisodeForm";
 import { emptyForm } from "../../src/features/log/form";
-import { MIN_TOUCH_TARGET, type Theme } from "../../src/theme/tokens";
+import { PollenNote } from "../../src/features/log/PollenNote";
+import type { Theme } from "../../src/theme/tokens";
 import { useStyles } from "../../src/theme/useStyles";
+import { haptics } from "../../src/theme/motion";
 import { textStyle } from "../../src/theme/typography";
+
+export function greetingKey(hour: number) {
+  if (hour >= 5 && hour < 12) return "log.greeting.morning";
+  if (hour >= 12 && hour < 18) return "log.greeting.afternoon";
+  return "log.greeting.evening";
+}
 
 export default function LogScreen() {
   const styles = useStyles(makeStyles);
@@ -35,45 +44,53 @@ export default function LogScreen() {
           </Text>
         )}
         <View style={styles.actions}>
-          <Pressable
-            accessibilityRole="button"
+          <Button
+            label={t("log.viewTimeline")}
             onPress={() => {
               router.push("/timeline");
             }}
-            style={styles.primary}
-          >
-            <Text style={styles.primaryText}>{t("log.viewTimeline")}</Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
+          />
+          <Button
+            label={t("log.logAnother")}
+            variant="secondary"
             onPress={() => {
               setSaved(null);
               setFormKey((k) => k + 1);
             }}
-            style={styles.secondary}
-          >
-            <Text style={styles.secondaryText}>{t("log.logAnother")}</Text>
-          </Pressable>
+          />
         </View>
       </Screen>
     );
   }
 
   return (
-    <Screen title={t("nav.log")}>
-      {/* Demo build only until the Supabase check_ins table exists (AAI-044). */}
-      {backend.mode === "mock" && <CheckInCard />}
-      <EpisodeForm
-        key={formKey}
-        initial={emptyForm()}
-        submitLabel={t("log.save")}
-        onSubmit={async (episode) => {
-          const result = await backend.createEpisode(episode);
-          if (result.ok) setSaved(result.value);
-          return result.ok;
-        }}
-      />
-    </Screen>
+    <EpisodeForm
+      key={formKey}
+      initial={emptyForm()}
+      submitLabel={t("log.save")}
+      onSubmit={async (episode) => {
+        const result = await backend.createEpisode(episode);
+        if (result.ok) {
+          haptics.success();
+          setSaved(result.value);
+        }
+        return result.ok;
+      }}
+      note={(location) => <PollenNote location={location} />}
+      layout={(fields, action) => (
+        <Screen
+          title={t("nav.log")}
+          heading={t("log.title")}
+          eyebrow={t(greetingKey(new Date().getHours()))}
+          subtitle={t("log.subtitle")}
+          footer={action}
+        >
+          {fields}
+          {/* Demo build only until the Supabase check_ins table exists (AAI-044). */}
+          {backend.mode === "mock" && <CheckInCard />}
+        </Screen>
+      )}
+    />
   );
 }
 
@@ -82,21 +99,4 @@ const makeStyles = ({ colors }: Theme) =>
     success: { ...textStyle("headline"), color: colors.primary },
     pending: { ...textStyle("body"), color: colors.text },
     actions: { gap: 8 },
-    primary: {
-      minHeight: MIN_TOUCH_TARGET,
-      justifyContent: "center",
-      alignItems: "center",
-      borderRadius: 8,
-      backgroundColor: colors.primary,
-    },
-    primaryText: { ...textStyle("headline"), color: colors.onPrimary },
-    secondary: {
-      minHeight: MIN_TOUCH_TARGET,
-      justifyContent: "center",
-      alignItems: "center",
-      borderRadius: 8,
-      borderWidth: 1,
-      borderColor: colors.primary,
-    },
-    secondaryText: { ...textStyle("headline"), color: colors.primary },
   });
