@@ -1,9 +1,13 @@
-import { StyleSheet, Text, View } from "react-native";
-import { colors, spacing, typography } from "../theme/tokens";
+import { StyleSheet, View } from "react-native";
+import { radii, type Theme } from "../theme/tokens";
+import { useStyles } from "../theme/useStyles";
+import { useTheme } from "../theme/useTheme";
 import { Button } from "./Button";
+import { Icon, type IconName } from "./Icon";
+import { Text } from "./Text";
 
 interface StateMessageProps {
-  icon: string;
+  icon: IconName;
   title: string;
   body: string;
   action?: { label: string; onPress: () => void };
@@ -18,12 +22,17 @@ export function StateMessage({
   action,
   testID,
 }: StateMessageProps) {
+  const styles = useStyles(makeStyles);
+  const { colors } = useTheme();
   return (
     <View style={styles.box} testID={testID}>
-      <Text style={styles.icon} aria-hidden>
-        {icon}
-      </Text>
-      <Text style={styles.title} role="heading" aria-level={2}>
+      <Icon name={icon} size={32} color={colors.textSecondary} />
+      <Text
+        variant="headline"
+        style={styles.title}
+        role="heading"
+        aria-level={2}
+      >
         {title}
       </Text>
       <Text style={styles.body}>{body}</Text>
@@ -32,14 +41,14 @@ export function StateMessage({
   );
 }
 
-const styles = StyleSheet.create({
-  box: {
-    gap: spacing.sm,
-    padding: spacing.lg,
-    borderRadius: 12,
-    backgroundColor: colors.surface,
-  },
-  icon: { fontSize: 32 },
-  title: { ...typography.title, fontSize: 20, color: colors.text },
-  body: { ...typography.body, color: colors.textMuted },
-});
+const makeStyles = ({ colors }: Theme) =>
+  StyleSheet.create({
+    box: {
+      gap: 8,
+      padding: 24,
+      borderRadius: radii.group,
+      backgroundColor: colors.surface,
+    },
+    title: { color: colors.text },
+    body: { color: colors.textSecondary },
+  });

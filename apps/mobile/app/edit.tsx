@@ -7,10 +7,12 @@ import { StateMessage } from "../src/components/StateMessage";
 import { useEpisode } from "../src/features/episodes/useEpisode";
 import { EpisodeForm } from "../src/features/log/EpisodeForm";
 import { EXPOSURE_CHIPS, formFromEpisode } from "../src/features/log/form";
-import { colors, typography } from "../src/theme/tokens";
+import { textStyle } from "../src/theme/typography";
+import { useTheme } from "../src/theme/useTheme";
 import { ConsentGate } from "../src/consent/ConsentGate";
 
 function EditEpisode() {
+  const { colors } = useTheme();
   const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const router = useRouter();
@@ -20,7 +22,7 @@ function EditEpisode() {
   if (state.kind === "loading")
     return (
       <Screen title={t("episode.editTitle")}>
-        <Text style={{ ...typography.body, color: colors.text }}>
+        <Text style={{ ...textStyle("body"), color: colors.text }}>
           {t("common.loading")}
         </Text>
       </Screen>
@@ -29,7 +31,7 @@ function EditEpisode() {
     return (
       <Screen title={t("episode.editTitle")}>
         <StateMessage
-          icon="🔍"
+          icon="search"
           title={t("episode.notFoundTitle")}
           body={t("episode.notFoundBody")}
           action={{

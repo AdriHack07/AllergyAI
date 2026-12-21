@@ -10,7 +10,7 @@ import { useAuth } from "../src/auth";
 import { DemoBanner } from "../src/components/DemoBanner";
 import { ErrorFallback } from "../src/components/ErrorFallback";
 import { fontMap } from "../src/theme/fonts";
-import { colors } from "../src/theme/tokens";
+import { useTheme } from "../src/theme/useTheme";
 
 // Native keeps the splash screen up until the fonts are ready.
 void SplashScreen.preventAutoHideAsync();
@@ -30,6 +30,7 @@ export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
 function Routes() {
   const { state } = useAuth();
   const { t } = useTranslation();
+  const { colors } = useTheme();
   if (state.status === "loading") {
     return (
       <View style={styles.loading}>
@@ -42,7 +43,12 @@ function Routes() {
   }
   const signedIn = state.status === "signedIn";
   return (
-    <Stack screenOptions={{ headerShown: false }}>
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: colors.bg },
+      }}
+    >
       <Stack.Screen name="index" />
       <Stack.Screen name="onboarding" />
       <Stack.Screen name="about-analysis" />

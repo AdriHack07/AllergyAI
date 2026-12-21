@@ -71,10 +71,14 @@ function fontFor(
   return bundled(`Inter_${family}`, fallback, os);
 }
 
-/** `active` only changes `tabLabel` (500 to 700). */
+/** `active` only changes `tabLabel` (500 to 700); `strong` sets weight 600. */
 export function textStyle(
   variant: TypeVariant,
-  { active = false, os = Platform.OS }: { active?: boolean; os?: string } = {},
+  {
+    active = false,
+    strong = false,
+    os = Platform.OS,
+  }: { active?: boolean; strong?: boolean; os?: string } = {},
 ): TextStyle {
   const { role, fontSize, lineHeight, letterSpacing, uppercase, weight } =
     typeScale[variant];
@@ -83,6 +87,10 @@ export function textStyle(
     lineHeight,
     letterSpacing,
     ...(uppercase && { textTransform: "uppercase" }),
-    ...fontFor(role, active && variant === "tabLabel" ? "700" : weight, os),
+    ...fontFor(
+      role,
+      active && variant === "tabLabel" ? "700" : strong ? "600" : weight,
+      os,
+    ),
   };
 }

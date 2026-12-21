@@ -3,7 +3,9 @@ import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { isLocale } from "../../i18n";
 import { displayValue, useUnits } from "../../profile";
-import { colors, spacing, typography } from "../../theme/tokens";
+import { type Theme } from "../../theme/tokens";
+import { useStyles } from "../../theme/useStyles";
+import { textStyle } from "../../theme/typography";
 import { formatDateTime } from "./format";
 
 /** European AQI bands (EEA): upper bounds of good … very poor; above is extremely poor. */
@@ -23,6 +25,7 @@ export function aqiBand(aqi: number): (typeof AQI_KEYS)[number] {
 }
 
 function Row({ label, value }: { label: string; value: string }) {
+  const styles = useStyles(makeStyles);
   return (
     <View style={styles.row}>
       <Text style={styles.rowLabel}>{label}</Text>
@@ -44,6 +47,7 @@ export function ContextCard({
   hasLocation: boolean;
   startedAt: string;
 }) {
+  const styles = useStyles(makeStyles);
   const { t, i18n } = useTranslation();
   const units = useUnits();
   const locale = isLocale(i18n.language) ? i18n.language : "en";
@@ -154,34 +158,37 @@ export function ContextCard({
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    gap: spacing.xs,
-    padding: spacing.md,
-    borderRadius: 12,
-    backgroundColor: colors.surface,
-  },
-  title: { ...typography.title, fontSize: 20, color: colors.text },
-  section: {
-    ...typography.label,
-    fontSize: 16,
-    color: colors.text,
-    marginTop: spacing.sm,
-  },
-  row: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    gap: spacing.md,
-    paddingVertical: 2,
-  },
-  rowLabel: { ...typography.body, color: colors.textMuted, flexShrink: 1 },
-  rowValue: { ...typography.body, color: colors.text, fontWeight: "600" },
-  body: { ...typography.body, color: colors.text },
-  subtle: { ...typography.body, fontSize: 14, color: colors.textMuted },
-  attribution: {
-    ...typography.body,
-    fontSize: 13,
-    color: colors.textMuted,
-    marginTop: spacing.sm,
-  },
-});
+const makeStyles = ({ colors }: Theme) =>
+  StyleSheet.create({
+    card: {
+      gap: 4,
+      padding: 16,
+      borderRadius: 12,
+      backgroundColor: colors.surface,
+    },
+    title: { ...textStyle("headline"), color: colors.text },
+    section: {
+      ...textStyle("headline"),
+      color: colors.text,
+      marginTop: 8,
+    },
+    row: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      gap: 16,
+      paddingVertical: 2,
+    },
+    rowLabel: {
+      ...textStyle("body"),
+      color: colors.textSecondary,
+      flexShrink: 1,
+    },
+    rowValue: { ...textStyle("headline"), color: colors.text },
+    body: { ...textStyle("body"), color: colors.text },
+    subtle: { ...textStyle("subhead"), color: colors.textSecondary },
+    attribution: {
+      ...textStyle("body"),
+      color: colors.textSecondary,
+      marginTop: 8,
+    },
+  });

@@ -1,9 +1,12 @@
 import { StyleSheet, Text } from "react-native";
 import { useTranslation } from "react-i18next";
-import { colors, typography } from "../theme/tokens";
+import { type Theme } from "../theme/tokens";
+import { useStyles } from "../theme/useStyles";
+import { textStyle } from "../theme/typography";
 import { Screen } from "./Screen";
 
 export function PlaceholderScreen({ titleKey }: { titleKey: string }) {
+  const styles = useStyles(makeStyles);
   const { t } = useTranslation();
   return (
     <Screen title={t(titleKey)}>
@@ -12,6 +15,7 @@ export function PlaceholderScreen({ titleKey }: { titleKey: string }) {
   );
 }
 
-const styles = StyleSheet.create({
-  body: { ...typography.body, color: colors.textMuted },
-});
+const makeStyles = ({ colors }: Theme) =>
+  StyleSheet.create({
+    body: { ...textStyle("body"), color: colors.textSecondary },
+  });

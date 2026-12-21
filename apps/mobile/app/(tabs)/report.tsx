@@ -25,7 +25,9 @@ import {
   type SavedReport,
 } from "../../src/features/report/store";
 import { isLocale } from "../../src/i18n";
-import { colors, typography } from "../../src/theme/tokens";
+import { type Theme } from "../../src/theme/tokens";
+import { useStyles } from "../../src/theme/useStyles";
+import { textStyle } from "../../src/theme/typography";
 
 type State =
   | { kind: "loading" }
@@ -42,6 +44,7 @@ type State =
  * the same safety engine as real reports; with Supabase it waits for AAI-027.
  */
 export default function ReportScreen() {
+  const styles = useStyles(makeStyles);
   const { t, i18n } = useTranslation();
   const locale = isLocale(i18n.language) ? i18n.language : "en";
   const backend = useBackend();
@@ -94,7 +97,7 @@ export default function ReportScreen() {
     return (
       <Screen title={t("nav.report")}>
         <StateMessage
-          icon="⚠"
+          icon="warning"
           title={t("timeline.loadFailedTitle")}
           body={t("timeline.loadFailedBody")}
           action={{ label: t("common.retry"), onPress: load }}
@@ -178,7 +181,8 @@ export default function ReportScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  body: { ...typography.body, color: colors.text },
-  muted: { ...typography.body, color: colors.textMuted },
-});
+const makeStyles = ({ colors }: Theme) =>
+  StyleSheet.create({
+    body: { ...textStyle("body"), color: colors.text },
+    muted: { ...textStyle("body"), color: colors.textSecondary },
+  });

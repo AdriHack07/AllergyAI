@@ -21,7 +21,9 @@ import { Screen } from "../../src/components/Screen";
 import { useConsent } from "../../src/consent";
 import { LocationPicker } from "../../src/features/location/LocationPicker";
 import { usePreferences, type Profile } from "../../src/profile";
-import { colors, spacing, typography } from "../../src/theme/tokens";
+import { type Theme } from "../../src/theme/tokens";
+import { useStyles } from "../../src/theme/useStyles";
+import { textStyle } from "../../src/theme/typography";
 
 const CONSENT_KEY: Record<ConsentType, "health" | "ai" | "photos"> = {
   health_data: "health",
@@ -35,6 +37,7 @@ const LANGUAGES = [
 ] as const;
 
 export default function SettingsScreen() {
+  const styles = useStyles(makeStyles);
   const { t } = useTranslation();
   const { client, state } = useAuth();
   const { profile, update } = usePreferences();
@@ -303,12 +306,13 @@ export default function SettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  group: { gap: spacing.sm },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  label: { ...typography.label, fontSize: 16, color: colors.text },
-  body: { ...typography.body, color: colors.text },
-  hint: { ...typography.body, fontSize: 14, color: colors.textMuted },
-  consentRow: { gap: spacing.xs },
-  error: { ...typography.body, color: colors.danger, fontWeight: "600" },
-});
+const makeStyles = ({ colors }: Theme) =>
+  StyleSheet.create({
+    group: { gap: 8 },
+    chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+    label: { ...textStyle("headline"), color: colors.text },
+    body: { ...textStyle("body"), color: colors.text },
+    hint: { ...textStyle("subhead"), color: colors.textSecondary },
+    consentRow: { gap: 4 },
+    error: { ...textStyle("headline"), color: colors.danger },
+  });

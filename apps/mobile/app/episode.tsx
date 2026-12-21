@@ -11,10 +11,13 @@ import { ContextCard } from "../src/features/episodes/ContextCard";
 import { formatDateTime, symptomLabel } from "../src/features/episodes/format";
 import { useEpisode } from "../src/features/episodes/useEpisode";
 import { isLocale } from "../src/i18n";
-import { colors, spacing, typography } from "../src/theme/tokens";
+import { type Theme } from "../src/theme/tokens";
+import { useStyles } from "../src/theme/useStyles";
+import { textStyle } from "../src/theme/typography";
 import { ConsentGate } from "../src/consent/ConsentGate";
 
 function Field({ label, value }: { label: string; value: string }) {
+  const styles = useStyles(makeStyles);
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
@@ -24,6 +27,7 @@ function Field({ label, value }: { label: string; value: string }) {
 }
 
 function EpisodeDetail() {
+  const styles = useStyles(makeStyles);
   const { t, i18n } = useTranslation();
   const locale = isLocale(i18n.language) ? i18n.language : "en";
   const { id } = useLocalSearchParams<{ id?: string }>();
@@ -48,7 +52,7 @@ function EpisodeDetail() {
       <Screen title={t("episode.title")}>
         {state.error === "not_found" ? (
           <StateMessage
-            icon="🔍"
+            icon="search"
             title={t("episode.notFoundTitle")}
             body={t("episode.notFoundBody")}
             action={{ label: t("episode.backToTimeline"), onPress: toTimeline }}
@@ -56,7 +60,7 @@ function EpisodeDetail() {
           />
         ) : (
           <StateMessage
-            icon="⚠"
+            icon="warning"
             title={t("episode.loadFailedTitle")}
             body={t(
               state.error === "not_configured"
@@ -179,20 +183,24 @@ function EpisodeDetail() {
   );
 }
 
-const styles = StyleSheet.create({
-  field: { gap: spacing.xs },
-  label: { ...typography.label, color: colors.textMuted },
-  value: { ...typography.body, color: colors.text },
-  actions: { gap: spacing.sm, marginTop: spacing.md },
-  confirm: {
-    gap: spacing.sm,
-    padding: spacing.md,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.danger,
-  },
-  error: { ...typography.body, color: colors.danger, fontWeight: "600" },
-});
+const makeStyles = ({ colors }: Theme) =>
+  StyleSheet.create({
+    field: { gap: 4 },
+    label: {
+      ...textStyle("subhead", { strong: true }),
+      color: colors.textSecondary,
+    },
+    value: { ...textStyle("body"), color: colors.text },
+    actions: { gap: 8, marginTop: 16 },
+    confirm: {
+      gap: 8,
+      padding: 16,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: colors.danger,
+    },
+    error: { ...textStyle("headline"), color: colors.danger },
+  });
 
 /** Health data: needs consent (AAI-013). */
 export default function GatedEpisodeDetail() {
