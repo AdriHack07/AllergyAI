@@ -127,4 +127,5 @@ Adrien saw only "Close pull request" on #50: main had moved on and branch protec
 
 - Delivered in PRs #125, #128, #130-#136 and the AAI-054 PR. Audit overrides added for plist and parse5.
 - Screenshots, `docs/screenshots/design-v1/<name>-{light,dark}.png`: about-analysis, consent, edit, episode, log, not-found, onboarding, report, report-intro, settings, sign-in, timeline, trends. Regenerate with `node scripts/screenshot-design.mjs` (also runs axe on each).
-- Open: `delete.spec.ts` fails (delete confirmation hidden by the consent screen); the pollen note is only in the mock build; no save-label morph or severity ring spring; the 200% tab label fix is not checked on a device; Dynamic Type and the native splash are untested.
+- Fixed (AAI-033): after "Delete everything" the confirmation now shows on the consent screen; `delete.spec.ts` gives consent again before reopening health screens.
+- Open: the pollen note is only in the mock build; no save-label morph or severity ring spring; the 200% tab label fix is not checked on a device; Dynamic Type and the native splash are untested.

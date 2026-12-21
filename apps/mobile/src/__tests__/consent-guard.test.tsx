@@ -3,6 +3,7 @@ import { renderRouter, screen } from "expo-router/testing-library";
 import { createMockConsentStore } from "../consent/mock";
 import type { ConsentStore } from "../consent/types";
 import { memoryStore } from "../backend/mock";
+import { WIPED_FLAG } from "../features/deletion/demoWipe";
 
 jest.mock("expo-localization", () => ({
   getLocales: jest.fn(() => [{ languageCode: "en" }]),
@@ -80,6 +81,29 @@ describe("consent guard (AAI-013)", () => {
     expect(
       screen.queryByRole("header", { name: "You & your data" }),
     ).toBeNull();
+  });
+
+  it("after a wipe, confirms the deletion on the consent screen (AAI-033)", async () => {
+    const flags = new Map([[WIPED_FLAG, "1"]]);
+    Object.assign(globalThis, {
+      sessionStorage: {
+        getItem: (k: string) => flags.get(k) ?? null,
+        removeItem: (k: string) => flags.delete(k),
+      },
+    });
+    try {
+      await renderRouter("./app", { initialUrl: "/settings" });
+      expect(await screen.findByTestId("wipe-done")).toHaveTextContent(
+        "Everything was deleted from this browser.",
+      );
+      expect(screen.getByRole("header", { name: "Your consent" })).toBeTruthy();
+      expect(
+        screen.queryByRole("header", { name: "You & your data" }),
+      ).toBeNull();
+      expect(flags.size).toBe(0);
+    } finally {
+      Reflect.deleteProperty(globalThis, "sessionStorage");
+    }
   });
 
   it("Report asks for AI consent when only health consent is given", async () => {
