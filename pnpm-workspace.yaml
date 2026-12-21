@@ -1,3 +1,7 @@
 packages:
   - "apps/*"
   - "packages/*"
+
+# plist < 5.0.1 has a high-severity advisory (GHSA-rwwr-mcmf-whxp); only Expo's native tooling uses it.
+overrides:
+  "plist@<5.0.1": "5.0.1"
