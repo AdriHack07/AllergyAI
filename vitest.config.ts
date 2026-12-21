@@ -6,6 +6,7 @@ export default defineConfig({
       "packages/*/src/**/*.test.ts",
       "apps/web/src/**/*.test.ts",
       "scripts/**/*.test.ts",
+      "supabase/functions/**/*.test.ts",
     ],
     exclude: ["**/node_modules/**", "**/dist/**"],
     coverage: {
