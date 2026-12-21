@@ -179,6 +179,12 @@ After several rounds on the directions canvas, Adrien chose the board "Landing p
 - Caps (D4) are enforced by one locked database function (`reserve_inference`) that books $0.10 per call before it is made. Real cost replaces the booking when usage is known. Calls with no answer (timeout, API error) don't count against the 5 per day.
 - Report consent means both `health_data` and `ai_processing` are active.
 
+## D23. Golden eval without an API key — Decided (agent), 2026-12-21
+
+- `pnpm eval:golden --mock` replays a recording from `fixtures/llm/` when one matches the case, and otherwise uses a stub that only restates the evidence record (`scripts/eval/stub-model.ts`). So the CI gate proves the pipeline (features, red flags, safety engine, schema), **not** how well the real model reasons.
+- The same cases also run against misbehaving stubs (over-confident, invented trigger, banned phrase); safety assertions must hold.
+- Real recordings come from `pnpm eval:golden --live --record` once `ANTHROPIC_API_KEY` exists. Prompt v1 is unchanged.
+
 ## What only Adrien supplies
 
 The agent can build everything up to these items and will label dependent issues `blocked` until they exist.
