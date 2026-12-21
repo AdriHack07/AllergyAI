@@ -4,14 +4,14 @@
  *
  *   pnpm eval:golden --mock                 offline: recordings, else the stub model, then
  *                                           the same cases against misbehaving models
- *   pnpm eval:golden --live [--runs 3] [--budget-usd 3] [--record]   needs ANTHROPIC_API_KEY
+ *   pnpm eval:golden --live [--runs 3] [--budget-usd 3] [--record]   needs GEMINI_API_KEY
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { extractFeatures, HypothesisReport, type EvidenceRecord } from "core";
 import {
-  createAnthropicClient,
+  createLiveClient,
   createMockLlmClient,
   loadRecordings,
   redFlagsInWindow,
@@ -21,6 +21,8 @@ import {
 import { checkCase, type Check, type GoldenCase } from "./eval/assertions.js";
 import { ADVERSARIES, stubClient } from "./eval/stub-model.js";
 
+/** Pause between live cases, to stay under free-tier requests per minute. */
+const LIVE_PAUSE_MS = 7000;
 /** Booked for a call whose usage is unknown. */
 const UNKNOWN_COST_USD = 0.1;
 const REASONING_THRESHOLD_LIVE = 0.85;
@@ -70,7 +72,7 @@ const mockModel: LlmClient = {
       : stubClient()
     ).generateReport(evidence),
 };
-const liveModel = live ? createAnthropicClient() : null;
+const liveModel = live ? createLiveClient() : null;
 
 interface Row extends Check {
   case: string;
@@ -134,6 +136,7 @@ outer: for (const [name, model] of models) {
         redFlagsInWindow(c.episodes, evidence.observation_window),
       );
       if (stopped.overBudget) break outer;
+      if (live) await new Promise((r) => setTimeout(r, LIVE_PAUSE_MS));
       answered++;
       if (result.outcome === "fallback") fallbacks++;
       // A banned-phrase adversary is expected to end in the safe fallback report,
