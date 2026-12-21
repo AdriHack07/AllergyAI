@@ -53,7 +53,7 @@ const makeStyles = ({ colors }: Theme) =>
       backgroundColor: colors.dangerFill,
       padding: 16,
       gap: 8,
-      borderRadius: 8,
+      borderRadius: 18,
     },
     icon: { fontSize: 28, color: colors.onDangerFill },
     text: { ...textStyle("headline"), color: colors.onDangerFill },
