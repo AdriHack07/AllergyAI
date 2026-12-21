@@ -6,7 +6,7 @@ import {
 } from "core";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import {
   useBackend,
@@ -14,15 +14,19 @@ import {
   type StoredEpisode,
 } from "../../src/backend";
 import { AppState } from "../../src/components/AppState";
+import { BarChart } from "../../src/components/BarChart";
 import { BarList } from "../../src/components/BarList";
 import { Chip } from "../../src/components/Chip";
+import { Icon } from "../../src/components/Icon";
+import { MetricCard } from "../../src/components/MetricCard";
 import { Screen } from "../../src/components/Screen";
 import { StateMessage } from "../../src/components/StateMessage";
+import { Text } from "../../src/components/Text";
 import { symptomLabel } from "../../src/features/episodes/format";
 import { isLocale } from "../../src/i18n";
 import { type Theme } from "../../src/theme/tokens";
 import { useStyles } from "../../src/theme/useStyles";
-import { textStyle } from "../../src/theme/typography";
+import { useTheme } from "../../src/theme/useTheme";
 
 type State =
   | { kind: "loading" }
@@ -40,6 +44,7 @@ type VariableKey = keyof typeof VARIABLES;
 /** AAI-031: what happened together over time. Descriptive only, never causal. */
 export default function TrendsScreen() {
   const styles = useStyles(makeStyles);
+  const { colors } = useTheme();
   const { t, i18n } = useTranslation();
   const locale = isLocale(i18n.language) ? i18n.language : "en";
   const backend = useBackend();
@@ -61,13 +66,15 @@ export default function TrendsScreen() {
 
   if (state.kind === "loading")
     return (
-      <Screen title={t("nav.trends")}>
-        <Text style={styles.muted}>{t("common.loading")}</Text>
+      <Screen title={t("nav.trends")} heading={t("trends.title")}>
+        <Text variant="subhead" style={styles.muted}>
+          {t("common.loading")}
+        </Text>
       </Screen>
     );
   if (state.kind === "error")
     return (
-      <Screen title={t("nav.trends")}>
+      <Screen title={t("nav.trends")} heading={t("trends.title")}>
         {state.error === "offline" ? (
           <AppState
             kind="offline"
@@ -89,7 +96,7 @@ export default function TrendsScreen() {
     );
   if (state.episodes.length === 0)
     return (
-      <Screen title={t("nav.trends")}>
+      <Screen title={t("nav.trends")} heading={t("trends.title")}>
         <AppState
           kind="noEpisodes"
           action={{
@@ -164,11 +171,17 @@ export default function TrendsScreen() {
       });
 
   return (
-    <Screen title={t("nav.trends")}>
-      <View style={styles.section}>
-        <Text style={styles.heading} role="heading" aria-level={2}>
-          {t("trends.weeklyTitle")}
-        </Text>
+    <Screen title={t("nav.trends")} heading={t("trends.title")}>
+      <MetricCard
+        icon={<Icon name="bars" size={17} color={colors.primary} />}
+        title={t("trends.weeklyTitle")}
+        headingLevel={2}
+        meta={t("trends.lastWeeks")}
+        hero={{
+          value: total.toLocaleString(locale),
+          unit: ` ${t("trends.heroUnit", { count: total })}`,
+        }}
+      >
         <View
           style={styles.chips}
           role="radiogroup"
@@ -196,18 +209,19 @@ export default function TrendsScreen() {
             />
           ))}
         </View>
-        <BarList
+        <BarChart
           bars={weekBars}
           max={Math.max(1, ...weeks.map((w) => w.count))}
           summary={weekSummary}
           testID="trend-weekly"
         />
-      </View>
+      </MetricCard>
 
-      <View style={styles.section}>
-        <Text style={styles.heading} role="heading" aria-level={2}>
-          {t("trends.contextTitle")}
-        </Text>
+      <MetricCard
+        icon={<Icon name="cloud" size={17} color={colors.primary} />}
+        title={t("trends.contextTitle")}
+        headingLevel={2}
+      >
         <View
           style={styles.chips}
           role="radiogroup"
@@ -233,20 +247,20 @@ export default function TrendsScreen() {
           testID="trend-context"
         />
         {byContext.withoutData > 0 && (
-          <Text style={styles.muted}>
+          <Text variant="subhead" style={styles.muted}>
             {t("trends.withoutData", { count: byContext.withoutData })}
           </Text>
         )}
-      </View>
-      <Text style={styles.muted}>{t("trends.disclaimer")}</Text>
+      </MetricCard>
+      <Text variant="subhead" style={styles.muted}>
+        {t("trends.disclaimer")}
+      </Text>
     </Screen>
   );
 }
 
 const makeStyles = ({ colors }: Theme) =>
   StyleSheet.create({
-    section: { gap: 8 },
-    heading: { ...textStyle("headline"), color: colors.text },
     chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-    muted: { ...textStyle("body"), color: colors.textSecondary },
+    muted: { color: colors.textSecondary },
   });

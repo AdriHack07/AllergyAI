@@ -10,6 +10,8 @@ export function MetricCard({
   title,
   hero,
   heroLabel,
+  meta,
+  headingLevel = 3,
   children,
 }: {
   icon: ReactNode;
@@ -17,6 +19,9 @@ export function MetricCard({
   hero?: { value: string; unit: string };
   /** What the large number measures. */
   heroLabel?: string;
+  /** Secondary text at the end of the header, such as the time window. */
+  meta?: string;
+  headingLevel?: 2 | 3;
   children?: ReactNode;
 }) {
   const styles = useStyles(makeStyles);
@@ -27,11 +32,16 @@ export function MetricCard({
         <Text
           variant="headline"
           role="heading"
-          aria-level={3}
+          aria-level={headingLevel}
           style={styles.title}
         >
           {title}
         </Text>
+        {meta !== undefined && (
+          <Text variant="subhead" style={[styles.secondary, styles.meta]}>
+            {meta}
+          </Text>
+        )}
       </View>
       {hero && (
         <View>
@@ -61,7 +71,13 @@ const makeStyles = ({ colors }: Theme) =>
       borderRadius: radii.group,
       backgroundColor: colors.surface,
     },
-    header: { flexDirection: "row", alignItems: "center", gap: 8 },
+    header: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      alignItems: "center",
+      gap: 8,
+    },
+    meta: { marginLeft: "auto" },
     title: { color: colors.primary, flexShrink: 1 },
     secondary: { color: colors.textSecondary },
   });

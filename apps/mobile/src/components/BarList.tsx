@@ -1,7 +1,9 @@
-import { StyleSheet, Text, View } from "react-native";
+import { Animated, StyleSheet, View } from "react-native";
+import { useGrow } from "../theme/grow";
 import { type Theme } from "../theme/tokens";
 import { useStyles } from "../theme/useStyles";
 import { textStyle } from "../theme/typography";
+import { Text } from "./Text";
 
 export interface Bar {
   key: string;
@@ -27,6 +29,7 @@ export function BarList({
   testID?: string;
 }) {
   const styles = useStyles(makeStyles);
+  const grow = useGrow(bars.length);
   return (
     <View style={styles.wrap}>
       <View
@@ -36,28 +39,33 @@ export function BarList({
         testID={testID}
         style={styles.chart}
       >
-        {bars.map((b) => (
+        {/* Each bar has its own line, so every track is the same width. */}
+        {bars.map((b, i) => (
           <View key={b.key} style={styles.row}>
-            <Text style={styles.label} aria-hidden>
-              {b.label}
-            </Text>
+            <View style={styles.caption} aria-hidden>
+              <Text variant="subhead" style={styles.label}>
+                {b.label}
+              </Text>
+              <Text variant="subhead">{b.valueText}</Text>
+            </View>
             <View style={styles.track} aria-hidden>
-              <View
+              <Animated.View
+                testID={testID && `${testID}-bar`}
                 style={[
                   styles.fill,
                   {
                     width: `${String(max > 0 ? Math.round((b.value / max) * 100) : 0)}%`,
+                    transform: [{ scaleX: grow[i] ?? 1 }],
                   },
                 ]}
               />
             </View>
-            <Text style={styles.value} aria-hidden>
-              {b.valueText}
-            </Text>
           </View>
         ))}
       </View>
-      <Text style={styles.summary}>{summary}</Text>
+      <Text variant="subhead" style={styles.summary}>
+        {summary}
+      </Text>
     </View>
   );
 }
@@ -65,27 +73,26 @@ export function BarList({
 const makeStyles = ({ colors }: Theme) =>
   StyleSheet.create({
     wrap: { gap: 8 },
-    chart: { gap: 4 },
-    row: { flexDirection: "row", alignItems: "center", gap: 8 },
-    label: {
-      ...textStyle("subhead", { strong: true }),
-      color: colors.text,
-      width: 96,
+    chart: { gap: 8 },
+    row: { gap: 4 },
+    caption: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      justifyContent: "space-between",
+      gap: 8,
     },
+    label: textStyle("subhead", { strong: true }),
     track: {
-      flex: 1,
-      height: 16,
-      borderRadius: 4,
-      backgroundColor: colors.surface,
-      borderWidth: 1,
-      borderColor: colors.chevron,
+      height: 14,
+      borderRadius: 5,
+      backgroundColor: colors.fill,
       overflow: "hidden",
     },
-    fill: { height: "100%", backgroundColor: colors.primary },
-    value: {
-      ...textStyle("subhead", { strong: true }),
-      color: colors.text,
-      minWidth: 72,
+    fill: {
+      height: "100%",
+      borderRadius: 5,
+      backgroundColor: colors.primary,
+      transformOrigin: "left",
     },
-    summary: { ...textStyle("body"), color: colors.textSecondary },
+    summary: { color: colors.textSecondary },
   });
