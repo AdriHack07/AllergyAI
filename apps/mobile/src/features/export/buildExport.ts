@@ -16,7 +16,7 @@ import { loadReport, reportStore } from "../report/store";
 /**
  * AAI-032 on the demo build: everything this browser holds about the user, built from
  * the same Backend the screens use and validated against schemas/export.schema.json.
- * The server export (edge function `export-data`) follows with AAI-027.
+ * The server export is supabase/functions/export-data.
  */
 export async function buildExport(
   backend: Backend,
