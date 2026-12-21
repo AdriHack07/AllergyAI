@@ -1,5 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
-import { colors, spacing, typography } from "../theme/tokens";
+import { type Theme } from "../theme/tokens";
+import { useStyles } from "../theme/useStyles";
+import { textStyle } from "../theme/typography";
 
 export interface Bar {
   key: string;
@@ -24,6 +26,7 @@ export function BarList({
   summary: string;
   testID?: string;
 }) {
+  const styles = useStyles(makeStyles);
   return (
     <View style={styles.wrap}>
       <View
@@ -59,21 +62,30 @@ export function BarList({
   );
 }
 
-const styles = StyleSheet.create({
-  wrap: { gap: spacing.sm },
-  chart: { gap: spacing.xs },
-  row: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  label: { ...typography.label, color: colors.text, width: 96 },
-  track: {
-    flex: 1,
-    height: 16,
-    borderRadius: 4,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    overflow: "hidden",
-  },
-  fill: { height: "100%", backgroundColor: colors.primary },
-  value: { ...typography.label, color: colors.text, minWidth: 72 },
-  summary: { ...typography.body, color: colors.textMuted },
-});
+const makeStyles = ({ colors }: Theme) =>
+  StyleSheet.create({
+    wrap: { gap: 8 },
+    chart: { gap: 4 },
+    row: { flexDirection: "row", alignItems: "center", gap: 8 },
+    label: {
+      ...textStyle("subhead", { strong: true }),
+      color: colors.text,
+      width: 96,
+    },
+    track: {
+      flex: 1,
+      height: 16,
+      borderRadius: 4,
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.chevron,
+      overflow: "hidden",
+    },
+    fill: { height: "100%", backgroundColor: colors.primary },
+    value: {
+      ...textStyle("subhead", { strong: true }),
+      color: colors.text,
+      minWidth: 72,
+    },
+    summary: { ...textStyle("body"), color: colors.textSecondary },
+  });

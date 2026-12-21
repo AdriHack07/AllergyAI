@@ -2,7 +2,7 @@ import { Redirect } from "expo-router";
 import type { ReactNode } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { colors } from "../theme/tokens";
+import { useTheme } from "../theme/useTheme";
 import { useConsent } from "./index";
 
 /**
@@ -12,6 +12,7 @@ import { useConsent } from "./index";
 export function ConsentGate({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const { state } = useConsent();
+  const { colors } = useTheme();
   if (state.status === "loading") {
     return (
       <View style={styles.loading}>

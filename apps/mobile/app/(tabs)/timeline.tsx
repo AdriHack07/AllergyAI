@@ -18,12 +18,12 @@ import {
 } from "../../src/features/episodes/format";
 import { isLocale } from "../../src/i18n";
 import {
-  colors,
   MIN_TOUCH_TARGET,
-  spacing,
-  typography,
   type PressState,
+  type Theme,
 } from "../../src/theme/tokens";
+import { useStyles } from "../../src/theme/useStyles";
+import { textStyle } from "../../src/theme/typography";
 
 type State =
   | { kind: "loading" }
@@ -31,6 +31,7 @@ type State =
   | { kind: "ready"; episodes: StoredEpisode[] };
 
 export default function TimelineScreen() {
+  const styles = useStyles(makeStyles);
   const { t, i18n } = useTranslation();
   const locale = isLocale(i18n.language) ? i18n.language : "en";
   const backend = useBackend();
@@ -70,7 +71,7 @@ export default function TimelineScreen() {
     return (
       <Screen title={t("nav.timeline")}>
         <StateMessage
-          icon="⚠"
+          icon="warning"
           title={t("timeline.loadFailedTitle")}
           body={t(
             state.error === "not_configured"
@@ -162,28 +163,32 @@ export default function TimelineScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  group: { gap: spacing.sm },
-  day: { ...typography.label, fontSize: 18, color: colors.text },
-  item: {
-    minHeight: MIN_TOUCH_TARGET,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.md,
-    padding: spacing.md,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.background,
-  },
-  focused: {
-    outlineWidth: 3,
-    outlineColor: colors.focus,
-    outlineStyle: "solid",
-  },
-  time: { ...typography.label, fontSize: 16, color: colors.text },
-  itemBody: { flex: 1, gap: spacing.xs },
-  symptoms: { ...typography.body, color: colors.text, fontWeight: "600" },
-  muted: { ...typography.body, color: colors.textMuted },
-  redFlag: { ...typography.label, color: colors.danger },
-});
+const makeStyles = ({ colors }: Theme) =>
+  StyleSheet.create({
+    group: { gap: 8 },
+    day: { ...textStyle("headline"), color: colors.text },
+    item: {
+      minHeight: MIN_TOUCH_TARGET,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 16,
+      padding: 16,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: colors.chevron,
+      backgroundColor: colors.bg,
+    },
+    focused: {
+      outlineWidth: 3,
+      outlineColor: colors.focus,
+      outlineStyle: "solid",
+    },
+    time: { ...textStyle("headline"), color: colors.text },
+    itemBody: { flex: 1, gap: 4 },
+    symptoms: { ...textStyle("headline"), color: colors.text },
+    muted: { ...textStyle("body"), color: colors.textSecondary },
+    redFlag: {
+      ...textStyle("subhead", { strong: true }),
+      color: colors.danger,
+    },
+  });

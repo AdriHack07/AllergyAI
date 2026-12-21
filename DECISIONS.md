@@ -184,6 +184,7 @@ After several rounds on the directions canvas, Adrien chose the board "Landing p
 - AAI-045 adds light and dark tokens and `useTheme()`. The old export names (`colors`, `spacing`, `typography`) stay as **light-only** aliases, so the app still looks light in system dark mode.
 - Why: the existing components read `colors` once, at stylesheet creation, and several texts and the navigator set no colour of their own. Switching the aliases by system scheme would give half-dark screens with unreadable text.
 - Screens follow the system scheme once they use `useTheme()` (AAI-047 onward); AAI-054 checks every route in both schemes.
+- AAI-047 (2026-12-21) removed the aliases: every component and screen now reads the theme, so the whole app follows the system scheme.
 
 ## D24. Golden eval without an API key — Decided (agent), 2026-12-21
 

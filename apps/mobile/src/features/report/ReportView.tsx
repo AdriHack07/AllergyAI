@@ -6,12 +6,12 @@ import { EmergencyBanner } from "../../components/EmergencyBanner";
 import { Screen } from "../../components/Screen";
 import { isLocale } from "../../i18n";
 import {
-  colors,
   MIN_TOUCH_TARGET,
-  spacing,
-  typography,
   type PressState,
+  type Theme,
 } from "../../theme/tokens";
+import { useStyles } from "../../theme/useStyles";
+import { textStyle } from "../../theme/typography";
 
 /** Evidence links shown per observation before "and N more". */
 export const MAX_EPISODE_LINKS = 5;
@@ -35,6 +35,7 @@ interface ReportViewProps {
 }
 
 function Heading({ children }: { children: string }) {
+  const styles = useStyles(makeStyles);
   return (
     <Text style={styles.heading} role="heading" aria-level={2}>
       {children}
@@ -43,6 +44,7 @@ function Heading({ children }: { children: string }) {
 }
 
 function Bullets({ items, testID }: { items: string[]; testID?: string }) {
+  const styles = useStyles(makeStyles);
   return (
     <View role="list" testID={testID} style={styles.list}>
       {items.map((item, i) => (
@@ -66,6 +68,7 @@ export function ReportView({
   onOpenAbout,
   children,
 }: ReportViewProps) {
+  const styles = useStyles(makeStyles);
   const { t, i18n } = useTranslation();
   const locale = isLocale(i18n.language) ? i18n.language : "en";
   const day = new Intl.DateTimeFormat(locale, {
@@ -220,52 +223,57 @@ export function ReportView({
   );
 }
 
-const styles = StyleSheet.create({
-  status: { gap: spacing.xs },
-  section: { gap: spacing.sm },
-  heading: { ...typography.title, fontSize: 20, color: colors.text },
-  card: {
-    gap: spacing.sm,
-    padding: spacing.md,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  cardTitle: { ...typography.title, fontSize: 18, color: colors.text },
-  band: { ...typography.label, color: colors.text },
-  label: { ...typography.label, color: colors.text, marginTop: spacing.xs },
-  body: { ...typography.body, color: colors.text },
-  muted: { ...typography.body, color: colors.textMuted },
-  list: { gap: spacing.xs },
-  observation: { gap: spacing.xs },
-  links: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  link: {
-    minHeight: MIN_TOUCH_TARGET,
-    justifyContent: "center",
-    paddingHorizontal: spacing.sm,
-  },
-  linkText: {
-    ...typography.label,
-    color: colors.primary,
-    textDecorationLine: "underline",
-  },
-  focused: {
-    outlineColor: colors.focus,
-    outlineWidth: 3,
-    outlineStyle: "solid",
-  },
-  more: { alignSelf: "center" },
-  aboutLink: {
-    minHeight: MIN_TOUCH_TARGET,
-    justifyContent: "center",
-    alignSelf: "flex-start",
-  },
-  footer: {
-    ...typography.label,
-    color: colors.textMuted,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    paddingTop: spacing.md,
-  },
-});
+const makeStyles = ({ colors }: Theme) =>
+  StyleSheet.create({
+    status: { gap: 4 },
+    section: { gap: 8 },
+    heading: { ...textStyle("headline"), color: colors.text },
+    card: {
+      gap: 8,
+      padding: 16,
+      borderRadius: 8,
+      borderWidth: 1,
+      borderColor: colors.chevron,
+      backgroundColor: colors.surface,
+    },
+    cardTitle: { ...textStyle("headline"), color: colors.text },
+    band: { ...textStyle("subhead", { strong: true }), color: colors.text },
+    label: {
+      ...textStyle("subhead", { strong: true }),
+      color: colors.text,
+      marginTop: 4,
+    },
+    body: { ...textStyle("body"), color: colors.text },
+    muted: { ...textStyle("body"), color: colors.textSecondary },
+    list: { gap: 4 },
+    observation: { gap: 4 },
+    links: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+    link: {
+      minHeight: MIN_TOUCH_TARGET,
+      justifyContent: "center",
+      paddingHorizontal: 8,
+    },
+    linkText: {
+      ...textStyle("subhead", { strong: true }),
+      color: colors.primary,
+      textDecorationLine: "underline",
+    },
+    focused: {
+      outlineColor: colors.focus,
+      outlineWidth: 3,
+      outlineStyle: "solid",
+    },
+    more: { alignSelf: "center" },
+    aboutLink: {
+      minHeight: MIN_TOUCH_TARGET,
+      justifyContent: "center",
+      alignSelf: "flex-start",
+    },
+    footer: {
+      ...textStyle("subhead", { strong: true }),
+      color: colors.textSecondary,
+      borderTopWidth: 1,
+      borderTopColor: colors.chevron,
+      paddingTop: 16,
+    },
+  });

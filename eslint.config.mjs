@@ -62,6 +62,20 @@ export default tseslint.config(
     },
   },
   {
+    // Colours come from the theme tokens (AAI-047, docs/design/DESIGN-SYSTEM.md).
+    files: ["apps/mobile/{app,src}/**/*.{ts,tsx}"],
+    ignores: ["apps/mobile/src/theme/**", "**/*.test.{ts,tsx}"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        ...["Literal[value=", "TemplateElement[value.raw="].map((node) => ({
+          selector: `${node}/^#([0-9a-fA-F]{3,4}){1,2}$|^(rgb|hsl)a?[(]/]`,
+          message: "Use a colour token from src/theme instead.",
+        })),
+      ],
+    },
+  },
+  {
     files: ["**/*.test.ts", "**/*.test.tsx", "**/__tests__/**"],
     rules: {
       "@typescript-eslint/no-non-null-assertion": "off",

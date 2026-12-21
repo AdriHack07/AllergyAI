@@ -5,16 +5,14 @@ import { useTranslation } from "react-i18next";
 import { useAuth, type AuthError } from "../src/auth";
 import { Button } from "../src/components/Button";
 import { Screen } from "../src/components/Screen";
-import {
-  colors,
-  MIN_TOUCH_TARGET,
-  spacing,
-  typography,
-} from "../src/theme/tokens";
+import { MIN_TOUCH_TARGET, type Theme } from "../src/theme/tokens";
+import { useStyles } from "../src/theme/useStyles";
+import { textStyle } from "../src/theme/typography";
 
 type Step = "email" | "code";
 
 export default function SignIn() {
+  const styles = useStyles(makeStyles);
   const { t } = useTranslation();
   const router = useRouter();
   const { client } = useAuth();
@@ -114,20 +112,21 @@ export default function SignIn() {
   );
 }
 
-const styles = StyleSheet.create({
-  body: { ...typography.body, color: colors.text },
-  muted: { ...typography.body, color: colors.textMuted },
-  group: { gap: spacing.sm },
-  label: { ...typography.label, fontSize: 16, color: colors.text },
-  input: {
-    ...typography.body,
-    minHeight: MIN_TOUCH_TARGET,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 8,
-    paddingHorizontal: spacing.md,
-    color: colors.text,
-    backgroundColor: colors.background,
-  },
-  error: { ...typography.body, color: colors.danger, fontWeight: "600" },
-});
+const makeStyles = ({ colors }: Theme) =>
+  StyleSheet.create({
+    body: { ...textStyle("body"), color: colors.text },
+    muted: { ...textStyle("body"), color: colors.textSecondary },
+    group: { gap: 8 },
+    label: { ...textStyle("headline"), color: colors.text },
+    input: {
+      ...textStyle("body"),
+      minHeight: MIN_TOUCH_TARGET,
+      borderWidth: 1,
+      borderColor: colors.chevron,
+      borderRadius: 8,
+      paddingHorizontal: 16,
+      color: colors.text,
+      backgroundColor: colors.bg,
+    },
+    error: { ...textStyle("headline"), color: colors.danger },
+  });

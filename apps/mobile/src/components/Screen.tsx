@@ -2,8 +2,9 @@ import Head from "expo-router/head";
 import type { ReactNode } from "react";
 import { ScrollView, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { colors, spacing } from "../theme/tokens";
-import { Text } from "./Text";
+import { type Theme } from "../theme/tokens";
+import { useStyles } from "../theme/useStyles";
+import { LargeTitle } from "./LargeTitle";
 
 interface ScreenProps {
   title: string;
@@ -13,6 +14,7 @@ interface ScreenProps {
 }
 
 export function Screen({ title, banner, children }: ScreenProps) {
+  const styles = useStyles(makeStyles);
   return (
     <SafeAreaView style={styles.safe} edges={["top", "left", "right"]}>
       <Head>
@@ -20,21 +22,15 @@ export function Screen({ title, banner, children }: ScreenProps) {
       </Head>
       <ScrollView contentContainerStyle={styles.content}>
         {banner}
-        <Text
-          variant="largeTitle"
-          accessibilityRole="header"
-          style={styles.title}
-        >
-          {title}
-        </Text>
+        <LargeTitle title={title} />
         {children}
       </ScrollView>
     </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.background },
-  content: { padding: spacing.md, gap: spacing.md },
-  title: { color: colors.text },
-});
+const makeStyles = ({ colors }: Theme) =>
+  StyleSheet.create({
+    safe: { flex: 1, backgroundColor: colors.bg },
+    content: { padding: 16, gap: 16 },
+  });

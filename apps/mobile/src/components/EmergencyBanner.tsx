@@ -3,13 +3,16 @@ import { getLocales } from "expo-localization";
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { isLocale } from "../i18n";
-import { colors, MIN_TOUCH_TARGET, spacing, typography } from "../theme/tokens";
+import { MIN_TOUCH_TARGET, type Theme } from "../theme/tokens";
+import { useStyles } from "../theme/useStyles";
+import { textStyle } from "../theme/typography";
 
 /**
  * Full-width emergency message (AAI-018). Its text comes only from
  * config/red-flags.json via core; the number is a tap-to-call link.
  */
 export function EmergencyBanner() {
+  const styles = useStyles(makeStyles);
   const { i18n } = useTranslation();
   const locale = isLocale(i18n.language) ? i18n.language : "en";
   const country = getLocales()[0].regionCode;
@@ -43,23 +46,29 @@ export function EmergencyBanner() {
   );
 }
 
-const styles = StyleSheet.create({
-  banner: {
-    alignSelf: "stretch",
-    backgroundColor: colors.danger,
-    padding: spacing.md,
-    gap: spacing.sm,
-    borderRadius: 8,
-  },
-  icon: { fontSize: 28, color: colors.onDanger },
-  text: { ...typography.body, color: colors.onDanger, fontWeight: "600" },
-  call: {
-    minHeight: MIN_TOUCH_TARGET,
-    alignSelf: "flex-start",
-    justifyContent: "center",
-    paddingHorizontal: spacing.lg,
-    borderRadius: 8,
-    backgroundColor: colors.onDanger,
-  },
-  callText: { ...typography.title, color: colors.danger },
-});
+const makeStyles = ({ colors }: Theme) =>
+  StyleSheet.create({
+    banner: {
+      alignSelf: "stretch",
+      backgroundColor: colors.dangerFill,
+      padding: 16,
+      gap: 8,
+      borderRadius: 8,
+    },
+    icon: { fontSize: 28, color: colors.onDangerFill },
+    text: { ...textStyle("headline"), color: colors.onDangerFill },
+    call: {
+      minHeight: MIN_TOUCH_TARGET,
+      alignSelf: "flex-start",
+      justifyContent: "center",
+      paddingHorizontal: 24,
+      borderRadius: 8,
+      backgroundColor: colors.onDangerFill,
+    },
+    callText: {
+      ...textStyle("headline"),
+      fontSize: 24,
+      lineHeight: 30,
+      color: colors.dangerFill,
+    },
+  });
