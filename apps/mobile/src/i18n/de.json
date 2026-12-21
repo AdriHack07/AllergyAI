@@ -104,6 +104,9 @@
     "notConfigured": "Diese Version ist noch mit keinem Server verbunden, daher kann nichts geladen oder gespeichert werden."
   },
   "timeline": {
+    "title": "Deine Tage",
+    "footnote": "Tipp auf einen Eintrag, um Wetter und Pollen dazu zu sehen.",
+    "highPollen": "{{pollen}} stark",
     "today": "Heute",
     "yesterday": "Gestern",
     "emptyAction": "Erste Episode erfassen",

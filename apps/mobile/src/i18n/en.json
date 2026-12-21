@@ -104,6 +104,9 @@
     "notConfigured": "This build isn't connected to a server yet, so nothing can be loaded or saved."
   },
   "timeline": {
+    "title": "Your days",
+    "footnote": "Tap an episode to see the weather and pollen around it.",
+    "highPollen": "{{pollen}} high",
     "today": "Today",
     "yesterday": "Yesterday",
     "emptyAction": "Log your first episode",

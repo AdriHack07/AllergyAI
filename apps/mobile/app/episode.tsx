@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { useBackend } from "../src/backend";
 import { Button } from "../src/components/Button";
 import { EmergencyBanner } from "../src/components/EmergencyBanner";
+import { ListGroup, ListRow } from "../src/components/ListGroup";
 import { Screen } from "../src/components/Screen";
 import { StateMessage } from "../src/components/StateMessage";
 import { ContextCard } from "../src/features/episodes/ContextCard";
@@ -15,16 +16,6 @@ import { type Theme } from "../src/theme/tokens";
 import { useStyles } from "../src/theme/useStyles";
 import { textStyle } from "../src/theme/typography";
 import { ConsentGate } from "../src/consent/ConsentGate";
-
-function Field({ label, value }: { label: string; value: string }) {
-  const styles = useStyles(makeStyles);
-  return (
-    <View style={styles.field}>
-      <Text style={styles.label}>{label}</Text>
-      <Text style={styles.value}>{value}</Text>
-    </View>
-  );
-}
 
 function EpisodeDetail() {
   const styles = useStyles(makeStyles);
@@ -85,45 +76,51 @@ function EpisodeDetail() {
       title={t("episode.title")}
       banner={episode.red_flag ? <EmergencyBanner /> : null}
     >
-      <Field
-        label={t("episode.startedAt")}
-        value={formatDateTime(episode.started_at, locale)}
-      />
-      <Field
-        label={t("log.symptoms")}
-        value={episode.symptoms.map((c) => symptomLabel(c, locale)).join(", ")}
-      />
-      <Field
-        label={t("log.severity")}
-        value={t("episode.severityValue", {
-          level: episode.severity,
-          label: t(`log.severityLevel.${String(episode.severity)}`),
-        })}
-      />
-      <Field
-        label={t("episode.duration")}
-        value={
-          episode.duration_minutes === null
-            ? t("episode.notRecorded")
-            : t("episode.minutes", { count: episode.duration_minutes })
-        }
-      />
-      <Field
-        label={t("episode.exposures")}
-        value={
-          episode.exposures.length === 0
-            ? t("episode.notRecorded")
-            : episode.exposures
-                .map((e) =>
-                  t(`log.exposure.${e.item}`, { defaultValue: e.item }),
-                )
-                .join(", ")
-        }
-      />
-      <Field
-        label={t("episode.notes")}
-        value={episode.notes === "" ? t("episode.notRecorded") : episode.notes}
-      />
+      <ListGroup>
+        <ListRow
+          label={t("episode.startedAt")}
+          value={formatDateTime(episode.started_at, locale)}
+        />
+        <ListRow
+          label={t("log.symptoms")}
+          value={episode.symptoms
+            .map((c) => symptomLabel(c, locale))
+            .join(", ")}
+        />
+        <ListRow
+          label={t("log.severity")}
+          value={t("episode.severityValue", {
+            level: episode.severity,
+            label: t(`log.severityLevel.${String(episode.severity)}`),
+          })}
+        />
+        <ListRow
+          label={t("episode.duration")}
+          value={
+            episode.duration_minutes === null
+              ? t("episode.notRecorded")
+              : t("episode.minutes", { count: episode.duration_minutes })
+          }
+        />
+        <ListRow
+          label={t("episode.exposures")}
+          value={
+            episode.exposures.length === 0
+              ? t("episode.notRecorded")
+              : episode.exposures
+                  .map((e) =>
+                    t(`log.exposure.${e.item}`, { defaultValue: e.item }),
+                  )
+                  .join(", ")
+          }
+        />
+        <ListRow
+          label={t("episode.notes")}
+          value={
+            episode.notes === "" ? t("episode.notRecorded") : episode.notes
+          }
+        />
+      </ListGroup>
 
       <ContextCard
         context={episode.context}
@@ -185,11 +182,6 @@ function EpisodeDetail() {
 
 const makeStyles = ({ colors }: Theme) =>
   StyleSheet.create({
-    field: { gap: 4 },
-    label: {
-      ...textStyle("subhead", { strong: true }),
-      color: colors.textSecondary,
-    },
     value: { ...textStyle("body"), color: colors.text },
     actions: { gap: 8, marginTop: 16 },
     confirm: {
