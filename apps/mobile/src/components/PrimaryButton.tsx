@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet } from "react-native";
+import { Animated, Pressable, StyleSheet } from "react-native";
 import {
   heights,
   MIN_TOUCH_TARGET,
@@ -6,6 +6,7 @@ import {
   type PressState,
   type Theme,
 } from "../theme/tokens";
+import { usePressScale } from "../theme/motion";
 import { focusRing } from "../theme/focusRing";
 import { useStyles } from "../theme/useStyles";
 import { useTheme } from "../theme/useTheme";
@@ -34,6 +35,7 @@ export function PillButton({
 }: PillButtonProps & { variant: ButtonVariant }) {
   const styles = useStyles(makeStyles);
   const { colors } = useTheme();
+  const { scale, onPressIn, onPressOut } = usePressScale();
   const color = disabled
     ? colors.textSecondary
     : {
@@ -42,25 +44,29 @@ export function PillButton({
         danger: colors.onDangerFill,
       }[variant];
   return (
-    <Pressable
-      role="button"
-      aria-label={label}
-      aria-disabled={disabled}
-      disabled={disabled}
-      onPress={onPress}
-      testID={testID}
-      style={({ focused }: PressState) => [
-        styles.base,
-        styles[variant],
-        disabled && styles.disabled,
-        focused && focusRing(colors.focus),
-      ]}
-    >
-      {icon !== undefined && <Icon name={icon} size={20} color={color} />}
-      <Text variant="button" style={[styles.text, { color }]}>
-        {label}
-      </Text>
-    </Pressable>
+    <Animated.View style={{ transform: [{ scale }] }}>
+      <Pressable
+        role="button"
+        aria-label={label}
+        aria-disabled={disabled}
+        disabled={disabled}
+        onPress={onPress}
+        onPressIn={onPressIn}
+        onPressOut={onPressOut}
+        testID={testID}
+        style={({ focused }: PressState) => [
+          styles.base,
+          styles[variant],
+          disabled && styles.disabled,
+          focused && focusRing(colors.focus),
+        ]}
+      >
+        {icon !== undefined && <Icon name={icon} size={20} color={color} />}
+        <Text variant="button" style={[styles.text, { color }]}>
+          {label}
+        </Text>
+      </Pressable>
+    </Animated.View>
   );
 }
 

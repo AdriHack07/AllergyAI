@@ -7,7 +7,6 @@ import { ActivityIndicator, Platform, StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { AppProviders } from "../src/AppProviders";
 import { useAuth } from "../src/auth";
-import { DemoBanner } from "../src/components/DemoBanner";
 import { ErrorFallback } from "../src/components/ErrorFallback";
 import { fontMap } from "../src/theme/fonts";
 import { useTheme } from "../src/theme/useTheme";
@@ -77,7 +76,6 @@ export default function RootLayout() {
   return (
     <AppProviders>
       <StatusBar style="auto" />
-      <DemoBanner />
       <Routes />
     </AppProviders>
   );

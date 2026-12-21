@@ -13,6 +13,13 @@
     "report": "Bericht",
     "settings": "Einstellungen"
   },
+  "tabs": {
+    "log": "Eintragen",
+    "timeline": "Tage",
+    "trends": "Muster",
+    "report": "Bericht",
+    "settings": "Du"
+  },
   "onboarding": {
     "title": "Willkommen",
     "body": "Erfasse Symptome und sieh mögliche Muster mit Wetter, Pollen und Luftqualität. Diese App gibt keine medizinischen Ratschläge.",

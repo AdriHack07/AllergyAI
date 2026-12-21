@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, View } from "react-native";
+import { Animated, Pressable, StyleSheet } from "react-native";
 import {
   heights,
   MIN_TOUCH_TARGET,
@@ -6,6 +6,7 @@ import {
   type PressState,
   type Theme,
 } from "../theme/tokens";
+import { usePressScale } from "../theme/motion";
 import { focusRing } from "../theme/focusRing";
 import { useStyles } from "../theme/useStyles";
 import { useTheme } from "../theme/useTheme";
@@ -36,6 +37,7 @@ export function Chip({
 }: ChipProps) {
   const styles = useStyles(makeStyles);
   const { colors } = useTheme();
+  const { scale, onPressIn, onPressOut } = usePressScale();
   return (
     <Pressable
       role={role}
@@ -44,13 +46,21 @@ export function Chip({
       aria-disabled={disabled}
       disabled={disabled}
       onPress={onPress}
+      onPressIn={onPressIn}
+      onPressOut={onPressOut}
       testID={testID}
       style={({ focused }: PressState) => [
         styles.target,
         focused && focusRing(colors.focus),
       ]}
     >
-      <View style={[styles.pill, selected && styles.selected]}>
+      <Animated.View
+        style={[
+          styles.pill,
+          selected && styles.selected,
+          { transform: [{ scale }] },
+        ]}
+      >
         {selected && <Icon name="check" size={16} color={colors.onPrimary} />}
         <Text
           variant="subhead"
@@ -62,7 +72,7 @@ export function Chip({
         >
           {label}
         </Text>
-      </View>
+      </Animated.View>
     </Pressable>
   );
 }

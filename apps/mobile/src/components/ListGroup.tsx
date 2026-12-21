@@ -1,7 +1,8 @@
 import { Children, isValidElement, type ReactNode } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Animated, Pressable, StyleSheet, View } from "react-native";
 import { heights, radii, type PressState, type Theme } from "../theme/tokens";
 import { focusRing } from "../theme/focusRing";
+import { usePressScale } from "../theme/motion";
 import { useStyles } from "../theme/useStyles";
 import { useTheme } from "../theme/useTheme";
 import { Icon, type IconName } from "./Icon";
@@ -55,6 +56,7 @@ export function ListRow({
 }: ListRowProps) {
   const styles = useStyles(makeStyles);
   const { colors } = useTheme();
+  const { scale, onPressIn, onPressOut } = usePressScale();
   const name = value === undefined ? label : `${label}, ${value}`;
   const content = (
     <>
@@ -91,21 +93,25 @@ export function ListRow({
     );
   }
   return (
-    <Pressable
-      role="button"
-      aria-label={name}
-      aria-selected={selected}
-      aria-disabled={disabled}
-      disabled={disabled}
-      onPress={onPress}
-      testID={testID}
-      style={({ focused }: PressState) => [
-        styles.row,
-        focused && focusRing(colors.focus),
-      ]}
-    >
-      {content}
-    </Pressable>
+    <Animated.View style={{ transform: [{ scale }] }}>
+      <Pressable
+        role="button"
+        aria-label={name}
+        aria-selected={selected}
+        aria-disabled={disabled}
+        disabled={disabled}
+        onPress={onPress}
+        onPressIn={onPressIn}
+        onPressOut={onPressOut}
+        testID={testID}
+        style={({ focused }: PressState) => [
+          styles.row,
+          focused && focusRing(colors.focus),
+        ]}
+      >
+        {content}
+      </Pressable>
+    </Animated.View>
   );
 }
 

@@ -13,6 +13,13 @@
     "report": "Report",
     "settings": "Settings"
   },
+  "tabs": {
+    "log": "Log",
+    "timeline": "Days",
+    "trends": "Patterns",
+    "report": "Report",
+    "settings": "You"
+  },
   "onboarding": {
     "title": "Welcome",
     "body": "Log symptoms and see possible patterns with weather, pollen and air quality. This app does not give medical advice.",
