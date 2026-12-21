@@ -59,7 +59,7 @@
     },
     "notes": "Notes (optional)",
     "notesHint": "Please leave out names and other personal details.",
-    "save": "Save episode",
+    "save": "Save it",
     "saving": "Saving…",
     "saved": "Episode saved.",
     "viewTimeline": "View in Timeline",
@@ -86,7 +86,16 @@
       "searchPlaceholder": "e.g. Vienna",
       "noResults": "No matching city found."
     },
-    "savedOffline": "Saved on this device. It will be sent to your account as soon as you're online."
+    "savedOffline": "Saved on this device. It will be sent to your account as soon as you're online.",
+    "title": "How are you feeling?",
+    "subtitle": "Tap everything that's bothering you.",
+    "pollenNote": "{{pollen}} is high around {{place}} today. Tissues handy?",
+    "pollenNoteHere": "{{pollen}} is high around you today. Tissues handy?",
+    "greeting": {
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening"
+    }
   },
   "common": {
     "loading": "Loading…",
