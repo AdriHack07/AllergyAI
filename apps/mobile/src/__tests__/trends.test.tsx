@@ -1,14 +1,39 @@
 import { Slot } from "expo-router";
-import { fireEvent, renderRouter, screen } from "expo-router/testing-library";
+import {
+  fireEvent,
+  renderRouter,
+  screen,
+  waitFor,
+} from "expo-router/testing-library";
 import type { ContextSnapshot } from "core";
 import { AppProviders } from "../AppProviders";
 import { createMockBackend, memoryStore } from "../backend/mock";
 import type { EpisodeInput } from "../backend";
+import { Animated, StyleSheet } from "react-native";
+import { useReducedMotion } from "../theme/motion";
 import TrendsScreen from "../../app/(tabs)/trends";
 
 jest.mock("expo-localization", () => ({
   getLocales: jest.fn(() => [{ languageCode: "en", regionCode: "AT" }]),
 }));
+
+jest.mock("../theme/motion", () => ({
+  ...jest.requireActual<typeof import("../theme/motion")>("../theme/motion"),
+  useReducedMotion: jest.fn(() => false),
+}));
+
+const scales = () =>
+  screen
+    .getAllByTestId(/^trend-(weekly|context)-bar$/, {
+      includeHiddenElements: true,
+    })
+    .map((bar) => {
+      const style = StyleSheet.flatten(bar.props.style) as {
+        transform?: { scaleY?: number; scaleX?: number }[];
+      };
+      const t = style.transform?.[0];
+      return t?.scaleY ?? t?.scaleX;
+    });
 
 const ctx = (birch: number): ContextSnapshot => ({
   status: "ok",
@@ -120,5 +145,31 @@ describe("Trends (AAI-031)", () => {
     await seeded("de");
     expect(await screen.findByText("Episoden pro Woche")).toBeTruthy();
     expect(screen.getByText(/nicht warum/)).toBeTruthy();
+  });
+
+  it("grows the bars once, not again when a filter changes", async () => {
+    const stagger = jest.spyOn(Animated, "stagger");
+    await seeded();
+    await screen.findByTestId("trend-weekly");
+    await waitFor(() => {
+      expect(stagger).toHaveBeenCalledTimes(2); // one per chart
+    });
+    await fireEvent.press(screen.getByTestId("trend-symptom-cough"));
+    await fireEvent.press(screen.getByTestId("trend-variable-humidity"));
+    expect(stagger).toHaveBeenCalledTimes(2);
+    stagger.mockRestore();
+  });
+
+  it("shows the bars at full size, without animation, with reduced motion", async () => {
+    jest.mocked(useReducedMotion).mockReturnValue(true);
+    const stagger = jest.spyOn(Animated, "stagger");
+    await seeded();
+    await screen.findByTestId("trend-weekly");
+    // Zero weeks are static stubs with no transform.
+    expect(new Set(scales().filter((v) => v !== undefined))).toEqual(
+      new Set([1]),
+    );
+    expect(stagger).not.toHaveBeenCalled();
+    stagger.mockRestore();
   });
 });

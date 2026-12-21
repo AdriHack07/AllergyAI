@@ -285,6 +285,10 @@
     }
   },
   "trends": {
+    "title": "Muster",
+    "lastWeeks": "Letzte 8 Wochen",
+    "heroUnit_one": "Episode",
+    "heroUnit_other": "Episoden",
     "weeklyTitle": "Episoden pro Woche",
     "symptomFilter": "Symptom anzeigen",
     "allSymptoms": "Alle Symptome",
