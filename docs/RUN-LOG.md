@@ -122,3 +122,10 @@ Adrien saw only "Close pull request" on #50: main had moved on and branch protec
 - Added BACKLOG "Milestone Landing v2" (AAI-055 to AAI-064) for JARVIS or any agent. AAI-063 (live air for a city) is `needs-human` (privacy policy line, Open-Meteo plan); AAI-064 (sign-up meadow) waits on AAI-041.
 
 **Needs Adrien:** merge the PR after a look.
+
+## 2026-12-21 — AI report (Claude)
+
+- Merged: AAI-027 report endpoint (#124), AAI-028 golden eval (#126), AAI-032 server export (#127). AAI-029 already works on the demo build.
+- Waiting on Adrien: #129 switches the report to Google Gemini (D25). Needs a free AI Studio key as GitHub secret `GEMINI_API_KEY`, then a merge; steps are in the PR.
+- **Money/legal, before launch:** the Gemini free tier may use inputs for training and is not allowed for apps offered to EEA users. Turn billing on before any real health data is sent. Google's terms also require users to be 18+ and forbid medical-advice use; include both in the legal review.
+- Not done yet: AAI-033 server account deletion (written, goes in after #129); the demo "Delete everything" lands on the consent screen without its confirmation (`e2e-mock/delete.spec.ts` fails on main); the app still calls no server endpoint for reports (needs the hosted Supabase project and the Deno entry files).
