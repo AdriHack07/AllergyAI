@@ -19,3 +19,9 @@ export {
   loadRecordings,
   type LlmRecording,
 } from "./mock.js";
+export {
+  redFlagsInWindow,
+  runReport,
+  type PipelineResult,
+  type RedFlagSummary,
+} from "./pipeline.js";

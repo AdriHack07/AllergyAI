@@ -172,6 +172,13 @@ After several rounds on the directions canvas, Adrien chose the board "Landing p
 - The one-primary-CTA rule (AAI-040) stays: the hero CTA is primary; the repeats are `data-cta="secondary"`.
 - Live air for a city (AAI-063) makes the visitor's browser call Open-Meteo after a button press. It is `needs-human` because the privacy policy must name that call before it ships, and it falls under the Open-Meteo commercial-plan item before launch.
 
+## D22. Report endpoint — Decided (agent), 2026-12-21
+
+- `supabase/functions/generate-report/` holds the endpoint as plain TypeScript (`service.ts`, `handler.ts`, `repo.ts`), like `context-snapshot`. The Deno entry file is added when the EU Supabase project exists, because it can't be run or checked before that.
+- LLM call, safety engine, banned-phrase retry and fallback are one function, `runReport` in `packages/llm`, shared with the golden eval.
+- Caps (D4) are enforced by one locked database function (`reserve_inference`) that books $0.10 per call before it is made. Real cost replaces the booking when usage is known. Calls with no answer (timeout, API error) don't count against the 5 per day.
+- Report consent means both `health_data` and `ai_processing` are active.
+
 ## What only Adrien supplies
 
 The agent can build everything up to these items and will label dependent issues `blocked` until they exist.
