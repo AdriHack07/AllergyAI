@@ -143,3 +143,9 @@ Adrien saw only "Close pull request" on #50: main had moved on and branch protec
 - Not checked: the live pollen request from the workflow (Open-Meteo is unreachable from Claude's container; tests use a stand-in response).
 
 **Needs Adrien:** review the copy and merge the PR. The engine stays off until `MARKETING_NAME` and `MARKETING_LINK` are set, after the sign-up list and legal notice are live.
+
+## 2026-12-22 — AI report, continued (Claude)
+
+- Merged: #129 (report on Google Gemini for testing; live eval passed: safety 100%, reasoning 88.9%). AAI-033 server account deletion follows this entry.
+- Follow-ups: the live model leaves out some missing-information items (G06, G09) and counterevidence (G16). Photo storage cleanup on account deletion waits for AAI-021.
+- Not built: the Deno entry files and the app calling the report, export and delete endpoints. Both need the hosted Supabase project.
