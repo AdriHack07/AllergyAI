@@ -202,6 +202,15 @@ Adrien has no budget for an Anthropic key and asked for one of Google's free one
 - D4 keeps the 5 reports per user per day and the $40 soft stop; costs are estimated at paid list price.
 - Consent copy says "an AI provider" and names none (Adrien, 2026-12-22: Google is only for testing). **Before real users, the consent and privacy texts must name the provider actually used** (launch item). No real user has given consent yet, so the consent version stays `v1`.
 
+## D26. Flow v2: four tabs, two-tap logging — Decided (Adrien), 2026-12-22
+
+- After tapping through four prototype rounds, Adrien replaced the five tabs and the logging form. Spec: `docs/design/FLOW-V2.md`. It supersedes the screen and copy parts of D19; colours, type and spacing stay.
+- Tabs: Today, History, Analysis, Profile. Logging: pick a face, tap a symptom, saved. No Save button; details are optional and come afterwards. "Fine" stores a symptom-free check-in.
+- The scale words change from None/Mild/Moderate/Severe to Fine/A bit/Bad/Awful. The stored values (0 to 3) don't change, and exports keep the number.
+- Analysis compares episodes with fine days using counts from code. The confidence rules are in the spec, section 6, and never exceed `moderate`.
+- The analysis is paid: the free version doesn't show which trigger goes with the episodes. The split is in the spec, section 6. The emergency message, deletion and the full export are always free.
+- Grinder checks C07, C24 and C25 still describe the old Log screen. Changing them needs Adrien's approval, so they get their own `needs-human` PR.
+
 ## D32. Iteration machine: usage counts and A/B tests — Proposed (Claude), 2026-12-22
 
 Adrien asked for as much usage data as privacy allows, A/B tests of flows, layout and graphics, and continuous iteration. Rules, sources and the loop: `docs/iteration/README.md`.
@@ -212,6 +221,7 @@ Adrien asked for as much usage data as privacy allows, A/B tests of flows, layou
 - **The first App Store release** stays on-phone for entries. With a yes, these counts are the only thing sent to us. Without `EXPO_PUBLIC_USAGE_URL` the feature is off and the question isn't shown.
 - **Tests are judged once**, at a planned size, with a guardrail. Under 200 new users in 8 weeks there are no A/B tests, only the weakest funnel step.
 - **The loop ends in one GitHub issue a week.** The repository is public, so issues show percentages, never totals.
+
 
 ## What only Adrien supplies
 

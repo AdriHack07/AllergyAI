@@ -8,3 +8,4 @@ config/
 fixtures/
 schemas/
 lighthouserc.json
+docs/design/prototype/
