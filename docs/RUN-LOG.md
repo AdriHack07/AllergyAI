@@ -123,9 +123,21 @@ Adrien saw only "Close pull request" on #50: main had moved on and branch protec
 
 **Needs Adrien:** merge the PR after a look.
 
+## 2026-12-21 — AI report (Claude)
+
+- Merged: AAI-027 report endpoint (#124), AAI-028 golden eval (#126), AAI-032 server export (#127). AAI-029 already works on the demo build.
+- Waiting on Adrien: #129 switches the report to Google Gemini (D25). Needs a free AI Studio key as GitHub secret `GEMINI_API_KEY`, then a merge; steps are in the PR.
+- **Money/legal, before launch:** the Gemini free tier may use inputs for training and is not allowed for apps offered to EEA users. Turn billing on before any real health data is sent. The consent text names no AI provider while Google is only for testing; name the real one in the consent and privacy texts before launch. Google's terms also require users to be 18+ and forbid medical-advice use; include both in the legal review.
+- Not done yet: AAI-033 server account deletion (written, goes in after #129); the demo "Delete everything" lands on the consent screen without its confirmation (`e2e-mock/delete.spec.ts` fails on main); the app still calls no server endpoint for reports (needs the hosted Supabase project and the Deno entry files).
 ## 2026-12-21 — Milestone Design, AAI-045 to AAI-054 (Claude)
 
 - Delivered in PRs #125, #128, #130-#136 and the AAI-054 PR. Audit overrides added for plist and parse5.
 - Screenshots, `docs/screenshots/design-v1/<name>-{light,dark}.png`: about-analysis, consent, edit, episode, log, not-found, onboarding, report, report-intro, settings, sign-in, timeline, trends. Regenerate with `node scripts/screenshot-design.mjs` (also runs axe on each).
 - Fixed (AAI-033): after "Delete everything" the confirmation now shows on the consent screen; `delete.spec.ts` gives consent again before reopening health screens.
 - Open: the pollen note is only in the mock build; no save-label morph or severity ring spring; the 200% tab label fix is not checked on a device; Dynamic Type and the native splash are untested.
+
+## 2026-12-22 — AI report, continued (Claude)
+
+- Merged: #129 (report on Google Gemini for testing; live eval passed: safety 100%, reasoning 88.9%). AAI-033 server account deletion follows this entry.
+- Follow-ups: the live model leaves out some missing-information items (G06, G09) and counterevidence (G16). Photo storage cleanup on account deletion waits for AAI-021.
+- Not built: the Deno entry files and the app calling the report, export and delete endpoints. Both need the hosted Supabase project.
