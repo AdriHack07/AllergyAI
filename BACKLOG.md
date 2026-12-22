@@ -630,3 +630,15 @@ Deps: 130 · label `blocked`
 AC:
 - [ ] The milestone check passes on a real iPhone; the result is noted in docs/RUN-LOG.md.
 - [ ] A test fails a production build while `PRIVACY_URL` is null.
+
+## Milestone Widget — iPhone
+
+Milestone check: on a real iPhone, a symptom logged in the widget shows in History after opening the app.
+
+### AAI-120 iPhone widget
+Deps: 038, 071
+- DECISIONS D41, `docs/design/FLOW-V2.md` §8. Code in `apps/mobile/src/widgets/`.
+AC:
+- [ ] Tests: two taps make one episode, one tap on Fine makes a check-in, a log is stored once, nothing is stored without consent.
+- [ ] Test: Awful and Other open the app; no red-flag symptom, past entry, place or trigger reaches the widget.
+- [ ] The widget compiles and shows in the iPhone simulator, light and dark.

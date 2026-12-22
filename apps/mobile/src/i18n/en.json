@@ -495,6 +495,10 @@
       "failed": "That didn't work. Please try again."
     }
   },
+  "widget": {
+    "again": "Log again",
+    "setup": "Open AllergyAI to start"
+  },
   "today": {
     "fineTitle": "Lovely. Enjoy it!",
     "loggedTitle": "Feel better soon",

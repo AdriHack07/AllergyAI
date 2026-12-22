@@ -8,6 +8,7 @@ import {
   type StoredEpisode,
 } from "../../backend";
 import { checkInStore } from "../../checkins/store";
+import { useWidgetImport } from "../../widgets/imported";
 
 export type EntriesState =
   | { kind: "loading" }
@@ -42,5 +43,6 @@ export function useEntries(): {
       void reload();
     }, [reload]),
   );
+  useWidgetImport(reload);
   return { state, reload };
 }

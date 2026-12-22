@@ -149,3 +149,8 @@ Adrien saw only "Close pull request" on #50: main had moved on and branch protec
 - Merged: #129 (report on Google Gemini for testing; live eval passed: safety 100%, reasoning 88.9%). AAI-033 server account deletion follows this entry.
 - Follow-ups: the live model leaves out some missing-information items (G06, G09) and counterevidence (G16). Photo storage cleanup on account deletion waits for AAI-021.
 - Not built: the Deno entry files and the app calling the report, export and delete endpoints. Both need the hosted Supabase project.
+
+## 2026-12-22 — iPhone widget, AAI-120 (Claude)
+
+- Checked with the widget package's own runtime on Linux; not compiled for iOS yet. That needs the GitHub Mac workflow, which had no free Mac on 22 Dec.
+- Known: the widget gallery shows its name and description in English only.

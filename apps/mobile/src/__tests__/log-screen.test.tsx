@@ -22,6 +22,7 @@ async function renderLog(
   backend: Backend,
   locale: "en" | "de" = "en",
   home: string | null = null,
+  url = "/log",
 ) {
   const profileStore = createMockProfileStore(memoryStore());
   if (home !== null)
@@ -45,7 +46,7 @@ async function renderLog(
       ),
       log: LogScreen,
     },
-    { initialUrl: "/log" },
+    { initialUrl: url },
   );
 }
 
@@ -266,6 +267,15 @@ describe("Today", () => {
     expect(await screen.findByText("How are you feeling?")).toBeTruthy();
     list = await checkIns.list();
     expect(list.ok && list.value).toEqual([]);
+  });
+
+  it("opens the popup with the face that was tapped in the widget", async () => {
+    const backend = createMockBackend(memoryStore());
+    await renderLog(backend, "en", null, "/log?level=3");
+    await press("symptom-sneezing");
+    await waitFor(async () => {
+      expect((await stored(backend))[0]?.severity).toBe(3);
+    });
   });
 
   it("greets by local hour", () => {
