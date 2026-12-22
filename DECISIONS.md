@@ -210,7 +210,7 @@ Adrien has no budget for an Anthropic key and asked for one of Google's free one
 - Analysis compares episodes with fine days using counts from code. The confidence rules are in the spec, section 6, and never exceed `moderate`.
 - Grinder checks C07, C24 and C25 still describe the old Log screen. Changing them needs Adrien's approval, so they get their own `needs-human` PR.
 
-## D35. iPhone widget — Decided (Adrien: widgets in the MVP; agent: the details), 2026-12-22
+## D40. iPhone widget — Decided (Adrien: widgets in the MVP; agent: the details), 2026-12-22
 
 - One widget in three sizes. Medium logs without opening the app: face, then symptom, saved. Small and the round Lock Screen one open Today.
 - "Awful" and "Other" open the logging popup in the app, because red flags are checked only there. The widget never offers a red-flag symptom.
