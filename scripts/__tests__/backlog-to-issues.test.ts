@@ -25,13 +25,13 @@ describe("parseBacklog", () => {
   const issues = api.parseBacklog(markdown);
 
   // Numbers may have gaps: threads reserve blocks so their issues don't collide.
-  it("finds every issue heading once, with milestones", () => {
+  it("finds every issue heading once, in order, with milestones", () => {
     const headings = [...markdown.matchAll(/^### AAI-(\d+)/gm)].map((m) =>
       Number(m[1]),
     );
     const numbers = issues.map((i) => i.number);
     expect(numbers).toEqual(headings);
-    expect(new Set(numbers).size).toBe(numbers.length);
+    expect(numbers).toEqual([...new Set(numbers)].sort((a, b) => a - b));
     expect(numbers.slice(0, 64)).toEqual(
       Array.from({ length: 64 }, (_, k) => k + 1),
     );
