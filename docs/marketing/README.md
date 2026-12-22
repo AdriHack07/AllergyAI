@@ -46,6 +46,8 @@ Timing: [MedUni Vienna, Pollenservice Wien](https://www.meduniwien.ac.at/web/en/
 - The safety rules in `AGENTS.md` apply. Marketing text helps define a product's intended purpose under EU medical device law, so one careless caption matters.
 - Never promise to find a cause, name an allergy, or suggest treatment. No invented reviews, numbers or users.
 - Say the app is in development until it is in the store. The first version is iPhone only, keeps entries on the phone and has no AI report, so promise none of the rest.
+- The analysis of possible triggers is paid, and the price is open. Never call the app or the analysis free, and never sell it as finding out what someone is allergic to.
+- The app will collect usage data. Never write "no tracking"; post 08 must match the privacy policy before it goes out.
 - Write `{{name}}` and `{{link}}`, never the real name or address. Keep the name out of images.
 - Every factual claim names its source in the caption.
 - Forecast posts credit Open-Meteo and CAMS.

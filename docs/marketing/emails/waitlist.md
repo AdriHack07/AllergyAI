@@ -82,7 +82,9 @@ Hallo!
 
 Es ist so weit: {{app_link}}
 
-Trag heute ein, wie es dir geht, auch wenn alles gut ist. In den ersten Tagen wird die App oft sagen, dass es noch nicht genug Hinweise gibt. Das ist Absicht. Mit jedem Eintrag kann sie mehr vergleichen.
+Trag heute ein, wie es dir geht, auch wenn alles gut ist. Mit jedem Eintrag gibt es mehr zu vergleichen.
+
+Gut zu wissen: Die Auswertung möglicher Auslöser ist kostenpflichtig. Hat sie noch zu wenige Einträge, sagt sie das.
 
 {{name}} ersetzt keine ärztliche Abklärung.
 
@@ -94,7 +96,9 @@ Hello!
 
 It's ready: {{app_link}}
 
-Log how you feel today, even if all is well. In the first days the app will often say there isn't enough evidence yet. That's on purpose. With every entry it has more to compare.
+Log how you feel today, even if all is well. Every entry adds something to compare.
+
+Good to know: the analysis of possible triggers is paid. If it doesn't have enough entries yet, it says so.
 
 {{name}} does not replace medical advice.
 
