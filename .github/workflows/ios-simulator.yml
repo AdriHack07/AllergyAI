@@ -21,8 +21,9 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-26
-    timeout-minutes: 60
+    # Intel: GitHub's arm64 Macs were out of capacity on 2026-12-22.
+    runs-on: macos-26-intel
+    timeout-minutes: 90
     env:
       EXPO_NO_TELEMETRY: "1"
       EXPO_PUBLIC_BACKEND: local
@@ -41,7 +42,7 @@ jobs:
           set -o pipefail
           xcodebuild -workspace AllergyAI.xcworkspace -scheme AllergyAI -configuration Release \
             -sdk iphonesimulator -destination "generic/platform=iOS Simulator" \
-            -derivedDataPath build CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES ARCHS=arm64 \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES ARCHS="$(uname -m)" \
             | tee "$RUNNER_TEMP/xcodebuild.log" | grep -E "error:|warning: .*(privacy|deployment)|BUILD" || { tail -80 "$RUNNER_TEMP/xcodebuild.log"; exit 1; }
       - name: Open it in a simulator
         run: |
