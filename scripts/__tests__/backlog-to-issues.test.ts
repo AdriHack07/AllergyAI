@@ -22,11 +22,12 @@ describe("parseBacklog", () => {
     readFileSync(resolve(import.meta.dirname, "../../BACKLOG.md"), "utf8"),
   );
 
-  it("finds all 64 issues in order with milestones", () => {
-    expect(issues).toHaveLength(64);
-    expect(issues.map((i) => i.number)).toEqual(
-      Array.from({ length: 64 }, (_, k) => k + 1),
-    );
+  it("finds all issues in order with milestones", () => {
+    // 65-89 are reserved for work planned in parallel.
+    expect(issues.map((i) => i.number)).toEqual([
+      ...Array.from({ length: 64 }, (_, k) => k + 1),
+      90,
+    ]);
     expect(issues.every((i) => i.milestone?.startsWith("milestone:"))).toBe(
       true,
     );
