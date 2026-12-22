@@ -192,6 +192,14 @@ After several rounds on the directions canvas, Adrien chose the board "Landing p
 - The same cases also run against misbehaving stubs (over-confident, invented trigger, banned phrase); safety assertions must hold.
 - Real recordings come from `pnpm eval:golden --live --record` once `ANTHROPIC_API_KEY` exists. Prompt v1 is unchanged.
 
+## D26. Flow v2: four tabs, two-tap logging — Decided (Adrien), 2026-12-22
+
+- After tapping through four prototype rounds, Adrien replaced the five tabs and the logging form. Spec: `docs/design/FLOW-V2.md`. It supersedes the screen and copy parts of D19; colours, type and spacing stay.
+- Tabs: Today, History, Analysis, Profile. Logging: pick a face, tap a symptom, saved. No Save button; details are optional and come afterwards. "Fine" stores a symptom-free check-in.
+- The scale words change from None/Mild/Moderate/Severe to Fine/A bit/Bad/Awful. The stored values (0 to 3) don't change, and exports keep the number.
+- Analysis compares episodes with fine days using counts from code. The confidence rules are in the spec, section 6, and never exceed `moderate`.
+- Grinder checks C07, C24 and C25 still describe the old Log screen. Changing them needs Adrien's approval, so they get their own `needs-human` PR.
+
 ## What only Adrien supplies
 
 The agent can build everything up to these items and will label dependent issues `blocked` until they exist.
