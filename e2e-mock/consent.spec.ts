@@ -20,6 +20,7 @@ test("consent first, then Log; withdraw closes Log", async ({ page }) => {
   ).toBeVisible();
 
   await page.goto("/settings");
+  await byTestId(page, "open-privacy").click();
   await expect(page.getByText("AI reports: no consent")).toBeVisible();
   await byTestId(page, "consent-toggle-health_data").click();
   await expect(

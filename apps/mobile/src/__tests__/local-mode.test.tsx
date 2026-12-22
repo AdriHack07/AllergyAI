@@ -1,12 +1,14 @@
-import { renderRouter, screen } from "expo-router/testing-library";
+import { fireEvent, renderRouter, screen } from "expo-router/testing-library";
 import { Slot } from "expo-router";
 import ConsentScreen from "../../app/consent";
-import ReportScreen from "../../app/(tabs)/report";
+import ReportScreen from "../../app/report";
+import ProfilePageScreen from "../../app/profile/[page]";
 import SettingsScreen from "../../app/(tabs)/settings";
 import { AppProviders } from "../AppProviders";
 import { createMockAuth } from "../auth/mock";
 import { createMockBackend, memoryStore } from "../backend/mock";
 import { createMockConsentStore } from "../consent/mock";
+import { premiumStore } from "../test-utils/premium";
 import { createMockProfileStore } from "../profile/mock";
 
 jest.mock("expo-localization", () => ({
@@ -26,6 +28,7 @@ async function open(url: string, consented: boolean) {
           backend={createMockBackend(memoryStore(), undefined, null, "local")}
           consentStore={consent}
           profileStore={createMockProfileStore(memoryStore())}
+          premiumStore={premiumStore(true)}
         >
           <Slot />
         </AppProviders>
@@ -33,6 +36,7 @@ async function open(url: string, consented: boolean) {
       consent: ConsentScreen,
       report: ReportScreen,
       settings: SettingsScreen,
+      "profile/[page]": ProfilePageScreen,
     },
     { initialUrl: url },
   );
@@ -53,8 +57,10 @@ describe("on-phone release screens", () => {
   });
 
   it("has delete, but no sign-out, sample data or demo label in Settings", async () => {
-    await open("/settings", true);
+    await open("/profile/data", true);
     expect(await screen.findByTestId("wipe")).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("screen-back"));
+    expect(await screen.findByTestId("open-data")).toBeTruthy();
     expect(screen.getByText("Your entries stay on this phone.")).toBeTruthy();
     for (const id of ["sign-out", "add-samples", "demo-banner"])
       expect(screen.queryByTestId(id)).toBeNull();

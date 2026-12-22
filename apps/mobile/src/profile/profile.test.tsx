@@ -3,7 +3,8 @@ import { renderRouter } from "expo-router/testing-library";
 import { AppProviders } from "../AppProviders";
 import { createMockAuth } from "../auth/mock";
 import { memoryStore } from "../backend/mock";
-import { ContextCard } from "../features/episodes/ContextCard";
+import type { StoredEpisode } from "../backend";
+import { EpisodeCard } from "../features/history/EntryCard";
 import { createMockProfileStore } from "./mock";
 import { displayValue } from "./units";
 
@@ -33,14 +34,13 @@ describe("profile and settings (AAI-014)", () => {
 
   it("changing the language in Settings re-renders the app in German and saves it", async () => {
     await renderRouter("./app", { initialUrl: "/settings" });
-    expect(
-      await screen.findByRole("header", { name: "You & your data" }),
-    ).toBeTruthy();
-    await fireEvent.press(screen.getByTestId("locale-de"));
-    expect(
-      await screen.findByRole("header", { name: "Du & deine Daten" }),
-    ).toBeTruthy();
-    expect(screen.getByText("Sprache")).toBeTruthy();
+    expect(await screen.findByRole("header", { name: "Profile" })).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("open-language"));
+    await fireEvent.press(await screen.findByTestId("locale-de"));
+    expect(await screen.findByRole("header", { name: "Sprache" })).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("screen-back"));
+    expect(await screen.findByRole("header", { name: "Profil" })).toBeTruthy();
+    expect(screen.getByText("Deutsch")).toBeTruthy();
     const saved = await mockStore.load();
     expect(saved.ok && saved.value?.locale).toBe("de");
   });
@@ -53,51 +53,73 @@ describe("profile and settings (AAI-014)", () => {
       home: null,
     });
     await renderRouter("./app", { initialUrl: "/settings" });
-    expect(
-      await screen.findByRole("header", { name: "Du & deine Daten" }),
-    ).toBeTruthy();
+    expect(await screen.findByRole("header", { name: "Profil" })).toBeTruthy();
   });
 
-  it("imperial units change the context card display", async () => {
+  it("imperial units change how an entry is shown", async () => {
     await mockStore.save({
       locale: "en",
       units: "imperial",
       timezone: "UTC",
       home: null,
     });
+    const at = "2026-04-14T07:30:00.000Z";
+    const episode: StoredEpisode = {
+      id: "e1",
+      started_at: at,
+      timezone: "UTC",
+      severity: 1,
+      duration_minutes: null,
+      onset_to_peak_minutes: null,
+      symptoms: ["sneezing"],
+      exposures: [],
+      notes: "",
+      location: { lat: 48.21, lon: 16.37, source: "home" },
+      context: {
+        status: "ok",
+        temperature_c: 20,
+        humidity_pct: 50,
+        wind_kmh: 16.09344,
+        precipitation_mm: 25.4,
+        pressure_hpa: 1015,
+        pollen_grains_m3: null,
+        european_aqi: null,
+        source: "mock",
+        attribution: "Weather data by Open-Meteo.com",
+      },
+      red_flag: false,
+      red_flag_rules: [],
+      created_at: at,
+      updated_at: at,
+    };
     await render(
       <AppProviders
         locale="en"
         auth={createMockAuth()}
         profileStore={mockStore}
       >
-        <ContextCard
-          hasLocation
-          startedAt="2026-04-14T07:30:00.000Z"
-          context={{
-            status: "ok",
-            temperature_c: 20,
-            humidity_pct: 50,
-            wind_kmh: 16.09344,
-            precipitation_mm: 25.4,
-            pressure_hpa: 1015,
-            pollen_grains_m3: null,
-            european_aqi: null,
-            source: "mock",
-            attribution: "Weather data by Open-Meteo.com",
-          }}
+        <EpisodeCard
+          episode={episode}
+          onEdit={() => undefined}
+          onDelete={() => Promise.resolve(true)}
         />
       </AppProviders>,
     );
     expect(await screen.findByText("68 °F")).toBeTruthy();
-    expect(screen.getByText("10 mph")).toBeTruthy();
-    expect(screen.getByText("1 in")).toBeTruthy();
   });
 
   it("converts only for display", () => {
     expect(displayValue("temperature", 0, "imperial")).toEqual({
       value: 32,
       unit: "°F",
+    });
+    expect(displayValue("wind", 16.09344, "imperial")).toEqual({
+      value: 10,
+      unit: "mph",
+    });
+    expect(displayValue("precipitation", 25.4, "imperial")).toEqual({
+      value: 1,
+      unit: "in",
     });
     expect(displayValue("wind", 10, "metric")).toEqual({
       value: 10,

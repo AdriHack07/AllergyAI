@@ -27,7 +27,7 @@ describe("consent guard (AAI-013)", () => {
     mockConsents = createMockConsentStore(memoryStore());
   });
 
-  it.each(["/log", "/timeline", "/report", "/episode?id=x", "/edit?id=x"])(
+  it.each(["/log", "/timeline", "/report", "/trigger", "/profile/data"])(
     "without health consent %s is unreachable and shows the consent screen",
     async (url) => {
       await renderRouter("./app", { initialUrl: url });
@@ -70,7 +70,7 @@ describe("consent guard (AAI-013)", () => {
 
   it("withdrawing health consent in Settings closes Log again", async () => {
     await mockConsents.grant(["health_data", "ai_processing"]);
-    await renderRouter("./app", { initialUrl: "/settings" });
+    await renderRouter("./app", { initialUrl: "/profile/privacy" });
     expect(await screen.findByText("AI reports: consent given")).toBeTruthy();
     await fireEvent.press(screen.getByTestId("consent-toggle-ai_processing"));
     expect(await screen.findByText("AI reports: no consent")).toBeTruthy();
@@ -78,9 +78,7 @@ describe("consent guard (AAI-013)", () => {
     expect(
       await screen.findByRole("header", { name: "Your consent" }),
     ).toBeTruthy();
-    expect(
-      screen.queryByRole("header", { name: "You & your data" }),
-    ).toBeNull();
+    expect(screen.queryByRole("header", { name: "Profile" })).toBeNull();
   });
 
   it("after a wipe, confirms the deletion on the consent screen (AAI-033)", async () => {
@@ -97,9 +95,7 @@ describe("consent guard (AAI-013)", () => {
         "Everything was deleted from this device.",
       );
       expect(screen.getByRole("header", { name: "Your consent" })).toBeTruthy();
-      expect(
-        screen.queryByRole("header", { name: "You & your data" }),
-      ).toBeNull();
+      expect(screen.queryByRole("header", { name: "Profile" })).toBeNull();
       expect(flags.size).toBe(0);
     } finally {
       Reflect.deleteProperty(globalThis, "sessionStorage");

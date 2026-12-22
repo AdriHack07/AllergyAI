@@ -7,34 +7,47 @@ import {
 } from "react-native-safe-area-context";
 import { heights, type Theme } from "../theme/tokens";
 import { useStyles } from "../theme/useStyles";
+import { BackButton } from "./BackButton";
 import { DemoMarker } from "./DemoMarker";
 import { LargeTitle } from "./LargeTitle";
 import { TAB_BAR_HEIGHT, tabBarBottom, TabBarSpace } from "./TabBar";
+
+export interface ScreenBack {
+  /** Where it leads, e.g. the tab this screen was opened from. */
+  label: string;
+  onPress: () => void;
+}
 
 interface ScreenProps {
   title: string;
   /** Rendered before everything else, including the title (emergency banner). */
   banner?: ReactNode;
+  /** Back button above the title, for screens outside the tab bar. */
+  back?: ScreenBack;
   children?: ReactNode;
   eyebrow?: string;
   subtitle?: string;
+  /** Replaces the large title, for screens whose title does something (History). */
+  header?: ReactNode;
   /** Visible title when it differs from the document title. */
   heading?: string;
   /** Floats 12 above the tab bar (the Log screen's main action). */
   footer?: ReactNode;
-  /** For screens that show the demo state themselves (the Settings profile card). */
-  hideDemoMarker?: boolean;
+  /** Content spreads over the screen's height and scrolls only when it can't fit. */
+  fill?: boolean;
 }
 
 export function Screen({
   title,
   banner,
+  back,
   children,
   eyebrow,
   subtitle,
   heading = title,
+  header,
   footer,
-  hideDemoMarker = false,
+  fill = false,
 }: ScreenProps) {
   const styles = useStyles(makeStyles);
   const insets = useSafeAreaInsets();
@@ -50,11 +63,18 @@ export function Screen({
         <title>{title}</title>
       </Head>
       <ScrollView
-        contentContainerStyle={[styles.content, { paddingBottom: bottom }]}
+        contentContainerStyle={[
+          styles.content,
+          fill && styles.fill,
+          { paddingBottom: bottom },
+        ]}
       >
         {banner}
-        {!hideDemoMarker && <DemoMarker />}
-        <LargeTitle title={heading} eyebrow={eyebrow} subtitle={subtitle} />
+        {back && <BackButton {...back} />}
+        <DemoMarker />
+        {header ?? (
+          <LargeTitle title={heading} eyebrow={eyebrow} subtitle={subtitle} />
+        )}
         {children}
       </ScrollView>
       {footer !== undefined && (
@@ -68,5 +88,6 @@ const makeStyles = ({ colors }: Theme) =>
   StyleSheet.create({
     safe: { flex: 1, backgroundColor: colors.bg },
     content: { paddingHorizontal: 16, paddingTop: 8, gap: 16 },
+    fill: { flexGrow: 1 },
     footer: { position: "absolute", left: 16, right: 16, gap: 8 },
   });

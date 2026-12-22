@@ -1,6 +1,11 @@
 import { Slot } from "expo-router";
-import { fireEvent, renderRouter, screen } from "expo-router/testing-library";
-import { err } from "core";
+import {
+  fireEvent,
+  renderRouter,
+  screen,
+  waitFor,
+} from "expo-router/testing-library";
+import { err, type ContextSnapshot } from "core";
 import { AppProviders } from "../AppProviders";
 import { createMockAuth } from "../auth/mock";
 import { createOutboxBackend } from "../backend/outbox";
@@ -8,7 +13,10 @@ import { createGrantedMockConsentStore } from "../consent/mock";
 import { createMockBackend, memoryStore } from "../backend/mock";
 import type { Backend, EpisodeInput } from "../backend";
 import TimelineScreen from "../../app/(tabs)/timeline";
-import EpisodeDetail from "../../app/episode";
+import { createMockCheckInStore, setCheckInStore } from "../checkins/store";
+import { premiumStore } from "../test-utils/premium";
+import { aqiBand } from "../features/history/aqi";
+import { addDays, dayKeyIn } from "../features/history/calendar";
 import { createSupabaseBackend } from "../backend/supabase";
 
 jest.mock("expo-localization", () => ({
@@ -17,7 +25,7 @@ jest.mock("expo-localization", () => ({
 
 const input = (over: Partial<EpisodeInput> = {}): EpisodeInput => ({
   started_at: new Date().toISOString(),
-  timezone: "Europe/Vienna",
+  timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
   severity: 1,
   duration_minutes: null,
   onset_to_peak_minutes: null,
@@ -30,12 +38,52 @@ const input = (over: Partial<EpisodeInput> = {}): EpisodeInput => ({
   ...over,
 });
 
+const ok: ContextSnapshot = {
+  status: "ok",
+  temperature_c: 14,
+  humidity_pct: 52,
+  wind_kmh: 12,
+  precipitation_mm: 0,
+  pressure_hpa: 1016,
+  pollen_grains_m3: {
+    alder: 5,
+    birch: 310,
+    grass: 4,
+    mugwort: 0,
+    olive: 0,
+    ragweed: 0,
+  },
+  pollen_status: "ok",
+  european_aqi: 34,
+  source: "mock",
+  attribution: "Weather data by Open-Meteo.com; CAMS ENSEMBLE",
+};
+
+const today = () => dayKeyIn(new Date().toISOString(), DEVICE_ZONE);
+const DEVICE_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+async function create(backend: Backend, over: Partial<EpisodeInput> = {}) {
+  const r = await backend.createEpisode(
+    input({ timezone: DEVICE_ZONE, ...over }),
+    { keepContext: true },
+  );
+  if (!r.ok) throw new Error(r.error);
+  return r.value;
+}
+
+let checkIns = createMockCheckInStore(memoryStore());
+beforeEach(() => {
+  checkIns = createMockCheckInStore(memoryStore());
+  setCheckInStore(checkIns);
+});
+
 async function renderApp(
   backend: Backend,
   initialUrl: string,
   locale: "en" | "de" = "en",
+  premium = false,
 ) {
-  // Episode screens are behind sign-in and consent (AAI-012/013).
+  // History is behind sign-in and consent (AAI-012/013).
   const auth = createMockAuth();
   const consentStore = createGrantedMockConsentStore();
   await renderRouter(
@@ -46,20 +94,19 @@ async function renderApp(
           backend={backend}
           auth={auth}
           consentStore={consentStore}
+          premiumStore={premiumStore(premium)}
         >
           <Slot />
         </AppProviders>
       ),
       timeline: TimelineScreen,
-      episode: EpisodeDetail,
       log: () => null,
-      edit: () => null,
     },
     { initialUrl },
   );
 }
 
-describe("Timeline", () => {
+describe("History", () => {
   it.each([
     ["en", "No episodes yet", "Log your first episode"],
     ["de", "Noch keine Episoden", "Erste Episode erfassen"],
@@ -72,22 +119,115 @@ describe("Timeline", () => {
     },
   );
 
-  it("groups episodes under Today and Yesterday with severity as text", async () => {
+  it("names the pollen type with Premium", async () => {
     const backend = createMockBackend(memoryStore());
-    await backend.createEpisode(input());
-    await backend.createEpisode(
-      input({
-        symptoms: ["cough"],
-        severity: 3,
-        started_at: new Date(Date.now() - 86_400_000).toISOString(),
-        red_flag_rules: ["breathing"],
-      }),
-    );
+    await create(backend, { context: ok });
+    await renderApp(backend, "/timeline", "en", true);
+    expect(await screen.findByText("Birch pollen")).toBeTruthy();
+    expect(screen.getByText("High")).toBeTruthy();
+  });
+
+  it("shows the chosen day's entries in full, without opening anything", async () => {
+    const backend = createMockBackend(memoryStore());
+    await create(backend, {
+      severity: 3,
+      duration_minutes: 45,
+      symptoms: ["sneezing", "itchy_eyes"],
+      exposures: [{ category: "outdoors", item: "outdoors" }],
+      notes: "Long walk",
+      location: { lat: 48.21, lon: 16.37, source: "home" },
+      context: ok,
+      red_flag_rules: ["breathing"],
+    });
     await renderApp(backend, "/timeline");
-    expect(await screen.findByText("Today")).toBeTruthy();
-    expect(screen.getByText("Yesterday")).toBeTruthy();
-    expect(screen.getByText("Severity 3 · Severe")).toBeTruthy();
-    expect(screen.getByText(/Emergency message shown/)).toBeTruthy();
+    expect(await screen.findByText("Sneezing, Itchy eyes")).toBeTruthy();
+    expect(screen.getByTestId("history-day")).toHaveTextContent("Today");
+    expect(screen.getByText(/^Awful, .+, lasted 45 min$/)).toBeTruthy();
+    // How high, but not which type: that belongs to the paid analysis.
+    expect(screen.getByTestId("context-card")).toHaveTextContent(/HighPollen/);
+    expect(screen.queryByText(/Birch|310/)).toBeNull();
+    expect(screen.getByText("Air, fair")).toBeTruthy();
+    expect(screen.getByText("14 °C")).toBeTruthy();
+    expect(screen.getByText("52 % humid")).toBeTruthy();
+    expect(screen.getByText("At home, Outdoors")).toBeTruthy();
+    expect(screen.getByText("Long walk")).toBeTruthy();
+    expect(screen.getByText("⚠ Emergency message shown")).toBeTruthy();
+    expect(screen.getByTestId("context-attribution")).toHaveTextContent(
+      /Open-Meteo\.com; CAMS ENSEMBLE/,
+    );
+  });
+
+  it("every day is a button that says its date and state; future days are off", async () => {
+    const backend = createMockBackend(memoryStore());
+    await create(backend, { severity: 2 });
+    await renderApp(backend, "/timeline");
+    const day = await screen.findByTestId(`day-${today()}`);
+    const spoken = new Intl.DateTimeFormat("en", {
+      dateStyle: "full",
+      timeZone: "UTC",
+    }).format(new Date(`${today()}T00:00:00Z`));
+    expect(day.props.accessibilityLabel ?? day.props["aria-label"]).toBe(
+      `${spoken}, Bad`,
+    );
+    await fireEvent.press(screen.getByTestId("history-title"));
+    expect(await screen.findByTestId("history-month")).toBeTruthy();
+    for (const word of ["Fine", "A bit", "Bad", "Awful"])
+      expect(screen.getByText(word)).toBeTruthy();
+    expect(screen.getByTestId("history-next")).toBeDisabled();
+  });
+
+  it("goes back a week and no further than the first entry", async () => {
+    const backend = createMockBackend(memoryStore());
+    await create(backend, {
+      symptoms: ["cough"],
+      started_at: new Date(Date.now() - 7 * 86_400_000).toISOString(),
+    });
+    await renderApp(backend, "/timeline");
+    expect(await screen.findByText("Nothing logged")).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("history-previous"));
+    expect(await screen.findByText("Cough")).toBeTruthy();
+    expect(screen.getByTestId("history-previous")).toBeDisabled();
+    await fireEvent.press(screen.getByTestId("history-next"));
+    expect(await screen.findByText("Nothing logged")).toBeTruthy();
+  });
+
+  it("puts an entry on the day it was where it was logged", async () => {
+    const backend = createMockBackend(memoryStore());
+    // The same instant is a different day on the two sides of the date line.
+    const at = new Date(Date.now() - 3 * 86_400_000).toISOString();
+    const west = await create(backend, {
+      started_at: at,
+      timezone: "Pacific/Pago_Pago",
+    });
+    const east = await create(backend, {
+      started_at: at,
+      timezone: "Pacific/Kiritimati",
+      symptoms: ["cough"],
+    });
+    expect(dayKeyIn(at, "Pacific/Kiritimati")).toBe(
+      addDays(dayKeyIn(at, "Pacific/Pago_Pago"), 1),
+    );
+    await renderApp(backend, `/timeline?episode=${west.id}`);
+    expect(await screen.findByText("Sneezing")).toBeTruthy();
+    expect(screen.queryByTestId(`timeline-item-${east.id}`)).toBeNull();
+  });
+
+  it("shows a check-in as a fine day and can delete it", async () => {
+    const backend = createMockBackend(memoryStore());
+    await checkIns.create({
+      checked_at: new Date().toISOString(),
+      timezone: "Europe/Vienna",
+      exposures: [],
+      location: null,
+    });
+    await renderApp(backend, "/timeline");
+    expect(await screen.findByText("You felt fine")).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("entry-options"));
+    expect(screen.queryByTestId("episode-edit")).toBeNull();
+    await fireEvent.press(screen.getByTestId("episode-delete"));
+    await fireEvent.press(screen.getByTestId("delete-confirm"));
+    expect(await screen.findByTestId("timeline-empty")).toBeTruthy();
+    expect(await checkIns.list()).toEqual({ ok: true, value: [] });
   });
 
   it("marks entries saved offline as not synced yet (AAI-020)", async () => {
@@ -132,24 +272,120 @@ describe("Timeline", () => {
   });
 });
 
-describe("Episode detail", () => {
+describe("An entry's options", () => {
   it("keeps the episode on cancel and deletes on confirm", async () => {
     const backend = createMockBackend(memoryStore());
-    const created = await backend.createEpisode(input({ notes: "Park" }));
-    if (!created.ok) throw new Error("setup");
-    await renderApp(backend, `/episode?id=${created.value.id}`);
+    const created = await create(backend, { notes: "Park" });
+    await renderApp(backend, "/timeline");
     expect(await screen.findByText("Park")).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("entry-options"));
     await fireEvent.press(screen.getByTestId("episode-delete"));
+    expect(
+      screen.getByText("Delete this episode? This can't be undone."),
+    ).toBeTruthy();
     await fireEvent.press(screen.getByTestId("delete-cancel"));
-    expect((await backend.listEpisodes()).ok).toBe(true);
-    expect((await backend.getEpisode(created.value.id)).ok).toBe(true);
+    expect((await backend.getEpisode(created.id)).ok).toBe(true);
+    await fireEvent.press(screen.getByTestId("entry-options"));
     await fireEvent.press(screen.getByTestId("episode-delete"));
     await fireEvent.press(screen.getByTestId("delete-confirm"));
-    expect((await backend.getEpisode(created.value.id)).ok).toBe(false);
+    expect(await screen.findByTestId("timeline-empty")).toBeTruthy();
+    expect((await backend.getEpisode(created.id)).ok).toBe(false);
   });
 
-  it("shows a not-found state for unknown ids", async () => {
-    await renderApp(createMockBackend(memoryStore()), "/episode?id=missing");
-    expect(await screen.findByTestId("episode-not-found")).toBeTruthy();
+  it("says when deleting failed and keeps the entry", async () => {
+    const backend: Backend = {
+      ...createMockBackend(memoryStore()),
+      deleteEpisode: () => Promise.resolve(err("storage_unavailable")),
+    };
+    await create(backend);
+    await renderApp(backend, "/timeline");
+    await fireEvent.press(await screen.findByTestId("entry-options"));
+    await fireEvent.press(screen.getByTestId("episode-delete"));
+    await fireEvent.press(screen.getByTestId("delete-confirm"));
+    expect(
+      await screen.findByText(/Couldn't delete this episode/),
+    ).toBeTruthy();
+    expect(screen.getByText("Sneezing")).toBeTruthy();
+  });
+
+  it("edits in the logging popup and shows the change", async () => {
+    const backend = createMockBackend(memoryStore());
+    const created = await create(backend, {
+      exposures: [{ category: "food", item: "Cashew nuts" }],
+    });
+    await renderApp(backend, "/timeline");
+    await fireEvent.press(await screen.findByTestId("entry-options"));
+    await fireEvent.press(screen.getByTestId("episode-edit"));
+    await fireEvent.press(await screen.findByTestId("face-3"));
+    await fireEvent.press(screen.getByTestId("sheet-close"));
+    expect(await screen.findByText(/^Awful, /)).toBeTruthy();
+    await waitFor(async () => {
+      const r = await backend.getEpisode(created.id);
+      expect(r.ok && r.value.severity).toBe(3);
+      // What the popup doesn't edit is kept.
+      expect(r.ok && r.value.exposures).toEqual(created.exposures);
+    });
+  });
+});
+
+describe("Conditions around an entry (AAI-024)", () => {
+  const show = async (
+    context: ContextSnapshot | null,
+    location: EpisodeInput["location"] = {
+      lat: 48.21,
+      lon: 16.37,
+      source: "manual_place",
+    },
+    locale: "en" | "de" = "en",
+  ) => {
+    const backend = createMockBackend(memoryStore());
+    await create(backend, { context, location });
+    await renderApp(backend, "/timeline", locale);
+  };
+
+  it("says pollen is out of coverage instead of showing zeros", async () => {
+    await show({
+      ...ok,
+      pollen_grains_m3: null,
+      pollen_status: "out_of_coverage",
+    });
+    expect(await screen.findByTestId("pollen-unavailable")).toBeTruthy();
+    expect(screen.queryByText(/Birch/)).toBeNull();
+    expect(screen.getByTestId("context-attribution")).toBeTruthy();
+  });
+
+  it.each([
+    [
+      { status: "unavailable", reason: "provider_unavailable" },
+      undefined,
+      /couldn't be loaded/,
+    ],
+    [null, null, /No location was saved/],
+  ] as [ContextSnapshot | null, null | undefined, RegExp][])(
+    "gives the reason when there is nothing to show (%#)",
+    async (context, location, text) => {
+      await show(context, location);
+      expect(await screen.findByText(text)).toBeTruthy();
+      expect(screen.queryByText(/°C|Pollen|Air,/)).toBeNull();
+      expect(screen.queryByTestId("context-attribution")).toBeNull();
+    },
+  );
+
+  it("is translated", async () => {
+    await show(ok, undefined, "de");
+    expect(await screen.findByText("Hoch")).toBeTruthy();
+    expect(screen.getByText("52 % feucht")).toBeTruthy();
+  });
+
+  it("maps AQI to EEA bands", () => {
+    expect([10, 20, 35, 55, 75, 95, 140].map(aqiBand)).toEqual([
+      "good",
+      "good",
+      "fair",
+      "moderate",
+      "poor",
+      "veryPoor",
+      "extremelyPoor",
+    ]);
   });
 });

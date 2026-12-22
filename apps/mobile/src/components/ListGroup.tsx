@@ -98,6 +98,8 @@ interface ListRowProps {
   /** Makes the row a button with a chevron. */
   onPress?: () => void;
   selected?: boolean;
+  /** One choice of several: a radio with a check mark instead of a chevron. */
+  radio?: boolean;
   disabled?: boolean;
   testID?: string;
 }
@@ -109,6 +111,7 @@ export function ListRow({
   destructive = false,
   onPress,
   selected,
+  radio = false,
   disabled = false,
   testID,
 }: ListRowProps) {
@@ -132,7 +135,9 @@ export function ListRow({
         {value !== undefined && <Text style={styles.secondary}>{value}</Text>}
       </View>
       {selected === true && <Icon name="check" color={colors.primary} />}
-      {onPress && <Icon name="chevronRight" size={16} color={colors.chevron} />}
+      {onPress && !radio && (
+        <Icon name="chevronRight" size={16} color={colors.chevron} />
+      )}
     </>
   );
   if (!onPress) {
@@ -145,9 +150,11 @@ export function ListRow({
   return (
     <Animated.View style={{ transform: [{ scale }] }}>
       <Pressable
-        role="button"
-        aria-label={name}
-        aria-selected={selected}
+        role={radio ? "radio" : "button"}
+        // With a value the two visible texts are the name, so voice control matches them.
+        aria-label={value === undefined ? label : undefined}
+        aria-selected={radio ? undefined : selected}
+        aria-checked={radio ? selected === true : undefined}
         aria-disabled={disabled}
         disabled={disabled}
         onPress={onPress}

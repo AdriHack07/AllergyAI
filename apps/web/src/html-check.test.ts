@@ -4,6 +4,7 @@ import {
   checkMotion,
   checkPageHtml,
   checkSitemap,
+  clientJsBytes,
 } from "./html-check.js";
 
 const page = (lang: string, extra = "") =>
@@ -28,8 +29,11 @@ describe("built landing HTML check (AAI-039)", () => {
       checkPageHtml(page("en").replace(/.*x-default.*\n?/, ""), "en"),
     ).toContain("missing hreflang=x-default");
     expect(
-      checkPageHtml(page("en", "<script src=/a.js></script>"), "en"),
-    ).toContain("client JS found (none expected by default)");
+      checkPageHtml(page("en", '<script src="//x.test/a.js"></script>'), "en"),
+    ).toHaveLength(1);
+    expect(
+      checkPageHtml(page("en", '<script src="/_astro/a.js"></script>'), "en"),
+    ).toEqual([]);
   });
 
   it("needs exactly one h1 and one primary CTA (AAI-040)", () => {
@@ -46,6 +50,20 @@ describe("built landing HTML check (AAI-039)", () => {
   it("needs description, canonical and Open Graph tags (AAI-043)", () => {
     const noOg = page("en").replace(/<meta property="og:image"[^>]*>/, "");
     expect(checkPageHtml(noOg, "en")).toEqual(['missing property="og:image"']);
+  });
+});
+
+describe("client JS budget (AAI-059)", () => {
+  it("adds up inline and linked scripts", () => {
+    const random = Array.from({ length: 4000 }, (_, i) => i * 7919).join();
+    expect(clientJsBytes("<p></p>", () => "")).toBe(0);
+    const inline = clientJsBytes(`<script>${random}</script>`, () => "");
+    const linked = clientJsBytes(
+      '<script src="/_astro/a.js"></script>',
+      () => random,
+    );
+    expect(inline).toBeGreaterThan(5000);
+    expect(linked).toBe(inline);
   });
 });
 

@@ -46,7 +46,7 @@
     "items": {
       "consent": "Nothing about your health is processed until you agree, and you can withdraw at any time.",
       "rounding": "Locations are rounded to about 1 km before they leave your phone.",
-      "noAds": "No ads in the app.",
+      "noAds": "No ads, and no tracking across other apps or websites. You choose whether to share usage counts, and they never include your entries.",
       "control": "Export your data or delete everything, whenever you like."
     }
   },
@@ -121,7 +121,17 @@
       "today": "Today",
       "history": "History",
       "analysis": "Analysis",
-      "profile": "Profile"
+      "profile": "Profile",
+      "tryLabel": "Try the app: how are you feeling?",
+      "hint": "Try it. Nothing is saved.",
+      "fine": "Lovely. Enjoy the day.",
+      "ask": "What's bugging you?",
+      "saved": "Saved",
+      "close": "Close",
+      "sneezing": "Sneezing",
+      "itchyEyes": "Itchy eyes",
+      "runnyNose": "Runny nose",
+      "cough": "Cough"
     },
     "log": {
       "label": "Example of logging in three steps: tap the face Bad, tap Sneezing, saved after five seconds.",
@@ -168,14 +178,38 @@
       "apartValue": "Windy days"
     },
     "data": {
-      "label": "Example of the data settings: analysis only if you agree, ads never, buttons to export or delete everything.",
+      "label": "Example of the data settings: analysis and usage counts only if you agree, ads never, buttons to export or delete everything.",
       "title": "Your data",
       "analyse": "Analyse my entries",
       "analyseNote": "Only if you agree",
       "ads": "Ads",
       "adsNote": "Never",
       "export": "Export all",
-      "delete": "Delete all"
+      "delete": "Delete all",
+      "usage": "Share usage counts",
+      "usageNote": "Only if you agree"
+    }
+  },
+  "shake": {
+    "label": "Shake the birch",
+    "bless": "Bless you!"
+  },
+  "year": {
+    "heading": "The pollen year",
+    "slider": "Month",
+    "note": "Typical for Central Europe. Olive is for the Mediterranean. Varies by year and place.",
+    "guide": "{plant} · pollen usually {from} to {to}",
+    "level0": "None",
+    "level1": "Low",
+    "level2": "Medium",
+    "level3": "High",
+    "plants": {
+      "alder": "Alder",
+      "birch": "Birch",
+      "grass": "Grass",
+      "mugwort": "Mugwort",
+      "olive": "Olive",
+      "ragweed": "Ragweed"
     }
   }
 }
