@@ -34,11 +34,11 @@ export function LocationPicker({
   label,
 }: LocationPickerProps) {
   const styles = useStyles(makeStyles);
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const heading = label === undefined ? t("log.location.label") : label;
   const search = useMemo(
-    () => placeSearch ?? defaultPlaceSearch(),
-    [placeSearch],
+    () => placeSearch ?? defaultPlaceSearch(i18n.language),
+    [placeSearch, i18n.language],
   );
   const [status, setStatus] = useState<"idle" | "locating" | "failed">("idle");
   const [query, setQuery] = useState("");

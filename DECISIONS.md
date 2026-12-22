@@ -211,6 +211,16 @@ Adrien has no budget for an Anthropic key and asked for one of Google's free one
 - The analysis is paid: the free version doesn't show which trigger goes with the episodes. The split is in the spec, section 6. The emergency message, deletion and the full export are always free.
 - Grinder checks C07, C24 and C25 still describe the old Log screen. Changing them needs Adrien's approval, so they get their own `needs-human` PR.
 
+## D28. First App Store release runs on the phone — Decided (Adrien), 2026-12-22
+
+Adrien chose the on-phone version for the first App Store release. The AI version (accounts, Supabase, report endpoint) follows as an update.
+
+- `EXPO_PUBLIC_BACKEND=local` selects it: entries, check-ins, settings, consent and reports stay on the phone. No sign-in, no server, no AI provider, no photos. `eas.json` sets it for every build profile, and a test forbids the demo backend there.
+- It shares the on-device store with the demo (`createMockBackend`), but has no demo label and no sample data, and gets weather, pollen, air quality and city names from Open-Meteo. The phone sends rounded coordinates and the time, or the typed city name.
+- Entries logged without a connection get their weather at a later app start.
+- Reports use the counting rules of D16 and the same safety engine, and say that no AI was used. Only the `health_data` consent is asked for.
+- Later the same day Adrien decided that the trigger analysis is sold behind a paywall, and asked for iOS widgets and usage data with A/B testing in the first release. Those are specified in their own entries. Selling anything ends the use of Open-Meteo's free tier (D5): the commercial plan and a way to keep its key out of the app are needed before launch.
+
 ## What only Adrien supplies
 
 The agent can build everything up to these items and will label dependent issues `blocked` until they exist.

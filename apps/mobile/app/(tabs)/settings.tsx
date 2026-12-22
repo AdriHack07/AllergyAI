@@ -1,9 +1,9 @@
-import { CONSENT_TYPES, roundLocation, type ConsentType } from "core";
+import { roundLocation, type ConsentType } from "core";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../../src/auth";
-import { useBackend } from "../../src/backend";
+import { isOnDevice, useBackend } from "../../src/backend";
 import { Button } from "../../src/components/Button";
 import { addSampleEntries } from "../../src/features/demo/sampleData";
 import {
@@ -12,7 +12,7 @@ import {
   exportText,
   saveExport,
 } from "../../src/features/export/buildExport";
-import { deleteEverythingInBrowser } from "../../src/features/deletion/demoWipe";
+import { deleteEverythingOnDevice } from "../../src/features/deletion/demoWipe";
 import { Chip } from "../../src/components/Chip";
 import {
   ListGroup,
@@ -22,7 +22,7 @@ import {
 import { ProfileCard } from "../../src/components/ProfileCard";
 import { Screen } from "../../src/components/Screen";
 import { SectionHeader } from "../../src/components/SectionHeader";
-import { useConsent } from "../../src/consent";
+import { consentTypes, useConsent } from "../../src/consent";
 import { LocationPicker } from "../../src/features/location/LocationPicker";
 import { usePreferences, type Profile } from "../../src/profile";
 import { type Theme } from "../../src/theme/tokens";
@@ -99,9 +99,11 @@ export default function SettingsScreen() {
         subtitle={
           backend.mode === "mock"
             ? t("demo.marker")
-            : email
-              ? t("auth.signedInAs", { email })
-              : t("settings.account")
+            : backend.mode === "local"
+              ? t("settings.onPhone")
+              : email
+                ? t("auth.signedInAs", { email })
+                : t("settings.account")
         }
         testID={backend.mode === "mock" ? "demo-banner" : "profile-card"}
       />
@@ -204,7 +206,7 @@ export default function SettingsScreen() {
       <View style={styles.group}>
         <SectionHeader title={t("settings.privacy")} />
         <ListGroup>
-          {CONSENT_TYPES.map((type) => {
+          {consentTypes(backend.mode).map((type) => {
             const on = active.has(type);
             const name = t(`consent.v1.${CONSENT_KEY[type]}.short`);
             return (
@@ -229,7 +231,13 @@ export default function SettingsScreen() {
             );
           })}
         </ListGroup>
-        <Text style={styles.footnote}>{t("settings.withdrawHint")}</Text>
+        <Text style={styles.footnote}>
+          {t(
+            backend.mode === "local"
+              ? "settings.withdrawHintLocal"
+              : "settings.withdrawHint",
+          )}
+        </Text>
         {consentFailed && (
           <Text style={styles.error} role="alert">
             {`⚠ ${t("settings.saveFailed")}`}
@@ -263,7 +271,7 @@ export default function SettingsScreen() {
         )}
       </View>
 
-      {backend.mode === "mock" && (
+      {isOnDevice(backend.mode) && (
         <View style={styles.group}>
           <ListGroup>
             {confirmWipe ? (
@@ -275,7 +283,7 @@ export default function SettingsScreen() {
                   label={t("settings.wipeYes")}
                   variant="danger"
                   onPress={() => {
-                    setWipeFailed(!deleteEverythingInBrowser());
+                    setWipeFailed(!deleteEverythingOnDevice());
                   }}
                   testID="wipe-yes"
                 />
@@ -309,20 +317,24 @@ export default function SettingsScreen() {
         </View>
       )}
 
-      <View style={styles.group}>
-        <SectionHeader title={t("settings.account")} />
-        <ListGroup>
-          <ListRow
-            icon="person"
-            label={t("auth.signOut")}
-            onPress={() => void client.signOut()}
-            testID="sign-out"
-          />
-        </ListGroup>
-        {backend.mode === "mock" && email && (
-          <Text style={styles.footnote}>{t("auth.signedInAs", { email })}</Text>
-        )}
-      </View>
+      {backend.mode !== "local" && (
+        <View style={styles.group}>
+          <SectionHeader title={t("settings.account")} />
+          <ListGroup>
+            <ListRow
+              icon="person"
+              label={t("auth.signOut")}
+              onPress={() => void client.signOut()}
+              testID="sign-out"
+            />
+          </ListGroup>
+          {backend.mode === "mock" && email && (
+            <Text style={styles.footnote}>
+              {t("auth.signedInAs", { email })}
+            </Text>
+          )}
+        </View>
+      )}
     </Screen>
   );
 }

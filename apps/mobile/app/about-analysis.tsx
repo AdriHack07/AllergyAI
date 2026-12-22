@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 import { StyleSheet, Text } from "react-native";
 import { useTranslation } from "react-i18next";
+import { useBackend } from "../src/backend";
 import { Button } from "../src/components/Button";
 import { Card } from "../src/components/Card";
 import { Screen } from "../src/components/Screen";
@@ -24,15 +25,21 @@ export default function AboutAnalysis() {
   const styles = useStyles(makeStyles);
   const { t } = useTranslation();
   const router = useRouter();
+  const { mode } = useBackend();
+  // The on-phone release has no AI model (D28).
+  const name = (key: (typeof ABOUT_SECTIONS)[number]) =>
+    key === "model" && mode === "local" ? "rules" : key;
   return (
     <Screen title={t("about.title")}>
       <Text style={styles.body}>{t("about.intro")}</Text>
       {ABOUT_SECTIONS.map((key) => (
         <Card key={key} testID={`about-${key}`}>
           <Text style={styles.heading} role="heading" aria-level={2}>
-            {t(`about.section.${key}.title`)}
+            {t(`about.section.${name(key)}.title`)}
           </Text>
-          <Text style={styles.body}>{t(`about.section.${key}.body`)}</Text>
+          <Text style={styles.body}>
+            {t(`about.section.${name(key)}.body`)}
+          </Text>
         </Card>
       ))}
       <Button

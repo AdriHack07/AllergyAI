@@ -1,4 +1,5 @@
 import { roundLocation, type RoundedCoords } from "core";
+import { z } from "zod";
 import { MOCK_CITY_FIXTURES } from "./mock.js";
 
 export interface Place {
@@ -9,7 +10,7 @@ export interface Place {
   coords: RoundedCoords;
 }
 
-/** Manual location fallback (AAI-015): city search. The real one uses Open-Meteo Geocoding (AAI-007). */
+/** Manual location fallback (AAI-015): city search. See createOpenMeteoPlaceSearch. */
 export interface PlaceSearch {
   search(query: string): Promise<Place[]>;
 }
@@ -32,6 +33,68 @@ export function createMockPlaceSearch(): PlaceSearch {
         coords: roundLocation(c),
       }));
       return Promise.resolve(places);
+    },
+  };
+}
+
+const GeocodingBody = z.object({
+  results: z
+    .array(
+      z.object({
+        id: z.number(),
+        name: z.string(),
+        country: z.string().optional(),
+        latitude: z.number(),
+        longitude: z.number(),
+      }),
+    )
+    .optional(),
+});
+
+export interface OpenMeteoPlaceSearchOptions {
+  /** Language of the place names, e.g. "de". */
+  language?: string;
+  fetch?: (
+    url: string,
+    init: { signal: AbortSignal },
+  ) => Promise<{ status: number; json(): Promise<unknown> }>;
+  timeoutMs?: number;
+}
+
+/**
+ * City search with Open-Meteo Geocoding. Only the typed text is sent. Any failure reads as
+ * "nothing found", because a location is always optional.
+ */
+export function createOpenMeteoPlaceSearch(
+  options: OpenMeteoPlaceSearchOptions = {},
+): PlaceSearch {
+  const { language = "en", timeoutMs = 8000 } = options;
+  const doFetch = options.fetch ?? ((url, init) => globalThis.fetch(url, init));
+  return {
+    async search(query) {
+      const name = query.trim();
+      if (name.length < 2) return [];
+      const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=6&language=${encodeURIComponent(language)}&format=json`;
+      const controller = new AbortController();
+      const timer = setTimeout(() => {
+        controller.abort();
+      }, timeoutMs);
+      try {
+        const response = await doFetch(url, { signal: controller.signal });
+        if (response.status !== 200) return [];
+        const body = GeocodingBody.safeParse(await response.json());
+        if (!body.success) return [];
+        return (body.data.results ?? []).map((r) => ({
+          id: String(r.id),
+          name: r.name,
+          country: r.country ?? "",
+          coords: roundLocation({ lat: r.latitude, lon: r.longitude }),
+        }));
+      } catch {
+        return [];
+      } finally {
+        clearTimeout(timer);
+      }
     },
   };
 }
