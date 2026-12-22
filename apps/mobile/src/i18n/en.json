@@ -93,6 +93,7 @@
     "what": "What's bugging you?",
     "savedTitle": "Saved",
     "editTitle": "Edit",
+    "troubleBreathing": "Trouble breathing or swelling?",
     "tapHint": "Tap one and it's saved",
     "other": "Other",
     "otherTitle": "Something else",
@@ -259,14 +260,14 @@
     },
     "consentMissing": {
       "title": "Consent needed for reports",
-      "body": "Reports send summaries of your entries to an AI provider, which needs your consent. You can give it in Settings. Logging works without it."
+      "body": "Reports send summaries of your entries to an AI provider, which needs your consent. You can give it in Profile. Logging works without it."
     }
   },
   "consent": {
     "v1": {
       "title": "Your consent",
       "draft": "Draft wording, pending legal review.",
-      "intro": "AllergyAI works with health information about you. The law asks for your explicit consent first. Each choice below is separate, nothing is ticked for you, and you can withdraw any of them later in Settings.",
+      "intro": "AllergyAI works with health information about you. The law asks for your explicit consent first. Each choice below is separate, nothing is ticked for you, and you can withdraw any of them later in Profile.",
       "health": {
         "label": "I agree that AllergyAI stores and processes the symptoms, times, notes and rounded locations (about 1 km) that I log, to show my history and possible patterns.",
         "note": "Required to use the app",
