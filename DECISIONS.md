@@ -210,7 +210,7 @@ Adrien chose the on-phone version for the first App Store release. The AI versio
 - It shares the on-device store with the demo (`createMockBackend`), but has no demo label and no sample data, and gets weather, pollen, air quality and city names from Open-Meteo. The phone sends rounded coordinates and the time, or the typed city name.
 - Entries logged without a connection get their weather at a later app start.
 - Reports use the counting rules of D16 and the same safety engine, and say that no AI was used. Only the `health_data` consent is asked for.
-- The app stays free, without ads or purchases, while it uses Open-Meteo's free tier (D5).
+- Later the same day Adrien decided that the trigger analysis is sold behind a paywall, and asked for iOS widgets and usage data with A/B testing in the first release. Those are specified in their own entries. Selling anything ends the use of Open-Meteo's free tier (D5): the commercial plan and a way to keep its key out of the app are needed before launch.
 
 ## What only Adrien supplies
 

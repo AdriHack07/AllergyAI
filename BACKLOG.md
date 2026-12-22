@@ -341,6 +341,15 @@ Deps: 037 · **blocked until Adrien supplies Expo account (DECISIONS "What only 
 AC:
 - [ ] `eas build --profile preview --platform android --non-interactive` succeeds in the workflow (link in PR).
 
+### AAI-090 On-phone release mode
+Deps: 038 · DECISIONS D28
+- `EXPO_PUBLIC_BACKEND=local`: on-device storage, real Open-Meteo data, no sign-in, no AI, no demo wording.
+AC:
+- [x] Consent, Report and Settings show no AI, account or demo items (`local-mode.test.tsx`).
+- [x] Entries logged offline get their weather later (`local.test.ts`).
+- [x] Every EAS profile uses it (`store-config.test.ts`).
+- [ ] Checked on a real iPhone: restart keeps entries, location, export, delete.
+
 ---
 
 ## Milestone Landing — Landing page

@@ -28,11 +28,14 @@ Drafts and rules for the first iOS release, which runs on the phone without a se
 | 5 | Consent wording for the on-phone release: name Open-Meteo, drop the "Draft wording" line after legal review | Any release |
 | 6 | The iPhone's backup can include the entries database. Exclude it, or say so in the policy | Any release |
 | 7 | Hosted Supabase, edge function entry files, the app calling the report endpoint, email sender, server account deletion, a way in for App Review | AI release |
-| 8 | Paid Gemini tier and data processing agreements | AI release |
+| 8 | Paid analysis: Paid Apps Agreement with bank and tax details, terms of use and a restore button, prices in the listing, an in-app purchase submitted with the app, and a way for App Review to see the paid screens | Any release with the paywall |
+| 9 | Usage data and A/B tests: consent or another legal basis reviewed, no symptoms, notes or locations in events, policy and label updated. "No tracking" in the listing must still be true | Any release with usage data |
+| 10 | Open-Meteo commercial plan, with its key kept on a small server and not in the app. Then the server, not Open-Meteo, receives the rounded coordinates | Any release with the paywall |
+| 11 | Paid Gemini tier and data processing agreements | AI release |
 
 ## Listing draft
 
-`[App name]` is open (DECISIONS D10). Category: Health & Fitness. Price: free, no ads, no purchases (Open-Meteo's free tier depends on that).
+`[App name]` is open (DECISIONS D10). Category: Health & Fitness. Price: free to download, no ads. The trigger analysis is an in-app purchase (Adrien, 2026-12-22). Copy may sell "possible triggers", never a way to find out what someone is allergic to: that would promise a diagnosis.
 
 ### English
 
@@ -43,7 +46,7 @@ Drafts and rules for the first iOS release, which runs on the phone without a se
 
 > Sneezing again, and no idea why today? Log it in a few seconds. [App name] adds the weather, pollen and air quality for that place and hour, so your diary holds more than you could remember.
 >
-> After a few entries it shows what tended to occur at the same time as your symptoms. Every pattern comes with the number of entries behind it, what speaks against it, and what is still missing.
+> The optional paid analysis shows what tended to occur at the same time as your symptoms. Every pattern comes with the number of entries behind it, what speaks against it, and what is still missing.
 >
 > • Log symptoms in a few taps, in English or German
 > • Pollen for alder, birch, grass, mugwort, olive and ragweed (Europe, in season)
@@ -66,7 +69,7 @@ Drafts and rules for the first iOS release, which runs on the phone without a se
 
 > Schon wieder Niesen, und du weißt nicht, warum gerade heute? Halte es in wenigen Sekunden fest. [App-Name] ergänzt Wetter, Pollen und Luftqualität für diesen Ort und diese Stunde.
 >
-> Nach einigen Einträgen siehst du, was oft gleichzeitig mit deinen Beschwerden aufgetreten ist. Bei jedem Muster steht, auf wie vielen Einträgen es beruht, was dagegen spricht und was noch fehlt.
+> Die optionale kostenpflichtige Auswertung zeigt, was oft gleichzeitig mit deinen Beschwerden aufgetreten ist. Bei jedem Muster steht, auf wie vielen Einträgen es beruht, was dagegen spricht und was noch fehlt.
 >
 > • Beschwerden mit wenigen Fingertipps erfassen, auf Deutsch oder Englisch
 > • Pollen von Erle, Birke, Gräsern, Beifuß, Olive und Ambrosia (Europa, in der Saison)
@@ -92,6 +95,8 @@ Apple counts data as collected when it leaves the phone and is kept longer than 
 | User ID | Not collected | Collected, app functionality, linked |
 | Other user content (notes) | Not collected | Collected, app functionality, linked |
 | Photos | Not collected | Only once AAI-021 ships |
+| Product interaction | Collected, analytics, once usage data ships. Linked or not depends on whether it carries a user or device id | Same |
+| Purchase history | Not collected by us if Apple's StoreKit is used directly. Declare it if a purchase service such as RevenueCat is added | Same |
 | Tracking | No | No |
 
 Age rating questionnaire: "Medical or Treatment Information": infrequent. Everything else: none. Export compliance is answered in `app.json` (standard encryption only).

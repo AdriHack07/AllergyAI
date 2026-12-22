@@ -1,6 +1,6 @@
 import type { ConsentType } from "core";
 import { Redirect, useRouter } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { StyleSheet, Text } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Button } from "../src/components/Button";
@@ -31,7 +31,11 @@ export default function ConsentScreen() {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   // AAI-033: a wipe also removes consent, so the gate lands here; confirm it here.
-  const [wiped] = useState(() => consumeWipedFlag());
+  // In an effect, because React can throw a first render away and the flag reads once.
+  const [wiped, setWiped] = useState(false);
+  useEffect(() => {
+    if (consumeWipedFlag()) setWiped(true);
+  }, []);
 
   if (state.status === "ready" && state.active.has("health_data")) {
     return <Redirect href="/log" />;
