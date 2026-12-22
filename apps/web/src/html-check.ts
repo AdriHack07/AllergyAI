@@ -1,3 +1,4 @@
+import { gzipSync } from "node:zlib";
 import type { Lang, PagePaths } from "./pages-list.js";
 
 const count = (html: string, re: RegExp) => html.match(re)?.length ?? 0;
@@ -33,8 +34,9 @@ export function checkPageHtml(html: string, lang: Lang): string[] {
   const ctas = count(html, /data-cta="primary"/g);
   if (ctas !== 1)
     problems.push(`expected exactly one primary CTA, found ${String(ctas)}`);
-  if (/<script\b(?![^>]*type="application\/ld\+json")/i.test(html))
-    problems.push("client JS found (none expected by default)");
+  for (const [tag] of html.matchAll(/<script\b[^>]*>/gi))
+    if (/\ssrc="(?!\/[^/])/i.test(tag))
+      problems.push(`script from another site: ${tag}`);
   const openSvgs = count(html, /<svg\b(?![^>]*aria-hidden="true")[^>]*>/gi);
   if (openSvgs > 0)
     problems.push(`${String(openSvgs)} svg without aria-hidden="true"`);
@@ -91,6 +93,19 @@ export function checkMotion(html: string): string[] {
   );
   const bad = always.match(/animation(?:-name)?\s*:\s*[^;}]+/gi) ?? [];
   return bad.map((b) => `animation outside prefers-reduced-motion: ${b}`);
+}
+
+/** AAI-059: all client JS of one page together, in bytes after gzip. `load` reads a script by its URL. */
+export function clientJsBytes(
+  html: string,
+  load: (src: string) => string,
+): number {
+  let code = "";
+  for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+    const src = /\ssrc="([^"]+)"/i.exec(m[1] ?? "")?.[1];
+    code += src ? load(src) : (m[2] ?? "");
+  }
+  return code === "" ? 0 : gzipSync(code).length;
 }
 
 /** AAI-043: the sitemap lists every landing page and robots.txt points at it. */

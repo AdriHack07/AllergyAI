@@ -1,0 +1,61 @@
+---
+// Pollen field guide (AAI-061): a pollen grain that names its plant on hover, focus or tap. No script needed.
+import { content } from "../content.js";
+import type { Lang } from "../pages-list.js";
+import { mainSeason, monthNames, type Plant } from "../pollen-year.js";
+import PollenGrain from "./world/PollenGrain.astro";
+
+interface Props {
+  lang: Lang;
+  plant: Plant;
+}
+const { lang, plant } = Astro.props;
+const t = content(lang).year;
+const months = monthNames(lang);
+const [from, to] = mainSeason(plant);
+const text = t.guide
+  .replace("{plant}", t.plants[plant])
+  .replace("{from}", months[from] ?? "")
+  .replace("{to}", months[to] ?? "");
+---
+
+<button class="guide" type="button" aria-label={text}>
+  <svg class="drift-0" aria-hidden="true" width="30" height="30" viewBox="0 0 30 30"><PollenGrain x={15} y={15} r={12} /></svg>
+  <span aria-hidden="true">{text}</span>
+</button>
+
+<style>
+  .guide {
+    position: absolute;
+    z-index: 3;
+    top: 10px;
+    right: 14px;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: help;
+  }
+  .guide span {
+    position: absolute;
+    top: 46px;
+    right: 0;
+    width: max-content;
+    max-width: 290px;
+    padding: 8px 14px;
+    border-radius: 16px;
+    background: #fff;
+    color: var(--color-text);
+    box-shadow: 0 8px 20px rgb(20 60 40 / 0.16);
+    font: 600 14px/1.35 var(--font-text);
+    visibility: hidden;
+  }
+  .guide:hover span,
+  .guide:focus span {
+    visibility: visible;
+  }
+</style>
