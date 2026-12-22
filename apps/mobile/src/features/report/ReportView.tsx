@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { EmergencyBanner } from "../../components/EmergencyBanner";
 import { Card } from "../../components/Card";
 import { SectionHeader } from "../../components/SectionHeader";
-import { Screen } from "../../components/Screen";
+import { Screen, type ScreenBack } from "../../components/Screen";
 import { isLocale } from "../../i18n";
 import {
   MIN_TOUCH_TARGET,
@@ -33,6 +33,7 @@ interface ReportViewProps {
   onOpenEpisode: (id: string) => void;
   /** Opens "About this analysis" (AAI-036); every report links to it. */
   onOpenAbout: () => void;
+  back?: ScreenBack;
   /** Actions shown after the report and before the footer ("Generate again"). */
   children?: ReactNode;
 }
@@ -56,6 +57,7 @@ function Bullets({ items, testID }: { items: string[]; testID?: string }) {
  * "not a diagnosis" footer. The report text itself is model output and shown as is.
  */
 export function ReportView({
+  back,
   report,
   episodeLabel,
   onOpenEpisode,
@@ -117,6 +119,7 @@ export function ReportView({
   return (
     <Screen
       title={t("nav.report")}
+      back={back}
       banner={report.red_flag.present ? <EmergencyBanner /> : undefined}
     >
       <Card testID="report-status">

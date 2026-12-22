@@ -1,7 +1,7 @@
 import { renderRouter, screen } from "expo-router/testing-library";
 import { Slot } from "expo-router";
 import ConsentScreen from "../../app/consent";
-import ReportScreen from "../../app/(tabs)/report";
+import ReportScreen from "../../app/report";
 import SettingsScreen from "../../app/(tabs)/settings";
 import { AppProviders } from "../AppProviders";
 import { createMockAuth } from "../auth/mock";

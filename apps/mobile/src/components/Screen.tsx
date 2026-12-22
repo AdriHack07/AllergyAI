@@ -7,14 +7,23 @@ import {
 } from "react-native-safe-area-context";
 import { heights, type Theme } from "../theme/tokens";
 import { useStyles } from "../theme/useStyles";
+import { BackButton } from "./BackButton";
 import { DemoMarker } from "./DemoMarker";
 import { LargeTitle } from "./LargeTitle";
 import { TAB_BAR_HEIGHT, tabBarBottom, TabBarSpace } from "./TabBar";
+
+export interface ScreenBack {
+  /** Where it leads, e.g. the tab this screen was opened from. */
+  label: string;
+  onPress: () => void;
+}
 
 interface ScreenProps {
   title: string;
   /** Rendered before everything else, including the title (emergency banner). */
   banner?: ReactNode;
+  /** Back button above the title, for screens outside the tab bar. */
+  back?: ScreenBack;
   children?: ReactNode;
   eyebrow?: string;
   subtitle?: string;
@@ -22,8 +31,6 @@ interface ScreenProps {
   heading?: string;
   /** Floats 12 above the tab bar (the Log screen's main action). */
   footer?: ReactNode;
-  /** For screens that show the demo state themselves (the Settings profile card). */
-  hideDemoMarker?: boolean;
   /** Content spreads over the screen's height and scrolls only when it can't fit. */
   fill?: boolean;
 }
@@ -31,12 +38,12 @@ interface ScreenProps {
 export function Screen({
   title,
   banner,
+  back,
   children,
   eyebrow,
   subtitle,
   heading = title,
   footer,
-  hideDemoMarker = false,
   fill = false,
 }: ScreenProps) {
   const styles = useStyles(makeStyles);
@@ -60,7 +67,8 @@ export function Screen({
         ]}
       >
         {banner}
-        {!hideDemoMarker && <DemoMarker />}
+        {back && <BackButton {...back} />}
+        <DemoMarker />
         <LargeTitle title={heading} eyebrow={eyebrow} subtitle={subtitle} />
         {children}
       </ScrollView>

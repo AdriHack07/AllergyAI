@@ -13,7 +13,6 @@ import { InfoNote } from "./InfoNote";
 import { fitTitleSize, LargeTitle } from "./LargeTitle";
 import { ListGroup, ListRow } from "./ListGroup";
 import { PrimaryButton } from "./PrimaryButton";
-import { ProfileCard } from "./ProfileCard";
 import { SectionHeader } from "./SectionHeader";
 import { StateMessage } from "./StateMessage";
 
@@ -62,11 +61,6 @@ describe("core components (AAI-047)", () => {
     );
     expect(screen.getByRole("heading", { name: "Account" })).toBeTruthy();
     expect(screen.getByLabelText("Pollen is high")).toBeTruthy();
-  });
-
-  it("ProfileCard is read as one label", async () => {
-    await render(<ProfileCard title="Demo" subtitle="This browser only" />);
-    expect(screen.getByLabelText("Demo, This browser only")).toBeTruthy();
   });
 
   it("ListRow: button with selected and disabled state, or plain text", async () => {

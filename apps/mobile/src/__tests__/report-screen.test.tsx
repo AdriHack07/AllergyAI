@@ -8,7 +8,7 @@ import { createMockAuth } from "../auth/mock";
 import { createGrantedMockConsentStore } from "../consent/mock";
 import type { Backend, EpisodeInput } from "../backend";
 import { setReportStore } from "../features/report/store";
-import ReportScreen from "../../app/(tabs)/report";
+import ReportScreen from "../../app/report";
 import AboutAnalysis, { ABOUT_SECTIONS } from "../../app/about-analysis";
 
 jest.mock("expo-localization", () => ({

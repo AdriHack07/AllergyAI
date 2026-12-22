@@ -32,16 +32,16 @@ Every text/background pair meets WCAG AA (4.5:1 body, 3:1 for 24 pt+). Add a col
 | `dangerFill` | `#B42318` | `#B42318` | Emergency banner, destructive button fill (white text) |
 | `chevron` | `#BDBDC2` | `#5A5E5B` | Disclosure chevrons (decorative) |
 | `focus` | `#E8A400` | `#F5C451` | Keyboard focus ring (web) |
-| `scrim` | black 40 % | black 60 % | Behind a sheet |
-| `backdrop` | `#D8E8DF` | `#0A1510` | Behind the logging popup, with the flower on it |
+| `scrim`         | black 40 %                 | black 60 %            | Behind a sheet                                                                    |
+| `backdrop`      | `#D8E8DF`                  | `#0A1510`             | Behind the logging popup, with the flower on it                                   |
 
 **Severity scale** (lightness rises with severity, so it never depends on hue alone; the word is always shown):
 
 | Level | Light fill / text | Dark fill / text |
 |---|---|---|
-| 0 Fine | `#FBE7A6` / `#4A3A05` | `#4A4326` / `#FBE7A6` |
+| 0 Fine  | `#FBE7A6` / `#4A3A05` | `#4A4326` / `#FBE7A6` |
 | 1 A bit | `#BFE0CD` / `#1C1C1E` | `#2F5A44` / `#F2F2EE` |
-| 2 Bad | `#5FAE86` / `#1C1C1E` | `#4FA37A` / `#08261A` |
+| 2 Bad   | `#5FAE86` / `#1C1C1E` | `#4FA37A` / `#08261A` |
 | 3 Awful | `#1E5C40` / `#FFFFFF` | `#A6E3C2` / `#08261A` |
 
 Dark mode follows the system (`useColorScheme`).
@@ -97,11 +97,11 @@ Text scales with the system size (Dynamic Type); layouts must hold at 200 %.
 | `EpisodeRow` | In a `ListGroup` per day. 36 pt severity circle (scale colour, level number in Rounded 800), symptoms (`headline`), "`Severity word` · top context" (`subhead`, secondary), time right, chevron. |
 | `MetricCard` | Health-style card: `surface`, radius 22, header row (17 pt `primary` icon + category in `primary` 600, "Last 8 weeks" secondary, chevron), `heroNumber` + unit, then the chart. |
 | `BarChart` | Vertical bars, gap 7, radius 5, `primary`; zero weeks a 4 pt `fill` stub; first and last week labels only (`caption`). The text summary stays for screen readers. |
-| `ProfileCard` | Settings top: 56 pt `primarySoft` circle, title (`headline` 19), sign-in or demo state (`subhead`). |
+| `BackButton`            | Chevron and the name of the screen it leads to, `primary`, above the large title on screens opened from a tab (report).                                                                                                                                                                |
 | `PrimaryButton` | Full pill, 52 tall, `primary`, `button` type, check icon before "Save it"; floats 12 above the tab bar on Log. |
 | `TabBar` | Floating capsule, 16 from the sides, 24 from the bottom, 62 tall: `surface` at 78 % with background blur (solid `surface` where blur is unsupported), soft shadow. Active tab sits in a 12 % `primary` pill with a filled-weight icon. Labels hide under 320 pt width (existing rule). |
 | `Icon` | One `react-native-svg` set, 24 grid, 1.8–2.2 stroke, round caps (see the canvas for the shapes). No emoji, no text glyphs. Decorative icons are hidden from screen readers. |
-| `DemoMarker` | The ProfileCard subtitle plus a small `primarySoft` capsule at the top of Log reading the existing demo copy. Replaces the purple bar. |
+| `DemoMarker`            | A small `primarySoft` capsule at the top of every tab reading the existing demo copy. Replaces the purple bar.                                                                                                                                                                         |
 | `EmergencyBanner` | Unchanged copy and position. `dangerFill`, white Text 600, full width, radius 18, appears instantly with no animation, always first on screen. |
 
 ## 5. Motion

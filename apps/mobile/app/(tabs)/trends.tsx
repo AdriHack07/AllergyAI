@@ -18,6 +18,7 @@ import { BarChart } from "../../src/components/BarChart";
 import { BarList } from "../../src/components/BarList";
 import { Chip } from "../../src/components/Chip";
 import { Icon } from "../../src/components/Icon";
+import { ListGroup, ListRow } from "../../src/components/ListGroup";
 import { MetricCard } from "../../src/components/MetricCard";
 import { Screen } from "../../src/components/Screen";
 import { StateMessage } from "../../src/components/StateMessage";
@@ -252,6 +253,16 @@ export default function TrendsScreen() {
           </Text>
         )}
       </MetricCard>
+      <ListGroup>
+        <ListRow
+          icon="report"
+          label={t("trends.fullReport")}
+          onPress={() => {
+            router.push("/report");
+          }}
+          testID="open-report"
+        />
+      </ListGroup>
       <Text variant="subhead" style={styles.muted}>
         {t("trends.disclaimer")}
       </Text>
