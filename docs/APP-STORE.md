@@ -1,6 +1,6 @@
 # App Store submission pack
 
-Drafts and rules for the first iOS release. Checked against Apple's pages on 2026-12-22; check again before submitting. Everything here is a draft until Adrien approves the wording, and nothing here is legal advice.
+Drafts and rules for the first iOS release, which runs on the phone without a server (DECISIONS D28). Checked against Apple's pages on 2026-12-22; check again before submitting. Everything here is a draft until Adrien approves the wording, and nothing here is legal advice.
 
 ## Apple rules that shape this app
 
@@ -25,7 +25,7 @@ Drafts and rules for the first iOS release. Checked against Apple's pages on 202
 | 2 | App name and final icon (`apps/mobile/assets/icon.png` is a draft) | Any release |
 | 3 | Store screenshots, after the Today / History / Analysis / Profile screens are merged | Any release |
 | 4 | A pass on a real iPhone: Dynamic Type, VoiceOver, offline, restart keeps entries | Any release |
-| 5 | An on-phone mode: demo mode's local storage with real Open-Meteo data, no "Demo" label, no sample data, no sign-in | On-phone release |
+| 5 | Consent wording for the on-phone release: name Open-Meteo, drop the "Draft wording" line after legal review | Any release |
 | 6 | The iPhone's backup can include the entries database. Exclude it, or say so in the policy | Any release |
 | 7 | Hosted Supabase, edge function entry files, the app calling the report endpoint, email sender, server account deletion, a way in for App Review | AI release |
 | 8 | Paid Gemini tier and data processing agreements | AI release |

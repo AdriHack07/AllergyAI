@@ -14,6 +14,12 @@ import type { Profile } from "../../profile";
 import { checkInStore } from "../../checkins/store";
 import { loadReport, reportStore } from "../report/store";
 
+const EXPORT_SOURCE = {
+  mock: "demo",
+  local: "device",
+  supabase: "server",
+} as const;
+
 /**
  * AAI-032 on the demo build: everything this browser holds about the user, built from
  * the same Backend the screens use and validated against schemas/export.schema.json.
@@ -32,7 +38,7 @@ export async function buildExport(
   const bundle = ExportBundle.safeParse({
     format_version: EXPORT_FORMAT_VERSION,
     exported_at: now.toISOString(),
-    source: backend.mode === "mock" ? "demo" : "server",
+    source: EXPORT_SOURCE[backend.mode],
     profile: profile && {
       locale: profile.locale,
       units: profile.units,

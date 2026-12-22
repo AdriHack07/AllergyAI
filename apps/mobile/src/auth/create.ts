@@ -1,3 +1,4 @@
+import { buildMode, isOnDevice } from "../backend/types";
 import { createMockAuth } from "./mock";
 import { createSupabaseAuth, createSupabaseClientFromEnv } from "./supabase";
 import type { AuthClient } from "./types";
@@ -6,7 +7,7 @@ import type { AuthClient } from "./types";
 export function createAuth(
   mode = process.env.EXPO_PUBLIC_BACKEND as string | undefined,
 ): AuthClient {
-  return mode === "mock"
+  return isOnDevice(buildMode(mode))
     ? createMockAuth()
     : createSupabaseAuth(createSupabaseClientFromEnv());
 }

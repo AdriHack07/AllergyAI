@@ -10,9 +10,10 @@ describe("store build configuration", () => {
   );
 
   it("never ships the demo backend or mock weather", () => {
-    expect(JSON.stringify(easJson)).not.toMatch(
-      /EXPO_PUBLIC_(BACKEND|PROVIDERS)":\s*"mock/,
-    );
+    for (const profile of Object.values(easJson.build)) {
+      expect(profile.env).toMatchObject({ EXPO_PUBLIC_BACKEND: "local" });
+      expect(JSON.stringify(profile.env)).not.toContain("mock");
+    }
   });
 
   it("asks for location only while the app is open, in both languages", () => {
