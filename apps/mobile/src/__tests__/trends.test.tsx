@@ -8,10 +8,15 @@ import {
 import type { ContextSnapshot } from "core";
 import { AppProviders } from "../AppProviders";
 import { createMockBackend, memoryStore } from "../backend/mock";
-import type { EpisodeInput } from "../backend";
+import type { Backend, EpisodeInput } from "../backend";
+import { createMockAuth } from "../auth/mock";
+import { createMockCheckInStore, setCheckInStore } from "../checkins/store";
+import { createGrantedMockConsentStore } from "../consent/mock";
 import { Animated, StyleSheet } from "react-native";
+import { premiumStore } from "../test-utils/premium";
 import { useReducedMotion } from "../theme/motion";
 import TrendsScreen from "../../app/(tabs)/trends";
+import TriggerScreen from "../../app/trigger";
 
 jest.mock("expo-localization", () => ({
   getLocales: jest.fn(() => [{ languageCode: "en", regionCode: "AT" }]),
@@ -24,7 +29,7 @@ jest.mock("../theme/motion", () => ({
 
 const scales = () =>
   screen
-    .getAllByTestId(/^trend-(weekly|context)-bar$/, {
+    .getAllByTestId("trend-weekly-bar", {
       includeHiddenElements: true,
     })
     .map((bar) => {
@@ -38,7 +43,7 @@ const scales = () =>
 const ctx = (birch: number): ContextSnapshot => ({
   status: "ok",
   temperature_c: 12,
-  humidity_pct: 85,
+  humidity_pct: 60,
   wind_kmh: 5,
   precipitation_mm: 0,
   pressure_hpa: 1015,
@@ -76,7 +81,43 @@ const episode = (over: Partial<EpisodeInput>): EpisodeInput => ({
   ...over,
 });
 
-async function seeded(locale: "en" | "de" = "en") {
+let premium = premiumStore(true);
+
+let checkIns = createMockCheckInStore(memoryStore());
+beforeEach(() => {
+  checkIns = createMockCheckInStore(memoryStore());
+  setCheckInStore(checkIns);
+});
+
+async function renderAnalysis(
+  backend: Backend,
+  locale: "en" | "de" = "en",
+  initialUrl = "/trends",
+) {
+  const auth = createMockAuth();
+  const consentStore = createGrantedMockConsentStore();
+  await renderRouter(
+    {
+      _layout: () => (
+        <AppProviders
+          locale={locale}
+          backend={backend}
+          auth={auth}
+          consentStore={consentStore}
+          premiumStore={premium}
+        >
+          <Slot />
+        </AppProviders>
+      ),
+      trends: TrendsScreen,
+      trigger: TriggerScreen,
+      log: () => null,
+    },
+    { initialUrl },
+  );
+}
+
+async function seeded() {
   const backend = createMockBackend(memoryStore());
   await backend.createEpisode(episode({ severity: 3, context: ctx(400) }));
   await backend.createEpisode(
@@ -93,70 +134,167 @@ async function seeded(locale: "en" | "de" = "en") {
   await backend.createEpisode(
     episode({ severity: 2, context: null, started_at: daysAgo(2) }),
   );
-  await renderRouter(
-    {
-      _layout: () => (
-        <AppProviders locale={locale} backend={backend}>
-          <Slot />
-        </AppProviders>
-      ),
-      trends: TrendsScreen,
-      log: () => null,
-    },
-    { initialUrl: "/trends" },
-  );
+  await renderAnalysis(backend);
 }
 
-describe("Trends (AAI-031)", () => {
-  it("each chart has a text alternative, as its accessible name and as visible text", async () => {
-    await seeded();
-    const weekly = await screen.findByTestId("trend-weekly");
-    const name = String(weekly.props["aria-label"]);
-    expect(name).toMatch(/^All symptoms: 4 episodes in the last 8 weeks\./);
-    expect(screen.getByRole("image", { name })).toBeTruthy();
-    expect(screen.getByText(name)).toBeTruthy();
-
-    const context = screen.getByTestId("trend-context");
-    const contextName = String(context.props["aria-label"]);
-    expect(contextName).toBe(
-      "Birch pollen on the day of each episode. Low: average severity 1 (1 episode); High: average severity 2.5 (2 episodes).",
+/** Seven birch days, one quiet day with symptoms, four fine days without birch. */
+async function pattern(checkInCount = 4) {
+  const backend = createMockBackend(memoryStore());
+  for (let i = 0; i < 7; i += 1)
+    await backend.createEpisode(
+      episode({
+        severity: 2,
+        context: ctx(300),
+        started_at: daysAgo(1 + 2 * i),
+        exposures: i < 3 ? [{ category: "outdoors", item: "outdoors" }] : [],
+      }),
+      { keepContext: true },
     );
-    expect(screen.getByRole("image", { name: contextName })).toBeTruthy();
-    expect(
-      screen.getByText("1 episode had no data for this and isn't counted."),
-    ).toBeTruthy();
+  await backend.createEpisode(
+    episode({ context: ctx(0), started_at: daysAgo(15) }),
+    { keepContext: true },
+  );
+  for (let i = 0; i < checkInCount; i += 1)
+    await checkIns.create(
+      {
+        checked_at: daysAgo(2 + 2 * i),
+        timezone: "Europe/Vienna",
+        exposures: [],
+        location: null,
+      },
+      ctx(0),
+    );
+  return backend;
+}
+
+describe("Analysis while locked", () => {
+  beforeEach(() => {
+    premium = premiumStore(false);
   });
 
-  it("filters by symptom and switches the compared condition", async () => {
-    await seeded();
-    await fireEvent.press(await screen.findByTestId("trend-symptom-cough"));
-    expect(
-      String(screen.getByTestId("trend-weekly").props["aria-label"]),
-    ).toMatch(/^Cough: 1 episode in the last 8 weeks/);
-    await fireEvent.press(screen.getByTestId("trend-variable-humidity"));
-    expect(
-      String(screen.getByTestId("trend-context").props["aria-label"]),
-    ).toBe(
-      "Humidity on the day of each episode. High: average severity 2 (3 episodes).",
+  it("keeps the weekly count and filters but gives no trigger away", async () => {
+    await renderAnalysis(await pattern());
+    expect(await screen.findByTestId("premium-locked")).toBeTruthy();
+    expect(screen.getByTestId("week-total")).toHaveTextContent("8 episodes");
+    const chart = screen.getByTestId("trend-weekly");
+    expect(String(chart.props["aria-valuetext"])).toMatch(
+      /^Week of .+: \d+ episodes?$/,
     );
+    expect(screen.getByTestId("symptom-filter")).toBeTruthy();
+    expect(screen.getByText(/^This is not a diagnosis\./)).toBeTruthy();
+    expect(JSON.stringify(screen.toJSON())).not.toMatch(
+      /birch|pollen|outdoors|confidence|\d of \d/i,
+    );
+    expect(screen.queryByTestId("open-report")).toBeNull();
+  });
+
+  it("a direct link to a trigger shows the locked state only", async () => {
+    await renderAnalysis(await pattern(), "en", "/trigger?id=pollen.birch");
+    expect(await screen.findByTestId("premium-locked")).toBeTruthy();
+    expect(JSON.stringify(screen.toJSON())).not.toMatch(/birch|of \d+/i);
+  });
+});
+
+describe("Analysis (AAI-074)", () => {
+  beforeEach(() => {
+    premium = premiumStore(true);
+  });
+
+  it("shows weekly numbers, and a week's own when it is chosen", async () => {
+    await seeded();
+    expect(await screen.findByTestId("week-total")).toHaveTextContent(
+      "4 episodes",
+    );
+    const chart = screen.getByTestId("trend-weekly");
+    expect(String(chart.props["aria-label"])).toBe(
+      "Episodes per week and average Birch pollen",
+    );
+    expect(chart.props["aria-valuemax"]).toBe(8);
+    await fireEvent(chart, "accessibilityAction", {
+      nativeEvent: { actionName: "decrement" },
+    });
+    const picked = screen.getByTestId("trend-weekly");
+    expect(String(picked.props["aria-valuetext"])).toMatch(
+      /^Week of .+: \d+ episodes?, (Birch pollen: \d+ grains\/m³ on average|no pollen data)$/,
+    );
+    expect(screen.getByText(/^Week of /)).toBeTruthy();
+  });
+
+  it("compares episodes with fine days in counts and names the band", async () => {
+    await renderAnalysis(await pattern());
+    expect(await screen.findByText("7 of 8 episodes")).toBeTruthy();
+    expect(screen.getByText("0 of 4 fine days")).toBeTruthy();
+    expect(screen.getByText("Moderate confidence")).toBeTruthy();
+    // Fine days never say what was around, so this one can't be judged.
+    expect(screen.getByText("3 of 8 episodes")).toBeTruthy();
+    expect(screen.getByText("no fine days yet")).toBeTruthy();
+    expect(screen.getByText("Not enough evidence")).toBeTruthy();
+    expect(screen.getByText(/^This is not a diagnosis\./)).toBeTruthy();
+  });
+
+  it("claims nothing without fine days", async () => {
+    await renderAnalysis(await pattern(0));
+    expect(await screen.findByText("7 of 8 episodes")).toBeTruthy();
+    expect(screen.queryByText(/confidence/)).toBeNull();
+  });
+
+  it("filters by symptom and period", async () => {
+    await seeded();
+    await fireEvent.press(await screen.findByTestId("symptom-filter"));
+    await fireEvent.press(screen.getByTestId("trend-symptom-cough"));
+    expect(screen.getByTestId("week-total")).toHaveTextContent("1 episode");
+    expect(screen.queryByTestId("trend-symptom-cough")).toBeNull();
+    await fireEvent.press(screen.getByTestId("weeks-4"));
+    expect(screen.getByTestId("trend-weekly").props["aria-valuemax"]).toBe(4);
+  });
+
+  it("the detail page gives sample size, dates, counterevidence and overlaps", async () => {
+    await renderAnalysis(await pattern());
+    await fireEvent.press(await screen.findByTestId("factor-pollen.birch"));
+    expect(await screen.findByTestId("trigger-band")).toHaveTextContent(
+      /Moderate confidence/,
+    );
+    expect(
+      String(screen.getByTestId("trigger-strength").props["aria-label"]),
+    ).toMatch(/Low: A bit · 1 episode; .*High: Bad · 7 episodes$/);
+    expect(
+      screen.getByText(
+        "Birch pollen was also there on 0 of 4 fine days. It was missing in 1 of 8 episodes.",
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText(/Outdoors \(3 of the same 7\)/)).toBeTruthy();
+    expect(
+      screen.getByText(
+        /^.+ to .+\. Based on 8 episodes and 4 fine days\. Counted from 100 grains\/m³\. This may be associated/,
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText(/^This is not a diagnosis\./)).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("screen-back"));
+    expect(await screen.findByTestId("factor-pollen.birch")).toBeTruthy();
+  });
+
+  it("a link to something not in the entries says so", async () => {
+    await renderAnalysis(await pattern(), "en", "/trigger?id=pollen.olive");
+    expect(await screen.findByTestId("trigger-gone")).toBeTruthy();
   });
 
   it("is translated", async () => {
-    await seeded("de");
-    expect(await screen.findByText("Episoden pro Woche")).toBeTruthy();
-    expect(screen.getByText(/nicht warum/)).toBeTruthy();
+    await renderAnalysis(await pattern(), "de");
+    expect(await screen.findByText("7 von 8 Episoden")).toBeTruthy();
+    expect(screen.getByText("Einschätzung: mittel")).toBeTruthy();
+    expect(screen.getByText(/^Das ist keine Diagnose\./)).toBeTruthy();
   });
 
-  it("grows the bars once, not again when a filter changes", async () => {
+  it("grows the bars once, not again when the symptom changes", async () => {
     const stagger = jest.spyOn(Animated, "stagger");
     await seeded();
     await screen.findByTestId("trend-weekly");
     await waitFor(() => {
-      expect(stagger).toHaveBeenCalledTimes(2); // one per chart
+      expect(stagger).toHaveBeenCalledTimes(1);
     });
+    await fireEvent.press(screen.getByTestId("symptom-filter"));
     await fireEvent.press(screen.getByTestId("trend-symptom-cough"));
-    await fireEvent.press(screen.getByTestId("trend-variable-humidity"));
-    expect(stagger).toHaveBeenCalledTimes(2);
+    expect(stagger).toHaveBeenCalledTimes(1);
     stagger.mockRestore();
   });
 

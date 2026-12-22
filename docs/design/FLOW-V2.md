@@ -30,7 +30,7 @@ One scale everywhere, stored as severity 0 to 3. The word is always shown with t
 
 | Level | EN | DE | Face |
 |---|---|---|---|
-| 0 | Fine | Gut | closed happy eyes, smile (fill `#FBE7A6`, dark `#5A5130`) |
+| 0     | Fine  | Gut       | closed happy eyes, smile (fill `#FBE7A6`, dark `#4A4326`) |
 | 1 | A bit | Leicht | dots, straight mouth |
 | 2 | Bad | Schlimm | worried brows, wavy mouth |
 | 3 | Awful | Furchtbar | closed eyes, frown, two tears |
@@ -63,8 +63,8 @@ Behaviour:
 ## 5. History
 
 - Header: month name and arrows. Below it one week as faces with weekday and date; swipe or use the arrows. Tapping the month name opens the month calendar in place of the week; picking a day closes it.
-- The chosen day's entries sit below in full: face, symptoms, strength, time, duration, pollen, air quality, temperature and humidity, place, exposures, note, sync and red-flag markers. No detail popup. Without the paid analysis the pollen shows its overall level only, not the type (§6).
-- "…" on an entry offers Edit and Delete (Delete asks first, existing wording).
+- The chosen day's entries sit below in full: face, symptoms, strength, time, duration, the overall pollen level (none, low or high), air quality, temperature and humidity, "At home" (other places are stored without a name), exposures, note, sync and red-flag markers. No detail popup. The pollen type is left out on purpose (§6).
+- "…" on an entry opens Edit and Delete inside the entry (Delete asks first, existing wording).
 - A day without entries says "You felt fine" (check-in) or "Nothing logged".
 
 ## 6. Analysis

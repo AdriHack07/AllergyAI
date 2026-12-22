@@ -8,8 +8,7 @@ import {
   LocationPicker,
   type ChosenLocation,
 } from "../features/location/LocationPicker";
-import { EpisodeForm } from "../features/log/EpisodeForm";
-import { emptyForm } from "../features/log/form";
+import { LogSheet } from "../features/log/LogSheet";
 import { render } from "@testing-library/react-native";
 
 jest.mock("expo-localization", () => ({
@@ -54,21 +53,16 @@ describe("Log with location denied", () => {
             <Slot />
           </AppProviders>
         ),
-        index: () => (
-          <EpisodeForm
-            initial={emptyForm()}
-            submitLabel="Save episode"
-            onSubmit={async (e) => (await backend.createEpisode(e)).ok}
-          />
-        ),
+        index: () => <LogSheet history={[]} onClose={() => undefined} />,
       },
       { initialUrl: "/" },
     );
+    await fireEvent.press(await screen.findByTestId("add-location"));
     await fireEvent.press(await screen.findByTestId("location-use-mine"));
     expect(await screen.findByTestId("location-failed")).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("part-done"));
     await fireEvent.press(screen.getByTestId("symptom-sneezing"));
-    await fireEvent.press(screen.getByTestId("severity-1"));
-    await fireEvent.press(screen.getByTestId("save-episode"));
+    expect(await screen.findByText("Saved")).toBeTruthy();
     const list = await backend.listEpisodes();
     expect(list.ok && list.value.map((e) => e.location)).toEqual([null]);
   });

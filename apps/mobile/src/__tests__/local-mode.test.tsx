@@ -1,12 +1,13 @@
 import { renderRouter, screen } from "expo-router/testing-library";
 import { Slot } from "expo-router";
 import ConsentScreen from "../../app/consent";
-import ReportScreen from "../../app/(tabs)/report";
+import ReportScreen from "../../app/report";
 import SettingsScreen from "../../app/(tabs)/settings";
 import { AppProviders } from "../AppProviders";
 import { createMockAuth } from "../auth/mock";
 import { createMockBackend, memoryStore } from "../backend/mock";
 import { createMockConsentStore } from "../consent/mock";
+import { premiumStore } from "../test-utils/premium";
 import { createMockProfileStore } from "../profile/mock";
 
 jest.mock("expo-localization", () => ({
@@ -26,6 +27,7 @@ async function open(url: string, consented: boolean) {
           backend={createMockBackend(memoryStore(), undefined, null, "local")}
           consentStore={consent}
           profileStore={createMockProfileStore(memoryStore())}
+          premiumStore={premiumStore(true)}
         >
           <Slot />
         </AppProviders>

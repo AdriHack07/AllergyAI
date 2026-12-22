@@ -1,4 +1,4 @@
-import { renderRouter, screen } from "expo-router/testing-library";
+import { renderRouter, screen, within } from "expo-router/testing-library";
 import { Dimensions } from "react-native";
 import { maxLabelScale } from "../components/TabBar";
 
@@ -18,14 +18,14 @@ jest.mock("../auth/create", () => ({
       .createMockAuth({ signedIn: true }),
 }));
 
-const EN = ["Log", "Days", "Patterns", "Report", "You"];
-const DE = ["Eintragen", "Tage", "Muster", "Bericht", "Du"];
+const EN = ["Today", "History", "Analysis", "Profile"];
+const DE = ["Heute", "Verlauf", "Analyse", "Profil"];
 
 describe("maxLabelScale", () => {
   it.each([320, 390, 430])(
     "keeps the longest label whole at %i pt",
     (width) => {
-      const tab = (width - 40) / 5;
+      const tab = (width - 40) / 4;
       for (const labels of [EN, DE]) {
         const longest = Math.max(...labels.map((l) => l.length));
         const scale = maxLabelScale(labels, width);
@@ -52,10 +52,12 @@ describe("TabBar", () => {
   ])("at %i pt shows labels: %s", async (width, shown) => {
     Dimensions.set({ window: { ...window, width } });
     await renderRouter("./app", { initialUrl: "/log" });
-    for (const label of ["Days", "Patterns", "You"]) {
+    for (const label of EN) {
       // The label is the accessible name whether or not it is drawn.
       expect(await screen.findByRole("tab", { name: label })).toBeTruthy();
-      expect(screen.queryByText(label) !== null).toBe(shown);
+      const tab = within(screen.getByRole("tab", { name: label }));
+      expect(tab.queryByText(label) !== null).toBe(shown);
     }
+    expect(screen.getAllByRole("tab")).toHaveLength(EN.length);
   });
 });

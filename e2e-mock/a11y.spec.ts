@@ -1,5 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
-import { byTestId, expectNoSeriousA11yViolations } from "./helpers.js";
+import {
+  byTestId,
+  expectNoSeriousA11yViolations,
+  withPremium,
+} from "./helpers.js";
 
 /**
  * AAI-035 accessibility pass on the demo build. Every route of the app gets an axe
@@ -13,27 +17,17 @@ async function addSamples(page: Page): Promise<void> {
   await expect(byTestId(page, "samples-result")).toBeVisible();
 }
 
-async function firstEpisodeId(page: Page): Promise<string> {
-  await page.goto("/timeline");
-  const item = page.locator('[data-testid^="timeline-item-"]:visible').first();
-  const testId = await item.getAttribute("data-testid");
-  return (testId ?? "").replace("timeline-item-", "");
-}
-
 test("axe: zero serious/critical violations on every route (signed in)", async ({
   page,
 }) => {
   await addSamples(page);
-  const id = await firstEpisodeId(page);
-  expect(id).not.toBe("");
   const routes = [
     "/log",
     "/timeline",
     "/trends",
     "/report",
+    "/trigger?id=pollen.birch",
     "/settings",
-    `/episode?id=${id}`,
-    `/edit?id=${id}`,
     "/about-analysis",
     "/onboarding",
     "/paywall",
@@ -44,14 +38,16 @@ test("axe: zero serious/critical violations on every route (signed in)", async (
       await expectNoSeriousA11yViolations(page);
     });
   }
+  await withPremium(page);
+  for (const route of ["/trends", "/timeline", "/trigger?id=pollen.birch"])
+    await test.step(`${route} with Premium`, async () => {
+      await page.goto(route);
+      await expectNoSeriousA11yViolations(page);
+    });
   await test.step("/report with a report", async () => {
     await page.goto("/report");
     await byTestId(page, "report-create").click();
     await expect(byTestId(page, "report-status")).toBeVisible();
-    await expectNoSeriousA11yViolations(page);
-  });
-  await test.step("/episode for a deleted id", async () => {
-    await page.goto("/episode?id=does-not-exist");
     await expectNoSeriousA11yViolations(page);
   });
 });
@@ -118,9 +114,10 @@ async function zoom200(page: Page): Promise<void> {
 test("200% zoom: Log and Report have no clipped text or sideways scrolling", async ({
   page,
 }) => {
+  await withPremium(page);
   await addSamples(page);
   await page.goto("/log");
-  await expect(byTestId(page, "save-episode")).toBeAttached();
+  await expect(byTestId(page, "face-0")).toBeAttached();
   await zoom200(page);
   expect(await clippedText(page)).toEqual([]);
 

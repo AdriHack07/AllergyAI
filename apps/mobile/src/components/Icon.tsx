@@ -46,7 +46,18 @@ const SHAPES = {
     circles: [[12, 12, 3]],
   },
   chevronRight: { d: "M9 6l6 6-6 6" },
+  chevronLeft: { d: "M15 6l-6 6 6 6" },
+  chevronDown: { d: "M6 9l6 6 6-6" },
   close: { d: "M6 6l12 12M18 6L6 18" },
+  more: { d: "M5 11.9v.2M12 11.9v.2M19 11.9v.2" },
+  pencil: { d: "M4 20l1-5L16 4l4 4L9 19zM14 6l4 4" },
+  clock: { d: "M12 7v5l3.5 2", circles: [[12, 12, 8.5]] },
+  pin: {
+    d: "M12 21c4-5 7-8 7-11.5a7 7 0 0 0-14 0C5 13 8 16 12 21z",
+    circles: [[12, 9.5, 2.5]],
+  },
+  leaf: { d: "M5 19C4 10 9 5 20 4c0 11-5 16-13 14M5 19c2-5 5-8 9-10" },
+  calendar: { d: "M4 6h16v14H4zM4 10.5h16M8 3v4M16 3v4" },
   globe: {
     d: "M3.5 12h17M12 3.5c2.5 2.5 3.5 5.5 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.5-3.5-8.5s1-6 3.5-8.5z",
     circles: [[12, 12, 8.5]],
