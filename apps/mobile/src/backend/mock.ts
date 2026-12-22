@@ -36,6 +36,9 @@ export function browserStore(): KeyValueStore {
   return memoryStore();
 }
 
+/** Entries looked up again per app start. */
+const MAX_RETRIES = 20;
+
 const StoredList = z.array(StoredEpisode);
 
 let counter = 0;
@@ -47,8 +50,8 @@ function newId(): string {
 }
 
 /**
- * Mock backend for the demo preview and offline E2E (DECISIONS D13/D14).
- * Data stays in this browser; every read is validated with zod.
+ * On-device backend: the demo preview and offline E2E (DECISIONS D13/D14) and the
+ * on-phone release (D28). Data stays on this device; every read is validated with zod.
  */
 function unavailable(error: ProviderError): ContextSnapshot {
   return {
@@ -63,6 +66,7 @@ export function createMockBackend(
   now: () => Date = () => new Date(),
   /** Simulates the server-side context snapshot (AAI-023) when set. */
   provider: WeatherProvider | null = null,
+  mode: "mock" | "local" = "mock",
 ): Backend {
   /** Attaches weather/pollen/air-quality context for episodes with a location. */
   const withContext = async (input: EpisodeInput): Promise<EpisodeInput> => {
@@ -122,7 +126,7 @@ export function createMockBackend(
     b.started_at.localeCompare(a.started_at);
 
   return {
-    mode: "mock",
+    mode,
     listEpisodes() {
       const r = read();
       return Promise.resolve(r.ok ? ok([...r.value].sort(newestFirst)) : r);
@@ -151,7 +155,7 @@ export function createMockBackend(
       const existing = before.value.find((e) => e.id === id);
       if (!existing) return err("not_found");
       const sameContext =
-        existing.context !== null &&
+        existing.context?.status === "ok" &&
         existing.started_at === input.started_at &&
         JSON.stringify(existing.location) === JSON.stringify(input.location);
       const enriched = sameContext
@@ -163,6 +167,27 @@ export function createMockBackend(
       if (!r.ok) return r;
       const w = write(r.value.map((e) => (e.id === id ? episode.value : e)));
       return w.ok ? ok(episode.value) : w;
+    },
+    async retryContext() {
+      const before = read();
+      if (!provider || !before.ok) return;
+      const waiting = before.value
+        .filter((e) => e.location && e.context?.status === "unavailable")
+        .slice(-MAX_RETRIES);
+      for (const episode of waiting) {
+        const { context } = await withContext(episode);
+        if (context?.status !== "ok") continue;
+        const r = read();
+        if (!r.ok) return;
+        write(
+          r.value.map((e) =>
+            // Skip an entry that was edited while the lookup ran.
+            e.id === episode.id && e.updated_at === episode.updated_at
+              ? { ...e, context, updated_at: now().toISOString() }
+              : e,
+          ),
+        );
+      }
     },
     deleteEpisode(id) {
       const r = read();

@@ -1,32 +1,21 @@
 import { err, ok, roundLocation, type Result, type RoundedCoords } from "core";
-import { createMockPlaceSearch, type Place, type PlaceSearch } from "providers";
+import {
+  createMockPlaceSearch,
+  createOpenMeteoPlaceSearch,
+  type PlaceSearch,
+} from "providers";
+import { deviceGeolocation } from "./geolocation";
 
 export type LocateError = "denied" | "unavailable";
 export type Locate = () => Promise<Result<RoundedCoords, LocateError>>;
 
-interface GeoPosition {
-  coords: { latitude: number; longitude: number };
-}
-interface Geolocation {
-  getCurrentPosition(
-    ok: (p: GeoPosition) => void,
-    fail: (e: { code: number }) => void,
-    options?: {
-      enableHighAccuracy?: boolean;
-      timeout?: number;
-      maximumAge?: number;
-    },
-  ): void;
-}
-
 /**
  * Asks for the current position once, when the user taps "Use my location", and
  * rounds it to 2 dp immediately: raw coordinates never leave this function.
- * Web uses the browser API; native location (expo-location) comes with the native build.
+ * Web uses the browser API; iOS and Android use expo-location.
  */
 export const locateDevice: Locate = () => {
-  const geo = (globalThis as { navigator?: { geolocation?: Geolocation } })
-    .navigator?.geolocation;
+  const geo = deviceGeolocation();
   if (!geo) return Promise.resolve(err("unavailable"));
   return new Promise((resolve) => {
     geo.getCurrentPosition(
@@ -45,9 +34,9 @@ export const locateDevice: Locate = () => {
   });
 };
 
-/** City search: fixtures in the demo (EXPO_PUBLIC_PROVIDERS=mock); Open-Meteo Geocoding with AAI-007. */
-export function defaultPlaceSearch(): PlaceSearch {
+/** City search: fixtures in the demo (EXPO_PUBLIC_PROVIDERS=mock); Open-Meteo Geocoding otherwise. */
+export function defaultPlaceSearch(language = "en"): PlaceSearch {
   const providers = process.env.EXPO_PUBLIC_PROVIDERS as string | undefined;
   if (providers === "mock") return createMockPlaceSearch();
-  return { search: () => Promise.resolve<Place[]>([]) };
+  return createOpenMeteoPlaceSearch({ language });
 }

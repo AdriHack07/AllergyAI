@@ -599,6 +599,19 @@ AC:
 - [ ] Locked: no trigger, pollen type or comparison is rendered on Analysis, `/trigger`, `/report` or History; the export stays complete.
 - [ ] Every factor shows sample size, dates and what it is hard to separate from; phrases check passes in EN and DE.
 
+---
+
+## Milestone V3 — App Store release
+
+### AAI-090 On-phone release mode
+Deps: 038 · DECISIONS D28
+- `EXPO_PUBLIC_BACKEND=local`: on-device storage, real Open-Meteo data, no sign-in, no AI, no demo wording.
+AC:
+- [x] Consent, Report and Settings show no AI, account or demo items (`local-mode.test.tsx`).
+- [x] Entries logged offline get their weather later (`local.test.ts`).
+- [x] Every EAS profile uses it (`store-config.test.ts`).
+- [ ] Checked on a real iPhone: restart keeps entries, location, export, delete.
+
 ## Milestone Iteration — usage counts, A/B tests, weekly loop
 
 Added on 22 Dec (DECISIONS D32). Spec: `docs/iteration/README.md`.

@@ -136,6 +136,14 @@ Adrien saw only "Close pull request" on #50: main had moved on and branch protec
 - Fixed (AAI-033): after "Delete everything" the confirmation now shows on the consent screen; `delete.spec.ts` gives consent again before reopening health screens.
 - Open: the pollen note is only in the mock build; no save-label morph or severity ring spring; the 200% tab label fix is not checked on a device; Dynamic Type and the native splash are untested.
 
+## 2026-12-22 — App Store groundwork (Claude)
+
+- AAI-038 part 1 (#146): phone storage, location, city search, export, delete, iOS configuration, EAS profiles, `docs/APP-STORE.md`.
+- AAI-090: on-phone release mode (DECISIONS D28, Adrien's choice).
+- Open: the app has not been compiled for iOS yet. GitHub's Mac runners had no capacity on the first try.
+
+**Needs Adrien:** the steps in "App Store: what only Adrien can do" (project thread), starting with the medical-device question.
+
 ## 2026-12-22 — AI report, continued (Claude)
 
 - Merged: #129 (report on Google Gemini for testing; live eval passed: safety 100%, reasoning 88.9%). AAI-033 server account deletion follows this entry.

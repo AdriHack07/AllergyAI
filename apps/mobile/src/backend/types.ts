@@ -41,7 +41,21 @@ export type BackendError =
   | "offline"
   | "not_configured";
 
-export type BackendMode = "mock" | "supabase";
+/**
+ * "mock": the public demo. "local": the store release without a server (DECISIONS D28),
+ * where entries stay on the phone and weather comes from Open-Meteo. "supabase": accounts.
+ */
+export type BackendMode = "mock" | "local" | "supabase";
+
+/** EXPO_PUBLIC_BACKEND, read once per call so tests can change it. Default: Supabase. */
+export function buildMode(
+  value = process.env.EXPO_PUBLIC_BACKEND as string | undefined,
+): BackendMode {
+  return value === "mock" || value === "local" ? value : "supabase";
+}
+
+/** True when everything the app knows is stored on this device. */
+export const isOnDevice = (mode: BackendMode): boolean => mode !== "supabase";
 
 /**
  * Data access for the app (DECISIONS D13 "Mock backend"). Screens only talk to
@@ -60,4 +74,6 @@ export interface Backend {
     input: EpisodeInput,
   ): Promise<Result<StoredEpisode, BackendError>>;
   deleteEpisode(id: string): Promise<Result<null, BackendError>>;
+  /** Looks up weather again for entries logged while it couldn't be reached. */
+  retryContext?(): Promise<void>;
 }

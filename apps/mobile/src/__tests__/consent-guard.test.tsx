@@ -94,7 +94,7 @@ describe("consent guard (AAI-013)", () => {
     try {
       await renderRouter("./app", { initialUrl: "/settings" });
       expect(await screen.findByTestId("wipe-done")).toHaveTextContent(
-        "Everything was deleted from this browser.",
+        "Everything was deleted from this device.",
       );
       expect(screen.getByRole("header", { name: "Your consent" })).toBeTruthy();
       expect(
