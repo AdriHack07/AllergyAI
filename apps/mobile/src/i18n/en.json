@@ -469,5 +469,68 @@
     "showList": "Show my check-ins",
     "hideList": "Hide my check-ins",
     "delete": "Delete check-in from {{date}}"
+  },
+  "premium": {
+    "row": "Premium",
+    "active": "Active",
+    "inactive": "Not active",
+    "locked": {
+      "title": "Possible triggers",
+      "ready": "You have enough entries to compare. See what was there more often on days with symptoms than on fine days.",
+      "notYet": "To compare, the app needs at least {{needEpisodes}} entries with symptoms and {{needFine}} fine days. You have {{episodes}} and {{fineDays}}.",
+      "open": "See Premium"
+    },
+    "title": "See your possible triggers",
+    "close": "Close",
+    "example": {
+      "label": "Example",
+      "factor": "Something in the air",
+      "bad": "Days with symptoms",
+      "fine": "Fine days",
+      "of": "{{n}} of {{total}}"
+    },
+    "benefit": {
+      "triggers": "What was there more often on bad days",
+      "counts": "The counts behind it, and what speaks against it",
+      "report": "A full report you can take to your doctor"
+    },
+    "plan": {
+      "label": "Plan",
+      "yearly": "Yearly",
+      "monthly": "Monthly",
+      "perYear": "{{price}} a year",
+      "perMonth": "{{price}} a month",
+      "equals": "{{price}} per month",
+      "trial_one": "First day free",
+      "trial_other": "First {{count}} days free"
+    },
+    "buy": {
+      "yearly": "Subscribe for {{price}} a year",
+      "monthly": "Subscribe for {{price}} a month"
+    },
+    "terms": {
+      "yearly": "{{price}} a year, renews until you cancel in your Apple account settings.",
+      "monthly": "{{price}} a month, renews until you cancel in your Apple account settings.",
+      "yearlyTrial_one": "Free for {{count}} day, then {{price}} a year. Renews until you cancel in your Apple account settings, at least a day before the next charge.",
+      "yearlyTrial_other": "Free for {{count}} days, then {{price}} a year. Renews until you cancel in your Apple account settings, at least a day before the next charge.",
+      "monthlyTrial_one": "Free for {{count}} day, then {{price}} a month. Renews until you cancel in your Apple account settings, at least a day before the next charge.",
+      "monthlyTrial_other": "Free for {{count}} days, then {{price}} a month. Renews until you cancel in your Apple account settings, at least a day before the next charge."
+    },
+    "limits": "This is not a diagnosis. The result can also be that there is not enough evidence. Logging, history and export stay free.",
+    "demoNote": "Demo: example prices, nothing is charged.",
+    "restore": "Restore purchase",
+    "termsLink": "Terms of use",
+    "privacyLink": "Privacy policy",
+    "manage": "Manage subscription",
+    "endDemo": "End Premium (demo)",
+    "activeTitle": "Premium is active",
+    "activeBody": "Possible triggers and the full report are open in Analysis.",
+    "message": {
+      "pending": "Your purchase is waiting for approval. Premium opens as soon as it is approved.",
+      "nothingToRestore": "No active subscription was found for this Apple account.",
+      "unavailable": "Premium can't be bought here at the moment.",
+      "network": "The App Store can't be reached. Please check your connection and try again.",
+      "failed": "That didn't work. Please try again."
+    }
   }
 }
