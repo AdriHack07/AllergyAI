@@ -15,12 +15,12 @@ Status: **Decided (Adrien), 2026-12-22** (DECISIONS D26). Tappable reference: [p
 
 Each tab answers one question.
 
-| Tab (EN / DE) | Route | Question | Replaces |
-|---|---|---|---|
-| Today / Heute | `/log` | How am I now? | Log |
-| History / Verlauf | `/timeline` | What happened? | Days |
-| Analysis / Analyse | `/trends` | What might be behind it? | Patterns; the report opens from here (`/report`) |
-| Profile / Profil | `/settings` | My settings and data | You |
+| Tab (EN / DE)      | Route       | Question                 | Replaces                                         |
+| ------------------ | ----------- | ------------------------ | ------------------------------------------------ |
+| Today / Heute      | `/log`      | How am I now?            | Log                                              |
+| History / Verlauf  | `/timeline` | What happened?           | Days                                             |
+| Analysis / Analyse | `/trends`   | What might be behind it? | Patterns; the report opens from here (`/report`) |
+| Profile / Profil   | `/settings` | My settings and data     | You                                              |
 
 Routes keep their names, so links and guards keep working.
 
@@ -28,12 +28,12 @@ Routes keep their names, so links and guards keep working.
 
 One scale everywhere, stored as severity 0 to 3. The word is always shown with the face.
 
-| Level | EN | DE | Face |
-|---|---|---|---|
-| 0 | Fine | Gut | closed happy eyes, smile (fill `#FBE7A6`, dark `#4A4326`) |
-| 1 | A bit | Leicht | dots, straight mouth |
-| 2 | Bad | Schlimm | worried brows, wavy mouth |
-| 3 | Awful | Furchtbar | closed eyes, frown, two tears |
+| Level | EN    | DE        | Face                                                      |
+| ----- | ----- | --------- | --------------------------------------------------------- |
+| 0     | Fine  | Gut       | closed happy eyes, smile (fill `#FBE7A6`, dark `#4A4326`) |
+| 1     | A bit | Leicht    | dots, straight mouth                                      |
+| 2     | Bad   | Schlimm   | worried brows, wavy mouth                                 |
+| 3     | Awful | Furchtbar | closed eyes, frown, two tears                             |
 
 Levels 1 to 3 use the severity scale colours. An episode always has level 1 to 3; "Fine" stores a symptom-free check-in, not an episode. Older episodes stored with level 0 stay readable.
 

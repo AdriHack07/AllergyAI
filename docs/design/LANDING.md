@@ -8,7 +8,7 @@ Colours, type and shapes come from `DESIGN-SYSTEM.md` (Clear Bloom, D19). This f
 
 Adrien's four messages, one per section, in this order:
 
-1. **What's your allergy?** The page is about making sense of *your* allergies.
+1. **What's your allergy?** The page is about making sense of _your_ allergies.
 2. **Takes 5 seconds.** Logging is quick.
 3. **We capture the environment.** Every entry gets pollen, weather and air data.
 4. **We're honest.** Possible triggers with the evidence, never a verdict.
@@ -23,17 +23,17 @@ Two more support them: **see your patterns** (statistics) and **your data stays 
 
 The page follows one day in birch season. Each section has a small white caption pill (icon + time) above its headline. The illustrated world behind the visuals changes with the time of day.
 
-| # | Section | Caption | World | Visual |
-|---|---|---|---|---|
-| 1 | Hero | 07:30 · Birch season starts | dawn | the app's Log screen in a phone frame, tilted −4° |
-| 2 | Log | 08:40 · First sneeze | morning | 3-step logging card |
-| 3 | Full picture | 08:40 · Behind the scenes | — (map) | map + readings sheet |
-| 4 | Patterns | Every week | — (mint stage) | "Your spring" chart + 2 tiles |
-| — | Mid CTA | — | — | yellow band |
-| 5 | Honest | Six weeks later | evening | evidence card |
-| 6 | Privacy | Every night | night | "Your data" card |
-| 7 | Closing CTA | — | green band with hills | — |
-| — | Footer | — | — | 112 strip, links |
+| #   | Section      | Caption                     | World                 | Visual                                            |
+| --- | ------------ | --------------------------- | --------------------- | ------------------------------------------------- |
+| 1   | Hero         | 07:30 · Birch season starts | dawn                  | the app's Log screen in a phone frame, tilted −4° |
+| 2   | Log          | 08:40 · First sneeze        | morning               | 3-step logging card                               |
+| 3   | Full picture | 08:40 · Behind the scenes   | — (map)               | map + readings sheet                              |
+| 4   | Patterns     | Every week                  | — (mint stage)        | "Your spring" chart + 2 tiles                     |
+| —   | Mid CTA      | —                           | —                     | yellow band                                       |
+| 5   | Honest       | Six weeks later             | evening               | evidence card                                     |
+| 6   | Privacy      | Every night                 | night                 | "Your data" card                                  |
+| 7   | Closing CTA  | —                           | green band with hills | —                                                 |
+| —   | Footer       | —                           | —                     | 112 strip, links                                  |
 
 Layout: max width 1160 px, 24 px side margins. Sections 2–6 alternate text and visual (visual left on 2, 4, 6; right on 3, 5). Under 900 px the visual stacks below the text. Section spacing `clamp(96px, 11vw, 160px)`.
 
@@ -41,34 +41,34 @@ Layout: max width 1160 px, 24 px side margins. Sections 2–6 alternate text and
 
 All copy goes in `apps/web/src/content/{en,de}.json` and must pass `pnpm check:phrases`. The keyword in each headline is `<em>`: Fraunces italic, `primary` colour. The emergency text keeps its current wording.
 
-| Key | EN | DE |
-|---|---|---|
-| hero.caption | 07:30 · Birch season starts | 07:30 · Die Birkenblüte beginnt |
-| hero.heading | Make sense of your *allergies*. | Versteh deine *Allergien*. |
-| hero.lead | Log how you feel in seconds. AllergyAI adds the pollen, weather and air around you, and shows possible patterns, honestly. | Notier in Sekunden, wie es dir geht. AllergyAI ergänzt Pollen, Wetter und Luft um dich herum und zeigt mögliche Muster, ehrlich. |
-| hero.cta (primary) | Get notified at launch | Zum Start benachrichtigen |
-| hero.ctaSecondary | See how it works | So funktioniert's |
-| hero.status | In development. Not in app stores yet. | In Entwicklung. Noch nicht in den App Stores. |
-| log.caption | 08:40 · First sneeze | 08:40 · Erstes Niesen |
-| log.heading | Log it in *five seconds*. | In *fünf Sekunden* notiert. |
-| log.lead | Tap what you feel, pick how strong it is, done. Then get back to your morning. | Tipp an, was du spürst, wähl, wie stark, fertig. Dann weiter mit deinem Morgen. |
-| context.caption | 08:40 · Behind the scenes | 08:40 · Im Hintergrund |
-| context.heading | Every entry gets the *full picture*. | Jeder Eintrag bekommt das *ganze Bild*. |
-| context.lead | For each entry we add 14 pollen, weather and air-quality readings for where you were, from public data. | Zu jedem Eintrag ergänzen wir 14 Werte zu Pollen, Wetter und Luftqualität für den Ort, an dem du warst, aus öffentlichen Daten. |
-| patterns.caption | Every week | Jede Woche |
-| patterns.heading | See your *patterns*. | Sieh deine *Muster*. |
-| patterns.lead | Watch your weeks add up: when symptoms come, which ones, and what the air was doing. | Sieh, wie sich deine Wochen zusammenfügen: wann Beschwerden kommen, welche, und wie die Luft dabei war. |
-| midCta.heading | Spring is coming. Be ready. | Der Frühling kommt. Sei bereit. |
-| midCta.body | Hear first when AllergyAI opens, in time for pollen season. | Erfahr es zuerst, wenn AllergyAI startet, rechtzeitig zur Pollensaison. |
-| honest.caption | Six weeks later | Sechs Wochen später |
-| honest.heading | *Honest* about what it knows. | *Ehrlich* in dem, was es weiß. |
-| honest.lead | AllergyAI shows possible triggers, what fits, what doesn't, and what is still missing. It is not a diagnosis. | AllergyAI zeigt mögliche Auslöser, was dafür spricht, was dagegen, und was noch fehlt. Es ist keine Diagnose. |
-| privacy.caption | Every night | Jede Nacht |
-| privacy.heading | Your data *stays yours*. | Deine Daten *bleiben deine*. |
-| privacy.lead | Nothing is analysed until you agree. No ads, no tracking, and you can export or delete everything, any time. | Nichts wird ausgewertet, bevor du zustimmst. Keine Werbung, kein Tracking, und du kannst alles jederzeit exportieren oder löschen. |
-| privacy.cta | Read our privacy promise | Unser Datenschutz-Versprechen |
-| notify.heading | Be there when it *blooms*. | Sei dabei, wenn es *blüht*. |
-| notify.body | (keep current notify.body until AAI-041 ships) | (bleibt bis AAI-041) |
+| Key                | EN                                                                                                                         | DE                                                                                                                                 |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| hero.caption       | 07:30 · Birch season starts                                                                                                | 07:30 · Die Birkenblüte beginnt                                                                                                    |
+| hero.heading       | Make sense of your _allergies_.                                                                                            | Versteh deine _Allergien_.                                                                                                         |
+| hero.lead          | Log how you feel in seconds. AllergyAI adds the pollen, weather and air around you, and shows possible patterns, honestly. | Notier in Sekunden, wie es dir geht. AllergyAI ergänzt Pollen, Wetter und Luft um dich herum und zeigt mögliche Muster, ehrlich.   |
+| hero.cta (primary) | Get notified at launch                                                                                                     | Zum Start benachrichtigen                                                                                                          |
+| hero.ctaSecondary  | See how it works                                                                                                           | So funktioniert's                                                                                                                  |
+| hero.status        | In development. Not in app stores yet.                                                                                     | In Entwicklung. Noch nicht in den App Stores.                                                                                      |
+| log.caption        | 08:40 · First sneeze                                                                                                       | 08:40 · Erstes Niesen                                                                                                              |
+| log.heading        | Log it in _five seconds_.                                                                                                  | In _fünf Sekunden_ notiert.                                                                                                        |
+| log.lead           | Tap what you feel, pick how strong it is, done. Then get back to your morning.                                             | Tipp an, was du spürst, wähl, wie stark, fertig. Dann weiter mit deinem Morgen.                                                    |
+| context.caption    | 08:40 · Behind the scenes                                                                                                  | 08:40 · Im Hintergrund                                                                                                             |
+| context.heading    | Every entry gets the _full picture_.                                                                                       | Jeder Eintrag bekommt das _ganze Bild_.                                                                                            |
+| context.lead       | For each entry we add 14 pollen, weather and air-quality readings for where you were, from public data.                    | Zu jedem Eintrag ergänzen wir 14 Werte zu Pollen, Wetter und Luftqualität für den Ort, an dem du warst, aus öffentlichen Daten.    |
+| patterns.caption   | Every week                                                                                                                 | Jede Woche                                                                                                                         |
+| patterns.heading   | See your _patterns_.                                                                                                       | Sieh deine _Muster_.                                                                                                               |
+| patterns.lead      | Watch your weeks add up: when symptoms come, which ones, and what the air was doing.                                       | Sieh, wie sich deine Wochen zusammenfügen: wann Beschwerden kommen, welche, und wie die Luft dabei war.                            |
+| midCta.heading     | Spring is coming. Be ready.                                                                                                | Der Frühling kommt. Sei bereit.                                                                                                    |
+| midCta.body        | Hear first when AllergyAI opens, in time for pollen season.                                                                | Erfahr es zuerst, wenn AllergyAI startet, rechtzeitig zur Pollensaison.                                                            |
+| honest.caption     | Six weeks later                                                                                                            | Sechs Wochen später                                                                                                                |
+| honest.heading     | _Honest_ about what it knows.                                                                                              | _Ehrlich_ in dem, was es weiß.                                                                                                     |
+| honest.lead        | AllergyAI shows possible triggers, what fits, what doesn't, and what is still missing. It is not a diagnosis.              | AllergyAI zeigt mögliche Auslöser, was dafür spricht, was dagegen, und was noch fehlt. Es ist keine Diagnose.                      |
+| privacy.caption    | Every night                                                                                                                | Jede Nacht                                                                                                                         |
+| privacy.heading    | Your data _stays yours_.                                                                                                   | Deine Daten _bleiben deine_.                                                                                                       |
+| privacy.lead       | Nothing is analysed until you agree. No ads, no tracking, and you can export or delete everything, any time.               | Nichts wird ausgewertet, bevor du zustimmst. Keine Werbung, kein Tracking, und du kannst alles jederzeit exportieren oder löschen. |
+| privacy.cta        | Read our privacy promise                                                                                                   | Unser Datenschutz-Versprechen                                                                                                      |
+| notify.heading     | Be there when it _blooms_.                                                                                                 | Sei dabei, wenn es _blüht_.                                                                                                        |
+| notify.body        | (keep current notify.body until AAI-041 ships)                                                                             | (bleibt bis AAI-041)                                                                                                               |
 
 Visual labels (map sheet, chart, cards) are in §4. "Get notified at launch" appears as the hero's primary CTA (`data-cta="primary"`, exactly one per page, AAI-040 test unchanged) and again as secondary CTAs (`data-cta="secondary"`) under section 2, in the mid CTA band and in the closing band. All of them link to `#notify`.
 
@@ -100,21 +100,22 @@ All app pictures are HTML/SVG drawn in code (no screenshots), marked `aria-hidde
 ## 5. Motion and interaction (Adrien picked ideas 1–7)
 
 Rules for all of it:
+
 - **Progressive enhancement.** The page is complete and readable with JavaScript off; every interactive bit starts from its static picture.
 - **Small, plain JS.** No framework or animation library. Astro `<script>` modules per feature, total client JS ≤ 25 KB gzipped (CI budget). Lighthouse thresholds from AAI-043 stay as they are.
 - **Reduced motion.** With `prefers-reduced-motion: reduce`, nothing moves on its own; interactions still work but switch state instantly.
 - **Nothing is stored or sent**, except idea 4, which calls Open-Meteo only after the visitor presses a button (see AAI-063). No cookies, no localStorage.
 - **Accessible.** Every interactive element is a real `<button>`/`<input>` with a label, keyboard operable, 44×44 px targets, visible focus ring, and an `aria-live="polite"` line announcing results.
 
-| # | Idea | Behaviour |
-|---|---|---|
-| 1 | **Try-it phone** (hero) | The hero phone works: tap symptom cards (toggle), pick severity, press "Save it". The phone shows "Saved" with a short puff of 8–12 pollen grains from the button and resets after 3 s. A small line under the phone: "Try it. Nothing is saved." Severity pills keep text labels (never colour only). |
-| 2 | **The day moves as you scroll** | A fixed, decorative sky layer behind the page shifts from dawn (top) to morning, evening, night (privacy section) using scroll position (`IntersectionObserver` + one CSS custom property, no scroll-jacking). A small sun/moon travels along an arc at the page edge. Off under reduced motion (each section keeps its own static world). |
-| 3 | **Sign-up meadow** | In the closing band: a meadow with one flower per confirmed sign-up (aggregate count only, from AAI-041's count endpoint, cached ≥ 10 min; capped drawing at 500 flowers with "+N more"). After a visitor confirms, their flower grows in. Shows no names or emails. Before AAI-041 ships, it's hidden. |
-| 4 | **Today's air where you are** | In the map section: a city field + "Show" button. On submit, the browser calls Open-Meteo geocoding, then the air-quality API (pollen + AQI) for today and updates the map sheet rows. Shows "Live data from Open-Meteo for {city}. Pollen data covers Europe." Nothing is stored. Errors show "Couldn't load live data. Showing an example." |
-| 5 | **Pollen field guide** | Hover, focus or tap a pollen grain in any world: a small white bubble names the plant and its usual months ("Birch pollen · usually March to May"). Grains are buttons only where the guide is on (one per world, max 3 per page). |
-| 6 | **Shake the birch** | Tap/click a birch in a world: it sways and releases a short pollen cloud. A tiny "Bless you!" bubble appears on every third shake. |
-| 7 | **Pollen year slider** | Below the Patterns section: a month slider (Jan–Dec). A row of six plant chips (alder, birch, grass, mugwort, olive, ragweed) lights up by how typical that pollen is in the chosen month. Data is a static JSON with its source cited in the file and a visible note "Typical for Central Europe. Varies by year and place." |
+| #   | Idea                            | Behaviour                                                                                                                                                                                                                                                                                                                                     |
+| --- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | **Try-it phone** (hero)         | The hero phone works: tap symptom cards (toggle), pick severity, press "Save it". The phone shows "Saved" with a short puff of 8–12 pollen grains from the button and resets after 3 s. A small line under the phone: "Try it. Nothing is saved." Severity pills keep text labels (never colour only).                                        |
+| 2   | **The day moves as you scroll** | A fixed, decorative sky layer behind the page shifts from dawn (top) to morning, evening, night (privacy section) using scroll position (`IntersectionObserver` + one CSS custom property, no scroll-jacking). A small sun/moon travels along an arc at the page edge. Off under reduced motion (each section keeps its own static world).    |
+| 3   | **Sign-up meadow**              | In the closing band: a meadow with one flower per confirmed sign-up (aggregate count only, from AAI-041's count endpoint, cached ≥ 10 min; capped drawing at 500 flowers with "+N more"). After a visitor confirms, their flower grows in. Shows no names or emails. Before AAI-041 ships, it's hidden.                                       |
+| 4   | **Today's air where you are**   | In the map section: a city field + "Show" button. On submit, the browser calls Open-Meteo geocoding, then the air-quality API (pollen + AQI) for today and updates the map sheet rows. Shows "Live data from Open-Meteo for {city}. Pollen data covers Europe." Nothing is stored. Errors show "Couldn't load live data. Showing an example." |
+| 5   | **Pollen field guide**          | Hover, focus or tap a pollen grain in any world: a small white bubble names the plant and its usual months ("Birch pollen · usually March to May"). Grains are buttons only where the guide is on (one per world, max 3 per page).                                                                                                            |
+| 6   | **Shake the birch**             | Tap/click a birch in a world: it sways and releases a short pollen cloud. A tiny "Bless you!" bubble appears on every third shake.                                                                                                                                                                                                            |
+| 7   | **Pollen year slider**          | Below the Patterns section: a month slider (Jan–Dec). A row of six plant chips (alder, birch, grass, mugwort, olive, ragweed) lights up by how typical that pollen is in the chosen month. Data is a static JSON with its source cited in the file and a visible note "Typical for Central Europe. Varies by year and place."                 |
 
 Idea 8 (5-second dare) was not picked.
 

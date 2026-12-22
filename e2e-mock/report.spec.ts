@@ -9,7 +9,13 @@ test("Report: create from sample entries, cautious and accessible", async ({
   await byTestId(page, "add-samples").click();
   await expect(byTestId(page, "samples-result")).toBeVisible();
 
-  await page.goto("/report");
+  await page.goto("/trends");
+  await byTestId(page, "open-report").click();
+  await expect(page).toHaveURL(/\/report/);
+  await expect(byTestId(page, "tab-bar")).toHaveCount(0);
+  await byTestId(page, "screen-back").click();
+  await expect(page).toHaveURL(/\/trends/);
+  await byTestId(page, "open-report").click();
   await byTestId(page, "report-create").click();
   await expect(
     page.getByRole("heading", { name: "Possible patterns to look into" }),

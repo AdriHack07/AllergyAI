@@ -17,7 +17,7 @@ import { Icon, type IconName } from "./Icon";
 import { Text } from "./Text";
 
 /**
- * Below this width (a small phone or 200% zoom) five labels can't fit, so the tab bar
+ * Below this width (a small phone or 200% zoom) the labels can't fit, so the tab bar
  * shows icons only. Each tab keeps its label as its accessible name.
  */
 export const MIN_WIDTH_FOR_TAB_LABELS = 320;
@@ -40,7 +40,7 @@ export const TabBarSpace = createContext(false);
 
 /**
  * How far labels may grow with the system text size before the longest one would be
- * cut off. All five share the value, so they stay the same size.
+ * cut off. All share the value, so they stay the same size.
  */
 export function maxLabelScale(
   labels: readonly string[],

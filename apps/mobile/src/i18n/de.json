@@ -7,18 +7,17 @@
     }
   },
   "nav": {
-    "log": "Erfassen",
+    "log": "Heute",
     "timeline": "Verlauf",
-    "trends": "Trends",
+    "trends": "Analyse",
     "report": "Bericht",
-    "settings": "Einstellungen"
+    "settings": "Profil"
   },
   "tabs": {
-    "log": "Eintragen",
-    "timeline": "Tage",
-    "trends": "Muster",
-    "report": "Bericht",
-    "settings": "Du"
+    "log": "Heute",
+    "timeline": "Verlauf",
+    "trends": "Analyse",
+    "settings": "Profil"
   },
   "onboarding": {
     "title": "Willkommen",
@@ -115,7 +114,8 @@
     "retry": "Erneut versuchen",
     "cancel": "Abbrechen",
     "notConfigured": "Diese Version ist noch mit keinem Server verbunden, daher kann nichts geladen oder gespeichert werden.",
-    "done": "Fertig"
+    "done": "Fertig",
+    "backTo": "Zurück zu {{screen}}"
   },
   "timeline": {
     "title": "Deine Tage",
@@ -213,8 +213,6 @@
     "demoHint": "Demo: Es wird keine E-Mail verschickt. Gib beliebige 6 Ziffern ein."
   },
   "settings": {
-    "title": "Du & deine Daten",
-    "profile": "Dein Profil",
     "language": "Sprache",
     "units": "Einheiten",
     "metric": "Metrisch (°C, km/h, mm)",
@@ -230,7 +228,7 @@
     "give": "Einwilligen: {{name}}",
     "withdrawHint": "Ein Widerruf stoppt neue Verarbeitung sofort; ohne KI-Einwilligung werden keine neuen Auswertungen erstellt. Datenexport und Kontolöschung kommen hier hinzu.",
     "demoData": "Beispieldaten (nur Demo)",
-    "demoDataHint": "Fügt etwa 30 erfundene Einträge aus einer Frühlings-Pollensaison hinzu, damit Verlauf und Trends etwas zeigen. Sie bleiben in diesem Browser.",
+    "demoDataHint": "Fügt etwa 30 erfundene Einträge aus einer Frühlings-Pollensaison hinzu, damit Verlauf und Analyse etwas zeigen. Sie bleiben in diesem Browser.",
     "addSamples": "Beispieleinträge hinzufügen",
     "samplesAdded_one": "{{count}} Beispieleintrag hinzugefügt.",
     "samplesAdded_other": "{{count}} Beispieleinträge hinzugefügt.",
@@ -246,7 +244,8 @@
     "wipeConfirm": "Alle deine Einträge, Berichte und Einstellungen aus diesem Browser löschen? Das kann nicht rückgängig gemacht werden.",
     "wipeYes": "Ja, alles löschen",
     "wipeFailed": "Deine Daten konnten nicht gelöscht werden. Bitte versuche es erneut.",
-    "wipeDone": "Alles wurde aus diesem Browser gelöscht."
+    "wipeDone": "Alles wurde aus diesem Browser gelöscht.",
+    "subtitle": "Einstellungen und deine Daten"
   },
   "states": {
     "noEpisodes": {
@@ -301,7 +300,7 @@
     }
   },
   "trends": {
-    "title": "Muster",
+    "title": "Analyse",
     "lastWeeks": "Letzte 8 Wochen",
     "heroUnit_one": "Episode",
     "heroUnit_other": "Episoden",
@@ -335,7 +334,8 @@
     "contextNone": "Noch keine Daten zu {{variable}} für deine Episoden.",
     "withoutData_one": "{{count}} Episode hatte dazu keine Daten und wird nicht gezählt.",
     "withoutData_other": "{{count}} Episoden hatten dazu keine Daten und werden nicht gezählt.",
-    "disclaimer": "Diese Diagramme zeigen, was gleichzeitig passiert ist, nicht warum. Stärke: 0 keine bis 3 stark."
+    "disclaimer": "Diese Diagramme zeigen, was gleichzeitig passiert ist, nicht warum. Stärke: 0 keine bis 3 stark.",
+    "fullReport": "Ganzer Bericht"
   },
   "report": {
     "statusPossible": "Mögliche Muster, die du beobachten kannst",
@@ -467,7 +467,7 @@
   "checkin": {
     "title": "Geht es dir gerade gut?",
     "hintHome": "Berichte vergleichen Tage, an denen es dir gut ging, mit deinen Episoden. Verwendet deinen Heimatort für Wetter und Pollen.",
-    "hintNoHome": "Berichte vergleichen Tage, an denen es dir gut ging, mit deinen Episoden. Lege in den Einstellungen einen Heimatort fest, um Wetter und Pollen zu ergänzen.",
+    "hintNoHome": "Berichte vergleichen Tage, an denen es dir gut ging, mit deinen Episoden. Lege im Profil einen Heimatort fest, um Wetter und Pollen zu ergänzen.",
     "save": "Mir geht's gut: Check-in speichern",
     "saved": "Check-in gespeichert.",
     "failed": "Der Check-in konnte nicht gespeichert werden. Bitte versuche es erneut.",
