@@ -1,7 +1,7 @@
 name: ios-simulator
 
 # Compiles the real iOS app and opens it in an iPhone simulator, in the on-phone
-# mode the store release uses (DECISIONS D28). No Apple account, signing or secrets. Not a required check.
+# mode the store release uses (DECISIONS D28). Ad hoc signed: no Apple account or secrets. Not a required check.
 # Start it from the Actions tab, or let it run when the native setup changes.
 
 on:
@@ -42,7 +42,7 @@ jobs:
           set -o pipefail
           xcodebuild -workspace AllergyAI.xcworkspace -scheme AllergyAI -configuration Release \
             -sdk iphonesimulator -destination "generic/platform=iOS Simulator" \
-            -derivedDataPath build CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES ARCHS="$(uname -m)" \
+            -derivedDataPath build CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO ONLY_ACTIVE_ARCH=YES ARCHS="$(uname -m)" \
             | tee "$RUNNER_TEMP/xcodebuild.log" | grep -E "error:|warning: .*(privacy|deployment)|BUILD" || { tail -80 "$RUNNER_TEMP/xcodebuild.log"; exit 1; }
       - name: Open it in a simulator
         run: |
