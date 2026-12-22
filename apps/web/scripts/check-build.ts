@@ -1,27 +1,34 @@
-// AAI-039/040/043: runs after `astro build`; fails the build if the pages, sitemap or robots.txt miss required tags.
+// AAI-039/040/043/055: runs after `astro build`; fails the build if a page, the sitemap or robots.txt misses something required.
 import { readFileSync } from "node:fs";
-import { checkPageHtml, checkSitemap } from "../src/html-check.js";
+import {
+  checkHomeHtml,
+  checkMotion,
+  checkPageHtml,
+  checkSitemap,
+} from "../src/html-check.js";
+import { HOME, PAGES, type Lang } from "../src/pages-list.js";
+import site from "../src/site.json" with { type: "json" };
 
-let failed = false;
-for (const lang of ["en", "de"] as const) {
-  const html = readFileSync(
-    new URL(`../dist/${lang}/index.html`, import.meta.url),
-    "utf8",
-  );
-  const problems = checkPageHtml(html, lang);
-  for (const p of problems) process.stderr.write(`/${lang}/: ${p}\n`);
-  failed ||= problems.length > 0;
-}
 const dist = (f: string) =>
   readFileSync(new URL(`../dist/${f}`, import.meta.url), "utf8");
-const siteProblems = checkSitemap(
-  dist("sitemap.xml"),
-  dist("robots.txt"),
-  "https://allergyai.example",
+
+const problems: string[] = [];
+const langs: readonly Lang[] = ["en", "de"];
+for (const page of PAGES)
+  for (const lang of langs) {
+    const path = page[lang];
+    const html = dist(`${path.slice(1)}index.html`);
+    const found = [...checkPageHtml(html, lang), ...checkMotion(html)];
+    if (path === HOME[lang]) found.push(...checkHomeHtml(html));
+    problems.push(...found.map((p) => `${path}: ${p}`));
+  }
+problems.push(
+  ...checkSitemap(dist("sitemap.xml"), dist("robots.txt"), site.url, PAGES),
 );
-for (const p of siteProblems) process.stderr.write(`${p}\n`);
-failed ||= siteProblems.length > 0;
-if (failed) process.exit(1);
+if (problems.length > 0) {
+  process.stderr.write(`${problems.join("\n")}\n`);
+  process.exit(1);
+}
 process.stdout.write(
-  "web build check ok (/en/, /de/: lang + hreflang, one h1, one CTA, OG tags, no client JS; sitemap + robots)\n",
+  `web build check ok (${String(PAGES.length * 2)} pages: lang + hreflang, one h1, one CTA, OG tags, hidden SVGs, reduced motion, no client JS; sitemap + robots)\n`,
 );

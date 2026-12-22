@@ -1,0 +1,76 @@
+---
+import type { Content } from "../../content.js";
+
+interface Props {
+  t: Content["visual"]["patterns"];
+}
+const { t } = Astro.props;
+// Example data: episodes per week. No pollen here: linking symptoms to a trigger is part of the paid analysis.
+const episodes = [1, 0, 2, 3, 1, 4, 2, 3];
+const x = (i: number) => 50 + i * 52;
+---
+
+<div class="patterns" role="img" aria-label={t.label}>
+  <div class="card chart">
+    <div class="head"><b class="display">{t.title}</b><span class="quiet">{t.range}</span></div>
+    <svg aria-hidden="true" viewBox="24 60 416 202">
+      {episodes.map((n, i) => <rect x={x(i) - 20} y={n ? 230 - n * 40 : 226} width="40" height={n ? n * 40 : 4} rx={n ? 8 : 2} fill={n ? "var(--color-primary)" : "var(--color-fill)"} />)}
+      {episodes.map((_, i) => <text x={x(i)} y="256" text-anchor="middle">W{i + 1}</text>)}
+    </svg>
+  </div>
+  <div class="tiles">
+    <div class="tile"><span class="quiet">{t.oftenLabel}</span><b class="display">{t.often}</b></div>
+    <div class="tile"><span class="quiet">{t.usualLabel}</span><b class="display">{t.usual}</b></div>
+  </div>
+</div>
+
+<style>
+  .patterns {
+    display: grid;
+    gap: 12px;
+    width: min(100% - 32px, 440px);
+  }
+  .chart {
+    width: 100%;
+    padding: 22px;
+  }
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    font-size: 14px;
+  }
+  .head b {
+    font-size: 28px;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  svg {
+    margin-top: 12px;
+    display: block;
+    width: 100%;
+  }
+  text {
+    font-size: 13px;
+    fill: var(--color-text-quiet);
+  }
+  .tiles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .tile {
+    display: grid;
+    gap: 2px;
+    padding: 16px;
+    border-radius: 22px;
+    background: var(--color-surface);
+    font-size: 13px;
+  }
+  .tile b {
+    font-size: 24px;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+</style>
