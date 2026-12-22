@@ -12,7 +12,7 @@ import { defaultPlaceSearch, locateDevice, type Locate } from "./locate";
 
 export interface ChosenLocation {
   coords: RoundedCoords;
-  source: "gps_rounded" | "manual_place";
+  source: "gps_rounded" | "manual_place" | "home";
   /** Place name for manual choices; null for device location. */
   placeName: string | null;
 }

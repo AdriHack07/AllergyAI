@@ -22,6 +22,7 @@ export const lightColors = {
   chevron: "#BDBDC2",
   focus: "#E8A400",
   scrim: "#00000066",
+  backdrop: "#D8E8DF",
 } as const;
 
 export type ThemeColors = Record<keyof typeof lightColors, string>;
@@ -46,6 +47,7 @@ export const darkColors: ThemeColors = {
   chevron: "#5A5E5B",
   focus: "#F5C451",
   scrim: "#00000099",
+  backdrop: "#0A1510",
 };
 
 /** The flower and the faces: fixed picture colours, the same in both schemes. */

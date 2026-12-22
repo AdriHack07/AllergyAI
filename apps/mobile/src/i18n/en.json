@@ -61,9 +61,6 @@
     "notesHint": "Please leave out names and other personal details.",
     "save": "Save it",
     "saving": "Saving…",
-    "saved": "Episode saved.",
-    "viewTimeline": "View in Timeline",
-    "logAnother": "Log another",
     "saveFailed": "Couldn't save this episode. Your entry is still here, please try again.",
     "errors": {
       "symptomRequired": "Choose at least one symptom.",
@@ -88,21 +85,37 @@
     },
     "savedOffline": "Saved on this device. It will be sent to your account as soon as you're online.",
     "title": "How are you feeling?",
-    "subtitle": "Tap everything that's bothering you.",
-    "pollenNote": "{{pollen}} is high around {{place}} today. Tissues handy?",
-    "pollenNoteHere": "{{pollen}} is high around you today. Tissues handy?",
     "greeting": {
       "morning": "Good morning",
       "afternoon": "Good afternoon",
       "evening": "Good evening"
-    }
+    },
+    "what": "What's bugging you?",
+    "savedTitle": "Saved",
+    "editTitle": "Edit",
+    "tapHint": "Tap one and it's saved",
+    "other": "Other",
+    "otherTitle": "Something else",
+    "moreCount": "{{count}} more",
+    "add": {
+      "location": "Location",
+      "time": "Time",
+      "note": "Note"
+    },
+    "around": "Around you",
+    "howLong": "How long?",
+    "minutes": "{{count}} min",
+    "durationTyped": "Or type the minutes",
+    "keepOne": "Keep at least one symptom. To remove the entry, delete it.",
+    "customStartShort": "Date and time, e.g. 2026-04-14 08:30"
   },
   "common": {
     "close": "Close",
     "loading": "Loading…",
     "retry": "Try again",
     "cancel": "Cancel",
-    "notConfigured": "This build isn't connected to a server yet, so nothing can be loaded or saved."
+    "notConfigured": "This build isn't connected to a server yet, so nothing can be loaded or saved.",
+    "done": "Done"
   },
   "timeline": {
     "title": "Your days",
@@ -533,5 +546,13 @@
       "network": "The App Store can't be reached. Please check your connection and try again.",
       "failed": "That didn't work. Please try again."
     }
+  },
+  "today": {
+    "fineTitle": "Lovely. Enjoy it!",
+    "loggedTitle": "Feel better soon",
+    "over": "Glad it passed",
+    "since": "since {{time}}",
+    "end": "It's over",
+    "failed": "That didn't save. Please try again."
   }
 }
