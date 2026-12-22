@@ -1,0 +1,106 @@
+---
+// The app's Today screen (docs/design/FLOW-V2.md §4) in a phone frame. The only tilted element on the page.
+import type { Content } from "../../content.js";
+import Icon from "../Icon.astro";
+import Face from "./Face.astro";
+import Flower from "./Flower.astro";
+
+interface Props {
+  t: Content["visual"]["phone"];
+}
+const { t } = Astro.props;
+const faces = [t.face0, t.face1, t.face2, t.face3];
+const tabs = [["leaf", t.today], ["calendar", t.history], ["bars", t.analysis], ["person", t.profile]] as const;
+---
+
+<div class="phone" role="img" aria-label={t.label}>
+  <div class="top">
+    <span>{t.greeting}</span>
+    <strong class="display">{t.question}</strong>
+  </div>
+  <div class="bloom"><Flower /></div>
+  <div class="faces">
+    {faces.map((name, i) => <span><Face level={i as 0 | 1 | 2 | 3} size={54} />{name}</span>)}
+  </div>
+  <div class="tabs">
+    {tabs.map(([icon, name], i) => <span class:list={{ on: i === 0 }}><Icon name={icon} size={19} weight={1.8} />{name}</span>)}
+  </div>
+</div>
+
+<style>
+  .phone {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 280px;
+    height: 580px;
+    padding: 46px 12px 16px;
+    border-radius: 46px;
+    overflow: hidden;
+    rotate: -4deg;
+    background:
+      radial-gradient(circle at 86% 4%, #fbe7a6 0, rgb(251 231 166 / 0) 34%),
+      linear-gradient(#cde7da, var(--color-background) 46%);
+    outline: 9px solid var(--color-text);
+    box-shadow: 0 40px 60px rgb(20 60 40 / 0.3);
+  }
+  .top {
+    display: grid;
+    gap: 2px;
+    padding: 0 8px;
+    font-size: 13px;
+    color: var(--color-text-quiet);
+  }
+  .top strong {
+    font-size: 25px;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    color: var(--color-text);
+  }
+  .bloom {
+    display: flex;
+    flex: 1;
+    align-items: flex-end;
+    justify-content: center;
+    min-height: 0;
+    padding-bottom: 14px;
+  }
+  .bloom :global(svg) {
+    width: 236px;
+    height: 236px;
+  }
+  .faces {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin-bottom: 20px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .faces span {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+  }
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 4px;
+    border-radius: 30px;
+    background: rgb(255 255 255 / 0.9);
+    box-shadow: 0 6px 20px rgb(28 28 30 / 0.1);
+    color: var(--color-text-quiet);
+    font-size: 10px;
+    font-weight: 600;
+  }
+  .tabs span {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    padding: 6px 0 5px;
+    border-radius: 26px;
+  }
+  .tabs .on {
+    background: var(--color-primary-soft);
+    color: var(--color-on-primary-soft);
+  }
+</style>
