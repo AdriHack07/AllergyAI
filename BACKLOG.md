@@ -597,3 +597,11 @@ Deps: 072
 AC:
 - [ ] Unit tests for each band rule at its limits, missing context, no fine days, and the symptom and week filters.
 - [ ] Every factor shows sample size, dates and what it is hard to separate from; phrases check passes in EN and DE.
+
+### AAI-110 iPhone widget
+Deps: 038, 071
+- DECISIONS D35, `docs/design/FLOW-V2.md` §8. Code in `apps/mobile/src/widgets/`.
+AC:
+- [ ] Tests: two taps make one episode, one tap on Fine makes a check-in, a log is stored once, nothing is stored without consent.
+- [ ] Test: Awful and Other open the app; no red-flag symptom, past entry, place or trigger reaches the widget.
+- [ ] The widget compiles and shows in the iPhone simulator, light and dark.

@@ -135,3 +135,9 @@ Adrien saw only "Close pull request" on #50: main had moved on and branch protec
 - Screenshots, `docs/screenshots/design-v1/<name>-{light,dark}.png`: about-analysis, consent, edit, episode, log, not-found, onboarding, report, report-intro, settings, sign-in, timeline, trends. Regenerate with `node scripts/screenshot-design.mjs` (also runs axe on each).
 - Fixed (AAI-033): after "Delete everything" the confirmation now shows on the consent screen; `delete.spec.ts` gives consent again before reopening health screens.
 - Open: the pollen note is only in the mock build; no save-label morph or severity ring spring; the 200% tab label fix is not checked on a device; Dynamic Type and the native splash are untested.
+
+## 2026-12-22 — iPhone widget, AAI-110 (Claude)
+
+- Built on the iPhone foundation (#146) and Flow v2 (#144 and its code PRs), so it merges after them.
+- Checked with the widget package's own runtime on Linux; not compiled for iOS yet. That needs the GitHub Mac workflow, which had no free Mac on 22 Dec.
+- Known: the widget gallery shows its name and description in English only.

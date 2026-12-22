@@ -210,6 +210,15 @@ Adrien has no budget for an Anthropic key and asked for one of Google's free one
 - Analysis compares episodes with fine days using counts from code. The confidence rules are in the spec, section 6, and never exceed `moderate`.
 - Grinder checks C07, C24 and C25 still describe the old Log screen. Changing them needs Adrien's approval, so they get their own `needs-human` PR.
 
+## D35. iPhone widget — Decided (Adrien: widgets in the MVP; agent: the details), 2026-12-22
+
+- One widget in three sizes. Medium logs without opening the app: face, then symptom, saved. Small and the round Lock Screen one open Today.
+- "Awful" and "Other" open the logging popup in the app, because red flags are checked only there. The widget never offers a red-flag symptom.
+- The widget shows no past entries, no places and no possible triggers, so it gives away nothing the paywall sells, and nothing about health on the Lock Screen.
+- Built with `expo-widgets`. The app stores what was tapped when it is next opened or brought to the front, with the time of the tap. Before consent the widget only opens the app; what waits there is dropped when consent is withdrawn.
+- Logging inside the widget needs iOS 17. On iOS 16 a tap opens the app.
+- Android and the web have no widget.
+
 ## What only Adrien supplies
 
 The agent can build everything up to these items and will label dependent issues `blocked` until they exist.

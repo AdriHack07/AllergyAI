@@ -83,6 +83,12 @@ Descriptive numbers from code, no AI. Filters: symptom, and the last 4, 8 or 12 
 
 The settings screen, without the profile card: language, units, home, privacy, your data, about, sign out, delete. Pages open by push.
 
-## 8. Not in this milestone
+## 8. The iPhone widget
 
-A Home Screen widget that logs without opening the app needs a native build; it stays in [DELIGHT-BACKLOG.md](DELIGHT-BACKLOG.md).
+DECISIONS D35, BACKLOG AAI-110.
+
+- **Medium:** "How are you feeling?" and the four faces. Fine saves at once. A bit and Bad ask "What's bugging you?" with the person's four most-used symptoms and **Other**; a tap saves. Then it shows the face, "Saved, 08:42", the symptom and **Log again**. After at most an hour it asks again by itself.
+- **Awful** and **Other** open the logging popup in the app with that face chosen.
+- **Small** and the round **Lock Screen** widget open Today.
+- Before consent it says "Open AllergyAI to start". It never shows past entries, places or possible triggers.
+- The faces are PNG copies: run `node scripts/render-widget-faces.mjs` after changing `Face.tsx` or its colours.

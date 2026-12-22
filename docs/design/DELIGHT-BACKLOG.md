@@ -11,7 +11,7 @@ Rules that apply to every item: the safety and science rules in `AGENTS.md` (no 
 5. **Your allergy year.** A tree-ring view that fills with episodes month by month: a shareable portrait of your seasons.
 6. **Sunday breather.** A five-card weekly recap ("3 sneezy mornings, 4 clear days, birch was loud on Tuesday"). Describes what happened, never why.
 7. **Tomorrow's air.** The evening greeting mentions tomorrow's forecast pollen around you. In-app only (push notifications are out of scope).
-8. **One-tap logging.** A home screen quick action and widget ("Sneezing now"), with a keyboard shortcut on web, that log with current context in one tap.
+8. **One-tap logging.** (The widget moved into the MVP on 2026-12-22: BACKLOG AAI-110.) A home screen quick action ("Sneezing now"), with a keyboard shortcut on web, that log with current context in one tap.
 9. **Copy that remembers, without guilt.** Lines like "First sneeze since Tuesday, hope it's a short one." No streaks, no red badges, never shame a missed week.
 10. **Appointment one-pager.** A clean summary page to bring to a doctor: what was logged, when, and the air at the time. Framed as notes for a conversation, never a diagnosis.
 11. **Signature feel.** A soft "petal" sound and haptic on save, and an app icon leaf that changes colour with the season.

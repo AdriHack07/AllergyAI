@@ -6,3 +6,5 @@ jest.mock(
 );
 // Phone storage is native SQLite; Jest tests pass their own stores or use memory.
 jest.mock("expo-sqlite/localStorage/install", () => ({}));
+// The widget lives outside the app and needs the native build; tests pass their own bridge.
+jest.mock("expo-widgets", () => ({ widgetsDirectory: "" }));

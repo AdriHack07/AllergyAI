@@ -38,6 +38,7 @@ import {
 } from "../../src/theme/tokens";
 import { useStyles } from "../../src/theme/useStyles";
 import { useTheme } from "../../src/theme/useTheme";
+import { useWidgetImport } from "../../src/widgets/imported";
 
 type State =
   | { kind: "loading" }
@@ -73,6 +74,7 @@ export default function HistoryScreen() {
       void load();
     }, [load]),
   );
+  useWidgetImport(load);
 
   const retry = { label: t("common.retry"), onPress: () => void load() };
   if (state.kind === "loading")
