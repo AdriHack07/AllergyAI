@@ -35,9 +35,12 @@ describe("profile and settings (AAI-014)", () => {
   it("changing the language in Settings re-renders the app in German and saves it", async () => {
     await renderRouter("./app", { initialUrl: "/settings" });
     expect(await screen.findByRole("header", { name: "Profile" })).toBeTruthy();
-    await fireEvent.press(screen.getByTestId("locale-de"));
+    await fireEvent.press(screen.getByTestId("open-language"));
+    await fireEvent.press(await screen.findByTestId("locale-de"));
+    expect(await screen.findByRole("header", { name: "Sprache" })).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("screen-back"));
     expect(await screen.findByRole("header", { name: "Profil" })).toBeTruthy();
-    expect(screen.getByText("Sprache")).toBeTruthy();
+    expect(screen.getByText("Deutsch")).toBeTruthy();
     const saved = await mockStore.load();
     expect(saved.ok && saved.value?.locale).toBe("de");
   });
