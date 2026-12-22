@@ -221,6 +221,17 @@ Adrien chose the on-phone version for the first App Store release. The AI versio
 - Reports use the counting rules of D16 and the same safety engine, and say that no AI was used. Only the `health_data` consent is asked for.
 - Later the same day Adrien decided that the trigger analysis is sold behind a paywall, and asked for iOS widgets and usage data with A/B testing in the first release. Those are specified in their own entries. Selling anything ends the use of Open-Meteo's free tier (D5): the commercial plan and a way to keep its key out of the app are needed before launch.
 
+## D40. Paywall — Decided (Adrien), 2026-12-22; prices, period and trial open
+
+- **Adrien:** the analysis is paid, the free app must not give the answer away, and the paywall is built now.
+- **Paid ("Premium"):** Possible triggers and their detail page, pollen against episodes, the pollen type on entries, the full report. **Always free:** logging, history, weekly episode counts, the emergency message, consent, export (complete, pollen types included) and deletion.
+- **Wording:** Premium sells "possible triggers", never the answer to what someone is allergic to. The paywall says that the result can be "not enough evidence", and the locked card says when there are too few entries to compare.
+- **How (agent):** App Store subscription through StoreKit 2 with `expo-iap`, no server and no purchase service. Apple's signed record on the phone is the only source; the app stores nothing about it. Code: `apps/mobile/src/premium/`. Product ids and the preselected plan are in `config.ts`; prices and the trial are set in App Store Connect and read from there.
+- **Proposed offer:** EUR 29.99 a year with 7 days free, or EUR 4.99 a month. Waiting for Adrien. The demo build shows these as example prices.
+- **Apple's rules built in:** the billed amount is the most prominent price and is in the button, no trial switch, renewal terms, restore and terms link on the same screen (guidelines 3.1.1, 3.1.2).
+- **Before release:** set `PRIVACY_URL`; a commercial Open-Meteo plan, because its free tier excludes apps with subscriptions; test a purchase on a real iPhone in Apple's sandbox.
+- Android has no purchases yet: it shows the locked state without a way to buy.
+
 ## What only Adrien supplies
 
 The agent can build everything up to these items and will label dependent issues `blocked` until they exist.
