@@ -1,9 +1,11 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { StyleSheet, Text, TextInput, View } from "react-native";
+import { StyleSheet, Text, TextInput } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useAuth, type AuthError } from "../src/auth";
 import { Button } from "../src/components/Button";
+import { Card } from "../src/components/Card";
+import { InfoNote } from "../src/components/InfoNote";
 import { Screen } from "../src/components/Screen";
 import { MIN_TOUCH_TARGET, type Theme } from "../src/theme/tokens";
 import { useStyles } from "../src/theme/useStyles";
@@ -45,11 +47,9 @@ export default function SignIn() {
       <Text style={styles.body}>
         {step === "email" ? t("auth.intro") : t("auth.codeSent", { email })}
       </Text>
-      {client.mode === "mock" && (
-        <Text style={styles.muted}>{t("auth.demoHint")}</Text>
-      )}
+      {client.mode === "mock" && <InfoNote text={t("auth.demoHint")} />}
       {step === "email" ? (
-        <View style={styles.group}>
+        <Card>
           <Text style={styles.label} nativeID="email-label">
             {t("auth.email")}
           </Text>
@@ -69,9 +69,9 @@ export default function SignIn() {
             onPress={() => void sendCode()}
             testID="auth-send"
           />
-        </View>
+        </Card>
       ) : (
-        <View style={styles.group}>
+        <Card>
           <Text style={styles.label} nativeID="code-label">
             {t("auth.code")}
           </Text>
@@ -100,7 +100,7 @@ export default function SignIn() {
               setError(null);
             }}
           />
-        </View>
+        </Card>
       )}
       {error && (
         <Text
@@ -115,15 +115,11 @@ export default function SignIn() {
 const makeStyles = ({ colors }: Theme) =>
   StyleSheet.create({
     body: { ...textStyle("body"), color: colors.text },
-    muted: { ...textStyle("body"), color: colors.textSecondary },
-    group: { gap: 8 },
     label: { ...textStyle("headline"), color: colors.text },
     input: {
       ...textStyle("body"),
       minHeight: MIN_TOUCH_TARGET,
-      borderWidth: 1,
-      borderColor: colors.chevron,
-      borderRadius: 8,
+      borderRadius: 12,
       paddingHorizontal: 16,
       color: colors.text,
       backgroundColor: colors.bg,

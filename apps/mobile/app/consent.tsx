@@ -4,9 +4,11 @@ import { useState } from "react";
 import { StyleSheet, Text } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Button } from "../src/components/Button";
+import { Card } from "../src/components/Card";
 import { Checkbox } from "../src/components/Checkbox";
 import { Screen } from "../src/components/Screen";
 import { useConsent } from "../src/consent";
+import { consumeWipedFlag } from "../src/features/deletion/demoWipe";
 import { type Theme } from "../src/theme/tokens";
 import { useStyles } from "../src/theme/useStyles";
 import { textStyle } from "../src/theme/typography";
@@ -26,6 +28,8 @@ export default function ConsentScreen() {
   const [ticked, setTicked] = useState<ReadonlySet<ConsentType>>(new Set());
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  // AAI-033: a wipe also removes consent, so the gate lands here; confirm it here.
+  const [wiped] = useState(() => consumeWipedFlag());
 
   if (state.status === "ready" && state.active.has("health_data")) {
     return <Redirect href="/log" />;
@@ -51,8 +55,15 @@ export default function ConsentScreen() {
 
   return (
     <Screen title={t("consent.v1.title")}>
+      {wiped && (
+        <Text style={styles.body} role="status" testID="wipe-done">
+          {t("settings.wipeDone")}
+        </Text>
+      )}
       <Text style={styles.draft}>{t("consent.v1.draft")}</Text>
-      <Text style={styles.body}>{t("consent.v1.intro")}</Text>
+      <Card>
+        <Text style={styles.body}>{t("consent.v1.intro")}</Text>
+      </Card>
       {CONSENT_TYPES.map((type) => (
         <Checkbox
           key={type}
@@ -65,7 +76,7 @@ export default function ConsentScreen() {
           testID={`consent-${type}`}
         />
       ))}
-      <Text style={styles.body}>{t("consent.v1.withdrawHint")}</Text>
+      <Text style={styles.muted}>{t("consent.v1.withdrawHint")}</Text>
       {!ticked.has("health_data") && (
         <Text style={styles.muted}>{t("consent.v1.needHealth")}</Text>
       )}

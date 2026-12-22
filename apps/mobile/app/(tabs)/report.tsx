@@ -11,6 +11,7 @@ import type { CheckIn } from "core";
 import { checkInStore } from "../../src/checkins/store";
 import { AppState } from "../../src/components/AppState";
 import { Button } from "../../src/components/Button";
+import { Card } from "../../src/components/Card";
 import { Screen } from "../../src/components/Screen";
 import { useConsent } from "../../src/consent";
 import { StateMessage } from "../../src/components/StateMessage";
@@ -134,7 +135,9 @@ export default function ReportScreen() {
       );
     return (
       <Screen title={t("nav.report")}>
-        <Text style={styles.body}>{t("report.intro")}</Text>
+        <Card>
+          <Text style={styles.body}>{t("report.intro")}</Text>
+        </Card>
         <Button
           label={t("report.create")}
           onPress={generate}

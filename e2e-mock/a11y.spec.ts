@@ -130,3 +130,13 @@ test("200% zoom: Log and Report have no clipped text or sideways scrolling", asy
   await zoom200(page);
   expect(await clippedText(page)).toEqual([]);
 });
+
+// Regression (AAI-054): the static export prerendered titles at width 0 (17 px).
+test("a screen opened directly shows its large title at full size", async ({
+  page,
+}) => {
+  await page.goto("/about-analysis");
+  await expect(
+    page.getByRole("heading", { name: "About this analysis" }),
+  ).toHaveCSS("font-size", "34px");
+});

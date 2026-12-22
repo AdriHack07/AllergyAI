@@ -12,12 +12,16 @@ import {
   exportText,
   saveExport,
 } from "../../src/features/export/buildExport";
-import {
-  consumeWipedFlag,
-  deleteEverythingInBrowser,
-} from "../../src/features/deletion/demoWipe";
+import { deleteEverythingInBrowser } from "../../src/features/deletion/demoWipe";
 import { Chip } from "../../src/components/Chip";
+import {
+  ListGroup,
+  ListRow,
+  ListSection,
+} from "../../src/components/ListGroup";
+import { ProfileCard } from "../../src/components/ProfileCard";
 import { Screen } from "../../src/components/Screen";
+import { SectionHeader } from "../../src/components/SectionHeader";
 import { useConsent } from "../../src/consent";
 import { LocationPicker } from "../../src/features/location/LocationPicker";
 import { usePreferences, type Profile } from "../../src/profile";
@@ -75,90 +79,96 @@ export default function SettingsScreen() {
       ));
     setExported({ kind, ok: saved });
   };
-  const [wiped] = useState(() => backend.mode === "mock" && consumeWipedFlag());
   const [confirmWipe, setConfirmWipe] = useState(false);
   const [wipeFailed, setWipeFailed] = useState(false);
+
+  const email = state.status === "signedIn" ? state.session.email : undefined;
 
   const change = async (next: Partial<Profile>) => {
     setSaveFailed(!(await update(next)));
   };
 
   return (
-    <Screen title={t("nav.settings")}>
-      {wiped && (
-        <Text style={styles.body} role="status" testID="wipe-done">
-          {t("settings.wipeDone")}
-        </Text>
-      )}
-      <View
-        style={styles.group}
-        role="radiogroup"
-        aria-label={t("settings.language")}
-      >
-        <Text style={styles.label}>{t("settings.language")}</Text>
-        <View style={styles.chips}>
-          {LANGUAGES.map((l) => (
-            <Chip
-              key={l.code}
-              role="radio"
-              label={l.label}
-              selected={profile.locale === l.code}
-              onPress={() => void change({ locale: l.code })}
-              testID={`locale-${l.code}`}
-            />
-          ))}
-        </View>
-      </View>
+    <Screen
+      title={t("nav.settings")}
+      heading={t("settings.title")}
+      hideDemoMarker
+    >
+      <ProfileCard
+        title={t("settings.profile")}
+        subtitle={
+          backend.mode === "mock"
+            ? t("demo.marker")
+            : email
+              ? t("auth.signedInAs", { email })
+              : t("settings.account")
+        }
+        testID={backend.mode === "mock" ? "demo-banner" : "profile-card"}
+      />
 
-      <View
-        style={styles.group}
-        role="radiogroup"
-        aria-label={t("settings.units")}
-      >
-        <Text style={styles.label}>{t("settings.units")}</Text>
-        <View style={styles.chips}>
-          {(["metric", "imperial"] as const).map((u) => (
-            <Chip
-              key={u}
-              role="radio"
-              label={t(`settings.${u}`)}
-              selected={profile.units === u}
-              onPress={() => void change({ units: u })}
-              testID={`units-${u}`}
-            />
-          ))}
-        </View>
-      </View>
-
-      <View style={styles.group}>
-        <LocationPicker
-          label={t("settings.home")}
-          value={
-            profile.home
-              ? {
-                  coords: roundLocation({
-                    lat: profile.home.lat,
-                    lon: profile.home.lon,
-                  }),
-                  source: "manual_place",
-                  placeName: profile.home.placeName,
-                }
-              : null
-          }
-          onChange={(loc) =>
-            void change({
-              home: loc
+      <ListGroup>
+        <ListSection
+          icon="globe"
+          role="radiogroup"
+          label={t("settings.language")}
+        >
+          <View style={styles.chips}>
+            {LANGUAGES.map((l) => (
+              <Chip
+                key={l.code}
+                role="radio"
+                label={l.label}
+                selected={profile.locale === l.code}
+                onPress={() => void change({ locale: l.code })}
+                testID={`locale-${l.code}`}
+              />
+            ))}
+          </View>
+        </ListSection>
+        <ListSection icon="ruler" role="radiogroup" label={t("settings.units")}>
+          <View style={styles.chips}>
+            {(["metric", "imperial"] as const).map((u) => (
+              <Chip
+                key={u}
+                role="radio"
+                label={t(`settings.${u}`)}
+                selected={profile.units === u}
+                onPress={() => void change({ units: u })}
+                testID={`units-${u}`}
+              />
+            ))}
+          </View>
+        </ListSection>
+        <ListSection icon="home" label={t("settings.home")}>
+          <LocationPicker
+            label={null}
+            value={
+              profile.home
                 ? {
-                    lat: loc.coords.lat,
-                    lon: loc.coords.lon,
-                    placeName: loc.placeName,
+                    coords: roundLocation({
+                      lat: profile.home.lat,
+                      lon: profile.home.lon,
+                    }),
+                    source: "manual_place",
+                    placeName: profile.home.placeName,
                   }
-                : null,
-            })
-          }
-        />
-        <Text style={styles.hint}>{t("settings.homeHint")}</Text>
-      </View>
+                : null
+            }
+            onChange={(loc) =>
+              void change({
+                home: loc
+                  ? {
+                      lat: loc.coords.lat,
+                      lon: loc.coords.lon,
+                      placeName: loc.placeName,
+                    }
+                  : null,
+              })
+            }
+          />
+          <Text style={styles.hint}>{t("settings.homeHint")}</Text>
+        </ListSection>
+      </ListGroup>
 
       {saveFailed && (
         <Text
@@ -169,18 +179,20 @@ export default function SettingsScreen() {
 
       {backend.mode === "mock" && (
         <View style={styles.group}>
-          <Text style={styles.label}>{t("settings.demoData")}</Text>
-          <Text style={styles.hint}>{t("settings.demoDataHint")}</Text>
-          <Button
-            label={t("settings.addSamples")}
-            variant="secondary"
-            onPress={() => {
-              void addSampleEntries(backend).then(setSamplesAdded);
-            }}
-            testID="add-samples"
-          />
+          <SectionHeader title={t("settings.demoData")} />
+          <ListGroup>
+            <ListRow
+              icon="plus"
+              label={t("settings.addSamples")}
+              onPress={() => {
+                void addSampleEntries(backend).then(setSamplesAdded);
+              }}
+              testID="add-samples"
+            />
+          </ListGroup>
+          <Text style={styles.footnote}>{t("settings.demoDataHint")}</Text>
           {samplesAdded !== undefined && (
-            <Text style={styles.body} role="status" testID="samples-result">
+            <Text style={styles.footnote} role="status" testID="samples-result">
               {samplesAdded === null
                 ? `⚠ ${t("settings.saveFailed")}`
                 : t("settings.samplesAdded", { count: samplesAdded })}
@@ -190,29 +202,34 @@ export default function SettingsScreen() {
       )}
 
       <View style={styles.group}>
-        <Text style={styles.label} role="heading" aria-level={2}>
-          {t("settings.privacy")}
-        </Text>
-        {CONSENT_TYPES.map((type) => {
-          const on = active.has(type);
-          const name = t(`consent.v1.${CONSENT_KEY[type]}.short`);
-          return (
-            <View key={type} style={styles.consentRow}>
-              <Text style={styles.body} testID={`consent-status-${type}`}>
-                {t(on ? "settings.consentGiven" : "settings.consentNotGiven", {
-                  name,
-                })}
-              </Text>
-              <Button
-                label={t(on ? "settings.withdraw" : "settings.give", { name })}
-                variant="secondary"
-                onPress={() => void toggleConsent(type)}
-                testID={`consent-toggle-${type}`}
-              />
-            </View>
-          );
-        })}
-        <Text style={styles.hint}>{t("settings.withdrawHint")}</Text>
+        <SectionHeader title={t("settings.privacy")} />
+        <ListGroup>
+          {CONSENT_TYPES.map((type) => {
+            const on = active.has(type);
+            const name = t(`consent.v1.${CONSENT_KEY[type]}.short`);
+            return (
+              <ListSection
+                key={type}
+                icon="shield"
+                label={t(
+                  on ? "settings.consentGiven" : "settings.consentNotGiven",
+                  { name },
+                )}
+                labelTestID={`consent-status-${type}`}
+              >
+                <Button
+                  label={t(on ? "settings.withdraw" : "settings.give", {
+                    name,
+                  })}
+                  variant="secondary"
+                  onPress={() => void toggleConsent(type)}
+                  testID={`consent-toggle-${type}`}
+                />
+              </ListSection>
+            );
+          })}
+        </ListGroup>
+        <Text style={styles.footnote}>{t("settings.withdrawHint")}</Text>
         {consentFailed && (
           <Text style={styles.error} role="alert">
             {`⚠ ${t("settings.saveFailed")}`}
@@ -221,22 +238,24 @@ export default function SettingsScreen() {
       </View>
 
       <View style={styles.group}>
-        <Text style={styles.label}>{t("settings.yourData")}</Text>
-        <Text style={styles.hint}>{t("settings.exportHint")}</Text>
-        <Button
-          label={t("settings.exportJson")}
-          variant="secondary"
-          onPress={() => void runExport("json")}
-          testID="export-json"
-        />
-        <Button
-          label={t("settings.exportCsv")}
-          variant="secondary"
-          onPress={() => void runExport("csv")}
-          testID="export-csv"
-        />
+        <SectionHeader title={t("settings.yourData")} />
+        <ListGroup>
+          <ListRow
+            icon="share"
+            label={t("settings.exportJson")}
+            onPress={() => void runExport("json")}
+            testID="export-json"
+          />
+          <ListRow
+            icon="share"
+            label={t("settings.exportCsv")}
+            onPress={() => void runExport("csv")}
+            testID="export-csv"
+          />
+        </ListGroup>
+        <Text style={styles.footnote}>{t("settings.exportHint")}</Text>
         {exported !== undefined && (
-          <Text style={styles.body} role="status" testID="export-result">
+          <Text style={styles.footnote} role="status" testID="export-result">
             {exported.ok
               ? t("settings.exportDone")
               : `⚠ ${t("settings.exportFailed")}`}
@@ -246,40 +265,42 @@ export default function SettingsScreen() {
 
       {backend.mode === "mock" && (
         <View style={styles.group}>
-          <Text style={styles.label}>{t("settings.wipeTitle")}</Text>
-          <Text style={styles.hint}>{t("settings.wipeHint")}</Text>
-          {confirmWipe ? (
-            <>
-              <Text style={styles.body} role="alert">
-                {t("settings.wipeConfirm")}
-              </Text>
-              <Button
-                label={t("settings.wipeYes")}
-                variant="danger"
+          <ListGroup>
+            {confirmWipe ? (
+              <ListSection icon="trash">
+                <Text style={styles.body} role="alert">
+                  {t("settings.wipeConfirm")}
+                </Text>
+                <Button
+                  label={t("settings.wipeYes")}
+                  variant="danger"
+                  onPress={() => {
+                    setWipeFailed(!deleteEverythingInBrowser());
+                  }}
+                  testID="wipe-yes"
+                />
+                <Button
+                  label={t("common.cancel")}
+                  variant="secondary"
+                  onPress={() => {
+                    setConfirmWipe(false);
+                  }}
+                  testID="wipe-cancel"
+                />
+              </ListSection>
+            ) : (
+              <ListRow
+                icon="trash"
+                destructive
+                label={t("settings.wipe")}
                 onPress={() => {
-                  setWipeFailed(!deleteEverythingInBrowser());
+                  setConfirmWipe(true);
                 }}
-                testID="wipe-yes"
+                testID="wipe"
               />
-              <Button
-                label={t("common.cancel")}
-                variant="secondary"
-                onPress={() => {
-                  setConfirmWipe(false);
-                }}
-                testID="wipe-cancel"
-              />
-            </>
-          ) : (
-            <Button
-              label={t("settings.wipe")}
-              variant="danger"
-              onPress={() => {
-                setConfirmWipe(true);
-              }}
-              testID="wipe"
-            />
-          )}
+            )}
+          </ListGroup>
+          <Text style={styles.footnote}>{t("settings.wipeHint")}</Text>
           {wipeFailed && (
             <Text style={styles.error} role="alert">
               {`⚠ ${t("settings.wipeFailed")}`}
@@ -289,18 +310,18 @@ export default function SettingsScreen() {
       )}
 
       <View style={styles.group}>
-        <Text style={styles.label}>{t("settings.account")}</Text>
-        {state.status === "signedIn" && state.session.email && (
-          <Text style={styles.body}>
-            {t("auth.signedInAs", { email: state.session.email })}
-          </Text>
+        <SectionHeader title={t("settings.account")} />
+        <ListGroup>
+          <ListRow
+            icon="person"
+            label={t("auth.signOut")}
+            onPress={() => void client.signOut()}
+            testID="sign-out"
+          />
+        </ListGroup>
+        {backend.mode === "mock" && email && (
+          <Text style={styles.footnote}>{t("auth.signedInAs", { email })}</Text>
         )}
-        <Button
-          label={t("auth.signOut")}
-          variant="secondary"
-          onPress={() => void client.signOut()}
-          testID="sign-out"
-        />
       </View>
     </Screen>
   );
@@ -308,11 +329,14 @@ export default function SettingsScreen() {
 
 const makeStyles = ({ colors }: Theme) =>
   StyleSheet.create({
-    group: { gap: 8 },
+    group: { gap: 7 },
     chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-    label: { ...textStyle("headline"), color: colors.text },
     body: { ...textStyle("body"), color: colors.text },
     hint: { ...textStyle("subhead"), color: colors.textSecondary },
-    consentRow: { gap: 4 },
+    footnote: {
+      ...textStyle("subhead"),
+      color: colors.textSecondary,
+      paddingHorizontal: 4,
+    },
     error: { ...textStyle("headline"), color: colors.danger },
   });

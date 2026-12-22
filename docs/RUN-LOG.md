@@ -129,3 +129,9 @@ Adrien saw only "Close pull request" on #50: main had moved on and branch protec
 - Waiting on Adrien: #129 switches the report to Google Gemini (D25). Needs a free AI Studio key as GitHub secret `GEMINI_API_KEY`, then a merge; steps are in the PR.
 - **Money/legal, before launch:** the Gemini free tier may use inputs for training and is not allowed for apps offered to EEA users. Turn billing on before any real health data is sent. Google's terms also require users to be 18+ and forbid medical-advice use; include both in the legal review.
 - Not done yet: AAI-033 server account deletion (written, goes in after #129); the demo "Delete everything" lands on the consent screen without its confirmation (`e2e-mock/delete.spec.ts` fails on main); the app still calls no server endpoint for reports (needs the hosted Supabase project and the Deno entry files).
+## 2026-12-21 — Milestone Design, AAI-045 to AAI-054 (Claude)
+
+- Delivered in PRs #125, #128, #130-#136 and the AAI-054 PR. Audit overrides added for plist and parse5.
+- Screenshots, `docs/screenshots/design-v1/<name>-{light,dark}.png`: about-analysis, consent, edit, episode, log, not-found, onboarding, report, report-intro, settings, sign-in, timeline, trends. Regenerate with `node scripts/screenshot-design.mjs` (also runs axe on each).
+- Fixed (AAI-033): after "Delete everything" the confirmation now shows on the consent screen; `delete.spec.ts` gives consent again before reopening health screens.
+- Open: the pollen note is only in the mock build; no save-label morph or severity ring spring; the 200% tab label fix is not checked on a device; Dynamic Type and the native splash are untested.

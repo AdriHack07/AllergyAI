@@ -22,6 +22,8 @@ interface ScreenProps {
   heading?: string;
   /** Floats 12 above the tab bar (the Log screen's main action). */
   footer?: ReactNode;
+  /** For screens that show the demo state themselves (the Settings profile card). */
+  hideDemoMarker?: boolean;
 }
 
 export function Screen({
@@ -32,6 +34,7 @@ export function Screen({
   subtitle,
   heading = title,
   footer,
+  hideDemoMarker = false,
 }: ScreenProps) {
   const styles = useStyles(makeStyles);
   const insets = useSafeAreaInsets();
@@ -50,7 +53,7 @@ export function Screen({
         contentContainerStyle={[styles.content, { paddingBottom: bottom }]}
       >
         {banner}
-        <DemoMarker />
+        {!hideDemoMarker && <DemoMarker />}
         <LargeTitle title={heading} eyebrow={eyebrow} subtitle={subtitle} />
         {children}
       </ScrollView>

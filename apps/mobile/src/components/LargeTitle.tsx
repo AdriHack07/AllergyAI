@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import type { Theme } from "../theme/tokens";
 import { typeScale } from "../theme/typography";
@@ -34,8 +35,14 @@ export function LargeTitle({
 }) {
   const styles = useStyles(makeStyles);
   const { width, fontScale } = useWindowDimensions();
-  const size = fitTitleSize(title, width, fontScale);
   const { fontSize, lineHeight } = typeScale.largeTitle;
+  // The static web export renders with width 0, and hydration keeps that markup: fit
+  // only after mount, so a screen opened directly does not stay at the smallest size.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+  const size = mounted ? fitTitleSize(title, width, fontScale) : fontSize;
   return (
     <View style={styles.wrap}>
       {eyebrow !== undefined && (
