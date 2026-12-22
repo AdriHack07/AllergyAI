@@ -1,0 +1,134 @@
+---
+import type { Content } from "../../content.js";
+import Icon from "../Icon.astro";
+import PollenGrain from "../world/PollenGrain.astro";
+
+interface Props {
+  t: Content["visual"]["map"];
+}
+const { t } = Astro.props;
+const rows = [
+  ["sun", t.pollen, t.pollenCount, t.pollenText],
+  ["drop", t.weather, t.weatherCount, t.weatherText],
+  ["wind", t.airQuality, t.airCount, t.airText],
+] as const;
+// Six grains, evenly spaced on a ring around the pin at (300, 196).
+const ring = [30, 90, 150, 210, 270, 330].map((a) => {
+  const rad = (a * Math.PI) / 180;
+  return [Math.round(300 + 106 * Math.cos(rad)), Math.round(196 + 106 * Math.sin(rad))] as const;
+});
+---
+
+<div class="map" role="img" aria-label={t.label}>
+  <svg aria-hidden="true" viewBox="0 0 540 400" preserveAspectRatio="xMidYMin slice">
+    <rect x="34" y="84" width="150" height="80" rx="22" fill="#cfe5d6" />
+    <rect x="392" y="252" width="120" height="100" rx="22" fill="#cfe5d6" />
+    <path d="M-20 300C140 270 300 330 560 290" fill="none" stroke="#c9e0ea" stroke-width="22" />
+    <path d="M-20 196H560M300-20V420" stroke="#fff" stroke-width="10" />
+    <radialGradient id="glow"><stop offset="0" stop-color="#f2c94c" stop-opacity=".5" /><stop offset="1" stop-color="#f2c94c" stop-opacity="0" /></radialGradient>
+    <circle cx="300" cy="196" r="190" fill="url(#glow)" />
+    <g fill="none" stroke="var(--color-on-primary-soft)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity=".55">
+      {[380, 428, 476].map((x) => <path d={`M${x} 64h31m-8-6 8 6-8 6`} />)}
+    </g>
+    {ring.map(([x, y], i) => <PollenGrain x={x} y={y} r={6} drift={(i % 3) as 0 | 1 | 2} />)}
+    <circle cx="300" cy="196" r="70" fill="var(--color-primary)" fill-opacity=".1" stroke="var(--color-primary)" stroke-width="2" stroke-dasharray="6 6" />
+    <g transform="translate(300 210)"><path d="M0 0c-14-18-22-28-22-40a22 22 0 0 1 44 0c0 12-8 22-22 40z" fill="var(--color-primary)" /><circle cy="-40" r="8" fill="#fff" /></g>
+  </svg>
+  <div class="seg"><span class="on">{t.pollen}</span><span>{t.wind}</span><span>{t.air}</span></div>
+  <div class="sheet">
+    <div class="head"><b>{t.entry}</b><span>{t.added}</span></div>
+    {
+      rows.map(([icon, name, count, text], i) => (
+        <div class:list={["row", { rule: i < 2 }]}>
+          <span class="badge"><Icon name={icon} /></span>
+          <div>
+            <b>{name}<span class="quiet">{count}</span></b>
+            <span class="quiet">{text}</span>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .map {
+    position: relative;
+    width: 100%;
+    height: 640px;
+    align-self: stretch;
+    background: #eef1ea;
+  }
+  .map > svg {
+    position: absolute;
+    inset: 0 0 auto;
+    width: 100%;
+    height: 400px;
+  }
+  .seg {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    display: flex;
+    padding: 3px;
+    border-radius: 14px;
+    background: rgb(255 255 255 / 0.75);
+    color: var(--color-text-quiet);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .seg span {
+    padding: 6px 12px;
+    border-radius: 11px;
+  }
+  .seg .on {
+    background: #fff;
+    color: var(--color-text);
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.08);
+  }
+  .sheet {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 22px 24px 40px;
+    border-radius: 32px 32px 0 0;
+    background: var(--color-surface);
+  }
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+  .head span {
+    padding: 5px 11px;
+    border-radius: 12px;
+    background: var(--color-primary-soft);
+    color: var(--color-on-primary-soft);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 0;
+  }
+  .row > div {
+    display: grid;
+    flex: 1;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .row b {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .row b span {
+    font-size: 13px;
+  }
+</style>

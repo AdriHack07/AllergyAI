@@ -1,0 +1,47 @@
+---
+// A button over the left birch of a world. Hidden without JavaScript and on narrow screens, where the tree is cut off.
+interface Props {
+  label: string;
+  bless: string;
+  /** Middle of the crown in the 540-wide scene. */
+  x: number;
+  y: number;
+}
+const { label, bless, x, y } = Astro.props;
+---
+
+<button class="shake" type="button" hidden data-birch={bless} aria-label={label} style={`left:calc(50% + ${String(x - 270)}px);top:${String(y)}px`}>
+  <span data-bless aria-live="polite"></span>
+</button>
+<script>
+  import "../scripts/birch.js";
+</script>
+
+<style>
+  .shake {
+    position: absolute;
+    width: 104px;
+    height: 150px;
+    translate: -50% -50%;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+  }
+  .shake span:not(:empty) {
+    position: absolute;
+    top: -34px;
+    left: 24px;
+    width: max-content;
+    padding: 7px 13px;
+    border-radius: 16px;
+    background: #fff;
+    color: var(--color-text);
+    font: 600 14px/1.35 var(--font-text);
+  }
+  @media (max-width: 1099px) {
+    .shake {
+      display: none;
+    }
+  }
+</style>

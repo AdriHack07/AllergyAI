@@ -1,0 +1,9 @@
+---
+interface Props {
+  x: number;
+  y: number;
+}
+const { x, y } = Astro.props;
+---
+
+<g transform={`translate(${x} ${y})`}><rect y="-70" width="90" height="70" rx="6" fill="#f3f2ee" /><path d="M-10-66 45-112 100-66Z" fill="#b5553f" /><rect x="14" y="-50" width="22" height="22" rx="4" fill="#f7d774" /><rect x="54" y="-50" width="22" height="22" rx="4" fill="#f7d774" /></g>

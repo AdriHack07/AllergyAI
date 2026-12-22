@@ -659,3 +659,22 @@ Deps: 113, 074
 - One line per event in logging, History, Analysis, Profile and the paywall.
 AC:
 - [ ] Test: a symptom entry and a "Fine" check-in produce identical counts.
+
+## Milestone Premium — Paywall
+
+Milestone check: on a real iPhone in Apple's sandbox, buying opens the analysis, restoring brings it back after reinstalling, and an expired subscription locks it again.
+
+### AAI-130 Paywall, locked state and App Store purchases
+Deps: none
+- DECISIONS D40. `src/premium/`: store interface, StoreKit 2 and demo implementations, `usePremium()`, `PremiumGate`, `PremiumRow`; screen `/paywall`.
+AC:
+- [ ] Locked children are not rendered; the locked card says when there are too few entries.
+- [ ] The paywall shows billed price, renewal terms, trial if the person is eligible, restore and terms link before buying.
+- [ ] Unit tests cover bought, cancelled, waiting for approval, failed, restored, and a check that fails while subscribed.
+
+### AAI-131 Sandbox purchase test and release settings
+Deps: 130 · label `blocked`
+- Needs the Apple Developer account, the Paid Apps agreement and the two products from `config.ts`. Set `PRIVACY_URL`.
+AC:
+- [ ] The milestone check passes on a real iPhone; the result is noted in docs/RUN-LOG.md.
+- [ ] A test fails a production build while `PRIVACY_URL` is null.

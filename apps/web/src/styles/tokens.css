@@ -3,15 +3,87 @@
   --color-background: #f3f2ee;
   --color-surface: #ffffff;
   --color-text: #1c1c1e;
+  --color-text-body: #45454a;
   --color-text-muted: #6c6c70;
+  --color-text-quiet: #5f5f64;
   --color-primary: #1e7a52;
   --color-on-primary: #ffffff;
+  --color-primary-soft: #e2f0e8;
+  --color-on-primary-soft: #145238;
   --color-danger: #c42b1c;
+  --color-danger-soft: #fde7e4;
+  --color-on-danger-soft: #7a1a10;
   --color-border: #bdbdc2;
+  --color-separator: #e6e4df;
+  --color-fill: #e5e4e0;
   --color-focus: #e8a400;
-  --space-xs: 4px;
-  --space-sm: 8px;
-  --space-md: 16px;
-  --space-lg: 24px;
-  --space-xl: 32px;
+  --severity-0: #fbe7a6;
+  --severity-1: #bfe0cd;
+  --severity-2: #5fae86;
+  --severity-3: #1e5c40;
+
+  /* Illustrations only, never text (docs/design/LANDING.md §3). */
+  --sun: #f7ebc1;
+  --pollen: #f2c94c;
+  --pollen-rim: #c9971f;
+  --pollen-pore: #fbe7a6;
+  --leaf-1: #bfe0cd;
+  --leaf-2: #8fcbaa;
+  --leaf-3: #5fae86;
+  --leaf-4: #1e7a52;
+  --bark: #fbfaf7;
+  --bark-mark: #3a3a3c;
+  --trunk: #6b5a48;
+  --tear: #7cc4e8;
+
+  --font-display: "Fraunces", Georgia, serif;
+  --font-text:
+    -apple-system, BlinkMacSystemFont, "Inter", system-ui, "Segoe UI",
+    sans-serif;
+}
+
+/* One palette per time of day; the World components only use these names. */
+[data-world="dawn"] {
+  --w-sky: #f7eedb;
+  --w-sun: #f7dfa0;
+  --w-hill-1: #bfe0cd;
+  --w-hill-2: #8fcbaa;
+  --w-hill-3: #5fae86;
+  --w-crown-1: #5fae86;
+  --w-crown-2: #8fcbaa;
+  --w-tree: #1e7a52;
+  --w-cloud: #ffffff;
+}
+[data-world="morning"] {
+  --w-sky: #e2f0e8;
+  --w-sun: #f7ebc1;
+  --w-hill-1: #bfe0cd;
+  --w-hill-2: #8fcbaa;
+  --w-hill-3: #5fae86;
+  --w-crown-1: #5fae86;
+  --w-crown-2: #8fcbaa;
+  --w-tree: #1e7a52;
+  --w-cloud: #ffffff;
+}
+[data-world="evening"] {
+  --w-sky: #f4e1c6;
+  --w-sun: #f2b880;
+  --w-hill-1: #a9cdb5;
+  --w-hill-2: #7db496;
+  --w-hill-3: #4e9a74;
+  --w-crown-1: #6fa889;
+  --w-crown-2: #8cbfa2;
+  --w-tree: #2f6e52;
+  --w-cloud: #fbf1e4;
+}
+[data-world="night"] {
+  --w-sky: #284a3e;
+  --w-sun: #f7ebc1;
+  --w-hill-1: #22433a;
+  --w-hill-2: #1c392f;
+  --w-hill-3: #163027;
+  --w-crown-1: #3f7a63;
+  --w-crown-2: #356b56;
+  --w-tree: #1c392f;
+  --w-cloud: #35594c;
 }

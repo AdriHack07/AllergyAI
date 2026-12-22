@@ -1,0 +1,10 @@
+---
+interface Props {
+  x: number;
+  y: number;
+  scale: number;
+}
+const { x, y, scale } = Astro.props;
+---
+
+<g transform={`translate(${x} ${y}) scale(${scale})`} fill="var(--w-cloud)"><g class="cloud"><rect y="20" width="160" height="40" rx="20" /><circle cx="55" cy="28" r="26" /><circle cx="95" cy="22" r="32" /></g></g>

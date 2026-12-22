@@ -232,6 +232,17 @@ Adrien asked for as much usage data as privacy allows, A/B tests of flows, layou
 - **Tests are judged once**, at a planned size, with a guardrail. Under 200 new users in 8 weeks there are no A/B tests, only the weakest funnel step.
 - **The loop ends in one GitHub issue a week.** The repository is public, so issues show percentages, never totals.
 
+## D40. Paywall — Decided (Adrien), 2026-12-22; prices, period and trial open
+
+- **Adrien:** the analysis is paid, the free app must not give the answer away, and the paywall is built now.
+- **Paid ("Premium"):** Possible triggers and their detail page, pollen against episodes, the pollen type on entries, the full report. **Always free:** logging, history, weekly episode counts, the emergency message, consent, export (complete, pollen types included) and deletion.
+- **Wording:** Premium sells "possible triggers", never the answer to what someone is allergic to. The paywall says that the result can be "not enough evidence", and the locked card says when there are too few entries to compare.
+- **How (agent):** App Store subscription through StoreKit 2 with `expo-iap`, no server and no purchase service. Apple's signed record on the phone is the only source; the app stores nothing about it. Code: `apps/mobile/src/premium/`. Product ids and the preselected plan are in `config.ts`; prices and the trial are set in App Store Connect and read from there.
+- **Proposed offer:** EUR 29.99 a year with 7 days free, or EUR 4.99 a month. Waiting for Adrien. The demo build shows these as example prices.
+- **Apple's rules built in:** the billed amount is the most prominent price and is in the button, no trial switch, renewal terms, restore and terms link on the same screen (guidelines 3.1.1, 3.1.2).
+- **Before release:** set `PRIVACY_URL`; a commercial Open-Meteo plan, because its free tier excludes apps with subscriptions; test a purchase on a real iPhone in Apple's sandbox.
+- Android has no purchases yet: it shows the locked state without a way to buy.
+
 
 ## What only Adrien supplies
 

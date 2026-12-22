@@ -1,0 +1,16 @@
+---
+// White trunk with dark marks, a round crown and hanging catkins. (x, y) is the foot of the trunk.
+interface Props {
+  x: number;
+  y: number;
+  h: number;
+  catkins?: boolean;
+}
+const { x, y, h, catkins = true } = Astro.props;
+const top = y - h;
+const rx = h * 0.32;
+const marks = [0.2, 0.33, 0.46, 0.59, 0.72];
+const hang = [[-0.75, 0.62], [-0.45, 0.8], [-0.12, 0.92], [0.2, 0.86], [0.5, 0.74], [0.78, 0.55]];
+---
+
+<g class="birch"><rect x={x - 4} y={top} width="8" height={h} rx="4" fill="var(--bark)" />{marks.map((m, i) => <rect x={x - (i % 2 ? 0 : 3)} y={y - h * m} width="5" height="3" rx="1.5" fill="var(--bark-mark)" />)}<ellipse cx={x} cy={top} rx={rx} ry={rx * 1.3} fill="var(--w-crown-1)" /><ellipse cx={x - rx * 0.44} cy={top - rx * 0.2} rx={rx * 0.56} ry={rx * 0.75} fill="var(--w-crown-2)" />{catkins && hang.map(([dx = 0, dy = 0], i) => <path d={`M${(x + dx * rx).toFixed(1)} ${(top + dy * rx).toFixed(1)}q2 10-1 ${18 + (i % 3) * 3}`} fill="none" stroke="var(--pollen-rim)" stroke-width="5" stroke-linecap="round" />)}</g>

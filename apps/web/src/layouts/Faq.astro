@@ -1,0 +1,135 @@
+---
+import Page from "./Page.astro";
+import { content, withBase } from "../content.js";
+import { FAQ, HOME, type Lang } from "../pages-list.js";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = content(lang);
+const home = withBase(import.meta.env.BASE_URL, HOME[lang]);
+---
+
+<Page lang={lang} title={t.faq.title} description={t.faq.description} paths={FAQ}>
+  <main class="faq">
+    <h1 class="h2" set:html={t.faq.heading} />
+    <div class="group">
+      {
+        Object.values(t.faq.items).map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))
+      }
+    </div>
+
+    <h2>{t.isNot.heading}</h2>
+    <div class="columns">
+      <div class="group">
+        <h3>{t.isNot.isTitle}</h3>
+        <ul>{Object.values(t.isNot.is).map((x) => <li>{x}</li>)}</ul>
+      </div>
+      <div class="group">
+        <h3>{t.isNot.notTitle}</h3>
+        <ul>{Object.values(t.isNot.not).map((x) => <li>{x}</li>)}</ul>
+      </div>
+    </div>
+
+    <h2 id="privacy">{t.privacy.listHeading}</h2>
+    <div class="group">
+      <ul>{Object.values(t.privacy.items).map((x) => <li>{x}</li>)}</ul>
+    </div>
+
+    <p class="actions">
+      <a class="btn" href={`${home}#notify`} data-cta="primary">{t.hero.cta}</a>
+      <a class="btn soft" href={home}>{t.faq.back}</a>
+    </p>
+  </main>
+</Page>
+
+<style>
+  .faq {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: clamp(24px, 4vw, 56px) 24px 0;
+  }
+  .faq h1 {
+    margin: 0 0 40px;
+  }
+  .faq h2 {
+    margin: 64px 0 20px;
+    font: 600 30px/1.15 var(--font-display);
+    letter-spacing: -0.02em;
+    scroll-margin-top: 24px;
+  }
+  .faq h3 {
+    margin: 0;
+    padding: 18px 0 2px;
+    font-size: 17px;
+  }
+  .group {
+    padding: 0 22px;
+    border-radius: 24px;
+    background: var(--color-surface);
+  }
+  .group ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .group li,
+  details {
+    border-bottom: 1px solid var(--color-separator);
+  }
+  .group li {
+    padding: 16px 0;
+  }
+  .group li:last-child,
+  details:last-child {
+    border-bottom: 0;
+  }
+  .columns {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 60px;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: "";
+    flex: none;
+    width: 9px;
+    height: 9px;
+    margin-right: 4px;
+    border: solid var(--color-primary);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  details[open] summary::after {
+    transform: rotate(-135deg);
+  }
+  details p {
+    margin: 0;
+    padding: 0 0 20px;
+    color: var(--color-text-body);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin: 56px 0 0;
+  }
+</style>
