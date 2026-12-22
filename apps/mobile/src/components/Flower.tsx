@@ -90,9 +90,11 @@ export function Flower({ level }: { level: Level }) {
       testID={`flower-${String(level)}`}
     >
       <Svg
+        style={StyleSheet.absoluteFill}
         width="100%"
         height="100%"
-        viewBox="0 0 200 200"
+        // Room above for the petals when they open wide.
+        viewBox="0 -10 200 210"
         preserveAspectRatio="xMidYMax meet"
       >
         <Path
@@ -155,5 +157,5 @@ export function Flower({ level }: { level: Level }) {
 }
 
 const styles = StyleSheet.create({
-  box: { flex: 1, minHeight: 120, maxHeight: 340, alignSelf: "stretch" },
+  box: { flex: 1, minHeight: 110, maxHeight: 340, alignSelf: "stretch" },
 });

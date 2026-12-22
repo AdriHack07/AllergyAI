@@ -36,7 +36,7 @@ test("Settings: delete everything, with confirmation", async ({ page }) => {
   await byTestId(page, "consent-health_data").click();
   await byTestId(page, "consent-ai_processing").click();
   await byTestId(page, "consent-continue").click();
-  await expect(byTestId(page, "save-episode")).toBeVisible();
+  await expect(byTestId(page, "face-0")).toBeVisible();
 
   await page.goto("/timeline");
   await expect(byTestId(page, "timeline-empty")).toBeVisible();

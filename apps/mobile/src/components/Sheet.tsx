@@ -31,6 +31,10 @@ interface SheetProps {
   onClose: () => void;
   /** Above the title and outside the scrolling part (emergency message). */
   banner?: ReactNode;
+  /** Decorative content in the free space above the sheet; the page behind is hidden. */
+  above?: ReactNode;
+  /** True while another sheet lies on top, so assistive tech skips this one. */
+  covered?: boolean;
   /** Shown before the title, e.g. the "Saved" check. */
   titleIcon?: ReactNode;
   children: ReactNode;
@@ -50,6 +54,8 @@ function OpenSheet({
   title,
   onClose,
   banner,
+  above,
+  covered = false,
   titleIcon,
   children,
   testID,
@@ -73,25 +79,26 @@ function OpenSheet({
       }).start();
   }, [offset, reduced]);
 
-  const drag = useMemo(
-    () =>
-      PanResponder.create({
-        onMoveShouldSetPanResponder: (_, g) =>
-          g.dy > 6 && g.dy > Math.abs(g.dx),
-        onPanResponderMove: (_, g) => {
-          offset.setValue(Math.max(0, g.dy));
-        },
-        onPanResponderRelease: (_, g) => {
-          if (g.dy > DRAG_CLOSE || g.vy > 0.8) onClose();
-          else
-            Animated.spring(offset, {
-              toValue: 0,
-              useNativeDriver: nativeDriver,
-            }).start();
-        },
-      }),
-    [offset, onClose],
-  );
+  const drag = useMemo(() => {
+    const settle = () => {
+      Animated.spring(offset, {
+        toValue: 0,
+        useNativeDriver: nativeDriver,
+      }).start();
+    };
+    return PanResponder.create({
+      onMoveShouldSetPanResponder: (_, g) => g.dy > 6 && g.dy > Math.abs(g.dx),
+      onPanResponderMove: (_, g) => {
+        offset.setValue(Math.max(0, g.dy));
+      },
+      onPanResponderRelease: (_, g) => {
+        if (g.dy > DRAG_CLOSE || g.vy > 0.8) onClose();
+        else settle();
+      },
+      // The system took the gesture over: don't leave the sheet half-way.
+      onPanResponderTerminate: settle,
+    });
+  }, [offset, onClose]);
 
   return (
     <Modal
@@ -100,6 +107,10 @@ function OpenSheet({
       animationType="none"
       onRequestClose={onClose}
       testID="sheet-modal"
+      // react-native-web puts these on its own dialog element.
+      {...(Platform.OS === "web"
+        ? { "aria-label": title, "aria-hidden": covered || undefined }
+        : {})}
     >
       <KeyboardAvoidingView
         style={styles.fill}
@@ -107,7 +118,7 @@ function OpenSheet({
       >
         {/* The x does the same, so the scrim stays out of the tab order. */}
         <Pressable
-          style={styles.scrim}
+          style={[styles.scrim, above !== undefined && styles.backdrop]}
           onPress={onClose}
           tabIndex={-1}
           aria-hidden
@@ -115,9 +126,18 @@ function OpenSheet({
           importantForAccessibility="no-hide-descendants"
           testID="sheet-scrim"
         />
+        {above !== undefined && (
+          <View
+            style={[styles.above, { paddingTop: insets.top + 12 }]}
+            pointerEvents="none"
+          >
+            {above}
+          </View>
+        )}
         <Animated.View
-          role="dialog"
-          aria-label={title}
+          {...(Platform.OS === "web"
+            ? {}
+            : { role: "dialog" as const, "aria-label": title })}
           accessibilityViewIsModal
           testID={testID}
           style={[
@@ -179,10 +199,14 @@ const makeStyles = ({ colors }: Theme) =>
   StyleSheet.create({
     fill: { flex: 1, justifyContent: "flex-end" },
     scrim: { ...StyleSheet.absoluteFill, backgroundColor: colors.scrim },
+    // The page behind disappears, so only the flower and the sheet are left.
+    backdrop: { backgroundColor: colors.backdrop },
+    above: { flex: 1, minHeight: 0, overflow: "hidden", paddingHorizontal: 16 },
     sheet: {
       width: "100%",
       maxWidth: 560,
       alignSelf: "center",
+      flexShrink: 0,
       backgroundColor: colors.bg,
       borderTopLeftRadius: 34,
       borderTopRightRadius: 34,
@@ -204,7 +228,8 @@ const makeStyles = ({ colors }: Theme) =>
       paddingTop: 4,
     },
     titleRow: { flex: 1, flexDirection: "row", alignItems: "center", gap: 8 },
-    title: { fontSize: 24, lineHeight: 30, flexShrink: 1 },
+    // Selecting the title with a mouse would cancel the drag on web.
+    title: { fontSize: 24, lineHeight: 30, flexShrink: 1, userSelect: "none" },
     close: {
       width: MIN_TOUCH_TARGET,
       height: MIN_TOUCH_TARGET,

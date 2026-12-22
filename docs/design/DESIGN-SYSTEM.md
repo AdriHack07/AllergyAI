@@ -33,6 +33,7 @@ Every text/background pair meets WCAG AA (4.5:1 body, 3:1 for 24 pt+). Add a col
 | `chevron` | `#BDBDC2` | `#5A5E5B` | Disclosure chevrons (decorative) |
 | `focus` | `#E8A400` | `#F5C451` | Keyboard focus ring (web) |
 | `scrim` | black 40 % | black 60 % | Behind a sheet |
+| `backdrop` | `#D8E8DF` | `#0A1510` | Behind the logging popup, with the flower on it |
 
 **Severity scale** (lightness rises with severity, so it never depends on hue alone; the word is always shown):
 

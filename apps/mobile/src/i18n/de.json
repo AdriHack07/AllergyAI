@@ -61,9 +61,6 @@
     "notesHint": "Bitte lass Namen und andere persönliche Angaben weg.",
     "save": "Speichern",
     "saving": "Wird gespeichert…",
-    "saved": "Episode gespeichert.",
-    "viewTimeline": "Im Verlauf ansehen",
-    "logAnother": "Weitere erfassen",
     "saveFailed": "Die Episode konnte nicht gespeichert werden. Deine Eingaben sind noch da, bitte versuch es erneut.",
     "errors": {
       "symptomRequired": "Wähle mindestens eine Beschwerde.",
@@ -88,21 +85,37 @@
     },
     "savedOffline": "Auf diesem Gerät gespeichert. Es wird an dein Konto gesendet, sobald du online bist.",
     "title": "Wie geht's dir gerade?",
-    "subtitle": "Tipp an, was dich gerade plagt.",
-    "pollenNote": "{{pollen}} ist heute rund um {{place}} stark. Taschentücher dabei?",
-    "pollenNoteHere": "{{pollen}} ist heute rund um dich stark. Taschentücher dabei?",
     "greeting": {
       "morning": "Guten Morgen",
       "afternoon": "Guten Tag",
       "evening": "Guten Abend"
-    }
+    },
+    "what": "Was plagt dich?",
+    "savedTitle": "Gespeichert",
+    "editTitle": "Bearbeiten",
+    "tapHint": "Einmal tippen, schon gespeichert",
+    "other": "Anderes",
+    "otherTitle": "Etwas anderes",
+    "moreCount": "{{count}} weitere",
+    "add": {
+      "location": "Ort",
+      "time": "Zeit",
+      "note": "Notiz"
+    },
+    "around": "Um dich herum",
+    "howLong": "Wie lange?",
+    "minutes": "{{count}} Min.",
+    "durationTyped": "Oder Minuten eintippen",
+    "keepOne": "Mindestens ein Symptom muss bleiben. Zum Entfernen den Eintrag löschen.",
+    "customStartShort": "Datum, Zeit, z. B. 2026-04-14 08:30"
   },
   "common": {
     "close": "Schließen",
     "loading": "Wird geladen…",
     "retry": "Erneut versuchen",
     "cancel": "Abbrechen",
-    "notConfigured": "Diese Version ist noch mit keinem Server verbunden, daher kann nichts geladen oder gespeichert werden."
+    "notConfigured": "Diese Version ist noch mit keinem Server verbunden, daher kann nichts geladen oder gespeichert werden.",
+    "done": "Fertig"
   },
   "timeline": {
     "title": "Deine Tage",
@@ -463,5 +476,13 @@
     "showList": "Meine Check-ins anzeigen",
     "hideList": "Meine Check-ins ausblenden",
     "delete": "Check-in vom {{date}} löschen"
+  },
+  "today": {
+    "fineTitle": "Schön. Genieß es!",
+    "loggedTitle": "Gute Besserung",
+    "over": "Schön, dass es vorbei ist",
+    "since": "seit {{time}}",
+    "end": "Vorbei",
+    "failed": "Das wurde nicht gespeichert. Bitte versuch es noch einmal."
   }
 }
