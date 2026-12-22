@@ -5,6 +5,8 @@
 export const lightColors = {
   bg: "#F3F2EE",
   surface: "#FFFFFF",
+  /** On top of `fill`: the chosen segment. */
+  raised: "#FFFFFF",
   text: "#1C1C1E",
   textSecondary: "#6C6C70",
   primary: "#1E7A52",
@@ -30,6 +32,7 @@ export type ThemeColors = Record<keyof typeof lightColors, string>;
 export const darkColors: ThemeColors = {
   bg: "#121412",
   surface: "#1E211F",
+  raised: "#3A3F3C",
   text: "#F2F2EE",
   textSecondary: "#A8ADA8",
   primary: "#5CC08F",

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { demoEpisodes } from "./demo.js";
+import { demoCheckIns, demoEpisodes } from "./demo.js";
 import { detectRedFlags } from "./redflags.js";
-import { Episode } from "./schemas.js";
+import { CheckIn, Episode } from "./schemas.js";
 
 describe("demo episodes (AAI-034)", () => {
   const end = new Date("2026-05-15T12:00:00Z");
@@ -17,6 +17,19 @@ describe("demo episodes (AAI-034)", () => {
       const t = Date.parse(e.started_at);
       expect(t).toBeLessThanOrEqual(end.getTime());
       expect(t).toBeGreaterThanOrEqual(end.getTime() - 61 * 86_400_000);
+    }
+  });
+
+  it("has 12 fine days, none of them on a day with an episode", () => {
+    const fine = demoCheckIns(end);
+    expect(fine).toHaveLength(12);
+    const days = fine.map((c) => c.checked_at.slice(0, 10));
+    expect(new Set(days).size).toBe(12);
+    const sick = new Set(eps.map((e) => e.started_at.slice(0, 10)));
+    for (const [i, c] of fine.entries()) {
+      expect(CheckIn.parse({ ...c, id: String(i) })).toBeTruthy();
+      expect(sick.has(c.checked_at.slice(0, 10))).toBe(false);
+      expect(Date.parse(c.checked_at)).toBeLessThan(end.getTime());
     }
   });
 

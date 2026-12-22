@@ -73,7 +73,7 @@ describe("core components (AAI-047)", () => {
         <ListRow label="Units" value="Metric" />
       </ListGroup>,
     );
-    const row = screen.getByRole("button", { name: "Language, English" });
+    const row = screen.getByRole("button", { name: "Language English" });
     expect(row).toBeSelected();
     await fireEvent.press(row);
     expect(press).toHaveBeenCalledTimes(1);

@@ -23,6 +23,7 @@ import { Screen } from "../../src/components/Screen";
 import { SectionHeader } from "../../src/components/SectionHeader";
 import { consentTypes, useConsent } from "../../src/consent";
 import { LocationPicker } from "../../src/features/location/LocationPicker";
+import { PremiumRow } from "../../src/premium/PremiumRow";
 import { usePreferences, type Profile } from "../../src/profile";
 import { type Theme } from "../../src/theme/tokens";
 import { useStyles } from "../../src/theme/useStyles";
@@ -164,6 +165,10 @@ export default function SettingsScreen() {
           role="alert"
         >{`⚠ ${t("settings.saveFailed")}`}</Text>
       )}
+
+      <ListGroup>
+        <PremiumRow />
+      </ListGroup>
 
       {backend.mode === "mock" && (
         <View style={styles.group}>

@@ -71,3 +71,11 @@ export function localDateTime(date: Date): string {
   const p = (n: number) => String(n).padStart(2, "0");
   return `${String(date.getFullYear())}-${p(date.getMonth() + 1)}-${p(date.getDate())} ${p(date.getHours())}:${p(date.getMinutes())}`;
 }
+
+/** Turns the demo Premium on; loads the app once to reach its storage. */
+export async function withPremium(page: Page) {
+  await page.goto("/log");
+  await page.evaluate(() => {
+    localStorage.setItem("allergyai.demo.v1.premium", "1");
+  });
+}

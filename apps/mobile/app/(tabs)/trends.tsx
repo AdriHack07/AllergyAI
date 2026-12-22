@@ -1,86 +1,69 @@
 import {
-  severityByContext,
+  analyse,
+  mainPollen,
   topSymptoms,
+  weeklyAverage,
   weeklyCounts,
-  type TrendVariable,
+  type CheckIn,
 } from "core";
-import { useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { useRouter } from "expo-router";
+import { useState } from "react";
+import { Pressable, StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import {
-  useBackend,
-  type BackendError,
-  type StoredEpisode,
-} from "../../src/backend";
+import type { StoredEpisode } from "../../src/backend";
 import { AppState } from "../../src/components/AppState";
-import { BarChart } from "../../src/components/BarChart";
-import { BarList } from "../../src/components/BarList";
 import { Chip } from "../../src/components/Chip";
 import { Icon } from "../../src/components/Icon";
 import { ListGroup, ListRow } from "../../src/components/ListGroup";
-import { MetricCard } from "../../src/components/MetricCard";
 import { Screen } from "../../src/components/Screen";
+import { Segments } from "../../src/components/Segments";
 import { StateMessage } from "../../src/components/StateMessage";
 import { Text } from "../../src/components/Text";
+import { FactorList } from "../../src/features/analysis/FactorList";
+import {
+  WEEK_OPTIONS,
+  windowText,
+  type Weeks,
+} from "../../src/features/analysis/texts";
+import { useEntries } from "../../src/features/analysis/useEntries";
+import { WeekChart } from "../../src/features/analysis/WeekChart";
 import { symptomLabel } from "../../src/features/episodes/format";
+import { dayKeyIn } from "../../src/features/history/calendar";
 import { isLocale } from "../../src/i18n";
-import { type Theme } from "../../src/theme/tokens";
+import { usePremium } from "../../src/premium";
+import { PremiumGate } from "../../src/premium/PremiumGate";
+import { focusRing } from "../../src/theme/focusRing";
+import {
+  illustration,
+  MIN_TOUCH_TARGET,
+  radii,
+  type PressState,
+  type Theme,
+} from "../../src/theme/tokens";
 import { useStyles } from "../../src/theme/useStyles";
 import { useTheme } from "../../src/theme/useTheme";
 
-type State =
-  | { kind: "loading" }
-  | { kind: "error"; error: BackendError }
-  | { kind: "ready"; episodes: StoredEpisode[] };
-
-const VARIABLES = {
-  birch: { kind: "pollen", type: "birch" },
-  grass: { kind: "pollen", type: "grass" },
-  humidity: { kind: "humidity" },
-  aqi: { kind: "aqi" },
-} as const satisfies Record<string, TrendVariable>;
-type VariableKey = keyof typeof VARIABLES;
-
-/** AAI-031: what happened together over time. Descriptive only, never causal. */
-export default function TrendsScreen() {
+/** Analysis (FLOW-V2.md §6): counts from code, no AI. Descriptive, never causal. */
+export default function AnalysisScreen() {
   const styles = useStyles(makeStyles);
-  const { colors } = useTheme();
-  const { t, i18n } = useTranslation();
-  const locale = isLocale(i18n.language) ? i18n.language : "en";
-  const backend = useBackend();
+  const { t } = useTranslation();
   const router = useRouter();
-  const [state, setState] = useState<State>({ kind: "loading" });
-  const [symptom, setSymptom] = useState<string | null>(null);
-  const [variable, setVariable] = useState<VariableKey>("birch");
+  const { state, reload } = useEntries();
 
-  const load = useCallback(() => {
-    void backend.listEpisodes().then((r) => {
-      setState(
-        r.ok
-          ? { kind: "ready", episodes: r.value }
-          : { kind: "error", error: r.error },
-      );
-    });
-  }, [backend]);
-  useFocusEffect(load);
-
+  const retry = { label: t("common.retry"), onPress: () => void reload() };
   if (state.kind === "loading")
     return (
-      <Screen title={t("nav.trends")} heading={t("trends.title")}>
-        <Text variant="subhead" style={styles.muted}>
+      <Screen title={t("nav.trends")}>
+        <Text variant="subhead" style={styles.secondary}>
           {t("common.loading")}
         </Text>
       </Screen>
     );
   if (state.kind === "error")
     return (
-      <Screen title={t("nav.trends")} heading={t("trends.title")}>
+      <Screen title={t("nav.trends")}>
         {state.error === "offline" ? (
-          <AppState
-            kind="offline"
-            action={{ label: t("common.retry"), onPress: load }}
-          />
+          <AppState kind="offline" action={retry} />
         ) : (
           <StateMessage
             icon="warning"
@@ -90,14 +73,14 @@ export default function TrendsScreen() {
                 ? "common.notConfigured"
                 : "timeline.loadFailedBody",
             )}
-            action={{ label: t("common.retry"), onPress: load }}
+            action={retry}
           />
         )}
       </Screen>
     );
   if (state.episodes.length === 0)
     return (
-      <Screen title={t("nav.trends")} heading={t("trends.title")}>
+      <Screen title={t("nav.trends")}>
         <AppState
           kind="noEpisodes"
           action={{
@@ -109,169 +92,287 @@ export default function TrendsScreen() {
         />
       </Screen>
     );
+  return <Analysis episodes={state.episodes} checkIns={state.checkIns} />;
+}
 
-  const episodes = state.episodes;
-  const now = new Date();
-  const weeks = weeklyCounts(episodes, now, 8, symptom);
-  const weekFormat = new Intl.DateTimeFormat(locale, {
+function Analysis({
+  episodes,
+  checkIns,
+}: {
+  episodes: StoredEpisode[];
+  checkIns: CheckIn[];
+}) {
+  const styles = useStyles(makeStyles);
+  const { colors } = useTheme();
+  const { t, i18n } = useTranslation();
+  const locale = isLocale(i18n.language) ? i18n.language : "en";
+  const router = useRouter();
+  const [weeks, setWeeks] = useState<Weeks>(8);
+  const [symptom, setSymptom] = useState<string | null>(null);
+  const [choosing, setChoosing] = useState(false);
+  const [week, setWeek] = useState<number | null>(null);
+  const [now] = useState(() => new Date());
+
+  const result = analyse({
+    episodes,
+    checkIns,
+    now,
+    weeks,
+    symptom,
+    dayOf: dayKeyIn,
+  });
+  const inWindow = [
+    ...result.episodes.map((e) => ({ at: e.started_at, context: e.context })),
+    ...checkIns.map((c) => ({ at: c.checked_at, context: c.context })),
+  ];
+  // Free shows episodes only: pollen under them would give the paid analysis away.
+  const paid = usePremium().status === "unlocked";
+  const pollen = mainPollen(inWindow);
+  const pollenName = t(`demoReport.trigger.pollen.${pollen}`);
+  const averages = weeklyAverage(
+    inWindow,
+    { kind: "pollen", type: pollen },
+    now,
+    weeks,
+  );
+  const shortDay = new Intl.DateTimeFormat(locale, {
     day: "numeric",
     month: "short",
     timeZone: "UTC",
   });
-  const weekBars = weeks.map((w) => ({
-    key: w.weekStart,
-    label: weekFormat.format(new Date(w.weekStart)),
-    value: w.count,
-    valueText: t("trends.episodes", { count: w.count }),
-  }));
-  const total = weeks.reduce((s, w) => s + w.count, 0);
-  const busiest = weeks.reduce<(typeof weeks)[number] | null>(
-    (best, w) => (w.count > (best?.count ?? 0) ? w : best),
-    null,
-  );
-  const subject = symptom
-    ? symptomLabel(symptom, locale)
-    : t("trends.allSymptoms");
-  const weekSummary = busiest
-    ? t("trends.weeklySummary", {
-        subject,
-        count: total,
-        week: weekFormat.format(new Date(busiest.weekStart)),
-        max: busiest.count,
-      })
-    : t("trends.weeklyNone", { subject });
-
-  const byContext = severityByContext(episodes, VARIABLES[variable]);
-  const variableName = t(`trends.variable.${variable}`);
-  const levelBars = byContext.levels.map((l) => ({
-    key: l.level,
-    label: t(`trends.level.${l.level}`),
-    value: l.meanSeverity ?? 0,
-    valueText:
-      l.meanSeverity === null
-        ? t("trends.noEpisodes")
-        : t("trends.levelValue", {
-            mean: l.meanSeverity.toLocaleString(locale),
-            count: l.episodes,
-          }),
-  }));
-  const contextSummary = byContext.levels.every((l) => l.episodes === 0)
-    ? t("trends.contextNone", { variable: variableName })
-    : t("trends.contextSummary", {
-        variable: variableName,
-        parts: byContext.levels
-          .filter((l) => l.meanSeverity !== null)
-          .map((l) =>
-            t("trends.contextPart", {
-              level: t(`trends.level.${l.level}`),
-              mean: (l.meanSeverity ?? 0).toLocaleString(locale),
-              count: l.episodes,
-            }),
-          )
-          .join("; "),
-      });
+  const chart = weeklyCounts(episodes, now, weeks, symptom).map((w, i) => {
+    const average = averages[i] ?? null;
+    const name = t("analysis.weekOf", {
+      date: shortDay.format(new Date(w.weekStart)),
+    });
+    const pollenText =
+      average === null
+        ? t("analysis.noPollen")
+        : t("analysis.pollenAverage", {
+            pollen: pollenName,
+            value: average.toLocaleString(locale),
+          });
+    return {
+      key: w.weekStart,
+      episodes: w.count,
+      ...(paid ? { pollen: average } : {}),
+      name,
+      pollenText,
+      spoken: `${name}: ${t("trends.episodes", { count: w.count })}${paid ? `, ${pollenText}` : ""}`,
+    };
+  });
+  const total = chart.reduce((sum, w) => sum + w.episodes, 0);
+  const picked = week === null ? null : chart[week];
+  const subject =
+    symptom === null ? t("trends.allSymptoms") : symptomLabel(symptom, locale);
 
   return (
-    <Screen title={t("nav.trends")} heading={t("trends.title")}>
-      <MetricCard
-        icon={<Icon name="bars" size={17} color={colors.primary} />}
-        title={t("trends.weeklyTitle")}
-        headingLevel={2}
-        meta={t("trends.lastWeeks")}
-        hero={{
-          value: total.toLocaleString(locale),
-          unit: ` ${t("trends.heroUnit", { count: total })}`,
-        }}
-      >
+    <Screen
+      title={t("nav.trends")}
+      header={
+        <View style={styles.header}>
+          <Text
+            variant="largeTitle"
+            role="heading"
+            aria-level={1}
+            style={styles.title}
+          >
+            {t("nav.trends")}
+          </Text>
+          <Pressable
+            role="button"
+            aria-expanded={choosing}
+            onPress={() => {
+              setChoosing(!choosing);
+            }}
+            testID="symptom-filter"
+            style={({ focused }: PressState) => [
+              styles.filter,
+              focused && focusRing(colors.focus),
+            ]}
+          >
+            <Text variant="headline" style={styles.filterText}>
+              {subject}
+            </Text>
+            <Icon name="chevronDown" size={16} color={colors.primary} />
+          </Pressable>
+        </View>
+      }
+    >
+      {choosing && (
         <View
           style={styles.chips}
           role="radiogroup"
           aria-label={t("trends.symptomFilter")}
         >
-          <Chip
-            role="radio"
-            label={t("trends.allSymptoms")}
-            selected={symptom === null}
-            onPress={() => {
-              setSymptom(null);
-            }}
-            testID="trend-symptom-all"
-          />
-          {topSymptoms(episodes).map((code) => (
+          {[null, ...topSymptoms(episodes, 8)].map((code) => (
             <Chip
-              key={code}
+              key={code ?? "all"}
               role="radio"
-              label={symptomLabel(code, locale)}
+              label={
+                code === null
+                  ? t("trends.allSymptoms")
+                  : symptomLabel(code, locale)
+              }
               selected={symptom === code}
               onPress={() => {
                 setSymptom(code);
+                setChoosing(false);
+                setWeek(null);
               }}
-              testID={`trend-symptom-${code}`}
+              testID={`trend-symptom-${code ?? "all"}`}
             />
           ))}
         </View>
-        <BarChart
-          bars={weekBars}
-          max={Math.max(1, ...weeks.map((w) => w.count))}
-          summary={weekSummary}
+      )}
+      <Segments
+        label={t("analysis.period")}
+        options={WEEK_OPTIONS.map((w) => ({
+          value: w,
+          label: t("analysis.weeks", { count: w }),
+        }))}
+        value={weeks}
+        onChange={(w) => {
+          setWeeks(w);
+          setWeek(null);
+        }}
+        testID="weeks"
+      />
+
+      <View style={styles.card}>
+        <View style={styles.between} aria-live="polite">
+          <Text
+            variant="largeTitle"
+            role="heading"
+            aria-level={2}
+            style={styles.cardTitle}
+            testID="week-total"
+          >
+            {t("trends.episodes", { count: picked?.episodes ?? total })}
+          </Text>
+          <Text variant="footnote" style={styles.secondary}>
+            {picked ? picked.name : windowText(result.window, locale, t)}
+          </Text>
+        </View>
+        <WeekChart
+          // A new period is a new chart, so its bars grow in again.
+          key={weeks}
+          label={
+            paid
+              ? t("analysis.chart", { pollen: pollenName })
+              : t("trends.weeklyTitle")
+          }
+          weeks={chart}
+          selected={week}
+          onSelect={setWeek}
           testID="trend-weekly"
         />
-      </MetricCard>
-
-      <MetricCard
-        icon={<Icon name="cloud" size={17} color={colors.primary} />}
-        title={t("trends.contextTitle")}
-        headingLevel={2}
-      >
-        <View
-          style={styles.chips}
-          role="radiogroup"
-          aria-label={t("trends.variableFilter")}
-        >
-          {(Object.keys(VARIABLES) as VariableKey[]).map((key) => (
-            <Chip
-              key={key}
-              role="radio"
-              label={t(`trends.variable.${key}`)}
-              selected={variable === key}
-              onPress={() => {
-                setVariable(key);
-              }}
-              testID={`trend-variable-${key}`}
-            />
-          ))}
-        </View>
-        <BarList
-          bars={levelBars}
-          max={3}
-          summary={contextSummary}
-          testID="trend-context"
-        />
-        {byContext.withoutData > 0 && (
-          <Text variant="subhead" style={styles.muted}>
-            {t("trends.withoutData", { count: byContext.withoutData })}
+        {!paid ? null : picked ? (
+          <Text variant="footnote" style={styles.secondary}>
+            {picked.pollenText}
           </Text>
+        ) : (
+          <View style={styles.legend}>
+            <Legend
+              color={colors.primary}
+              text={t("trends.weeklyTitle")}
+              style={styles}
+            />
+            <Legend
+              color={illustration.pollen}
+              text={t("analysis.averageOf", { pollen: pollenName })}
+              style={styles}
+            />
+          </View>
         )}
-      </MetricCard>
-      <ListGroup>
-        <ListRow
-          icon="report"
-          label={t("trends.fullReport")}
-          onPress={() => {
-            router.push("/report");
-          }}
-          testID="open-report"
+      </View>
+
+      <PremiumGate episodes={result.episodes.length} fineDays={result.fineDays}>
+        <FactorList
+          // A new filter starts again with the first few.
+          key={`${String(weeks)} ${symptom ?? ""}`}
+          factors={result.factors}
+          episodes={episodes}
+          weeks={weeks}
+          symptom={symptom}
         />
-      </ListGroup>
-      <Text variant="subhead" style={styles.muted}>
-        {t("trends.disclaimer")}
+        <ListGroup>
+          <ListRow
+            icon="report"
+            label={t("trends.fullReport")}
+            onPress={() => {
+              router.push("/report");
+            }}
+            testID="open-report"
+          />
+        </ListGroup>
+      </PremiumGate>
+      <Text variant="footnote" style={styles.disclaimer}>
+        {t("analysis.disclaimer")}
       </Text>
     </Screen>
   );
 }
 
+function Legend({
+  color,
+  text,
+  style,
+}: {
+  color: string;
+  text: string;
+  style: ReturnType<typeof makeStyles>;
+}) {
+  return (
+    <View style={style.legendItem}>
+      <View style={[style.swatch, { backgroundColor: color }]} />
+      <Text variant="footnote" style={style.secondary}>
+        {text}
+      </Text>
+    </View>
+  );
+}
+
 const makeStyles = ({ colors }: Theme) =>
   StyleSheet.create({
-    chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-    muted: { color: colors.textSecondary },
+    secondary: { color: colors.textSecondary },
+    header: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      alignItems: "center",
+      columnGap: 12,
+      paddingHorizontal: 4,
+    },
+    title: { flexGrow: 1 },
+    filter: {
+      minHeight: MIN_TOUCH_TARGET,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 4,
+      borderRadius: 12,
+    },
+    filterText: { color: colors.primary, flexShrink: 1 },
+    chips: { flexDirection: "row", flexWrap: "wrap", columnGap: 8 },
+    card: {
+      gap: 10,
+      padding: 16,
+      borderRadius: radii.group,
+      backgroundColor: colors.surface,
+    },
+    cardTitle: { fontSize: 22, lineHeight: 28 },
+    between: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      alignItems: "baseline",
+      justifyContent: "space-between",
+      columnGap: 8,
+    },
+    legend: { flexDirection: "row", flexWrap: "wrap", columnGap: 16 },
+    legendItem: { flexDirection: "row", alignItems: "center", gap: 6 },
+    swatch: { width: 10, height: 10, borderRadius: 3 },
+    disclaimer: {
+      color: colors.textSecondary,
+      textAlign: "center",
+      paddingHorizontal: 8,
+    },
   });

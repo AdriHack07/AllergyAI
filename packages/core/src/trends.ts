@@ -47,6 +47,27 @@ export function weeklyCounts(
   return buckets;
 }
 
+/** Average of a measured value per week, aligned with `weeklyCounts`; null without data. */
+export function weeklyAverage(
+  entries: readonly { at: string; context: Episode["context"] }[],
+  variable: TrendVariable,
+  now: Date,
+  weeks = 8,
+): (number | null)[] {
+  const last = weekStartUtc(now).getTime();
+  const sums = Array.from({ length: weeks }, () => ({ n: 0, total: 0 }));
+  for (const e of entries) {
+    const value = valueOf(e, variable);
+    if (value === null) continue;
+    const start = weekStartUtc(new Date(e.at)).getTime();
+    const bucket = sums[weeks - 1 - Math.round((last - start) / WEEK_MS)];
+    if (!bucket) continue;
+    bucket.n += 1;
+    bucket.total += value;
+  }
+  return sums.map((s) => (s.n === 0 ? null : Math.round(s.total / s.n)));
+}
+
 /** Symptoms by how often they were logged, most frequent first. */
 export function topSymptoms(
   episodes: readonly Pick<Episode, "symptoms">[],

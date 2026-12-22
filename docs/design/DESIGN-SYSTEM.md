@@ -18,6 +18,7 @@ Every text/background pair meets WCAG AA (4.5:1 body, 3:1 for 24 pt+). Add a col
 |---|---|---|---|
 | `bg` | `#F3F2EE` stone | `#121412` | Screen background (grouped background) |
 | `surface` | `#FFFFFF` | `#1E211F` | Cards, list groups, symptom cards |
+| `raised` | `#FFFFFF` | `#3A3F3C` | The chosen segment, on top of `fill` |
 | `text` | `#1C1C1E` | `#F2F2EE` | Primary text |
 | `textSecondary` | `#6C6C70` | `#A8ADA8` | Subtitles, values, section headers, footnotes |
 | `primary` | `#1E7A52` leaf | `#5CC08F` | Buttons, selection, active tab, charts, links |
@@ -92,8 +93,9 @@ Text scales with the system size (Dynamic Type); layouts must hold at 200 %.
 | `SectionHeader` | `sectionHeader` style, 20 from the screen edge. |
 | `Chip` (filters) | Full pill, 34 tall; selected `primary` / `onPrimary`, otherwise `fill` / `text`. |
 | `InfoNote` | `primarySoft` rounded rect (radius 18), 20 pt icon, `subhead` in `onPrimarySoft`. Used for the daily pollen note on Log. |
-| `MetricCard` | Health-style card: `surface`, radius 22, header row (17 pt `primary` icon + category in `primary` 600, "Last 8 weeks" secondary, chevron), `heroNumber` + unit, then the chart. |
-| `BarChart` | Vertical bars, gap 7, radius 5, `primary`; zero weeks a 4 pt `fill` stub; first and last week labels only (`caption`). The text summary stays for screen readers. |
+| `WeekChart` | Episodes a week as `primary` bars, radius 5; with Premium the main pollen under them in `illustration.pollen`, each on its own scale. One slider for tap, drag and arrow keys; the number above follows. Zero weeks are a 3 pt `fill` stub. |
+| `ShareBar` | One count as a bar with its words ("14 of 23 episodes"), never a bare percentage. |
+| `Segments` | iOS segmented control: one choice of a few, `fill` track, raised white (dark: raised surface) pill, radio group. |
 | `BackButton`            | Chevron and the name of the screen it leads to, `primary`, above the large title on screens opened from a tab (report).                                                                                                                                                                |
 | `PrimaryButton` | Full pill, 52 tall, `primary`, `button` type, check icon before "Save it"; floats 12 above the tab bar on Log. |
 | `TabBar` | Floating capsule, 16 from the sides, 24 from the bottom, 62 tall: `surface` at 78 % with background blur (solid `surface` where blur is unsupported), soft shadow. Active tab sits in a 12 % `primary` pill with a filled-weight icon. Labels hide under 320 pt width (existing rule). |

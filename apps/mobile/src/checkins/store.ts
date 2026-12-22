@@ -13,7 +13,11 @@ export type CheckInError =
 /** Symptom-free check-ins (AAI-044). Demo build: this browser; Supabase table later. */
 export interface CheckInStore {
   list(): Promise<Result<CheckIn[], CheckInError>>;
-  create(input: CheckInInput): Promise<Result<CheckIn, CheckInError>>;
+  /** `context`: keep this (sample) context instead of fetching one. */
+  create(
+    input: CheckInInput,
+    context?: CheckIn["context"],
+  ): Promise<Result<CheckIn, CheckInError>>;
   /** Deleting an id that is already gone succeeds (idempotent). */
   remove(id: string): Promise<Result<null, CheckInError>>;
 }
@@ -61,9 +65,9 @@ export function createMockCheckInStore(
           : r,
       );
     },
-    async create(input) {
-      let context: CheckIn["context"] = null;
-      if (input.location && provider) {
+    async create(input, given) {
+      let context: CheckIn["context"] = given ?? null;
+      if (!given && input.location && provider) {
         const c = await provider.getContext({
           lat: input.location.lat,
           lon: input.location.lon,

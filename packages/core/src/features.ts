@@ -36,6 +36,7 @@ export const WEATHER_RULES = {
   wind_strong: (c: OkContext) => (c.wind_kmh ?? -1) >= 30,
   rain: (c: OkContext) => (c.precipitation_mm ?? -1) >= 1,
 } as const;
+export type WeatherRule = keyof typeof WEATHER_RULES;
 
 type OkContext = Extract<ContextSnapshot, { status: "ok" }>;
 
@@ -83,7 +84,7 @@ const okContext = (e: Pick<Episode, "context">): OkContext | null =>
   e.context?.status === "ok" ? e.context : null;
 
 /** Candidate trigger ids present in one episode or check-in. */
-function triggersOf(
+export function triggersOf(
   e: Pick<Episode, "exposures" | "context">,
 ): Map<string, TriggerCategory> {
   const out = new Map<string, TriggerCategory>();

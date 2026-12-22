@@ -1,4 +1,4 @@
-// Flow v2 visual QA (docs/design/FLOW-V2.md): walks the logging flow on a small phone
+// Flow v2 visual QA (docs/design/FLOW-V2.md): walks logging, History and Analysis on a small phone
 // (390×664), light and dark, saves screenshots to docs/screenshots/flow-v2/ and scans
 // each state with axe (exit 1 on a serious or critical violation). Needs a preview:
 //   pnpm grind:build && PORT=4173 pnpm grind:start
@@ -83,6 +83,31 @@ async function walk(colorScheme) {
   await id("ongoing-end").tap();
   await id("face-0").tap();
   await shot("today-fine");
+
+  // Sample entries, then History and Analysis without and with Premium.
+  await page.goto("/settings");
+  await id("add-samples").click();
+  await id("samples-result").waitFor();
+  await shot("profile");
+  const episode = await page.evaluate(
+    () =>
+      JSON.parse(localStorage.getItem("allergyai.demo.v1.episodes") ?? "[]")[3]
+        ?.id,
+  );
+  await page.goto(`/timeline?episode=${episode}`);
+  await id("context-card").waitFor();
+  await shot("history");
+  await page.goto("/trends");
+  await id("premium-locked").waitFor();
+  await shot("analysis-free");
+  await id("premium-open").tap();
+  await id("paywall-buy").tap();
+  await page.goto("/trends");
+  await id("factor-pollen.birch").waitFor();
+  await shot("analysis-premium");
+  await id("factor-pollen.birch").tap();
+  await id("trigger-band").waitFor();
+  await shot("trigger");
 
   if (errors.length > 0) console.log("page errors:", errors);
   await context.close();

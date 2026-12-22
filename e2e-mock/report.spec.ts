@@ -1,10 +1,15 @@
 import { expect, test } from "@playwright/test";
-import { byTestId, expectNoSeriousA11yViolations } from "./helpers.js";
+import {
+  byTestId,
+  expectNoSeriousA11yViolations,
+  withPremium,
+} from "./helpers.js";
 
 // AAI-029 on the demo build: a report drafted on the device, through the safety engine.
 test("Report: create from sample entries, cautious and accessible", async ({
   page,
 }) => {
+  await withPremium(page);
   await page.goto("/settings");
   await byTestId(page, "add-samples").click();
   await expect(byTestId(page, "samples-result")).toBeVisible();
@@ -40,6 +45,7 @@ test("Report: create from sample entries, cautious and accessible", async ({
 
 // AAI-036: every report links to "About this analysis".
 test("Report links to About this analysis", async ({ page }) => {
+  await withPremium(page);
   await page.goto("/settings");
   await byTestId(page, "add-samples").click();
   await expect(byTestId(page, "samples-result")).toBeVisible();

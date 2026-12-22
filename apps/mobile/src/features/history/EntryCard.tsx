@@ -8,6 +8,7 @@ import { Face, toLevel, type Level } from "../../components/Face";
 import { Icon } from "../../components/Icon";
 import { Text } from "../../components/Text";
 import { isLocale } from "../../i18n";
+import { usePremium } from "../../premium";
 import { displayValue, useUnits } from "../../profile";
 import { focusRing } from "../../theme/focusRing";
 import {
@@ -234,15 +235,25 @@ export function FineCard({
   );
 }
 
+type Grains = NonNullable<
+  Extract<ContextSnapshot, { status: "ok" }>["pollen_grains_m3"]
+>;
+type PollenType = (typeof POLLEN_TYPES)[number];
+
 /** The highest type decides: high from its own "high" mark, none only when all are 0. */
-function pollenLevel(
-  grains: NonNullable<
-    Extract<ContextSnapshot, { status: "ok" }>["pollen_grains_m3"]
-  >,
-): "none" | "low" | "high" {
+function pollenLevel(grains: Grains): "none" | "low" | "high" {
   if (POLLEN_TYPES.some((type) => grains[type] >= HIGH_POLLEN[type]))
     return "high";
   return POLLEN_TYPES.some((type) => grains[type] > 0) ? "low" : "none";
+}
+
+/** The type that stands out most against its own "high" mark. */
+function strongestPollen(grains: Grains): PollenType {
+  return POLLEN_TYPES.reduce((best, type) =>
+    grains[type] / HIGH_POLLEN[type] > grains[best] / HIGH_POLLEN[best]
+      ? type
+      : best,
+  );
 }
 
 /** Pollen, air and weather around the entry, or an honest reason why there are none. */
@@ -257,6 +268,7 @@ function Conditions({
   const { t, i18n } = useTranslation();
   const locale = isLocale(i18n.language) ? i18n.language : "en";
   const units = useUnits();
+  const paid = usePremium().status === "unlocked";
   const num = (n: number) =>
     new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(n);
 
@@ -281,8 +293,8 @@ function Conditions({
   }
 
   const grains = context.pollen_grains_m3;
-  // Only how high, never which type: the type on every bad day would give the paid
-  // analysis away (FLOW-V2.md §6). The export has all values.
+  // Without Premium only how high, never which type: the type on every bad day would
+  // give the paid analysis away (FLOW-V2.md §6). The export has all values.
   const pollen = grains ? pollenLevel(grains) : null;
   const temperature =
     context.temperature_c === null
@@ -293,7 +305,10 @@ function Conditions({
     cells.push({
       key: "pollen",
       value: t(`history.pollenLevel.${pollen}`),
-      label: t("history.pollen"),
+      label:
+        paid && grains && pollen !== "none"
+          ? t(`demoReport.trigger.pollen.${strongestPollen(grains)}`)
+          : t("history.pollen"),
     });
   if (context.european_aqi !== null)
     cells.push({

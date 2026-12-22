@@ -1,5 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
-import { byTestId, expectNoSeriousA11yViolations } from "./helpers.js";
+import {
+  byTestId,
+  expectNoSeriousA11yViolations,
+  withPremium,
+} from "./helpers.js";
 
 /**
  * AAI-035 accessibility pass on the demo build. Every route of the app gets an axe
@@ -22,6 +26,7 @@ test("axe: zero serious/critical violations on every route (signed in)", async (
     "/timeline",
     "/trends",
     "/report",
+    "/trigger?id=pollen.birch",
     "/settings",
     "/about-analysis",
     "/onboarding",
@@ -33,6 +38,12 @@ test("axe: zero serious/critical violations on every route (signed in)", async (
       await expectNoSeriousA11yViolations(page);
     });
   }
+  await withPremium(page);
+  for (const route of ["/trends", "/timeline", "/trigger?id=pollen.birch"])
+    await test.step(`${route} with Premium`, async () => {
+      await page.goto(route);
+      await expectNoSeriousA11yViolations(page);
+    });
   await test.step("/report with a report", async () => {
     await page.goto("/report");
     await byTestId(page, "report-create").click();
@@ -103,6 +114,7 @@ async function zoom200(page: Page): Promise<void> {
 test("200% zoom: Log and Report have no clipped text or sideways scrolling", async ({
   page,
 }) => {
+  await withPremium(page);
   await addSamples(page);
   await page.goto("/log");
   await expect(byTestId(page, "face-0")).toBeAttached();
