@@ -656,7 +656,7 @@ AC:
 
 ### AAI-116 Log events in the new screens
 Deps: 113, 074
-- One line per event in logging, History, Analysis, Profile and the paywall.
+- One line per event for new entries, History, Analysis, Profile and the paywall.
 AC:
 - [ ] Test: a symptom entry and a "Fine" check-in produce identical counts.
 

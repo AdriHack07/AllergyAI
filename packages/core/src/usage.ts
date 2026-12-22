@@ -12,7 +12,6 @@ import { EXPERIMENTS, matchesGoal, type Experiment } from "./experiments.js";
  */
 const SCREENS = [
   "today",
-  "log_sheet",
   "history",
   "analysis",
   "trigger_detail",
@@ -44,15 +43,13 @@ export const USAGE_EVENTS = {
     screen: SCREENS,
     time: ["under_5s", "5_to_30s", "30s_to_2m", "over_2m"],
   },
-  /** Any saved entry. Never says whether it was a symptom or a "fine" check-in. */
-  entry_saved: { time: ["under_5s", "5_to_30s", "30s_to_2m", "over_2m"] },
-  entry_abandoned: {},
+  /**
+   * Any new entry. It carries nothing else, and there is no event for the logging popup:
+   * "Fine" never opens it, so its use, its fields or a duration would say someone feels ill.
+   */
+  entry_saved: {},
   feature_used: {
     feature: [
-      "entry_location",
-      "entry_time",
-      "entry_note",
-      "entry_edit",
       "history_calendar",
       "analysis_filter",
       "export",

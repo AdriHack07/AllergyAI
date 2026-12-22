@@ -11,13 +11,13 @@ agreed phones → counts → weekly readout → one GitHub issue → any agent b
 The lists in `packages/core/src/usage.ts` are complete: an event or value that isn't there is refused on the phone and again on the server.
 
 - Screens opened, from where, and roughly for how long.
-- Entries saved or abandoned, and roughly how long saving took.
+- New entries, with nothing about them.
 - Which features are used, paywall steps, and where errors appear.
 - Funnel steps, once per phone: agreed, first entry, third entry, saw Analysis, saw the paywall, bought, came back after 1 day, 1 week, 4 weeks.
 - One-tap answers to three fixed questions.
 - With each batch: app version, language, platform.
 
-**Never counted:** symptoms, faces, whether an entry was "fine", notes, places, weather or pollen, trigger names, red flags, the emergency screen. A test fails if such words enter the list.
+**Never counted:** symptoms, faces, whether an entry was "fine", anything inside the logging popup, notes, places, weather or pollen, trigger names, red flags, the emergency screen. A test fails if such words enter the list. The popup is on the list because "Fine" never opens it: opening it, filling its fields or taking long would already say that someone feels ill. So logging is judged by whether people come back and make a third entry, by the "Is logging easy?" question, and by watching people use it.
 
 **The server holds counts, not people.** The phone sends "3 × opened Analysis from Today, on 12 March". There is no user, device or install id, so two batches can't be tied together. What that gives up: we can't replay one person's path. The phone works out steps and test results itself, so funnels, return rates and A/B tests still work.
 

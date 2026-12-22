@@ -18,7 +18,7 @@ const yes = () => chooseUsage(true, day(0));
 const steps = (s: UsageState) =>
   s.counts.filter((c) => c.name === "step").map((c) => c.props.step);
 const save = (s: UsageState, n: number, e?: readonly Experiment[]) =>
-  recordUsage(s, "entry_saved", { time: "under_5s" }, day(n), e);
+  recordUsage(s, "entry_saved", {}, day(n), e);
 
 const test: Experiment = {
   id: "t",
@@ -46,7 +46,7 @@ describe("usage counts", () => {
       day: "2027-01-01",
       age: "first_day",
       name: "entry_saved",
-      props: { time: "under_5s" },
+      props: {},
       n: 2,
     });
   });
@@ -77,11 +77,9 @@ describe("usage counts", () => {
   });
 
   it("refuses anything that isn't on the list", () => {
-    expect(isAllowedUsage("entry_saved", { time: "under_5s" })).toBe(true);
-    expect(isAllowedUsage("entry_saved", { time: "wheezing" })).toBe(false);
-    expect(isAllowedUsage("entry_saved", { time: "under_5s", note: "x" })).toBe(
-      false,
-    );
+    expect(isAllowedUsage("entry_saved", {})).toBe(true);
+    expect(isAllowedUsage("error_shown", { where: "wheezing" })).toBe(false);
+    expect(isAllowedUsage("entry_saved", { note: "x" })).toBe(false);
     expect(isAllowedUsage("constructor", {})).toBe(false);
     expect(isAllowedUsage("step", { step: "sneezed" })).toBe(false);
     expect(
@@ -96,7 +94,7 @@ describe("usage counts", () => {
 
   it("has no health words in the list", () => {
     expect(JSON.stringify(USAGE_EVENTS)).not.toMatch(
-      /symptom|sever|sneez|wheez|pollen|birch|grass|fine|awful|emergency|red_?flag|vienna|lat|lon/i,
+      /symptom|sever|sneez|wheez|log_sheet|abandon|entry_(?!saved)|pollen|birch|grass|fine|awful|emergency|red_?flag|vienna|lat|lon/i,
     );
   });
 
