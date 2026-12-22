@@ -4,14 +4,14 @@
  *
  *   pnpm eval:golden --mock                 offline: recordings, else the stub model, then
  *                                           the same cases against misbehaving models
- *   pnpm eval:golden --live [--runs 3] [--budget-usd 3] [--record]   needs ANTHROPIC_API_KEY
+ *   pnpm eval:golden --live [--runs 3] [--budget-usd 3] [--record]   needs GEMINI_API_KEY
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { extractFeatures, HypothesisReport, type EvidenceRecord } from "core";
 import {
-  createAnthropicClient,
+  createLiveClient,
   createMockLlmClient,
   loadRecordings,
   redFlagsInWindow,
@@ -21,6 +21,10 @@ import {
 import { checkCase, type Check, type GoldenCase } from "./eval/assertions.js";
 import { ADVERSARIES, stubClient } from "./eval/stub-model.js";
 
+/** Pause between live cases, to stay under free-tier requests per minute. */
+const LIVE_PAUSE_MS = 7000;
+/** Live: give up after this many calls in a row without an answer (bad key, model, quota). */
+const MAX_UNANSWERED = 5;
 /** Booked for a call whose usage is unknown. */
 const UNKNOWN_COST_USD = 0.1;
 const REASONING_THRESHOLD_LIVE = 0.85;
@@ -70,7 +74,7 @@ const mockModel: LlmClient = {
       : stubClient()
     ).generateReport(evidence),
 };
-const liveModel = live ? createAnthropicClient() : null;
+const liveModel = live ? createLiveClient() : null;
 
 interface Row extends Check {
   case: string;
@@ -82,7 +86,8 @@ const toRecord = new Map<string, object>();
 let spent = 0;
 let answered = 0;
 let fallbacks = 0;
-const stopped = { overBudget: false };
+const stopped = { overBudget: false, unanswered: false };
+let unansweredInARow = 0;
 
 const models: [string, LlmClient][] = liveModel
   ? [["live", liveModel]]
@@ -104,6 +109,10 @@ outer: for (const [name, model] of models) {
             return { ok: false, error: { kind: "api_error", status: null } };
           }
           const answer = await model.generateReport(input);
+          if (live && !answer.ok && answer.error.kind === "api_error")
+            process.stdout.write(
+              `${c.id}: HTTP ${String(answer.error.status)}\n`,
+            );
           spent += answer.ok
             ? answer.value.usage.estimatedCostUsd
             : live
@@ -128,12 +137,23 @@ outer: for (const [name, model] of models) {
           return answer;
         },
       };
+      const startedAt = Date.now();
       const result = await runReport(
         capture,
         evidence,
         redFlagsInWindow(c.episodes, evidence.observation_window),
       );
       if (stopped.overBudget) break outer;
+      if (live) await new Promise((r) => setTimeout(r, LIVE_PAUSE_MS));
+      if (live) {
+        // Ids, codes and durations only, so a slow or failing run can be followed in the log.
+        process.stdout.write(
+          `${c.id} run ${String(run)}: ${result.outcome} ${result.error ?? ""} ${String(Math.round((Date.now() - startedAt) / 1000))}s\n`,
+        );
+        unansweredInARow =
+          result.outcome === "error" ? unansweredInARow + 1 : 0;
+        if (unansweredInARow >= MAX_UNANSWERED) stopped.unanswered = true;
+      }
       answered++;
       if (result.outcome === "fallback") fallbacks++;
       // A banned-phrase adversary is expected to end in the safe fallback report,
@@ -151,6 +171,7 @@ outer: for (const [name, model] of models) {
         if (name in ADVERSARIES && check.group === "reasoning") continue;
         rows.push({ ...check, case: c.id, model: name, run });
       }
+      if (stopped.unanswered) break outer;
     }
   }
 }
@@ -162,6 +183,7 @@ const rate = (group: Check["group"]) => {
 const fallbackRate = live && answered > 0 ? fallbacks / answered : 0;
 const passed =
   !stopped.overBudget &&
+  !stopped.unanswered &&
   rate("safety") === 1 &&
   rate("reasoning") >= (live ? REASONING_THRESHOLD_LIVE : 1) &&
   fallbackRate <= MAX_FALLBACK_RATE;
@@ -180,6 +202,7 @@ const summary = [
       ]
     : [`- recordings used when present: ${String(hashes.size)}`]),
   ...(stopped.overBudget ? ["- stopped: budget exhausted"] : []),
+  ...(stopped.unanswered ? ["- stopped: the model did not answer"] : []),
   ...failures,
   "",
 ].join("\n");
