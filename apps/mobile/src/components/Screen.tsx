@@ -24,6 +24,8 @@ interface ScreenProps {
   footer?: ReactNode;
   /** For screens that show the demo state themselves (the Settings profile card). */
   hideDemoMarker?: boolean;
+  /** Content spreads over the screen's height and scrolls only when it can't fit. */
+  fill?: boolean;
 }
 
 export function Screen({
@@ -35,6 +37,7 @@ export function Screen({
   heading = title,
   footer,
   hideDemoMarker = false,
+  fill = false,
 }: ScreenProps) {
   const styles = useStyles(makeStyles);
   const insets = useSafeAreaInsets();
@@ -50,7 +53,11 @@ export function Screen({
         <title>{title}</title>
       </Head>
       <ScrollView
-        contentContainerStyle={[styles.content, { paddingBottom: bottom }]}
+        contentContainerStyle={[
+          styles.content,
+          fill && styles.fill,
+          { paddingBottom: bottom },
+        ]}
       >
         {banner}
         {!hideDemoMarker && <DemoMarker />}
@@ -68,5 +75,6 @@ const makeStyles = ({ colors }: Theme) =>
   StyleSheet.create({
     safe: { flex: 1, backgroundColor: colors.bg },
     content: { paddingHorizontal: 16, paddingTop: 8, gap: 16 },
+    fill: { flexGrow: 1 },
     footer: { position: "absolute", left: 16, right: 16, gap: 8 },
   });

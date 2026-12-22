@@ -120,7 +120,7 @@ test("200% zoom: Log and Report have no clipped text or sideways scrolling", asy
 }) => {
   await addSamples(page);
   await page.goto("/log");
-  await expect(byTestId(page, "save-episode")).toBeAttached();
+  await expect(byTestId(page, "face-0")).toBeAttached();
   await zoom200(page);
   expect(await clippedText(page)).toEqual([]);
 

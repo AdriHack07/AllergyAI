@@ -24,7 +24,7 @@ test("C13–C15 timeline grouping, edit and delete survive reloads", async ({
   await quickLog(page, "cough", 1, localDateTime(yesterday));
 
   await page.goto("/timeline");
-  await expect(page.getByText("Today")).toBeVisible();
+  await expect(page.getByText("Today", { exact: true }).last()).toBeVisible();
   await expect(page.getByText("Yesterday")).toBeVisible();
   await expectNoSeriousA11yViolations(page);
 
@@ -33,9 +33,9 @@ test("C13–C15 timeline grouping, edit and delete survive reloads", async ({
   await byTestId(page, "episode-edit").click();
   await byTestId(page, "severity-3").click();
   await byTestId(page, "save-episode").click();
-  await expect(page.getByText("Severity 3 · Severe")).toBeVisible();
+  await expect(page.getByText("Severity 3 · Awful")).toBeVisible();
   await page.reload();
-  await expect(page.getByText("Severity 3 · Severe")).toBeVisible();
+  await expect(page.getByText("Severity 3 · Awful")).toBeVisible();
   const detailUrl = page.url();
 
   // Delete: cancel keeps it, confirm removes it.

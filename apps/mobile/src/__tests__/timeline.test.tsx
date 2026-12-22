@@ -86,7 +86,7 @@ describe("Timeline", () => {
     await renderApp(backend, "/timeline");
     expect(await screen.findByText("Today")).toBeTruthy();
     expect(screen.getByText("Yesterday")).toBeTruthy();
-    expect(screen.getByText("Severity 3 · Severe")).toBeTruthy();
+    expect(screen.getByText("Severity 3 · Awful")).toBeTruthy();
     expect(screen.getByText(/Emergency message shown/)).toBeTruthy();
   });
 

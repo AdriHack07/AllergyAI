@@ -30,7 +30,7 @@ One scale everywhere, stored as severity 0 to 3. The word is always shown with t
 
 | Level | EN | DE | Face |
 |---|---|---|---|
-| 0 | Fine | Gut | closed happy eyes, smile (fill `#FBE7A6`, dark `#5A5130`) |
+| 0 | Fine | Gut | closed happy eyes, smile (fill `#FBE7A6`, dark `#4A4326`) |
 | 1 | A bit | Leicht | dots, straight mouth |
 | 2 | Bad | Schlimm | worried brows, wavy mouth |
 | 3 | Awful | Furchtbar | closed eyes, frown, two tears |
