@@ -1,30 +1,63 @@
 {
-  "title": "AllergyAI: log symptoms, see possible patterns",
-  "description": "A symptom diary that adds weather, pollen and air quality to each entry and points out possible patterns. Not a medical device and no diagnosis.",
+  "title": "{{name}}: make sense of your allergies",
+  "description": "A symptom diary that adds pollen, weather and air quality to each entry and points out possible patterns. Not a medical device and no diagnosis.",
   "otherLanguage": "Deutsch",
   "languageNav": "Language",
+  "headerCta": "Get notified",
+  "example": "Example",
   "hero": {
-    "heading": "Log symptoms. See possible patterns.",
-    "lead": "AllergyAI is a symptom diary that adds weather, pollen and air-quality data to each entry and shows what may be associated with your symptoms, always with how much evidence there is.",
+    "caption": "07:30 · Birch season starts",
+    "heading": "Make sense of your <em>allergies</em>.",
+    "lead": "Log how you feel in seconds. {{name}} adds the pollen, weather and air around you, and shows possible patterns, honestly.",
     "cta": "Get notified at launch",
-    "status": "In development. Not available in app stores yet."
+    "ctaSecondary": "See how it works",
+    "status": "In development, for iPhone first. Not in the App Store yet."
   },
-  "how": {
-    "heading": "How it works",
-    "steps": {
-      "log": {
-        "title": "Log",
-        "body": "Note what you feel, how strong it is and what you were doing. A quick entry takes under 30 seconds."
-      },
-      "context": {
-        "title": "Context",
-        "body": "Each entry gets the weather, pollen and air quality for your area at that time, from public data sources. Your location is rounded to about 1 km on your phone."
-      },
-      "report": {
-        "title": "Cautious report",
-        "body": "After several entries, a report lists possible triggers with the evidence for and against them, how many entries it is based on, and what is still missing."
-      }
+  "log": {
+    "caption": "08:40 · First sneeze",
+    "heading": "Log it in <em>five seconds</em>.",
+    "lead": "Tap how bad it is, tap what you feel, done. Then get back to your morning."
+  },
+  "context": {
+    "caption": "08:40 · Behind the scenes",
+    "heading": "Every entry gets the <em>full picture</em>.",
+    "lead": "For each entry we add 14 pollen, weather and air-quality readings for where you were, from public data."
+  },
+  "patterns": {
+    "caption": "Every week",
+    "heading": "See your <em>patterns</em>.",
+    "lead": "Watch your weeks add up: when symptoms come, which ones, and how bad they were."
+  },
+  "midCta": {
+    "heading": "Spring is coming. Be ready.",
+    "body": "Hear first when {{name}} opens, in time for pollen season."
+  },
+  "honest": {
+    "caption": "Six weeks later",
+    "heading": "<em>Honest</em> about what it knows.",
+    "lead": "The analysis, a paid extra, shows possible triggers, what fits, what doesn't, and how much evidence there is. It is not a diagnosis."
+  },
+  "privacy": {
+    "caption": "Every night",
+    "heading": "Your data <em>stays yours</em>.",
+    "lead": "Nothing is analysed until you agree. No ads, and you can export or delete everything, any time.",
+    "cta": "Read our privacy promise",
+    "listHeading": "Privacy promises",
+    "items": {
+      "consent": "Nothing about your health is processed until you agree, and you can withdraw at any time.",
+      "rounding": "Locations are rounded to about 1 km before they leave your phone.",
+      "noAds": "No ads, and no tracking across other apps or websites. You choose whether to share usage counts, and they never include your entries.",
+      "control": "Export your data or delete everything, whenever you like."
     }
+  },
+  "notify": {
+    "heading": "Be there when it <em>blooms</em>.",
+    "body": "A sign-up for launch news is on its way. Until then, there is nothing to sign up for and nothing is collected on this page.",
+    "soon": "Sign-up coming soon"
+  },
+  "safety": {
+    "heading": "Safety first",
+    "body": "Trouble breathing, swelling of the throat or tongue, fainting or quickly worsening symptoms need help right away. In an emergency, call 112."
   },
   "isNot": {
     "heading": "What it is, and what it is not",
@@ -41,29 +74,16 @@
       "emergency": "An emergency service"
     }
   },
-  "privacy": {
-    "heading": "Privacy promises",
-    "items": {
-      "consent": "Nothing about your health is processed until you agree, and you can withdraw at any time.",
-      "rounding": "Locations are rounded to about 1 km before they leave your phone.",
-      "noTracking": "No ads and no tracking tools in the app.",
-      "control": "Export your data or delete your account, with everything in it, whenever you like."
-    }
-  },
-  "safety": {
-    "heading": "Safety first",
-    "body": "Trouble breathing, swelling of the throat or tongue, fainting or quickly worsening symptoms need help right away. In an emergency, call 112."
-  },
   "faq": {
-    "heading": "Questions",
+    "heading": "Good <em>questions</em>.",
     "items": {
       "allergic": {
-        "q": "Can AllergyAI tell me what I am allergic to?",
+        "q": "Can {{name}} tell me what I am allergic to?",
         "a": "No. It shows possible patterns in your own entries. Only a doctor can test for and diagnose allergies."
       },
       "howMany": {
         "q": "How many entries does it need?",
-        "a": "With fewer than three similar entries, the report says there is not enough evidence. The more you log, the more it can compare."
+        "a": "With fewer than three similar entries, the app says there is not enough evidence. The more you log, the more it can compare."
       },
       "dataSource": {
         "q": "Where does the weather and pollen data come from?",
@@ -71,17 +91,125 @@
       },
       "whoSees": {
         "q": "Who sees my entries?",
-        "a": "Only you. Reports are written with the help of an AI provider only if you agree to that separately."
+        "a": "Your entries are private to you. The analysis uses an AI provider, and only if you agree to that separately. Before launch, the privacy policy will list what leaves your phone and why."
+      },
+      "cost": {
+        "q": "What will it cost?",
+        "a": "The diary is planned to be free. The analysis of possible triggers will be a paid extra. The price is not set yet."
       }
-    }
-  },
-  "notify": {
-    "heading": "Get notified",
-    "body": "A sign-up for launch news is on its way. Until then, there is nothing to sign up for and nothing is collected on this page."
+    },
+    "title": "Questions about {{name}}",
+    "description": "What {{name}} does, what it does not do, where the data comes from and who can see your entries.",
+    "back": "Back to the home page"
   },
   "footer": {
-    "note": "AllergyAI does not give medical advice.",
+    "note": "{{name}} does not give medical advice.",
+    "nav": "More pages",
+    "questions": "Questions",
+    "privacy": "Privacy",
     "legal": "Legal notice and privacy policy will be published here before launch."
   },
-  "illustrationLabel": "Illustration: a diary entry next to a sun, a cloud and a pollen grain"
+  "visual": {
+    "phone": {
+      "label": "Example of the app's Today screen: a smiling flower, the question How are you feeling? and four faces from Fine to Awful.",
+      "greeting": "Good morning",
+      "question": "How are you feeling?",
+      "face0": "Fine",
+      "face1": "A bit",
+      "face2": "Bad",
+      "face3": "Awful",
+      "today": "Today",
+      "history": "History",
+      "analysis": "Analysis",
+      "profile": "Profile",
+      "tryLabel": "Try the app: how are you feeling?",
+      "hint": "Try it. Nothing is saved.",
+      "fine": "Lovely. Enjoy the day.",
+      "ask": "What's bugging you?",
+      "saved": "Saved",
+      "close": "Close",
+      "sneezing": "Sneezing",
+      "itchyEyes": "Itchy eyes",
+      "runnyNose": "Runny nose",
+      "cough": "Cough"
+    },
+    "log": {
+      "label": "Example of logging in three steps: tap the face Bad, tap Sneezing, saved after five seconds.",
+      "step1": "Tap how bad it is",
+      "step2": "Tap what you feel",
+      "step3": "Done",
+      "sneezing": "Sneezing",
+      "itchyEyes": "Itchy eyes",
+      "saved": "Saved"
+    },
+    "map": {
+      "label": "Example map with the place of an entry and the 14 readings added to it: 6 pollen types, 5 weather readings and 3 air-quality readings.",
+      "pollen": "Pollen",
+      "wind": "Wind",
+      "air": "Air",
+      "entry": "Sneezing · 08:40",
+      "added": "14 readings added",
+      "pollenCount": "6 types",
+      "pollenText": "Birch, grass, alder and 3 more",
+      "weather": "Weather",
+      "weatherCount": "5 readings",
+      "weatherText": "Temperature, humidity, wind and 2 more",
+      "airQuality": "Air quality",
+      "airCount": "3 readings",
+      "airText": "Fine dust and 2 more"
+    },
+    "patterns": {
+      "label": "Example chart: episodes per week over eight weeks. Most often sneezing, usually in the mornings.",
+      "title": "Your spring",
+      "range": "Episodes in 8 weeks",
+      "oftenLabel": "Most often",
+      "often": "Sneezing",
+      "usualLabel": "Usually",
+      "usual": "Mornings"
+    },
+    "evidence": {
+      "label": "Example of a possible trigger: birch pollen, low evidence. 4 entries fit, 2 speak against it, and it is hard to tell apart from windy days.",
+      "kicker": "Possible trigger",
+      "name": "Birch pollen",
+      "band": "Low evidence",
+      "fit": "Entries that fit",
+      "against": "Entries against",
+      "apart": "Hard to tell from",
+      "apartValue": "Windy days"
+    },
+    "data": {
+      "label": "Example of the data settings: analysis and usage counts only if you agree, ads never, buttons to export or delete everything.",
+      "title": "Your data",
+      "analyse": "Analyse my entries",
+      "analyseNote": "Only if you agree",
+      "ads": "Ads",
+      "adsNote": "Never",
+      "export": "Export all",
+      "delete": "Delete all",
+      "usage": "Share usage counts",
+      "usageNote": "Only if you agree"
+    }
+  },
+  "shake": {
+    "label": "Shake the birch",
+    "bless": "Bless you!"
+  },
+  "year": {
+    "heading": "The pollen year",
+    "slider": "Month",
+    "note": "Typical for Central Europe. Olive is for the Mediterranean. Varies by year and place.",
+    "guide": "{plant} · pollen usually {from} to {to}",
+    "level0": "None",
+    "level1": "Low",
+    "level2": "Medium",
+    "level3": "High",
+    "plants": {
+      "alder": "Alder",
+      "birch": "Birch",
+      "grass": "Grass",
+      "mugwort": "Mugwort",
+      "olive": "Olive",
+      "ragweed": "Ragweed"
+    }
+  }
 }

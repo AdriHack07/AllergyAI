@@ -1,158 +1,254 @@
 ---
-import Base from "./Base.astro";
-import Illustration from "../components/Illustration.astro";
-import en from "../content/en.json";
-import de from "../content/de.json";
+// "One day with the app" (docs/design/LANDING.md): seven parts from a spring morning to the night.
+import Page from "./Page.astro";
+import GuideGrain from "../components/GuideGrain.astro";
+import Icon from "../components/Icon.astro";
+import PollenYear from "../components/PollenYear.astro";
+import ShakeBirch from "../components/ShakeBirch.astro";
+import Story from "../components/Story.astro";
+import DataCard from "../components/visuals/DataCard.astro";
+import EvidenceCard from "../components/visuals/EvidenceCard.astro";
+import LogCard from "../components/visuals/LogCard.astro";
+import MapCard from "../components/visuals/MapCard.astro";
+import PatternsCard from "../components/visuals/PatternsCard.astro";
+import Phone from "../components/visuals/Phone.astro";
+import PollenGrain from "../components/world/PollenGrain.astro";
+import World from "../components/world/World.astro";
+import { content, withBase } from "../content.js";
+import { FAQ, type Lang } from "../pages-list.js";
 
 interface Props {
-  lang: "en" | "de";
+  lang: Lang;
 }
 const { lang } = Astro.props;
-const t = lang === "de" ? de : en;
-const other = lang === "de" ? "en" : "de";
+const t = content(lang);
+const v = t.visual;
+// The hero's keyword gets a hand-drawn underline.
+const underline =
+  '<svg aria-hidden="true" viewBox="0 0 300 20" preserveAspectRatio="none"><path d="M4 14C60 4 120 4 170 10S260 16 296 6" fill="none" stroke="#5fae86" stroke-width="6" stroke-linecap="round"/></svg>';
+const heroHeading = t.hero.heading.replace(/<em>(.*?)<\/em>(\S*)/, `<span class="key"><em>$1</em>$2${underline}</span>`);
 ---
 
-<Base lang={lang} title={t.title} description={t.description}>
-  <header>
-    <nav aria-label={t.languageNav}>
-      <a href={`${import.meta.env.BASE_URL.replace(/\/?$/, "/")}${other}/`} hreflang={other} lang={other}>{t.otherLanguage}</a>
-    </nav>
-  </header>
+<Page lang={lang} title={t.title} description={t.description}>
+  <div class="sky" aria-hidden="true"><i></i></div>
   <main>
-    <section class="hero" aria-labelledby="hero-heading">
-      <h1 id="hero-heading">{t.hero.heading}</h1>
-      <p class="lead">{t.hero.lead}</p>
-      <p><a class="cta" href="#notify" data-cta="primary">{t.hero.cta}</a></p>
-      <p class="muted">{t.hero.status}</p>
-      <Illustration label={t.illustrationLabel} />
-    </section>
-
-    <section aria-labelledby="safety-heading" class="safety">
-      <h2 id="safety-heading">{t.safety.heading}</h2>
-      <p>{t.safety.body}</p>
-    </section>
-
-    <section aria-labelledby="how-heading">
-      <h2 id="how-heading">{t.how.heading}</h2>
-      <ol class="steps">
-        {
-          Object.values(t.how.steps).map((s) => (
-            <li>
-              <h3>{s.title}</h3>
-              <p>{s.body}</p>
-            </li>
-          ))
-        }
-      </ol>
-    </section>
-
-    <section aria-labelledby="isnot-heading">
-      <h2 id="isnot-heading">{t.isNot.heading}</h2>
-      <div class="columns">
-        <div>
-          <h3>{t.isNot.isTitle}</h3>
-          <ul>{Object.values(t.isNot.is).map((x) => <li>{x}</li>)}</ul>
+    <section class="wrap hero" data-sky="dawn" aria-labelledby="hero-heading">
+      <div class="text">
+        <span class="caption"><Icon name="sun" />{t.hero.caption}</span>
+        <h1 id="hero-heading" set:html={heroHeading} />
+        <p class="lead">{t.hero.lead}</p>
+        <div class="actions">
+          <a class="btn" href="#notify" data-cta="primary">{t.hero.cta}</a>
+          <a class="btn soft" href="#log">{t.hero.ctaSecondary}</a>
         </div>
-        <div>
-          <h3>{t.isNot.notTitle}</h3>
-          <ul>{Object.values(t.isNot.not).map((x) => <li>{x}</li>)}</ul>
-        </div>
+        <p class="status">{t.hero.status}</p>
+      </div>
+      <div class="stage" style="--h:730px">
+        <World time="dawn" h={700} />
+        <GuideGrain lang={lang} plant="birch" />
+        <ShakeBirch label={t.shake.label} bless={t.shake.bless} x={66} y={280} />
+        <Phone t={v.phone} />
+        <span class="example" data-hint>{t.example}</span>
+        <span class="sr" data-live aria-live="polite"></span>
       </div>
     </section>
 
-    <section aria-labelledby="privacy-heading">
-      <h2 id="privacy-heading">{t.privacy.heading}</h2>
-      <ul>{Object.values(t.privacy.items).map((x) => <li>{x}</li>)}</ul>
-    </section>
+    <Story id="log" sky="morning" icon="wind" height={600} example={t.example} visualFirst {...t.log}>
+      <World time="morning" h={600} />
+      <GuideGrain lang={lang} plant="alder" />
+      <ShakeBirch label={t.shake.label} bless={t.shake.bless} x={56} y={240} />
+      <LogCard t={v} />
+      <a slot="action" class="btn soft small" href="#notify" data-cta="secondary">{t.hero.cta}</a>
+    </Story>
 
-    <section aria-labelledby="faq-heading">
-      <h2 id="faq-heading">{t.faq.heading}</h2>
-      {
-        Object.values(t.faq.items).map((f) => (
-          <details>
-            <summary>{f.q}</summary>
-            <p>{f.a}</p>
-          </details>
-        ))
-      }
-    </section>
+    <Story id="context" sky="morning" icon="pin" height={640} example={t.example} {...t.context}>
+      <MapCard t={v.map} />
+    </Story>
 
-    <section id="notify" aria-labelledby="notify-heading">
-      <h2 id="notify-heading">{t.notify.heading}</h2>
-      <p>{t.notify.body}</p>
+    <Story id="patterns" sky="morning" icon="bars" height={640} example={t.example} visualFirst stageClass="mint" {...t.patterns}>
+      <PatternsCard t={v.patterns} />
+    </Story>
+
+    <PollenYear lang={lang} />
+
+    <div class="wrap mid" data-sky="evening">
+      <div class="band">
+        <svg class="grains" aria-hidden="true" viewBox="0 0 400 200">
+          <PollenGrain x={300} y={36} r={10} drift={0} /><PollenGrain x={356} y={166} r={7} drift={1} /><PollenGrain x={236} y={172} r={6} drift={2} /><PollenGrain x={372} y={30} r={5} drift={0} /><PollenGrain x={190} y={40} r={5} drift={1} />
+        </svg>
+        <div>
+          <p class="display title">{t.midCta.heading}</p>
+          <p>{t.midCta.body}</p>
+        </div>
+        <a class="btn" href="#notify" data-cta="secondary">{t.hero.cta}</a>
+      </div>
+    </div>
+
+    <Story id="honest" sky="evening" icon="info" height={640} example={t.example} {...t.honest}>
+      <World time="evening" h={640} />
+      <GuideGrain lang={lang} plant="grass" />
+      <EvidenceCard t={v.evidence} />
+    </Story>
+
+    <Story
+      id="privacy"
+      sky="night"
+      icon="shield"
+      height={620}
+      example={t.example}
+      visualFirst
+      caption={t.privacy.caption}
+      heading={t.privacy.heading}
+      lead={t.privacy.lead}
+    >
+      <World time="night" h={620} />
+      <DataCard t={v.data} />
+      <a slot="action" class="btn soft small" href={`${withBase(import.meta.env.BASE_URL, FAQ[lang])}#privacy`}>{t.privacy.cta}</a>
+    </Story>
+
+    <section id="notify" data-sky="dawn" class="wrap notify" aria-labelledby="notify-heading">
+      <div class="closing">
+        <h2 id="notify-heading" set:html={t.notify.heading} />
+        <p>{t.notify.body}</p>
+        <span class="soon">{t.notify.soon}</span>
+        <svg aria-hidden="true" viewBox="0 0 1160 200" preserveAspectRatio="none"><path d="M0 120C300 70 600 150 1160 90V200H0Z" fill="#2b8a61" /><path d="M0 160C400 120 800 190 1160 140V200H0Z" fill="#3a9a70" /></svg>
+      </div>
     </section>
   </main>
-  <footer>
-    <p>{t.footer.note}</p>
-    <p>{t.footer.legal}</p>
-  </footer>
-</Base>
+</Page>
+<script>
+  import "../scripts/sky.js";
+</script>
 
 <style>
-  header {
-    max-width: 40rem;
-    margin: 0 auto;
-    padding: var(--space-md) var(--space-md) 0;
-    text-align: right;
-  }
-  header a {
-    display: inline-block;
-    min-height: 44px;
-    line-height: 44px;
-    padding: 0 var(--space-sm);
-  }
-  .lead {
-    font-size: 1.15rem;
-  }
-  .muted {
-    color: var(--color-text-muted);
-  }
-  .cta {
-    display: inline-block;
-    min-height: 44px;
-    line-height: 44px;
-    padding: 0 var(--space-lg);
-    border-radius: 8px;
-    background: var(--color-primary);
-    color: var(--color-on-primary);
-    font-weight: 600;
-    text-decoration: none;
-  }
-  .safety {
-    border-left: 4px solid var(--color-danger);
-    background: var(--color-surface);
-    padding: var(--space-sm) var(--space-md);
-  }
-  .steps {
-    padding-left: var(--space-lg);
-  }
-  .steps h3 {
-    margin-bottom: 0;
-  }
-  .columns {
+  .hero {
     display: grid;
-    gap: var(--space-md);
-    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    align-items: center;
+    gap: 48px clamp(32px, 6vw, 80px);
+    padding-top: clamp(24px, 4vw, 56px);
   }
-  details {
-    border-bottom: 1px solid var(--color-border);
-    padding: var(--space-sm) 0;
+  .text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 26px;
   }
-  summary {
-    cursor: pointer;
-    font-weight: 600;
-    min-height: 44px;
-    padding: 10px 0;
-    box-sizing: border-box;
+  .text h1 {
+    margin: 0;
   }
-  section {
-    margin-top: var(--space-xl);
+  .hero :global(.key) {
+    position: relative;
+    white-space: nowrap;
   }
-  footer {
-    max-width: 40rem;
-    margin: 0 auto;
-    padding: 0 var(--space-md) var(--space-xl);
-    color: var(--color-text-muted);
-    border-top: 1px solid var(--color-border);
+  .hero :global(.key svg) {
+    position: absolute;
+    left: 0;
+    bottom: -0.12em;
+    width: 97%;
+    height: 0.19em;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .status {
+    margin: 0;
+    font-size: 15px;
+    color: var(--color-text-quiet);
+  }
+  @media (min-width: 900px) {
+    .hero {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .mid {
+    padding-top: clamp(96px, 11vw, 150px);
+  }
+  .band {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 44px clamp(28px, 5vw, 64px);
+    border-radius: 40px;
+    background: var(--sun);
+    overflow: hidden;
+  }
+  .band > div,
+  .band .btn {
+    position: relative;
+  }
+  .band p {
+    margin: 0;
+    font-size: 18px;
+    color: var(--color-text-body);
+  }
+  .band .title {
+    margin-bottom: 8px;
+    font-size: clamp(30px, 3.4vw, 42px);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    color: var(--color-text);
+  }
+  .grains {
+    display: none;
+    position: absolute;
+    top: 0;
+    right: 0;
+    height: 100%;
+  }
+  @media (min-width: 900px) {
+    .grains {
+      display: block;
+    }
+  }
+  .notify {
+    padding-top: clamp(112px, 13vw, 184px);
+  }
+  .closing {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    padding: clamp(56px, 8vw, 96px) 24px 210px;
+    border-radius: 48px;
+    background: var(--color-primary);
+    color: #fff;
+    text-align: center;
+    overflow: hidden;
+  }
+  .closing h2 {
+    margin: 0;
+    font-size: clamp(44px, 5.4vw, 72px);
+  }
+  .closing h2 :global(em) {
+    color: var(--leaf-1);
+  }
+  .closing p {
+    max-width: 36ch;
+    margin: 0;
+    font-size: 20px;
+    color: #fff;
+  }
+  .soon {
+    display: grid;
+    place-items: center;
+    min-height: 58px;
+    padding: 0 30px;
+    border-radius: 29px;
+    background: #fff;
+    color: var(--color-primary);
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .closing svg {
+    position: absolute;
+    inset: auto 0 0;
+    width: 100%;
+    height: 200px;
   }
 </style>

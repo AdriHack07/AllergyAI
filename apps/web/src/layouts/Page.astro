@@ -1,0 +1,133 @@
+---
+// Base plus the shared header and footer. Pages bring their own <main>.
+import Base from "./Base.astro";
+import PollenGrain from "../components/world/PollenGrain.astro";
+import { content, withBase } from "../content.js";
+import { FAQ, HOME, type Lang, type PagePaths } from "../pages-list.js";
+import site from "../site.json";
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  paths?: PagePaths;
+}
+const { lang, title, description, paths = HOME } = Astro.props;
+const t = content(lang);
+const other: Lang = lang === "de" ? "en" : "de";
+const link = (path: string) => withBase(import.meta.env.BASE_URL, path);
+---
+
+<Base lang={lang} title={title} description={description} paths={paths}>
+  <header class="wrap site-header">
+    <a class="logo" href={link(HOME[lang])}>
+      <span class="mark" aria-hidden="true"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><PollenGrain x={10} y={10} r={7} /></svg></span>
+      {site.name}
+    </a>
+    <nav aria-label={t.languageNav}>
+      <a class="lang" href={link(paths[other])} hreflang={other} lang={other}>{t.otherLanguage}</a>
+      <a class="header-cta" href={`${link(HOME[lang])}#notify`} data-cta="secondary">{t.headerCta}</a>
+    </nav>
+  </header>
+  <slot />
+  <footer class="wrap site-footer">
+    <p class="emergency"><strong>{t.safety.heading}.</strong> {t.safety.body}</p>
+    <div class="footer-row">
+      <p>{t.footer.note}</p>
+      <nav aria-label={t.footer.nav}>
+        <a href={link(FAQ[lang])}>{t.footer.questions}</a>
+        <a href={`${link(FAQ[lang])}#privacy`}>{t.footer.privacy}</a>
+      </nav>
+    </div>
+    <p>{t.footer.legal}</p>
+  </footer>
+</Base>
+
+<style>
+  .site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 20px;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    font: 600 23px/1 var(--font-display);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+  .mark {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    background: var(--color-primary);
+  }
+  .site-header nav {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .lang {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .header-cta {
+    display: none;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 20px;
+    border-radius: 22px;
+    background: var(--color-text);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  @media (min-width: 480px) {
+    .header-cta {
+      display: flex;
+    }
+  }
+  .site-footer {
+    display: grid;
+    gap: 16px;
+    padding-block: 56px 48px;
+    font-size: 15px;
+    color: var(--color-text-quiet);
+  }
+  .site-footer p {
+    margin: 0;
+  }
+  .site-footer .emergency {
+    padding: 16px 20px;
+    border-radius: 18px;
+    background: var(--color-danger-soft);
+    color: var(--color-on-danger-soft);
+    font-size: 16px;
+  }
+  .footer-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 24px;
+  }
+  .footer-row nav {
+    display: flex;
+    gap: 24px;
+  }
+  .footer-row a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+</style>

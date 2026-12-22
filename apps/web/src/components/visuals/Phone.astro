@@ -1,0 +1,253 @@
+---
+// The app's Today screen (docs/design/FLOW-V2.md §4) in a phone frame. The only tilted element on the page.
+import type { Content } from "../../content.js";
+import Icon from "../Icon.astro";
+import Face from "./Face.astro";
+import Flower from "./Flower.astro";
+
+interface Props {
+  t: Content["visual"]["phone"];
+}
+const { t } = Astro.props;
+const faces = [t.face0, t.face1, t.face2, t.face3];
+const symptoms = [["wind", t.sneezing], ["eye", t.itchyEyes], ["drop", t.runnyNose], ["cough", t.cough]] as const;
+const tabs = [["leaf", t.today], ["calendar", t.history], ["bars", t.analysis], ["person", t.profile]] as const;
+---
+
+<div class="phone" role="img" aria-label={t.label} data-phone data-try-label={t.tryLabel} data-hint-text={t.hint} data-question={t.question} data-ask={t.ask} data-saved-text={t.saved} data-fine={t.fine}>
+  <div class="top">
+    <span>{t.greeting}</span>
+    <strong class="display question">{t.question}</strong>
+  </div>
+  <div class="bloom"><Flower /></div>
+  <div class="faces">
+    {faces.map((name, i) => <button type="button" disabled data-face={i}><Face level={i as 0 | 1 | 2 | 3} size={54} />{name}</button>)}
+  </div>
+  <div class="tabs">
+    {tabs.map(([icon, name], i) => <span class:list={{ on: i === 0 }}><Icon name={icon} size={19} weight={1.8} />{name}</span>)}
+  </div>
+  <div class="sheet" inert>
+    <div class="sheet-head">
+      <strong class="display sheet-title">{t.ask}</strong>
+      <button class="close" type="button" disabled aria-label={t.close}><Icon name="cross" size={16} weight={2.4} /></button>
+    </div>
+    <div class="levels">
+      {faces.slice(1).map((name, i) => <button type="button" disabled data-level={i + 1}><Face level={(i + 1) as 1 | 2 | 3} size={44} />{name}</button>)}
+    </div>
+    <div class="symptoms">
+      {symptoms.map(([icon, name]) => <button type="button" disabled data-symptom aria-pressed="false"><i><Icon name={icon} size={15} /></i>{name}</button>)}
+    </div>
+  </div>
+</div>
+<script>
+  import "../../scripts/phone.js";
+</script>
+
+<style>
+  button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+  }
+  button:enabled {
+    cursor: pointer;
+  }
+  .sheet {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 18px 12px 26px;
+    border-radius: 30px 30px 0 0;
+    background: var(--color-background);
+    box-shadow: 0 -10px 30px rgb(20 60 40 / 0.18);
+    translate: 0 110%;
+    visibility: hidden;
+  }
+  .open .sheet {
+    translate: 0 0;
+    visibility: visible;
+  }
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-left: 6px;
+  }
+  .sheet-title {
+    font-size: 21px;
+    letter-spacing: -0.015em;
+  }
+  .close {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: var(--color-text-quiet);
+  }
+  .levels {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin: 2px 0 14px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .levels button {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    color: var(--color-text-quiet);
+  }
+  .levels [aria-pressed="true"] {
+    color: var(--color-text);
+  }
+  .levels button:not([aria-pressed="true"]) :global(svg) {
+    opacity: 0.45;
+  }
+  .symptoms {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .symptoms button {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 46px;
+    padding: 0 8px 0 5px;
+    border-radius: 23px;
+    background: var(--color-surface);
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+  }
+  .symptoms i {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--color-fill);
+  }
+  .symptoms [aria-pressed="true"] {
+    background: var(--color-primary);
+    color: #fff;
+  }
+  .symptoms [aria-pressed="true"] i {
+    background: #fff;
+    color: var(--color-primary);
+  }
+  .bloom {
+    transform-origin: 50% 100%;
+  }
+  .open .bloom {
+    translate: 0 -168px;
+    scale: 0.82;
+  }
+  .open .top,
+  .open .faces {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sheet {
+      transition:
+        translate 0.45s cubic-bezier(0.32, 0.72, 0, 1),
+        visibility 0s 0.45s;
+    }
+    /* Visible at once when opening, so the first symptom can take the focus. */
+    .open .sheet {
+      transition: translate 0.45s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+    .bloom {
+      transition:
+        translate 0.45s cubic-bezier(0.32, 0.72, 0, 1),
+        scale 0.45s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+    .top,
+    .faces {
+      transition: opacity 0.2s;
+    }
+    .faces button :global(svg) {
+      transition: scale 0.2s;
+    }
+    .faces button:active :global(svg) {
+      scale: 0.88;
+    }
+  }
+  .phone {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 280px;
+    height: 580px;
+    padding: 46px 12px 16px;
+    border-radius: 46px;
+    overflow: hidden;
+    rotate: -4deg;
+    background:
+      radial-gradient(circle at 86% 4%, #fbe7a6 0, rgb(251 231 166 / 0) 34%),
+      linear-gradient(#cde7da, var(--color-background) 46%);
+    outline: 9px solid var(--color-text);
+    box-shadow: 0 40px 60px rgb(20 60 40 / 0.3);
+  }
+  .top {
+    display: grid;
+    gap: 2px;
+    padding: 0 8px;
+    font-size: 13px;
+    color: var(--color-text-quiet);
+  }
+  .top strong {
+    font-size: 25px;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    color: var(--color-text);
+  }
+  .bloom {
+    display: flex;
+    flex: 1;
+    align-items: flex-end;
+    justify-content: center;
+    min-height: 0;
+    padding-bottom: 14px;
+  }
+  .bloom :global(svg) {
+    width: 236px;
+    height: 236px;
+  }
+  .faces {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin-bottom: 20px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .faces button {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+  }
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 4px;
+    border-radius: 30px;
+    background: rgb(255 255 255 / 0.9);
+    box-shadow: 0 6px 20px rgb(28 28 30 / 0.1);
+    color: var(--color-text-quiet);
+    font-size: 10px;
+    font-weight: 600;
+  }
+  .tabs span {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    padding: 6px 0 5px;
+    border-radius: 26px;
+  }
+  .tabs .on {
+    background: var(--color-primary-soft);
+    color: var(--color-on-primary-soft);
+  }
+</style>

@@ -1,6 +1,8 @@
 ---
 // The root sends visitors to the English page; search engines follow hreflang on /en/ and /de/.
-const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+import { withBase } from "../content.js";
+import site from "../site.json";
+const base = import.meta.env.BASE_URL;
 ---
 
 <!doctype html>
@@ -8,12 +10,12 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>AllergyAI</title>
-    <meta name="description" content="AllergyAI symptom diary. English and German." />
-    <meta http-equiv="refresh" content={`0; url=${base}en/`} />
-    <link rel="canonical" href="https://allergyai.example/en/" />
+    <title>{site.name}</title>
+    <meta name="description" content={`${site.name} symptom diary. English and German.`} />
+    <meta http-equiv="refresh" content={`0; url=${withBase(base, "/en/")}`} />
+    <link rel="canonical" href={new URL("/en/", site.url).href} />
   </head>
   <body>
-    <p><a href={`${base}en/`}>English</a> · <a href={`${base}de/`}>Deutsch</a></p>
+    <p><a href={withBase(base, "/en/")}>English</a> · <a href={withBase(base, "/de/")}>Deutsch</a></p>
   </body>
 </html>

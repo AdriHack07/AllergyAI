@@ -4,6 +4,20 @@ Status: **Decided (Adrien), 2026-12-20** (DECISIONS D21). Visual reference: boar
 
 Colours, type and shapes come from `DESIGN-SYSTEM.md` (Clear Bloom, D19). This file only adds what the landing page needs.
 
+**Changes on 2026-12-22** (they win over the text and pictures below):
+
+- The app visuals show the Flow v2 design Adrien approved as "our UI skeleton" (flower, four faces, tabs Today, History, Analysis, Profile). The hero phone is the Today screen; the log card is face, symptom, saved. `log.lead` says so.
+- The trigger analysis will be a paid extra, price open. `honest.lead` and the FAQ say it is paid. The free Patterns chart shows episodes only, without pollen, because linking symptoms to a trigger is what the analysis sells.
+- No "no tracking" promise while it is open what usage data the app collects. "No ads" stays.
+- The map sheet names the readings instead of showing values.
+- The app's name and the domain live in `apps/web/src/site.json`; copy uses `{{name}}`. New pages need one line in `apps/web/src/pages-list.ts`.
+- Try-it phone (idea 1): a face, then a symptom, and it says "Saved"; there is no Save button any more.
+- Moving sky (idea 2): the page itself turns dark at the privacy section, and its text turns light with it.
+- Shake the birch (idea 6) needs a screen of 1100 px or more, because phones crop the tree. Pollen grains (idea 5) work without JavaScript.
+- Privacy copy names optional usage counts ("only if you agree").
+- Tests: `pnpm --filter web e2e` after a build. Not in CI yet; adding it changes `.github/**`, which needs Adrien.
+- The v2 hero is built. v2 or v3 for the hero is still Adrien's open choice.
+
 ## 0. What every visitor must get
 
 Adrien's four messages, one per section, in this order:

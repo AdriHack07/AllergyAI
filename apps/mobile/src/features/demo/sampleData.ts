@@ -1,9 +1,10 @@
-import { demoEpisodes } from "core";
+import { demoCheckIns, demoEpisodes } from "core";
 import type { Backend } from "../../backend";
+import { checkInStore } from "../../checkins/store";
 
 /**
  * AAI-034 for the demo build: adds the ~30 sample episodes (birch-season shape, sample
- * context) so Timeline and Trends have something to show. Skips ones already present.
+ * context) and a dozen fine days, so History and Analysis have something to show. Skips ones already present.
  * Returns how many were added, or null when not in the demo build or storage failed.
  */
 export async function addSampleEntries(
@@ -24,5 +25,10 @@ export async function addSampleEntries(
     );
     if (r.ok) added += 1;
   }
+  const checkIns = checkInStore();
+  const known = await checkIns.list();
+  const fineAt = new Set(known.ok ? known.value.map((c) => c.checked_at) : []);
+  for (const { context, ...fine } of demoCheckIns(now))
+    if (!fineAt.has(fine.checked_at)) await checkIns.create(fine, context);
   return added;
 }

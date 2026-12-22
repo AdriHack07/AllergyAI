@@ -146,7 +146,8 @@ export function ListRow({
     <Animated.View style={{ transform: [{ scale }] }}>
       <Pressable
         role="button"
-        aria-label={name}
+        // With a value the two visible texts are the name, so voice control matches them.
+        aria-label={value === undefined ? label : undefined}
         aria-selected={selected}
         aria-disabled={disabled}
         disabled={disabled}

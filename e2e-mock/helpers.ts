@@ -22,24 +22,60 @@ export async function expectNoSeriousA11yViolations(page: Page): Promise<void> {
 export const byTestId = (page: Page, id: string) =>
   page.locator(`[data-testid="${id}"]:visible`);
 
+/** Picks a symptom in the logging popup; less common ones sit under "Other". */
+export async function pickSymptom(page: Page, symptom: string): Promise<void> {
+  const pill = byTestId(page, `symptom-${symptom}`);
+  if ((await pill.count()) > 0) {
+    await pill.click();
+    return;
+  }
+  await byTestId(page, "symptom-other").click();
+  await pill.click();
+}
+
+/** Logs through the popup: face, symptom, saved. Leaves the popup open. */
+export async function openLog(
+  page: Page,
+  symptom: string,
+  severity: number,
+): Promise<void> {
+  await page.goto("/log");
+  await byTestId(page, `face-${String(severity)}`).click();
+  await pickSymptom(page, symptom);
+  await expectSaved(page);
+}
+
+export async function expectSaved(page: Page): Promise<void> {
+  await expect(
+    page.getByRole("heading", { name: /^(Saved|Gespeichert)$/ }),
+  ).toBeVisible();
+}
+
 export async function quickLog(
   page: Page,
   symptom: string,
   severity: number,
   customStart?: string,
 ): Promise<void> {
-  await page.goto("/log");
-  await byTestId(page, `symptom-${symptom}`).click();
-  await byTestId(page, `severity-${String(severity)}`).click();
+  await openLog(page, symptom, severity);
   if (customStart) {
-    await byTestId(page, "onset-earlier").click();
+    await byTestId(page, "add-time").click();
     await byTestId(page, "custom-start").fill(customStart);
+    await byTestId(page, "part-done").click();
   }
-  await byTestId(page, "save-episode").click();
-  await expect(byTestId(page, "save-success")).toBeVisible();
+  await byTestId(page, "sheet-close").click();
+  await expect(byTestId(page, "sheet-close")).toHaveCount(0);
 }
 
 export function localDateTime(date: Date): string {
   const p = (n: number) => String(n).padStart(2, "0");
   return `${String(date.getFullYear())}-${p(date.getMonth() + 1)}-${p(date.getDate())} ${p(date.getHours())}:${p(date.getMinutes())}`;
+}
+
+/** Turns the demo Premium on; loads the app once to reach its storage. */
+export async function withPremium(page: Page) {
+  await page.goto("/log");
+  await page.evaluate(() => {
+    localStorage.setItem("allergyai.demo.v1.premium", "1");
+  });
 }

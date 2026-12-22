@@ -69,9 +69,10 @@ const AirBody = z.object({
   }),
 });
 
-const WEATHER_VARS =
+/** The hourly values fetched for every entry. The landing page counts them (AAI-057). */
+export const WEATHER_VARS =
   "temperature_2m,relative_humidity_2m,wind_speed_10m,precipitation,surface_pressure";
-const AIR_VARS = [
+export const AIR_VARS = [
   "pm10",
   "pm2_5",
   "european_aqi",

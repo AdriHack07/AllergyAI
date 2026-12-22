@@ -1,0 +1,13 @@
+---
+// A smooth birch pollen grain: yellow disc, darker rim, three pale pores. Never spikes.
+interface Props {
+  x: number;
+  y: number;
+  r: number;
+  drift?: 0 | 1 | 2;
+}
+const { x, y, r, drift } = Astro.props;
+const pores = r < 4 ? [] : [[0, 0.5], [-0.43, -0.25], [0.43, -0.25]];
+---
+
+<g class={drift === undefined ? undefined : `drift-${String(drift)}`}><circle cx={x} cy={y} r={r} fill="var(--pollen)" stroke="var(--pollen-rim)" stroke-width={Math.max(0.8, r * 0.16)} />{pores.map(([dx = 0, dy = 0]) => <circle cx={+(x + dx * r).toFixed(1)} cy={+(y + dy * r).toFixed(1)} r={+(r * 0.2).toFixed(1)} fill="var(--pollen-pore)" />)}</g>

@@ -7,18 +7,17 @@
     }
   },
   "nav": {
-    "log": "Erfassen",
+    "log": "Heute",
     "timeline": "Verlauf",
-    "trends": "Trends",
+    "trends": "Analyse",
     "report": "Bericht",
-    "settings": "Einstellungen"
+    "settings": "Profil"
   },
   "tabs": {
-    "log": "Eintragen",
-    "timeline": "Tage",
-    "trends": "Muster",
-    "report": "Bericht",
-    "settings": "Du"
+    "log": "Heute",
+    "timeline": "Verlauf",
+    "trends": "Analyse",
+    "settings": "Profil"
   },
   "onboarding": {
     "title": "Willkommen",
@@ -37,10 +36,10 @@
     "fewerSymptoms": "Weniger Beschwerden",
     "severity": "Wie stark?",
     "severityLevel": {
-      "0": "Keine",
+      "0": "Gut",
       "1": "Leicht",
-      "2": "Mittel",
-      "3": "Stark"
+      "2": "Schlimm",
+      "3": "Furchtbar"
     },
     "onset": "Wann hat es begonnen?",
     "onsetNow": "Jetzt",
@@ -61,9 +60,6 @@
     "notesHint": "Bitte lass Namen und andere persönliche Angaben weg.",
     "save": "Speichern",
     "saving": "Wird gespeichert…",
-    "saved": "Episode gespeichert.",
-    "viewTimeline": "Im Verlauf ansehen",
-    "logAnother": "Weitere erfassen",
     "saveFailed": "Die Episode konnte nicht gespeichert werden. Deine Eingaben sind noch da, bitte versuch es erneut.",
     "errors": {
       "symptomRequired": "Wähle mindestens eine Beschwerde.",
@@ -84,29 +80,45 @@
       "failed": "Dein Standort ist nicht verfügbar. Du kannst stattdessen eine Stadt suchen oder das überspringen.",
       "search": "Oder nach einer Stadt suchen",
       "searchPlaceholder": "z. B. Wien",
-      "noResults": "Keine passende Stadt gefunden."
+      "noResults": "Keine passende Stadt gefunden.",
+      "chosen": "Gewählter Ort"
     },
     "savedOffline": "Auf diesem Gerät gespeichert. Es wird an dein Konto gesendet, sobald du online bist.",
     "title": "Wie geht's dir gerade?",
-    "subtitle": "Tipp an, was dich gerade plagt.",
-    "pollenNote": "{{pollen}} ist heute rund um {{place}} stark. Taschentücher dabei?",
-    "pollenNoteHere": "{{pollen}} ist heute rund um dich stark. Taschentücher dabei?",
     "greeting": {
       "morning": "Guten Morgen",
       "afternoon": "Guten Tag",
       "evening": "Guten Abend"
-    }
+    },
+    "what": "Was plagt dich?",
+    "savedTitle": "Gespeichert",
+    "editTitle": "Bearbeiten",
+    "tapHint": "Einmal tippen, schon gespeichert",
+    "other": "Anderes",
+    "otherTitle": "Etwas anderes",
+    "moreCount": "{{count}} weitere",
+    "add": {
+      "location": "Ort",
+      "time": "Zeit",
+      "note": "Notiz"
+    },
+    "around": "Um dich herum",
+    "howLong": "Wie lange?",
+    "minutes": "{{count}} Min.",
+    "durationTyped": "Oder Minuten eintippen",
+    "keepOne": "Mindestens ein Symptom muss bleiben. Zum Entfernen den Eintrag löschen.",
+    "customStartShort": "Datum, Zeit, z. B. 2026-04-14 08:30"
   },
   "common": {
+    "close": "Schließen",
     "loading": "Wird geladen…",
     "retry": "Erneut versuchen",
     "cancel": "Abbrechen",
-    "notConfigured": "Diese Version ist noch mit keinem Server verbunden, daher kann nichts geladen oder gespeichert werden."
+    "notConfigured": "Diese Version ist noch mit keinem Server verbunden, daher kann nichts geladen oder gespeichert werden.",
+    "done": "Fertig",
+    "backTo": "Zurück zu {{screen}}"
   },
   "timeline": {
-    "title": "Deine Tage",
-    "footnote": "Tipp auf einen Eintrag, um Wetter und Pollen dazu zu sehen.",
-    "highPollen": "{{pollen}} stark",
     "today": "Heute",
     "yesterday": "Gestern",
     "emptyAction": "Erste Episode erfassen",
@@ -115,27 +127,12 @@
     "notSynced": "Noch nicht synchronisiert"
   },
   "episode": {
-    "title": "Episode",
-    "editTitle": "Episode bearbeiten",
-    "startedAt": "Beginn",
-    "duration": "Dauer",
-    "exposures": "Kontakte",
-    "notes": "Notizen",
-    "notRecorded": "Nicht erfasst",
-    "minutes": "{{count}} Min.",
-    "severityValue": "Stärke {{level}} · {{label}}",
     "redFlagIndicator": "Notfallhinweis angezeigt",
     "edit": "Bearbeiten",
     "delete": "Löschen",
     "deleteConfirm": "Diese Episode löschen? Das kann nicht rückgängig gemacht werden.",
     "deleteYes": "Ja, löschen",
-    "deleteFailed": "Die Episode konnte nicht gelöscht werden. Bitte versuch es erneut.",
-    "saveChanges": "Änderungen speichern",
-    "backToTimeline": "Zurück zum Verlauf",
-    "notFoundTitle": "Episode nicht gefunden",
-    "notFoundBody": "Diese Episode gibt es nicht oder sie wurde gelöscht.",
-    "loadFailedTitle": "Episode konnte nicht geladen werden",
-    "loadFailedBody": "Beim Lesen dieses Eintrags ist etwas schiefgelaufen. Bitte versuch es erneut."
+    "deleteFailed": "Die Episode konnte nicht gelöscht werden. Bitte versuch es erneut."
   },
   "context": {
     "title": "Wetter, Pollen und Luftqualität",
@@ -199,8 +196,6 @@
     "demoHint": "Demo: Es wird keine E-Mail verschickt. Gib beliebige 6 Ziffern ein."
   },
   "settings": {
-    "title": "Du & deine Daten",
-    "profile": "Dein Profil",
     "language": "Sprache",
     "units": "Einheiten",
     "metric": "Metrisch (°C, km/h, mm)",
@@ -216,7 +211,7 @@
     "give": "Einwilligen: {{name}}",
     "withdrawHint": "Ein Widerruf stoppt neue Verarbeitung sofort; ohne KI-Einwilligung werden keine neuen Auswertungen erstellt. Datenexport und Kontolöschung kommen hier hinzu.",
     "demoData": "Beispieldaten (nur Demo)",
-    "demoDataHint": "Fügt etwa 30 erfundene Einträge aus einer Frühlings-Pollensaison hinzu, damit Verlauf und Trends etwas zeigen. Sie bleiben in diesem Browser.",
+    "demoDataHint": "Fügt etwa 30 erfundene Einträge aus einer Frühlings-Pollensaison hinzu, damit Verlauf und Analyse etwas zeigen. Sie bleiben in diesem Browser.",
     "addSamples": "Beispieleinträge hinzufügen",
     "samplesAdded_one": "{{count}} Beispieleintrag hinzugefügt.",
     "samplesAdded_other": "{{count}} Beispieleinträge hinzugefügt.",
@@ -234,7 +229,8 @@
     "wipeFailed": "Deine Daten konnten nicht gelöscht werden. Bitte versuche es erneut.",
     "wipeDone": "Alles wurde von diesem Gerät gelöscht.",
     "onPhone": "Deine Einträge bleiben auf diesem Handy.",
-    "withdrawHintLocal": "Ein Widerruf stoppt die weitere Verarbeitung sofort."
+    "withdrawHintLocal": "Ein Widerruf stoppt die weitere Verarbeitung sofort.",
+    "subtitle": "Einstellungen und deine Daten"
   },
   "states": {
     "noEpisodes": {
@@ -289,41 +285,20 @@
     }
   },
   "trends": {
-    "title": "Muster",
-    "lastWeeks": "Letzte 8 Wochen",
-    "heroUnit_one": "Episode",
-    "heroUnit_other": "Episoden",
     "weeklyTitle": "Episoden pro Woche",
     "symptomFilter": "Symptom anzeigen",
     "allSymptoms": "Alle Symptome",
     "episodes_one": "{{count}} Episode",
     "episodes_other": "{{count}} Episoden",
-    "weeklySummary_one": "{{subject}}: {{count}} Episode in den letzten 8 Wochen. Die meisten in der Woche ab {{week}} ({{max}}).",
-    "weeklySummary_other": "{{subject}}: {{count}} Episoden in den letzten 8 Wochen. Die meisten in der Woche ab {{week}} ({{max}}).",
-    "weeklyNone": "{{subject}}: keine Episoden in den letzten 8 Wochen.",
-    "contextTitle": "Stärke und Bedingungen",
-    "variableFilter": "Vergleichen mit",
-    "variable": {
-      "birch": "Birkenpollen",
-      "grass": "Gräserpollen",
-      "humidity": "Luftfeuchtigkeit",
-      "aqi": "Luftqualitätsindex"
-    },
     "level": {
       "low": "Niedrig",
       "medium": "Mittel",
       "high": "Hoch"
     },
     "noEpisodes": "keine Episoden",
-    "levelValue_one": "Ø {{mean}} · {{count}} Episode",
-    "levelValue_other": "Ø {{mean}} · {{count}} Episoden",
-    "contextPart_one": "{{level}}: durchschnittliche Stärke {{mean}} ({{count}} Episode)",
-    "contextPart_other": "{{level}}: durchschnittliche Stärke {{mean}} ({{count}} Episoden)",
-    "contextSummary": "{{variable}} am Tag jeder Episode. {{parts}}.",
-    "contextNone": "Noch keine Daten zu {{variable}} für deine Episoden.",
     "withoutData_one": "{{count}} Episode hatte dazu keine Daten und wird nicht gezählt.",
     "withoutData_other": "{{count}} Episoden hatten dazu keine Daten und werden nicht gezählt.",
-    "disclaimer": "Diese Diagramme zeigen, was gleichzeitig passiert ist, nicht warum. Stärke: 0 keine bis 3 stark."
+    "fullReport": "Ganzer Bericht"
   },
   "report": {
     "statusPossible": "Mögliche Muster, die du beobachten kannst",
@@ -457,17 +432,144 @@
       }
     }
   },
-  "checkin": {
-    "title": "Geht es dir gerade gut?",
-    "hintHome": "Berichte vergleichen Tage, an denen es dir gut ging, mit deinen Episoden. Verwendet deinen Heimatort für Wetter und Pollen.",
-    "hintNoHome": "Berichte vergleichen Tage, an denen es dir gut ging, mit deinen Episoden. Lege in den Einstellungen einen Heimatort fest, um Wetter und Pollen zu ergänzen.",
-    "save": "Mir geht's gut: Check-in speichern",
-    "saved": "Check-in gespeichert.",
-    "failed": "Der Check-in konnte nicht gespeichert werden. Bitte versuche es erneut.",
-    "count_one": "{{count}} Check-in ohne Beschwerden in den letzten {{days}} Tagen.",
-    "count_other": "{{count}} Check-ins ohne Beschwerden in den letzten {{days}} Tagen.",
-    "showList": "Meine Check-ins anzeigen",
-    "hideList": "Meine Check-ins ausblenden",
-    "delete": "Check-in vom {{date}} löschen"
+  "premium": {
+    "row": "Premium",
+    "active": "Aktiv",
+    "inactive": "Nicht aktiv",
+    "locked": {
+      "title": "Mögliche Auslöser",
+      "ready": "Du hast genug Einträge für einen Vergleich. Sieh dir an, was an Tagen mit Beschwerden öfter da war als an guten Tagen.",
+      "notYet": "Für einen Vergleich braucht die App mindestens {{needEpisodes}} Einträge mit Beschwerden und {{needFine}} gute Tage. Du hast {{episodes}} und {{fineDays}}.",
+      "open": "Premium ansehen"
+    },
+    "title": "Sieh deine möglichen Auslöser",
+    "close": "Schließen",
+    "example": {
+      "label": "Beispiel",
+      "factor": "Etwas in der Luft",
+      "bad": "Tage mit Beschwerden",
+      "fine": "Gute Tage",
+      "of": "{{n}} von {{total}}"
+    },
+    "benefit": {
+      "triggers": "Was an schlechten Tagen öfter da war",
+      "counts": "Die Zahlen dahinter, und was dagegen spricht",
+      "report": "Ein voller Bericht für dein Arztgespräch"
+    },
+    "plan": {
+      "label": "Abo",
+      "yearly": "Jährlich",
+      "monthly": "Monatlich",
+      "perYear": "{{price}} im Jahr",
+      "perMonth": "{{price}} im Monat",
+      "equals": "{{price}} pro Monat",
+      "trial_one": "Erster Tag gratis",
+      "trial_other": "Erste {{count}} Tage gratis"
+    },
+    "buy": {
+      "yearly": "Für {{price}} im Jahr abonnieren",
+      "monthly": "Für {{price}} im Monat abonnieren"
+    },
+    "terms": {
+      "yearly": "{{price}} im Jahr, verlängert sich, bis du in deinen Apple-Kontoeinstellungen kündigst.",
+      "monthly": "{{price}} im Monat, verlängert sich, bis du in deinen Apple-Kontoeinstellungen kündigst.",
+      "yearlyTrial_one": "{{count}} Tag gratis, danach {{price}} im Jahr. Verlängert sich, bis du in deinen Apple-Kontoeinstellungen kündigst, spätestens einen Tag vor der nächsten Abbuchung.",
+      "yearlyTrial_other": "{{count}} Tage gratis, danach {{price}} im Jahr. Verlängert sich, bis du in deinen Apple-Kontoeinstellungen kündigst, spätestens einen Tag vor der nächsten Abbuchung.",
+      "monthlyTrial_one": "{{count}} Tag gratis, danach {{price}} im Monat. Verlängert sich, bis du in deinen Apple-Kontoeinstellungen kündigst, spätestens einen Tag vor der nächsten Abbuchung.",
+      "monthlyTrial_other": "{{count}} Tage gratis, danach {{price}} im Monat. Verlängert sich, bis du in deinen Apple-Kontoeinstellungen kündigst, spätestens einen Tag vor der nächsten Abbuchung."
+    },
+    "limits": "Das ist keine Diagnose. Das Ergebnis kann auch sein, dass es zu wenig Hinweise gibt. Eintragen, Verlauf und Export bleiben gratis.",
+    "demoNote": "Demo: Beispielpreise, es wird nichts abgebucht.",
+    "restore": "Kauf wiederherstellen",
+    "termsLink": "Nutzungsbedingungen",
+    "privacyLink": "Datenschutz",
+    "manage": "Abo verwalten",
+    "endDemo": "Premium beenden (Demo)",
+    "activeTitle": "Premium ist aktiv",
+    "activeBody": "Mögliche Auslöser und der volle Bericht sind in der Analyse offen.",
+    "message": {
+      "pending": "Dein Kauf wartet auf eine Freigabe. Premium öffnet sich, sobald er freigegeben ist.",
+      "nothingToRestore": "Für dieses Apple-Konto wurde kein aktives Abo gefunden.",
+      "unavailable": "Premium kann hier gerade nicht gekauft werden.",
+      "network": "Der App Store ist nicht erreichbar. Bitte prüf deine Verbindung und versuch es noch einmal.",
+      "failed": "Das hat nicht geklappt. Bitte versuch es noch einmal."
+    }
+  },
+  "today": {
+    "fineTitle": "Schön. Genieß es!",
+    "loggedTitle": "Gute Besserung",
+    "over": "Schön, dass es vorbei ist",
+    "since": "seit {{time}}",
+    "end": "Vorbei",
+    "failed": "Das wurde nicht gespeichert. Bitte versuch es noch einmal."
+  },
+  "history": {
+    "none": "Nichts eingetragen",
+    "fine": "Dir ging's gut",
+    "deleteFine": "Diesen Eintrag löschen? Das kann nicht rückgängig gemacht werden.",
+    "lasted": "{{count}} Min. lang",
+    "options": "Optionen für {{name}}",
+    "pollen": "Pollen",
+    "pollenLevel": {
+      "none": "Keine",
+      "low": "Niedrig",
+      "high": "Hoch"
+    },
+    "air": "Luft, {{band}}",
+    "humid": "{{value}} % feucht",
+    "units": "Luft als Europäischer Luftqualitätsindex.",
+    "showMonth": "{{month}}, Monat zeigen",
+    "showWeek": "{{month}}, Woche zeigen",
+    "previousWeek": "Vorherige Woche",
+    "nextWeek": "Nächste Woche",
+    "previousMonth": "Vorheriger Monat",
+    "nextMonth": "Nächster Monat",
+    "atHome": "Zu Hause"
+  },
+  "analysis": {
+    "period": "Zeitraum",
+    "weeks_one": "{{count}} Woche",
+    "weeks_other": "{{count}} Wochen",
+    "window": "{{start}} bis {{end}}",
+    "chart": "Episoden pro Woche und durchschnittliche {{pollen}}",
+    "weekOf": "Woche ab {{date}}",
+    "averageOf": "{{pollen}} im Schnitt",
+    "pollenAverage": "{{pollen}}: im Schnitt {{value}} Pollen/m³",
+    "noPollen": "keine Pollendaten",
+    "factor": "Möglicher Auslöser",
+    "factors": "Mögliche Auslöser",
+    "noFactors": "Rund um diese Episoden ist noch nichts aufgefallen. Ergänze beim Eintragen den Ort oder was um dich herum war.",
+    "showAll": "Alle {{count}} zeigen",
+    "ofEpisodes_one": "{{with}} von {{count}} Episode",
+    "ofEpisodes_other": "{{with}} von {{count}} Episoden",
+    "ofFineDays_one": "{{with}} von {{count}} gutem Tag",
+    "ofFineDays_other": "{{with}} von {{count}} guten Tagen",
+    "noFineDays": "noch keine guten Tage",
+    "fineDays_one": "{{count}} guter Tag",
+    "fineDays_other": "{{count}} gute Tage",
+    "band": {
+      "insufficient": "Zu wenige Hinweise",
+      "low": "Einschätzung: niedrig",
+      "moderate": "Einschätzung: mittel"
+    },
+    "onlySymptom": "Nur Episoden mit: {{symptom}}",
+    "strength": "Wie stark es war: {{name}}",
+    "strengthNote": "Durchschnittliche Stärke deiner Episoden je Stufe.",
+    "againstNoFine": "Es gibt keine guten Tage, die zeigen, ob das auch da vorkam. Deshalb fehlt noch der Vergleich.",
+    "againstFine_one": "{{name}}: auch an {{with}} von {{count}} gutem Tag.",
+    "againstFine_other": "{{name}}: auch an {{with}} von {{count}} guten Tagen.",
+    "againstMissing_one": "In {{missing}} von {{count}} Episode kam es nicht vor.",
+    "againstMissing_other": "In {{missing}} von {{count}} Episoden kam es nicht vor.",
+    "overlaps": "Schwer zu trennen von",
+    "overlap": "{{name}} ({{with}} derselben {{count}})",
+    "noOverlaps": "In denselben Episoden ist sonst nichts aufgefallen.",
+    "limits": "Grenzen",
+    "basis": "Grundlage: {{episodes}} und {{fineDays}}.",
+    "fromPollen": "Gezählt ab {{value}} Pollen/m³.",
+    "fromAqi": "Gezählt ab {{value}} im Europäischen Luftqualitätsindex.",
+    "coincidence": "Das kann mit deinen Beschwerden zusammenhängen oder Zufall sein.",
+    "disclaimer": "Das ist keine Diagnose. Diese Muster können falsch sein. Wenn du dir Sorgen machst, sprich mit einer Ärztin oder einem Arzt.",
+    "goneTitle": "Nichts zu zeigen",
+    "goneBody": "Das kommt in deinen Einträgen für diesen Zeitraum nicht vor."
   }
 }
