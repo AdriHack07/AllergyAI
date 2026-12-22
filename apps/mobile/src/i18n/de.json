@@ -80,7 +80,8 @@
       "failed": "Dein Standort ist nicht verfügbar. Du kannst stattdessen eine Stadt suchen oder das überspringen.",
       "search": "Oder nach einer Stadt suchen",
       "searchPlaceholder": "z. B. Wien",
-      "noResults": "Keine passende Stadt gefunden."
+      "noResults": "Keine passende Stadt gefunden.",
+      "chosen": "Gewählter Ort"
     },
     "savedOffline": "Auf diesem Gerät gespeichert. Es wird an dein Konto gesendet, sobald du online bist.",
     "title": "Wie geht's dir gerade?",
@@ -118,9 +119,6 @@
     "backTo": "Zurück zu {{screen}}"
   },
   "timeline": {
-    "title": "Deine Tage",
-    "footnote": "Tipp auf einen Eintrag, um Wetter und Pollen dazu zu sehen.",
-    "highPollen": "{{pollen}} stark",
     "today": "Heute",
     "yesterday": "Gestern",
     "emptyAction": "Erste Episode erfassen",
@@ -129,27 +127,12 @@
     "notSynced": "Noch nicht synchronisiert"
   },
   "episode": {
-    "title": "Episode",
-    "editTitle": "Episode bearbeiten",
-    "startedAt": "Beginn",
-    "duration": "Dauer",
-    "exposures": "Kontakte",
-    "notes": "Notizen",
-    "notRecorded": "Nicht erfasst",
-    "minutes": "{{count}} Min.",
-    "severityValue": "Stärke {{level}} · {{label}}",
     "redFlagIndicator": "Notfallhinweis angezeigt",
     "edit": "Bearbeiten",
     "delete": "Löschen",
     "deleteConfirm": "Diese Episode löschen? Das kann nicht rückgängig gemacht werden.",
     "deleteYes": "Ja, löschen",
-    "deleteFailed": "Die Episode konnte nicht gelöscht werden. Bitte versuch es erneut.",
-    "saveChanges": "Änderungen speichern",
-    "backToTimeline": "Zurück zum Verlauf",
-    "notFoundTitle": "Episode nicht gefunden",
-    "notFoundBody": "Diese Episode gibt es nicht oder sie wurde gelöscht.",
-    "loadFailedTitle": "Episode konnte nicht geladen werden",
-    "loadFailedBody": "Beim Lesen dieses Eintrags ist etwas schiefgelaufen. Bitte versuch es erneut."
+    "deleteFailed": "Die Episode konnte nicht gelöscht werden. Bitte versuch es erneut."
   },
   "context": {
     "title": "Wetter, Pollen und Luftqualität",
@@ -464,19 +447,6 @@
       }
     }
   },
-  "checkin": {
-    "title": "Geht es dir gerade gut?",
-    "hintHome": "Berichte vergleichen Tage, an denen es dir gut ging, mit deinen Episoden. Verwendet deinen Heimatort für Wetter und Pollen.",
-    "hintNoHome": "Berichte vergleichen Tage, an denen es dir gut ging, mit deinen Episoden. Lege im Profil einen Heimatort fest, um Wetter und Pollen zu ergänzen.",
-    "save": "Mir geht's gut: Check-in speichern",
-    "saved": "Check-in gespeichert.",
-    "failed": "Der Check-in konnte nicht gespeichert werden. Bitte versuche es erneut.",
-    "count_one": "{{count}} Check-in ohne Beschwerden in den letzten {{days}} Tagen.",
-    "count_other": "{{count}} Check-ins ohne Beschwerden in den letzten {{days}} Tagen.",
-    "showList": "Meine Check-ins anzeigen",
-    "hideList": "Meine Check-ins ausblenden",
-    "delete": "Check-in vom {{date}} löschen"
-  },
   "today": {
     "fineTitle": "Schön. Genieß es!",
     "loggedTitle": "Gute Besserung",
@@ -484,5 +454,23 @@
     "since": "seit {{time}}",
     "end": "Vorbei",
     "failed": "Das wurde nicht gespeichert. Bitte versuch es noch einmal."
+  },
+  "history": {
+    "none": "Nichts eingetragen",
+    "fine": "Dir ging's gut",
+    "deleteFine": "Diesen Eintrag löschen? Das kann nicht rückgängig gemacht werden.",
+    "lasted": "{{count}} Min. lang",
+    "options": "Optionen für {{name}}",
+    "high": "{{name}}, hoch",
+    "air": "Luft, {{band}}",
+    "humid": "{{value}} % feucht",
+    "units": "Pollen in Pollen/m³, Luft als Europäischer Luftqualitätsindex.",
+    "showMonth": "{{month}}, Monat zeigen",
+    "showWeek": "{{month}}, Woche zeigen",
+    "previousWeek": "Vorherige Woche",
+    "nextWeek": "Nächste Woche",
+    "previousMonth": "Vorheriger Monat",
+    "nextMonth": "Nächster Monat",
+    "atHome": "Zu Hause"
   }
 }

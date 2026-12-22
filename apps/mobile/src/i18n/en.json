@@ -80,7 +80,8 @@
       "failed": "Your location isn't available. You can search for a city instead, or skip this.",
       "search": "Or search for a city",
       "searchPlaceholder": "e.g. Vienna",
-      "noResults": "No matching city found."
+      "noResults": "No matching city found.",
+      "chosen": "Chosen place"
     },
     "savedOffline": "Saved on this device. It will be sent to your account as soon as you're online.",
     "title": "How are you feeling?",
@@ -118,9 +119,6 @@
     "backTo": "Back to {{screen}}"
   },
   "timeline": {
-    "title": "Your days",
-    "footnote": "Tap an episode to see the weather and pollen around it.",
-    "highPollen": "{{pollen}} high",
     "today": "Today",
     "yesterday": "Yesterday",
     "emptyAction": "Log your first episode",
@@ -129,27 +127,12 @@
     "notSynced": "Not synced yet"
   },
   "episode": {
-    "title": "Episode",
-    "editTitle": "Edit episode",
-    "startedAt": "Started",
-    "duration": "Duration",
-    "exposures": "Exposures",
-    "notes": "Notes",
-    "notRecorded": "Not recorded",
-    "minutes": "{{count}} min",
-    "severityValue": "Severity {{level}} · {{label}}",
     "redFlagIndicator": "Emergency message shown",
     "edit": "Edit",
     "delete": "Delete",
     "deleteConfirm": "Delete this episode? This can't be undone.",
     "deleteYes": "Yes, delete",
-    "deleteFailed": "Couldn't delete this episode. Please try again.",
-    "saveChanges": "Save changes",
-    "backToTimeline": "Back to History",
-    "notFoundTitle": "Episode not found",
-    "notFoundBody": "This episode doesn't exist or was deleted.",
-    "loadFailedTitle": "Couldn't load this episode",
-    "loadFailedBody": "Something went wrong while reading this entry. Please try again."
+    "deleteFailed": "Couldn't delete this episode. Please try again."
   },
   "context": {
     "title": "Weather, pollen and air quality",
@@ -464,19 +447,6 @@
       }
     }
   },
-  "checkin": {
-    "title": "Feeling fine right now?",
-    "hintHome": "Reports compare days you felt fine with your episodes. Uses your home location for weather and pollen.",
-    "hintNoHome": "Reports compare days you felt fine with your episodes. Set a home location in Profile to add weather and pollen.",
-    "save": "I feel fine: save a check-in",
-    "saved": "Check-in saved.",
-    "failed": "Couldn't save the check-in. Please try again.",
-    "count_one": "{{count}} symptom-free check-in in the last {{days}} days.",
-    "count_other": "{{count}} symptom-free check-ins in the last {{days}} days.",
-    "showList": "Show my check-ins",
-    "hideList": "Hide my check-ins",
-    "delete": "Delete check-in from {{date}}"
-  },
   "today": {
     "fineTitle": "Lovely. Enjoy it!",
     "loggedTitle": "Feel better soon",
@@ -484,5 +454,23 @@
     "since": "since {{time}}",
     "end": "It's over",
     "failed": "That didn't save. Please try again."
+  },
+  "history": {
+    "none": "Nothing logged",
+    "fine": "You felt fine",
+    "deleteFine": "Delete this check-in? This can't be undone.",
+    "lasted": "lasted {{count}} min",
+    "options": "Options for {{name}}",
+    "high": "{{name}}, high",
+    "air": "Air, {{band}}",
+    "humid": "{{value}} % humid",
+    "units": "Pollen in grains/m³, air as European AQI.",
+    "showMonth": "{{month}}, show the month",
+    "showWeek": "{{month}}, show the week",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "atHome": "At home"
   }
 }

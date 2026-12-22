@@ -178,7 +178,7 @@ function Report() {
         return e ? shortDay.format(new Date(e.started_at)) : null;
       }}
       onOpenEpisode={(id) => {
-        router.push({ pathname: "/episode", params: { id } });
+        router.push({ pathname: "/timeline", params: { episode: id } });
       }}
       onOpenAbout={() => {
         router.push("/about-analysis");

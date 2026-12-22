@@ -23,7 +23,7 @@ describe("auth guard (AAI-012)", () => {
     mockAuth = createMockAuth({ signedIn: false });
   });
 
-  it.each(["/log", "/timeline", "/settings", "/episode?id=x", "/edit?id=x"])(
+  it.each(["/log", "/timeline", "/settings"])(
     "signed-out user opening %s lands on onboarding",
     async (url) => {
       await renderRouter("./app", { initialUrl: url });

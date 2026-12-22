@@ -14,40 +14,68 @@ test("C13 empty state opens Log", async ({ page }) => {
   await expect(page).toHaveURL(/\/log/);
 });
 
-test("C13–C15 timeline grouping, edit and delete survive reloads", async ({
-  page,
-}) => {
+test("C13–C15 days, edit and delete survive reloads", async ({ page }) => {
   const yesterday = new Date(Date.now() - 86_400_000);
   yesterday.setHours(9, 15, 0, 0);
+  const dayKey = localDateTime(yesterday).slice(0, 10);
   await quickLog(page, "sneezing", 1);
   await quickLog(page, "itchy_eyes", 2);
   await quickLog(page, "cough", 1, localDateTime(yesterday));
 
   await page.goto("/timeline");
-  await expect(page.getByText("Today", { exact: true }).last()).toBeVisible();
-  await expect(page.getByText("Yesterday")).toBeVisible();
+  await expect(byTestId(page, "history-day")).toHaveText("Today");
+  await expect(page.getByText("Sneezing")).toBeVisible();
+  await expect(page.getByText("Cough")).toHaveCount(0);
   await expectNoSeriousA11yViolations(page);
 
-  // Edit severity 1 -> 3.
-  await page.getByRole("link", { name: /Sneezing/ }).click();
+  // The month view leads to yesterday, also across a month boundary.
+  await byTestId(page, "history-title").click();
+  await expect(byTestId(page, "history-month")).toBeVisible();
+  await expectNoSeriousA11yViolations(page);
+  if ((await byTestId(page, `day-${dayKey}`).count()) === 0)
+    await byTestId(page, "history-previous").click();
+  await byTestId(page, `day-${dayKey}`).click();
+  await expect(byTestId(page, "history-day")).toHaveText("Yesterday");
+  await expect(page.getByText("Cough")).toBeVisible();
+  await expect(page.getByText("A bit, 09:15")).toBeVisible();
+
+  // Edit "A bit" -> "Awful" in the logging popup.
+  await page.goto("/timeline");
+  const options = page.getByRole("button", { name: "Options for Sneezing" });
+  await options.click();
   await byTestId(page, "episode-edit").click();
-  await byTestId(page, "severity-3").click();
-  await byTestId(page, "save-episode").click();
-  await expect(page.getByText("Severity 3 · Awful")).toBeVisible();
+  await byTestId(page, "face-3").click();
+  await byTestId(page, "sheet-close").click();
+  await expect(page.getByText(/^Awful, \d/)).toBeVisible();
   await page.reload();
-  await expect(page.getByText("Severity 3 · Awful")).toBeVisible();
-  const detailUrl = page.url();
+  await expect(page.getByText(/^Awful, \d/)).toBeVisible();
 
   // Delete: cancel keeps it, confirm removes it.
+  await options.click();
   await byTestId(page, "episode-delete").click();
+  await expectNoSeriousA11yViolations(page);
   await byTestId(page, "delete-cancel").click();
   await expect(page.getByText("Sneezing")).toBeVisible();
+  await options.click();
   await byTestId(page, "episode-delete").click();
   await byTestId(page, "delete-confirm").click();
-  await expect(page).toHaveURL(/\/timeline/);
+  await expect(page.getByText("Sneezing")).toHaveCount(0);
   await page.reload();
   await expect(page.getByText("Itchy eyes")).toBeVisible();
   await expect(page.getByText("Sneezing")).toHaveCount(0);
-  await page.goto(detailUrl);
-  await expect(byTestId(page, "episode-not-found")).toBeVisible();
+});
+
+test("swiping turns the week", async ({ page }) => {
+  const lastWeek = new Date(Date.now() - 7 * 86_400_000);
+  await quickLog(page, "cough", 1, localDateTime(lastWeek));
+  await page.goto("/timeline");
+  await expect(page.getByText("Nothing logged")).toBeVisible();
+  const box = await byTestId(page, "history-week").boundingBox();
+  if (!box) throw new Error("no week strip");
+  const y = box.y + box.height / 2;
+  await page.mouse.move(box.x + 60, y);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 260, y, { steps: 6 });
+  await page.mouse.up();
+  await expect(page.getByText("Cough")).toBeVisible();
 });

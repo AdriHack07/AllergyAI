@@ -66,7 +66,7 @@ test.describe("location denied", () => {
   });
 });
 
-test("episode detail shows weather, pollen and air quality with attribution", async ({
+test("History shows weather, pollen and air quality with attribution", async ({
   page,
 }) => {
   await openLog(page, "itchy_eyes", 2);
@@ -76,10 +76,8 @@ test("episode detail shows weather, pollen and air quality with attribution", as
   await byTestId(page, "part-done").click();
   await expectSaved(page);
   await page.goto("/timeline");
-  await page.getByRole("link", { name: /Itchy eyes/ }).click();
-  const card = byTestId(page, "context-card");
-  await expect(card).toBeVisible();
-  await expect(card).toContainText("Birch");
+  await expect(byTestId(page, "context-card")).toContainText("Birch");
+  await expect(byTestId(page, "context-card")).toContainText("Air,");
   await expect(byTestId(page, "context-attribution")).toContainText(
     "Open-Meteo",
   );
