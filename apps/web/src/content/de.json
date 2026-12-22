@@ -46,7 +46,7 @@
     "items": {
       "consent": "Nichts über deine Gesundheit wird verarbeitet, bevor du zustimmst, und du kannst jederzeit widerrufen.",
       "rounding": "Standorte werden auf etwa 1 km gerundet, bevor sie dein Handy verlassen.",
-      "noAds": "Keine Werbung in der App.",
+      "noAds": "Keine Werbung und kein Tracking über andere Apps oder Websites. Du entscheidest, ob du Nutzungszahlen teilst, und deine Einträge sind nie dabei.",
       "control": "Exportiere deine Daten oder lösche alles, wann immer du willst."
     }
   },
@@ -121,7 +121,17 @@
       "today": "Heute",
       "history": "Verlauf",
       "analysis": "Analyse",
-      "profile": "Profil"
+      "profile": "Profil",
+      "tryLabel": "Probier die App aus: Wie geht's dir gerade?",
+      "hint": "Probier's aus. Nichts wird gespeichert.",
+      "fine": "Schön. Genieß den Tag.",
+      "ask": "Was plagt dich?",
+      "saved": "Gespeichert",
+      "close": "Schließen",
+      "sneezing": "Niesen",
+      "itchyEyes": "Augenjucken",
+      "runnyNose": "Laufnase",
+      "cough": "Husten"
     },
     "log": {
       "label": "Beispiel für einen Eintrag in drei Schritten: Gesicht Schlimm antippen, Niesen antippen, nach fünf Sekunden gespeichert.",
@@ -168,14 +178,38 @@
       "apartValue": "Windigen Tagen"
     },
     "data": {
-      "label": "Beispiel für die Dateneinstellungen: Auswertung nur mit Zustimmung, Werbung nie, Knöpfe zum Exportieren und Löschen.",
+      "label": "Beispiel für die Dateneinstellungen: Auswertung und Nutzungszahlen nur mit Zustimmung, Werbung nie, Knöpfe zum Exportieren und Löschen.",
       "title": "Deine Daten",
       "analyse": "Einträge auswerten",
       "analyseNote": "Nur mit Zustimmung",
       "ads": "Werbung",
       "adsNote": "Nie",
       "export": "Exportieren",
-      "delete": "Alles löschen"
+      "delete": "Alles löschen",
+      "usage": "Nutzungszahlen teilen",
+      "usageNote": "Nur mit Zustimmung"
+    }
+  },
+  "shake": {
+    "label": "An der Birke rütteln",
+    "bless": "Gesundheit!"
+  },
+  "year": {
+    "heading": "Das Pollenjahr",
+    "slider": "Monat",
+    "note": "Typisch für Mitteleuropa. Olive gilt für den Mittelmeerraum. Je nach Jahr und Ort verschieden.",
+    "guide": "{plant} · Pollen meist {from} bis {to}",
+    "level0": "Keine",
+    "level1": "Wenig",
+    "level2": "Mittel",
+    "level3": "Viel",
+    "plants": {
+      "alder": "Erle",
+      "birch": "Birke",
+      "grass": "Gräser",
+      "mugwort": "Beifuß",
+      "olive": "Olive",
+      "ragweed": "Ragweed"
     }
   }
 }

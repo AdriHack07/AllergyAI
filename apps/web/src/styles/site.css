@@ -44,15 +44,24 @@ h2,
   line-height: 1.03;
   letter-spacing: -0.03em;
 }
+h1,
+h2,
+.lead,
+.status,
+.site-header a,
+.site-footer {
+  transition: color 0.8s;
+}
 h1 em,
 h2 em {
-  color: var(--color-primary);
+  color: var(--page-accent, var(--color-primary));
+  transition: color 0.8s;
 }
 .lead {
   max-width: 32ch;
   margin: 0;
   font-size: clamp(19px, 1.6vw, 22px);
-  color: var(--color-text-body);
+  color: var(--page-body, var(--color-text-body));
 }
 .btn {
   display: inline-flex;
@@ -111,6 +120,7 @@ h2 em {
   border-radius: 44px;
   overflow: hidden;
   isolation: isolate;
+  color: var(--color-text);
 }
 .card {
   position: relative;
@@ -160,6 +170,84 @@ h2 em {
   }
 }
 
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.puff {
+  position: absolute;
+  z-index: 4;
+  width: 10px;
+  height: 10px;
+  margin: -5px;
+  border: 1.5px solid var(--pollen-rim);
+  border-radius: 50%;
+  background: var(--pollen);
+  pointer-events: none;
+}
+
+/* The page sky (AAI-060). sky.ts sets data-sky on <html>; without it the page stays stone. */
+.sky {
+  display: none;
+}
+[data-sky] > body > .sky {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  display: block;
+  background: var(--sky);
+  transition: background-color 0.9s;
+}
+.sky i {
+  position: absolute;
+  top: var(--sun-y);
+  right: max(24px, calc(50vw - 690px));
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--sun-disc);
+  box-shadow: inset var(--moon, 0 0) 0 0 var(--moon-shade, transparent);
+  transition:
+    top 1.2s cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 0.9s,
+    box-shadow 0.9s;
+}
+@media (max-width: 1399px) {
+  .sky i {
+    display: none;
+  }
+}
+html[data-sky="dawn"] {
+  --sky: #f6f0e4;
+  --sun-y: 72vh;
+  --sun-disc: #f7dfa0;
+}
+html[data-sky="morning"] {
+  --sky: #edf3ee;
+  --sun-y: 16vh;
+  --sun-disc: #f7e2a0;
+}
+html[data-sky="evening"] {
+  --sky: #f7e9d6;
+  --sun-y: 78vh;
+  --sun-disc: #f2b880;
+}
+html[data-sky="night"] {
+  --sky: #17342a;
+  --sun-y: 14vh;
+  --sun-disc: #f7ebc1;
+  --moon: 16px -6px;
+  --moon-shade: #17342a;
+  --page-accent: #8fcbaa;
+  --page-body: #cddbd3;
+}
+html[data-sky="night"] body {
+  color: #f3f2ee;
+}
+
 /* All ambient movement. Nothing moves on its own under reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
   html {
@@ -179,6 +267,9 @@ h2 em {
   }
   .sway {
     animation: sway 5s ease-in-out infinite alternate;
+  }
+  .birch.shake {
+    animation: shake 0.7s ease-in-out;
   }
 }
 @keyframes drift-0 {
@@ -201,6 +292,16 @@ h2 em {
     translate: 22px 0;
   }
 }
+@keyframes shake {
+  20%,
+  60% {
+    rotate: -4deg;
+  }
+  40%,
+  80% {
+    rotate: 4deg;
+  }
+}
 @keyframes sway {
   from {
     rotate: -2.5deg;
@@ -208,4 +309,8 @@ h2 em {
   to {
     rotate: 2.5deg;
   }
+}
+.birch {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
 }

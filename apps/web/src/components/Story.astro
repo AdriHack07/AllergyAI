@@ -13,11 +13,13 @@ interface Props {
   example: string;
   visualFirst?: boolean;
   stageClass?: string;
+  /** Time of day of the page sky while this section is on screen. */
+  sky: "dawn" | "morning" | "evening" | "night";
 }
-const { id, icon, caption, heading, lead, height, example, visualFirst, stageClass } = Astro.props;
+const { id, icon, caption, heading, lead, height, example, visualFirst, stageClass, sky } = Astro.props;
 ---
 
-<section id={id} class:list={["wrap", "story", { flip: visualFirst }]} aria-labelledby={`${id}-heading`}>
+<section id={id} data-sky={sky} class:list={["wrap", "story", { flip: visualFirst }]} aria-labelledby={`${id}-heading`}>
   <div class="text">
     <span class="caption"><Icon name={icon} />{caption}</span>
     <h2 id={`${id}-heading`} set:html={heading} />
