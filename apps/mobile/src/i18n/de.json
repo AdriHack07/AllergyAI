@@ -37,10 +37,10 @@
     "fewerSymptoms": "Weniger Beschwerden",
     "severity": "Wie stark?",
     "severityLevel": {
-      "0": "Keine",
+      "0": "Gut",
       "1": "Leicht",
-      "2": "Mittel",
-      "3": "Stark"
+      "2": "Schlimm",
+      "3": "Furchtbar"
     },
     "onset": "Wann hat es begonnen?",
     "onsetNow": "Jetzt",
@@ -98,6 +98,7 @@
     }
   },
   "common": {
+    "close": "Schließen",
     "loading": "Wird geladen…",
     "retry": "Erneut versuchen",
     "cancel": "Abbrechen",

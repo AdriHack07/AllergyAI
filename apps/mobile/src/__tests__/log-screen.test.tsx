@@ -110,12 +110,12 @@ describe("Log screen", () => {
 
   it("shows severity words and announces the selected state", async () => {
     await renderLog(createMockBackend(memoryStore()));
-    for (const word of ["None", "Mild", "Moderate", "Severe"])
+    for (const word of ["Fine", "A bit", "Bad", "Awful"])
       expect(await screen.findByText(word)).toBeTruthy();
     await fireEvent.press(screen.getByTestId("severity-2"));
     await fireEvent.press(screen.getByTestId("symptom-cough"));
-    expect(screen.getByRole("radio", { name: "Moderate" })).toBeChecked();
-    expect(screen.getByRole("radio", { name: "Mild" })).not.toBeChecked();
+    expect(screen.getByRole("radio", { name: "Bad" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "A bit" })).not.toBeChecked();
     expect(screen.getByRole("checkbox", { name: "Cough" })).toBeChecked();
   });
 

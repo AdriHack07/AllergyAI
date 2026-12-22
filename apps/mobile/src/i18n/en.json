@@ -37,10 +37,10 @@
     "fewerSymptoms": "Fewer symptoms",
     "severity": "How strong?",
     "severityLevel": {
-      "0": "None",
-      "1": "Mild",
-      "2": "Moderate",
-      "3": "Severe"
+      "0": "Fine",
+      "1": "A bit",
+      "2": "Bad",
+      "3": "Awful"
     },
     "onset": "When did it start?",
     "onsetNow": "Now",
@@ -98,6 +98,7 @@
     }
   },
   "common": {
+    "close": "Close",
     "loading": "Loading…",
     "retry": "Try again",
     "cancel": "Cancel",
