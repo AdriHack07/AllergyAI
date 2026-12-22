@@ -596,4 +596,5 @@ Deps: 072
 - Spec §6. Pure functions in `packages/core` for the comparison and the band; screen and detail page in the app.
 AC:
 - [ ] Unit tests for each band rule at its limits, missing context, no fine days, and the symptom and week filters.
+- [ ] Locked: no trigger, pollen type or comparison is rendered on Analysis, `/trigger`, `/report` or History; the export stays complete.
 - [ ] Every factor shows sample size, dates and what it is hard to separate from; phrases check passes in EN and DE.

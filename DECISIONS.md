@@ -208,6 +208,7 @@ Adrien has no budget for an Anthropic key and asked for one of Google's free one
 - Tabs: Today, History, Analysis, Profile. Logging: pick a face, tap a symptom, saved. No Save button; details are optional and come afterwards. "Fine" stores a symptom-free check-in.
 - The scale words change from None/Mild/Moderate/Severe to Fine/A bit/Bad/Awful. The stored values (0 to 3) don't change, and exports keep the number.
 - Analysis compares episodes with fine days using counts from code. The confidence rules are in the spec, section 6, and never exceed `moderate`.
+- The analysis is paid: the free version doesn't show which trigger goes with the episodes. The split is in the spec, section 6. The emergency message, deletion and the full export are always free.
 - Grinder checks C07, C24 and C25 still describe the old Log screen. Changing them needs Adrien's approval, so they get their own `needs-human` PR.
 
 ## What only Adrien supplies

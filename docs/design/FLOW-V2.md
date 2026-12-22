@@ -63,7 +63,7 @@ Behaviour:
 ## 5. History
 
 - Header: month name and arrows. Below it one week as faces with weekday and date; swipe or use the arrows. Tapping the month name opens the month calendar in place of the week; picking a day closes it.
-- The chosen day's entries sit below in full: face, symptoms, strength, time, duration, birch pollen, air quality, temperature and humidity, place, exposures, note, sync and red-flag markers. No detail popup.
+- The chosen day's entries sit below in full: face, symptoms, strength, time, duration, pollen, air quality, temperature and humidity, place, exposures, note, sync and red-flag markers. No detail popup. Without the paid analysis the pollen shows its overall level only, not the type (§6).
 - "…" on an entry offers Edit and Delete (Delete asks first, existing wording).
 - A day without entries says "You felt fine" (check-in) or "Nothing logged".
 
@@ -71,11 +71,18 @@ Behaviour:
 
 Descriptive numbers from code, no AI. Filters: symptom, and the last 4, 8 or 12 weeks.
 
-- **Weekly chart:** episodes a week, and average birch pollen under it on its own scale, sharing the time axis. Tapping a week shows its numbers.
-- **Possible triggers:** for each factor, two bars: how many episodes it was there for, and on how many fine days ("14 of 23", "2 of 11"). Always counts, never bare percentages. Next to the name, the confidence band in words.
+- **Weekly chart:** episodes a week, and under it the average of the main pollen type, meaning the one that stands out most in the period, on its own scale, sharing the time axis. Tapping a week shows its numbers.
+- **Possible triggers:** for each factor, two bars: how many episodes it was there for, and on how many fine days ("14 of 23", "2 of 11"). Always counts, never bare percentages, and only entries that recorded the factor count: a check-in without exposures says nothing about exposures. Next to the name, the confidence band in words.
 - **Detail page** (pushed, swipe back): both counts, how strong it felt at low, medium and high levels, what speaks against it, what it is hard to separate from, the dates covered, limits.
 - The row "Full report" opens the AI report.
 - The line "This is not a diagnosis. These patterns can be wrong. If you are worried, talk to a doctor." is always on the page.
+
+**Free and paid** (Adrien, 2026-12-22): the analysis is what people pay for, so the free version must not show which trigger goes with the episodes.
+
+- Paid: the possible triggers, their detail pages, the pollen part of the weekly chart, the full report, and the pollen type on History entries. Locked parts are not rendered at all, so nothing leaks to screen readers.
+- Free: logging, History, the weekly episode count, both filters, the "not a diagnosis" line.
+- Never behind the paywall: the emergency message, deleting data, and the export, which stays complete because people have a right to their own data.
+- The locked state never hints at a result or promises to find an allergy.
 
 **Band, set in code** (`packages/core`): `insufficient` with fewer than 3 matching episodes, fewer than 3 fine days with data, or when the factor is not more common in episodes than on fine days. `moderate` only from 6 matching episodes, present in at least 60 % of episodes and less than half as common on fine days. Everything else is `low`. There is no `high`.
 
@@ -85,4 +92,4 @@ The settings screen, without the profile card: language, units, home, privacy, y
 
 ## 8. Not in this milestone
 
-A Home Screen widget that logs without opening the app needs a native build; it stays in [DELIGHT-BACKLOG.md](DELIGHT-BACKLOG.md).
+The paywall screen, the Home Screen widgets, and usage data with A/B tests are part of the MVP (Adrien, 2026-12-22) and get their own specs and issues.
