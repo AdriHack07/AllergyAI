@@ -1,0 +1,10 @@
+---
+// Grass blades with seed heads. `xs` are the foot positions on the line y.
+interface Props {
+  xs: number[];
+  y: number;
+}
+const { xs, y } = Astro.props;
+---
+
+{xs.map((x) => <g><path d={`M${x} ${y}q-4-26 2-46`} fill="none" stroke="var(--leaf-4)" stroke-width="2.5" /><ellipse cx={x + 2} cy={y - 52} rx="4" ry="10" fill="var(--pollen-rim)" /></g>)}

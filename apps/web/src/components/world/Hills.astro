@@ -1,0 +1,10 @@
+---
+// Three rolling hills that fill the lower third of a 540-wide scene of height h.
+interface Props {
+  h: number;
+}
+const { h } = Astro.props;
+const y = (f: number) => (h * f).toFixed(1);
+---
+
+<path d={`M0 ${y(0.66)}C135 ${y(0.56)} 270 ${y(0.64)} 378 ${y(0.6)}S540 ${y(0.58)} 540 ${y(0.6)}V${h}H0Z`} fill="var(--w-hill-1)" /><path d={`M0 ${y(0.8)}C162 ${y(0.72)} 324 ${y(0.84)} 540 ${y(0.76)}V${h}H0Z`} fill="var(--w-hill-2)" /><path d={`M0 ${y(0.92)}C216 ${y(0.86)} 378 ${y(0.96)} 540 ${y(0.9)}V${h}H0Z`} fill="var(--w-hill-3)" />

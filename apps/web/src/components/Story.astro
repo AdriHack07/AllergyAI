@@ -1,0 +1,63 @@
+---
+// One story section: caption, headline and lead on one side, a visual panel (default slot) on the other.
+import Icon, { type IconName } from "./Icon.astro";
+
+interface Props {
+  id: string;
+  icon: IconName;
+  caption: string;
+  heading: string;
+  lead: string;
+  /** Panel height in px. */
+  height: number;
+  example: string;
+  visualFirst?: boolean;
+  stageClass?: string;
+}
+const { id, icon, caption, heading, lead, height, example, visualFirst, stageClass } = Astro.props;
+---
+
+<section id={id} class:list={["wrap", "story", { flip: visualFirst }]} aria-labelledby={`${id}-heading`}>
+  <div class="text">
+    <span class="caption"><Icon name={icon} />{caption}</span>
+    <h2 id={`${id}-heading`} set:html={heading} />
+    <p class="lead">{lead}</p>
+    <slot name="action" />
+  </div>
+  <div class:list={["stage", stageClass]} style={`--h:${String(height)}px`}>
+    <slot />
+    <span class="example" aria-hidden="true">{example}</span>
+  </div>
+</section>
+
+<style>
+  .story {
+    display: grid;
+    align-items: center;
+    gap: 40px clamp(40px, 7vw, 96px);
+    padding-top: clamp(96px, 11vw, 160px);
+  }
+  .text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+  .text h2 {
+    margin: 0;
+  }
+  .stage {
+    min-width: 0;
+  }
+  .mint {
+    background: var(--color-primary-soft);
+  }
+  @media (min-width: 900px) {
+    .story {
+      grid-template-columns: 1fr 1fr;
+    }
+    .flip .stage {
+      order: -1;
+    }
+  }
+</style>

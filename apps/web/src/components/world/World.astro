@@ -1,0 +1,50 @@
+---
+// The illustrated little world behind a visual, one variant per time of day (docs/design/LANDING.md §3).
+import Birch from "./Birch.astro";
+import Cloud from "./Cloud.astro";
+import Grass from "./Grass.astro";
+import Hills from "./Hills.astro";
+import House from "./House.astro";
+import PollenGrain from "./PollenGrain.astro";
+import RoundTree from "./RoundTree.astro";
+import Sky from "./Sky.astro";
+
+export type TimeOfDay = "dawn" | "morning" | "evening" | "night";
+interface Props {
+  time: TimeOfDay;
+  h: number;
+}
+const { time, h } = Astro.props;
+// [x, y as a share of the height, radius]
+const grains = {
+  dawn: [[146, 0.4, 5], [204, 0.31, 5], [252, 0.32, 3], [186, 0.36, 6], [272, 0.25, 3], [347, 0.37, 5], [332, 0.27, 4], [404, 0.42, 6], [424, 0.33, 6], [114, 0.78, 3], [510, 0.8, 4], [467, 0.75, 3]],
+  morning: [[141, 0.36, 3], [183, 0.29, 4], [215, 0.31, 3], [110, 0.4, 6], [167, 0.35, 5], [250, 0.24, 3], [300, 0.2, 5], [470, 0.62, 4], [512, 0.8, 3]],
+  evening: [[410, 0.3, 5], [360, 0.24, 4], [300, 0.2, 3], [500, 0.62, 4]],
+  night: [],
+}[time];
+---
+
+<svg class="world" data-world={time} aria-hidden="true" viewBox={`0 0 540 ${h}`} preserveAspectRatio="xMidYMax slice">
+  <Sky time={time} h={h} />
+  {time === "dawn" && <Cloud x={30} y={70} scale={0.8} />}
+  {time === "morning" && <><Cloud x={40} y={60} scale={0.9} /><Cloud x={350} y={150} scale={0.6} /></>}
+  {time === "evening" && <Cloud x={340} y={70} scale={0.8} />}
+  <Hills h={h} />
+  {time === "night" && <House x={405} y={h * 0.89} />}
+  {time === "dawn" && <><Birch x={70} y={h * 0.7} h={210} /><Birch x={480} y={h * 0.66} h={175} /></>}
+  {time === "morning" && <><Birch x={60} y={h * 0.7} h={185} /><RoundTree x={474} y={h * 0.7} r={44} /></>}
+  {time === "evening" && <><Birch x={470} y={h * 0.68} h={190} /><RoundTree x={60} y={h * 0.7} r={40} /></>}
+  {time === "night" && <Birch x={70} y={h * 0.7} h={175} catkins={false} />}
+  {(time === "dawn" || time === "morning") && <Grass xs={[40, 70, 100, 420, 450, 490]} y={h * 0.93} />}
+  {grains.map(([x = 0, y = 0, r = 4], i) => <PollenGrain x={x} y={Math.round(y * h)} r={r} drift={(i % 3) as 0 | 1 | 2} />)}
+</svg>
+
+<style>
+  .world {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+  }
+</style>

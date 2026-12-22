@@ -1,0 +1,18 @@
+---
+// Sky colour plus the sun, or the moon and stars at night.
+import type { TimeOfDay } from "./World.astro";
+interface Props {
+  time: TimeOfDay;
+  h: number;
+}
+const { time, h } = Astro.props;
+const sun = {
+  dawn: { x: 421, y: h * 0.5, r: 64 },
+  morning: { x: 454, y: 110, r: 54 },
+  evening: { x: 108, y: h * 0.54, r: 70 },
+  night: { x: 443, y: 120, r: 40 },
+}[time];
+const stars = [[60, 60], [180, 130], [300, 50], [340, 96], [490, 60], [120, 230], [480, 230]];
+---
+
+<rect width="540" height={h} fill="var(--w-sky)" />{time === "night" ? <><circle cx={sun.x} cy={sun.y} r={sun.r} fill="var(--w-sun)" /><circle cx={sun.x + 16} cy={sun.y - 10} r="34" fill="var(--w-sky)" />{stars.map(([x, y], i) => <circle cx={x} cy={y} r={2 + (i % 3) * 0.5} fill="#fff" />)}</> : <><circle cx={sun.x} cy={sun.y} r={sun.r * 1.7} fill="var(--w-sun)" opacity=".28" /><circle cx={sun.x} cy={sun.y} r={sun.r} fill="var(--w-sun)" /></>}
