@@ -32,15 +32,16 @@ Every text/background pair meets WCAG AA (4.5:1 body, 3:1 for 24 pt+). Add a col
 | `dangerFill` | `#B42318` | `#B42318` | Emergency banner, destructive button fill (white text) |
 | `chevron` | `#BDBDC2` | `#5A5E5B` | Disclosure chevrons (decorative) |
 | `focus` | `#E8A400` | `#F5C451` | Keyboard focus ring (web) |
+| `scrim` | black 40 % | black 60 % | Behind a sheet |
 
 **Severity scale** (lightness rises with severity, so it never depends on hue alone; the word is always shown):
 
 | Level | Light fill / text | Dark fill / text |
 |---|---|---|
-| 0 None | `#E7E5E0` / `#1C1C1E` | `#2E322F` / `#F2F2EE` |
-| 1 Mild | `#BFE0CD` / `#1C1C1E` | `#2F5A44` / `#F2F2EE` |
-| 2 Moderate | `#5FAE86` / `#1C1C1E` | `#4FA37A` / `#08261A` |
-| 3 Severe | `#1E5C40` / `#FFFFFF` | `#A6E3C2` / `#08261A` |
+| 0 Fine | `#FBE7A6` / `#4A3A05` | `#4A4326` / `#FBE7A6` |
+| 1 A bit | `#BFE0CD` / `#1C1C1E` | `#2F5A44` / `#F2F2EE` |
+| 2 Bad | `#5FAE86` / `#1C1C1E` | `#4FA37A` / `#08261A` |
+| 3 Awful | `#1E5C40` / `#FFFFFF` | `#A6E3C2` / `#08261A` |
 
 Dark mode follows the system (`useColorScheme`).
 
