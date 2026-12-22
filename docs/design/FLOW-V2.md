@@ -88,7 +88,7 @@ Descriptive numbers from code, no AI. Filters: symptom, and the last 4, 8 or 12 
 
 ## 7. Profile
 
-The settings screen, without the profile card: language, units, home, privacy, your data, about, sign out, delete. Pages open by push.
+A short list without the profile card: language, units and home with their values, Premium, privacy, your data, sign out. Each row opens its own page (`/profile/<page>`) by push. Export and delete are under "Your data".
 
 ## 8. Not in this milestone
 
