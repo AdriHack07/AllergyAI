@@ -18,9 +18,9 @@ test("C07 quick log: a face and a symptom, saved", async ({ page }) => {
   await byTestId(page, "symptom-sneezing").click();
   await expectSaved(page);
   await page.goto("/timeline");
-  await expect(page.getByText("Today", { exact: true }).last()).toBeVisible();
+  await expect(byTestId(page, "history-day")).toHaveText("Today");
   await expect(page.getByText("Sneezing")).toBeVisible();
-  await expect(page.getByText("Severity 1 · A bit")).toBeVisible();
+  await expect(page.getByText(/^A bit, \d/)).toBeVisible();
 });
 
 test("C09 validation: nothing is saved without a symptom; a future start shows an error", async ({
@@ -43,7 +43,7 @@ test("C09 validation: nothing is saved without a symptom; a future start shows a
   ).toBeVisible();
 });
 
-test("C10 red flag: banner first with tel:112, indicator in Timeline", async ({
+test("C10 red flag: banner first with tel:112, indicator in History", async ({
   page,
 }) => {
   await openLog(page, "throat_swelling", 2);

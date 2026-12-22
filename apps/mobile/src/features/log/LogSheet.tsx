@@ -180,13 +180,18 @@ export function LogSheet({
             ).toISOString(),
             locale,
           )
-        : form.customStart.slice(5);
+        : form.customStart.slice(11);
   const exposureNames = form.exposures.map((e) => t(`log.exposure.${e}`));
   const atHome = form.location?.source === "home";
   const place =
     form.location === null || atHome
       ? null
-      : (form.location.placeName ?? t("log.location.current"));
+      : (form.location.placeName ??
+        t(
+          form.location.source === "gps_rounded"
+            ? "log.location.current"
+            : "log.location.chosen",
+        ));
   const minutes = form.durationMinutes
     ? t("log.minutes", { count: Number(form.durationMinutes) })
     : null;

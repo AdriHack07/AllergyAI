@@ -27,7 +27,7 @@ describe("consent guard (AAI-013)", () => {
     mockConsents = createMockConsentStore(memoryStore());
   });
 
-  it.each(["/log", "/timeline", "/report", "/episode?id=x", "/edit?id=x"])(
+  it.each(["/log", "/timeline", "/report"])(
     "without health consent %s is unreachable and shows the consent screen",
     async (url) => {
       await renderRouter("./app", { initialUrl: url });

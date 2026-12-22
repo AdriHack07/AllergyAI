@@ -78,14 +78,6 @@ for (const colorScheme of ["light", "dark"]) {
   await visit("/settings", "settings");
   await visit("/log", "log");
   await visit("/timeline", "timeline");
-  const item = await page
-    .locator('[data-testid^="timeline-item-"]:visible')
-    .first()
-    .getAttribute("data-testid");
-  const episode = item.replace("timeline-item-", "");
-  await visit(`/episode?id=${episode}`, "episode");
-  await visit(`/edit?id=${episode}`, "edit");
-  await visit("/episode?id=does-not-exist", "not-found");
   await visit("/trends", "trends");
   await visit("/report", "report-intro");
   await id("report-create").click();
