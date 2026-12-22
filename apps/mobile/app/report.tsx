@@ -7,29 +7,30 @@ import {
   useBackend,
   type BackendError,
   type StoredEpisode,
-} from "../../src/backend";
+} from "../src/backend";
 import type { CheckIn } from "core";
-import { checkInStore } from "../../src/checkins/store";
-import { AppState } from "../../src/components/AppState";
-import { Button } from "../../src/components/Button";
-import { Card } from "../../src/components/Card";
-import { Screen } from "../../src/components/Screen";
-import { useConsent } from "../../src/consent";
-import { StateMessage } from "../../src/components/StateMessage";
-import { formatDateTime } from "../../src/features/episodes/format";
-import { buildDemoReport } from "../../src/features/report/demoReport";
-import { ReportView } from "../../src/features/report/ReportView";
+import { checkInStore } from "../src/checkins/store";
+import { AppState } from "../src/components/AppState";
+import { Button } from "../src/components/Button";
+import { Card } from "../src/components/Card";
+import { Screen } from "../src/components/Screen";
+import { useConsent } from "../src/consent";
+import { ConsentGate } from "../src/consent/ConsentGate";
+import { StateMessage } from "../src/components/StateMessage";
+import { formatDateTime } from "../src/features/episodes/format";
+import { buildDemoReport } from "../src/features/report/demoReport";
+import { ReportView } from "../src/features/report/ReportView";
 import {
   episodeBasis,
   loadReport,
   reportStore,
   saveReport,
   type SavedReport,
-} from "../../src/features/report/store";
-import { isLocale } from "../../src/i18n";
-import { type Theme } from "../../src/theme/tokens";
-import { useStyles } from "../../src/theme/useStyles";
-import { textStyle } from "../../src/theme/typography";
+} from "../src/features/report/store";
+import { isLocale } from "../src/i18n";
+import { type Theme } from "../src/theme/tokens";
+import { useStyles } from "../src/theme/useStyles";
+import { textStyle } from "../src/theme/typography";
 
 type State =
   | { kind: "loading" }
@@ -42,11 +43,19 @@ type State =
     };
 
 /**
- * AAI-029 Report tab. In the demo and the on-phone release the report is drafted on the
+ * AAI-029 report, opened from Analysis (FLOW-V2.md §6). In the demo and the on-phone release the report is drafted on the
  * device by counting rules and passes the same safety engine as AI reports, so it needs no
  * AI consent on the phone. With Supabase it waits for AAI-027.
  */
 export default function ReportScreen() {
+  return (
+    <ConsentGate>
+      <Report />
+    </ConsentGate>
+  );
+}
+
+function Report() {
   const styles = useStyles(makeStyles);
   const { t, i18n } = useTranslation();
   const locale = isLocale(i18n.language) ? i18n.language : "en";
@@ -74,31 +83,38 @@ export default function ReportScreen() {
   }, [backend]);
   useFocusEffect(load);
   const { state: consent } = useConsent();
+  const back = {
+    label: t("tabs.trends"),
+    onPress: () => {
+      if (router.canGoBack()) router.back();
+      else router.replace("/trends");
+    },
+  };
   const aiConsent =
     consent.status === "ready" && consent.active.has("ai_processing");
 
   if (!aiConsent && backend.mode !== "local")
     return (
-      <Screen title={t("nav.report")}>
+      <Screen title={t("nav.report")} back={back}>
         <AppState kind="consentMissing" />
       </Screen>
     );
 
   if (!isOnDevice(backend.mode))
     return (
-      <Screen title={t("nav.report")}>
+      <Screen title={t("nav.report")} back={back}>
         <AppState kind="reportUnavailable" />
       </Screen>
     );
   if (state.kind === "loading")
     return (
-      <Screen title={t("nav.report")}>
+      <Screen title={t("nav.report")} back={back}>
         <Text style={styles.muted}>{t("common.loading")}</Text>
       </Screen>
     );
   if (state.kind === "error")
     return (
-      <Screen title={t("nav.report")}>
+      <Screen title={t("nav.report")} back={back}>
         <StateMessage
           icon="warning"
           title={t("timeline.loadFailedTitle")}
@@ -130,7 +146,7 @@ export default function ReportScreen() {
   if (!saved) {
     if (episodes.length === 0)
       return (
-        <Screen title={t("nav.report")}>
+        <Screen title={t("nav.report")} back={back}>
           <AppState
             kind="noEpisodes"
             action={{
@@ -143,7 +159,7 @@ export default function ReportScreen() {
         </Screen>
       );
     return (
-      <Screen title={t("nav.report")}>
+      <Screen title={t("nav.report")} back={back}>
         <Card>
           <Text style={styles.body}>{t("report.intro")}</Text>
         </Card>
@@ -164,6 +180,7 @@ export default function ReportScreen() {
   });
   return (
     <ReportView
+      back={back}
       report={saved.report}
       episodeLabel={(id) => {
         const e = byId.get(id);

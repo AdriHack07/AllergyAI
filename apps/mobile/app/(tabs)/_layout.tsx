@@ -5,14 +5,13 @@ import { TabBar, TabBarSpace } from "../../src/components/TabBar";
 import { ConsentGate } from "../../src/consent/ConsentGate";
 import { useTheme } from "../../src/theme/useTheme";
 
-const TABS = ["log", "timeline", "trends", "report", "settings"] as const;
+const TABS = ["log", "timeline", "trends", "settings"] as const;
 
 const TAB_ICONS: Record<(typeof TABS)[number], IconName> = {
-  log: "plus",
-  timeline: "list",
+  log: "flower",
+  timeline: "calendar",
   trends: "bars",
-  report: "report",
-  settings: "settings",
+  settings: "person",
 };
 
 export default function TabsLayout() {

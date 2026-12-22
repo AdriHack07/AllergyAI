@@ -19,7 +19,6 @@ import {
   ListRow,
   ListSection,
 } from "../../src/components/ListGroup";
-import { ProfileCard } from "../../src/components/ProfileCard";
 import { Screen } from "../../src/components/Screen";
 import { SectionHeader } from "../../src/components/SectionHeader";
 import { consentTypes, useConsent } from "../../src/consent";
@@ -91,23 +90,10 @@ export default function SettingsScreen() {
   return (
     <Screen
       title={t("nav.settings")}
-      heading={t("settings.title")}
-      hideDemoMarker
+      subtitle={t(
+        backend.mode === "local" ? "settings.onPhone" : "settings.subtitle",
+      )}
     >
-      <ProfileCard
-        title={t("settings.profile")}
-        subtitle={
-          backend.mode === "mock"
-            ? t("demo.marker")
-            : backend.mode === "local"
-              ? t("settings.onPhone")
-              : email
-                ? t("auth.signedInAs", { email })
-                : t("settings.account")
-        }
-        testID={backend.mode === "mock" ? "demo-banner" : "profile-card"}
-      />
-
       <ListGroup>
         <ListSection
           icon="globe"
@@ -328,7 +314,7 @@ export default function SettingsScreen() {
               testID="sign-out"
             />
           </ListGroup>
-          {backend.mode === "mock" && email && (
+          {email !== undefined && (
             <Text style={styles.footnote}>
               {t("auth.signedInAs", { email })}
             </Text>

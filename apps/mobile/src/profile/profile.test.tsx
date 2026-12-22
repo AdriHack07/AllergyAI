@@ -33,13 +33,9 @@ describe("profile and settings (AAI-014)", () => {
 
   it("changing the language in Settings re-renders the app in German and saves it", async () => {
     await renderRouter("./app", { initialUrl: "/settings" });
-    expect(
-      await screen.findByRole("header", { name: "You & your data" }),
-    ).toBeTruthy();
+    expect(await screen.findByRole("header", { name: "Profile" })).toBeTruthy();
     await fireEvent.press(screen.getByTestId("locale-de"));
-    expect(
-      await screen.findByRole("header", { name: "Du & deine Daten" }),
-    ).toBeTruthy();
+    expect(await screen.findByRole("header", { name: "Profil" })).toBeTruthy();
     expect(screen.getByText("Sprache")).toBeTruthy();
     const saved = await mockStore.load();
     expect(saved.ok && saved.value?.locale).toBe("de");
@@ -53,9 +49,7 @@ describe("profile and settings (AAI-014)", () => {
       home: null,
     });
     await renderRouter("./app", { initialUrl: "/settings" });
-    expect(
-      await screen.findByRole("header", { name: "Du & deine Daten" }),
-    ).toBeTruthy();
+    expect(await screen.findByRole("header", { name: "Profil" })).toBeTruthy();
   });
 
   it("imperial units change the context card display", async () => {
