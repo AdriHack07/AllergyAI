@@ -5,6 +5,7 @@ import { AuthProvider, type AuthClient } from "./auth";
 import { BackendProvider, type Backend } from "./backend";
 import { ConsentProvider, type ConsentStore } from "./consent";
 import { createI18n, type Locale } from "./i18n";
+import { PremiumProvider, type PremiumStore } from "./premium";
 import { PreferencesProvider, type ProfileStore } from "./profile";
 
 export function AppProviders({
@@ -13,6 +14,7 @@ export function AppProviders({
   auth,
   profileStore,
   consentStore,
+  premiumStore,
   children,
 }: {
   locale?: Locale;
@@ -20,6 +22,7 @@ export function AppProviders({
   auth?: AuthClient;
   profileStore?: ProfileStore;
   consentStore?: ConsentStore;
+  premiumStore?: PremiumStore;
   children: ReactNode;
 }) {
   const i18n = useMemo(() => createI18n(locale), [locale]);
@@ -29,7 +32,9 @@ export function AppProviders({
         <AuthProvider client={auth}>
           <ConsentProvider store={consentStore}>
             <PreferencesProvider store={profileStore}>
-              <BackendProvider backend={backend}>{children}</BackendProvider>
+              <PremiumProvider store={premiumStore}>
+                <BackendProvider backend={backend}>{children}</BackendProvider>
+              </PremiumProvider>
             </PreferencesProvider>
           </ConsentProvider>
         </AuthProvider>
