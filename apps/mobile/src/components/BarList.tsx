@@ -15,17 +15,21 @@ export interface Bar {
 
 /**
  * Horizontal bar list. Every bar has its value in text, and the whole chart has a text
- * alternative (`summary`) that is both the accessible label and visible under the chart.
+ * alternative (`summary`), visible under the chart unless a shorter `note` replaces it.
  */
 export function BarList({
   bars,
   max,
   summary,
+  note = summary,
   testID,
 }: {
   bars: readonly Bar[];
   max: number;
+  /** Everything the chart says, for screen readers. */
   summary: string;
+  /** Visible line under the bars, where the summary would only repeat them. */
+  note?: string;
   testID?: string;
 }) {
   const styles = useStyles(makeStyles);
@@ -64,7 +68,7 @@ export function BarList({
         ))}
       </View>
       <Text variant="subhead" style={styles.summary}>
-        {summary}
+        {note}
       </Text>
     </View>
   );

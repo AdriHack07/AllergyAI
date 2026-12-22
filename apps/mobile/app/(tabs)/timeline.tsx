@@ -1,20 +1,16 @@
 import type { CheckIn } from "core";
-import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import {
-  isOnDevice,
-  useBackend,
-  type BackendError,
-  type StoredEpisode,
-} from "../../src/backend";
+import { useBackend, type StoredEpisode } from "../../src/backend";
 import { checkInStore } from "../../src/checkins/store";
 import { AppState } from "../../src/components/AppState";
 import { Icon } from "../../src/components/Icon";
 import { Screen } from "../../src/components/Screen";
 import { StateMessage } from "../../src/components/StateMessage";
 import { Text } from "../../src/components/Text";
+import { useEntries } from "../../src/features/analysis/useEntries";
 import { dayLabel, localDayKey } from "../../src/features/episodes/format";
 import { MonthGrid, WeekStrip } from "../../src/features/history/Calendar";
 import {
@@ -40,42 +36,14 @@ import {
 import { useStyles } from "../../src/theme/useStyles";
 import { useTheme } from "../../src/theme/useTheme";
 
-type State =
-  | { kind: "loading" }
-  | { kind: "error"; error: BackendError }
-  | { kind: "ready"; episodes: StoredEpisode[]; checkIns: CheckIn[] };
-
 /** History (FLOW-V2.md §5): a week or month of faces, and the chosen day in full. */
 export default function HistoryScreen() {
   const styles = useStyles(makeStyles);
   const { t } = useTranslation();
-  const backend = useBackend();
   const router = useRouter();
-  const [state, setState] = useState<State>({ kind: "loading" });
+  const { state, reload } = useEntries();
 
-  const load = useCallback(async () => {
-    const [episodes, checkIns] = await Promise.all([
-      backend.listEpisodes(),
-      // Check-ins exist in the demo build only until the table does (AAI-044).
-      isOnDevice(backend.mode) ? checkInStore().list() : null,
-    ]);
-    setState(
-      episodes.ok
-        ? {
-            kind: "ready",
-            episodes: episodes.value,
-            checkIns: checkIns?.ok ? checkIns.value : [],
-          }
-        : { kind: "error", error: episodes.error },
-    );
-  }, [backend]);
-  useFocusEffect(
-    useCallback(() => {
-      void load();
-    }, [load]),
-  );
-
-  const retry = { label: t("common.retry"), onPress: () => void load() };
+  const retry = { label: t("common.retry"), onPress: () => void reload() };
   if (state.kind === "loading")
     return (
       <Screen title={t("nav.timeline")}>
@@ -123,7 +91,7 @@ export default function HistoryScreen() {
     <History
       episodes={state.episodes}
       checkIns={state.checkIns}
-      reload={load}
+      reload={reload}
     />
   );
 }

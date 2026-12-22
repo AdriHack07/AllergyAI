@@ -14,6 +14,7 @@ import { createMockBackend, memoryStore } from "../backend/mock";
 import type { Backend, EpisodeInput } from "../backend";
 import TimelineScreen from "../../app/(tabs)/timeline";
 import { createMockCheckInStore, setCheckInStore } from "../checkins/store";
+import { premiumStore } from "../test-utils/premium";
 import { aqiBand } from "../features/history/aqi";
 import { addDays, dayKeyIn } from "../features/history/calendar";
 import { createSupabaseBackend } from "../backend/supabase";
@@ -80,6 +81,7 @@ async function renderApp(
   backend: Backend,
   initialUrl: string,
   locale: "en" | "de" = "en",
+  premium = false,
 ) {
   // History is behind sign-in and consent (AAI-012/013).
   const auth = createMockAuth();
@@ -92,6 +94,7 @@ async function renderApp(
           backend={backend}
           auth={auth}
           consentStore={consentStore}
+          premiumStore={premiumStore(premium)}
         >
           <Slot />
         </AppProviders>
@@ -115,6 +118,14 @@ describe("History", () => {
       expect(screen.getByRole("button", { name: cta })).toBeTruthy();
     },
   );
+
+  it("names the pollen type with Premium", async () => {
+    const backend = createMockBackend(memoryStore());
+    await create(backend, { context: ok });
+    await renderApp(backend, "/timeline", "en", true);
+    expect(await screen.findByText("Birch pollen")).toBeTruthy();
+    expect(screen.getByText("High")).toBeTruthy();
+  });
 
   it("shows the chosen day's entries in full, without opening anything", async () => {
     const backend = createMockBackend(memoryStore());

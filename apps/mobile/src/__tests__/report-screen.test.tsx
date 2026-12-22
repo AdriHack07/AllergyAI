@@ -9,8 +9,11 @@ import { createGrantedMockConsentStore } from "../consent/mock";
 import type { Backend, EpisodeInput } from "../backend";
 import { setReportStore } from "../features/report/store";
 import ReportScreen from "../../app/report";
+import { premiumStore } from "../test-utils/premium";
 import AboutAnalysis, { ABOUT_SECTIONS } from "../../app/about-analysis";
 
+// The report is paid (FLOW-V2.md §6); the locked state is tested at the end.
+let premium = premiumStore(true);
 jest.mock("expo-localization", () => ({
   getLocales: jest.fn(() => [{ languageCode: "en", regionCode: "AT" }]),
 }));
@@ -44,6 +47,7 @@ async function open(backend: Backend) {
           backend={backend}
           auth={auth}
           consentStore={consentStore}
+          premiumStore={premium}
         >
           <Slot />
         </AppProviders>
@@ -115,5 +119,17 @@ describe("Report tab (AAI-029, demo backend)", () => {
     const backend: Backend = { ...(await seeded(0)), mode: "supabase" };
     await open(backend);
     expect(await screen.findByTestId("state-reportUnavailable")).toBeTruthy();
+  });
+
+  it("shows only the locked state without the paid analysis, also for an old report", async () => {
+    const backend = await seeded(8);
+    await open(backend);
+    await fireEvent.press(await screen.findByTestId("report-create"));
+    premium = premiumStore(false);
+    await open(backend);
+    expect(await screen.findByTestId("premium-locked")).toBeTruthy();
+    expect(screen.queryByTestId("report-status")).toBeNull();
+    expect(screen.queryByTestId("report-create")).toBeNull();
+    premium = premiumStore(true);
   });
 });

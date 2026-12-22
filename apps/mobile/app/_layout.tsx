@@ -60,6 +60,7 @@ function Routes() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="report" />
         <Stack.Screen name="paywall" options={{ presentation: "modal" }} />
+        <Stack.Screen name="trigger" />
       </Stack.Protected>
     </Stack>
   );

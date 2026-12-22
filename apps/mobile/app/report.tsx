@@ -28,6 +28,8 @@ import {
   type SavedReport,
 } from "../src/features/report/store";
 import { isLocale } from "../src/i18n";
+import { usePremium } from "../src/premium";
+import { PremiumGate } from "../src/premium/PremiumGate";
 import { type Theme } from "../src/theme/tokens";
 import { useStyles } from "../src/theme/useStyles";
 import { textStyle } from "../src/theme/typography";
@@ -83,6 +85,7 @@ function Report() {
   }, [backend]);
   useFocusEffect(load);
   const { state: consent } = useConsent();
+  const paid = usePremium().status === "unlocked";
   const back = {
     label: t("tabs.trends"),
     onPress: () => {
@@ -125,6 +128,14 @@ function Report() {
     );
 
   const { episodes, checkIns, saved } = state;
+  if (!paid)
+    return (
+      <Screen title={t("nav.report")} back={back}>
+        <PremiumGate episodes={episodes.length} fineDays={checkIns.length}>
+          {null}
+        </PremiumGate>
+      </Screen>
+    );
   const basis = episodeBasis(episodes, checkIns.length);
   const generate = () => {
     const next: SavedReport = {
