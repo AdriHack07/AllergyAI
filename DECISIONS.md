@@ -202,6 +202,17 @@ Adrien has no budget for an Anthropic key and asked for one of Google's free one
 - D4 keeps the 5 reports per user per day and the $40 soft stop; costs are estimated at paid list price.
 - Consent copy says "an AI provider" and names none (Adrien, 2026-12-22: Google is only for testing). **Before real users, the consent and privacy texts must name the provider actually used** (launch item). No real user has given consent yet, so the consent version stays `v1`.
 
+## D32. Iteration machine: usage counts and A/B tests — Proposed (Claude), 2026-12-22
+
+Adrien asked for as much usage data as privacy allows, A/B tests of flows, layout and graphics, and continuous iteration. Rules, sources and the loop: `docs/iteration/README.md`.
+
+- **Opt-in, separate from health consent.** Needed under Austrian law and Apple's rules even for anonymous data.
+- **Counts, not people.** The phone sends daily counts from a fixed list. No user, device or install id, no time of day, no health data. Funnels and test results are worked out on the phone.
+- **Our own small collector** in the EU Supabase project (D2) instead of an analytics service: no third-party SDK (AGENTS.md rule stays), no new contract, free tier. Reconsider PostHog EU only if counts turn out to be too coarse.
+- **The first App Store release** stays on-phone for entries. With a yes, these counts are the only thing sent to us. Without `EXPO_PUBLIC_USAGE_URL` the feature is off and the question isn't shown.
+- **Tests are judged once**, at a planned size, with a guardrail. Under 200 new users in 8 weeks there are no A/B tests, only the weakest funnel step.
+- **The loop ends in one GitHub issue a week.** The repository is public, so issues show percentages, never totals.
+
 ## What only Adrien supplies
 
 The agent can build everything up to these items and will label dependent issues `blocked` until they exist.

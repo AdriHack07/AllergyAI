@@ -554,3 +554,51 @@ Deps: 041, 057
 AC:
 - [ ] Test: the count endpoint returns `{ count }` only and works for the anon role without reading rows (pgTAP or function test).
 - [ ] Playwright on mock count: N flowers render; reduced motion shows them without the grow animation.
+
+## Milestone Iteration — usage counts, A/B tests, weekly loop
+
+Added on 22 Dec (DECISIONS D32). Spec: `docs/iteration/README.md`.
+
+Milestone check: a yes on a test phone shows up as counts in the database, and the weekly run opens one issue that an agent can build without asking.
+
+### AAI-110 Usage counts in core
+Deps: 001
+- `packages/core/src/usage.ts`: fixed event list, counts, funnel steps, batches.
+AC:
+- [ ] Tests: nothing is recorded without a yes; values off the list are refused; no health words in the list.
+
+### AAI-111 A/B tests in core
+Deps: 110
+- `packages/core/src/experiments.ts`: test list, assignment, group size, verdict.
+AC:
+- [ ] Tests: no early winner, uneven groups flagged, guardrail respected, at most one running test.
+
+### AAI-112 Collector
+Deps: 110
+- Table of daily counts, `usage` function that checks every batch again, retry-safe, readout behind a token.
+AC:
+- [ ] pgTAP: app users can neither read nor write the table. Tests: a repeated batch counts once; an unknown value rejects the batch; no IP or header is stored.
+
+### AAI-113 Usage counts in the app
+Deps: 110
+- `apps/mobile/src/usage`: `track`, `useVariant`, sending, route-based screen views. Off without a yes or without `EXPO_PUBLIC_USAGE_URL`.
+AC:
+- [ ] Tests: no request before a yes; failed batches are sent again unchanged; "Delete everything" clears it.
+
+### AAI-114 Usage question
+Deps: 113
+- Screen `/usage` with two equal buttons, once after consent and any time from Profile. `needs-human` (consent copy).
+AC:
+- [ ] Tests: asked once; both answers are one tap; the answer can be changed; EN and DE.
+
+### AAI-115 Weekly loop
+Deps: 111, 112
+- `iteration-weekly` workflow, `config/iteration-ideas.json`, one open issue at a time. `needs-human` (CI permission to open issues).
+AC:
+- [ ] Tests for each branch of the loop; output never contains totals.
+
+### AAI-116 Log events in the new screens
+Deps: 113, 074
+- One line per event in logging, History, Analysis, Profile and the paywall.
+AC:
+- [ ] Test: a symptom entry and a "Fine" check-in produce identical counts.
