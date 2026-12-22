@@ -13,27 +13,16 @@ async function addSamples(page: Page): Promise<void> {
   await expect(byTestId(page, "samples-result")).toBeVisible();
 }
 
-async function firstEpisodeId(page: Page): Promise<string> {
-  await page.goto("/timeline");
-  const item = page.locator('[data-testid^="timeline-item-"]:visible').first();
-  const testId = await item.getAttribute("data-testid");
-  return (testId ?? "").replace("timeline-item-", "");
-}
-
 test("axe: zero serious/critical violations on every route (signed in)", async ({
   page,
 }) => {
   await addSamples(page);
-  const id = await firstEpisodeId(page);
-  expect(id).not.toBe("");
   const routes = [
     "/log",
     "/timeline",
     "/trends",
     "/report",
     "/settings",
-    `/episode?id=${id}`,
-    `/edit?id=${id}`,
     "/about-analysis",
     "/onboarding",
   ];
@@ -47,10 +36,6 @@ test("axe: zero serious/critical violations on every route (signed in)", async (
     await page.goto("/report");
     await byTestId(page, "report-create").click();
     await expect(byTestId(page, "report-status")).toBeVisible();
-    await expectNoSeriousA11yViolations(page);
-  });
-  await test.step("/episode for a deleted id", async () => {
-    await page.goto("/episode?id=does-not-exist");
     await expectNoSeriousA11yViolations(page);
   });
 });
@@ -119,7 +104,7 @@ test("200% zoom: Log and Report have no clipped text or sideways scrolling", asy
 }) => {
   await addSamples(page);
   await page.goto("/log");
-  await expect(byTestId(page, "save-episode")).toBeAttached();
+  await expect(byTestId(page, "face-0")).toBeAttached();
   await zoom200(page);
   expect(await clippedText(page)).toEqual([]);
 

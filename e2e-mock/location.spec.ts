@@ -1,17 +1,21 @@
 import { expect, test } from "@playwright/test";
-import { byTestId, expectNoSeriousA11yViolations } from "./helpers.js";
+import {
+  byTestId,
+  expectNoSeriousA11yViolations,
+  expectSaved,
+  openLog,
+} from "./helpers.js";
 
 test("manual city search sets a rounded location and the episode gets context", async ({
   page,
 }) => {
-  await page.goto("/log");
-  await byTestId(page, "symptom-sneezing").click();
-  await byTestId(page, "severity-1").click();
+  await openLog(page, "sneezing", 1);
+  await byTestId(page, "add-location").click();
   await byTestId(page, "place-search").fill("Wien");
   await byTestId(page, "place-vienna").click();
   await expect(byTestId(page, "location-chosen")).toContainText("Vienna");
-  await byTestId(page, "save-episode").click();
-  await expect(byTestId(page, "save-success")).toBeVisible();
+  await byTestId(page, "part-done").click();
+  await expectSaved(page);
   const stored = await page.evaluate(
     () =>
       JSON.parse(
@@ -35,13 +39,12 @@ test.describe("device location", () => {
     permissions: ["geolocation"],
   });
   test("is rounded to 2 decimals before it is stored", async ({ page }) => {
-    await page.goto("/log");
-    await byTestId(page, "symptom-cough").click();
-    await byTestId(page, "severity-2").click();
+    await openLog(page, "cough", 2);
+    await byTestId(page, "add-location").click();
     await byTestId(page, "location-use-mine").click();
     await expect(byTestId(page, "location-chosen")).toBeVisible();
-    await byTestId(page, "save-episode").click();
-    await expect(byTestId(page, "save-success")).toBeVisible();
+    await byTestId(page, "part-done").click();
+    await expectSaved(page);
     const raw = await page.evaluate(
       () => localStorage.getItem("allergyai.demo.v1.episodes") ?? "",
     );
@@ -53,31 +56,28 @@ test.describe("device location", () => {
 test.describe("location denied", () => {
   test.use({ permissions: [] });
   test("shows the city search and still saves", async ({ page }) => {
-    await page.goto("/log");
+    await openLog(page, "sneezing", 1);
+    await byTestId(page, "add-location").click();
     await byTestId(page, "location-use-mine").click();
     await expect(byTestId(page, "location-failed")).toBeVisible();
-    await byTestId(page, "symptom-sneezing").click();
-    await byTestId(page, "severity-1").click();
-    await byTestId(page, "save-episode").click();
-    await expect(byTestId(page, "save-success")).toBeVisible();
+    await expect(byTestId(page, "place-search")).toBeVisible();
+    await byTestId(page, "part-done").click();
+    await expectSaved(page);
   });
 });
 
-test("episode detail shows weather, pollen and air quality with attribution", async ({
+test("History shows weather, pollen and air quality with attribution", async ({
   page,
 }) => {
-  await page.goto("/log");
-  await byTestId(page, "symptom-itchy_eyes").click();
-  await byTestId(page, "severity-2").click();
+  await openLog(page, "itchy_eyes", 2);
+  await byTestId(page, "add-location").click();
   await byTestId(page, "place-search").fill("Berlin");
   await byTestId(page, "place-berlin").click();
-  await byTestId(page, "save-episode").click();
-  await expect(byTestId(page, "save-success")).toBeVisible();
+  await byTestId(page, "part-done").click();
+  await expectSaved(page);
   await page.goto("/timeline");
-  await page.getByRole("link", { name: /Itchy eyes/ }).click();
-  const card = byTestId(page, "context-card");
-  await expect(card).toBeVisible();
-  await expect(card).toContainText("Birch");
+  await expect(byTestId(page, "context-card")).toContainText("Birch");
+  await expect(byTestId(page, "context-card")).toContainText("Air,");
   await expect(byTestId(page, "context-attribution")).toContainText(
     "Open-Meteo",
   );

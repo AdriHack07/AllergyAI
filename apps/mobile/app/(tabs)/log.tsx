@@ -1,19 +1,27 @@
-import { useRouter } from "expo-router";
-import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
+import { Pressable, StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useBackend, type StoredEpisode } from "../../src/backend";
-import { CheckInCard } from "../../src/checkins/CheckInCard";
+import { checkInStore } from "../../src/checkins/store";
 import { Button } from "../../src/components/Button";
 import { EmergencyBanner } from "../../src/components/EmergencyBanner";
+import { Face, toLevel, type Level } from "../../src/components/Face";
+import { FacePicker } from "../../src/components/FacePicker";
+import { Flower } from "../../src/components/Flower";
 import { Screen } from "../../src/components/Screen";
-import { EpisodeForm } from "../../src/features/log/EpisodeForm";
-import { emptyForm } from "../../src/features/log/form";
-import { PollenNote } from "../../src/features/log/PollenNote";
-import type { Theme } from "../../src/theme/tokens";
-import { useStyles } from "../../src/theme/useStyles";
+import { Text } from "../../src/components/Text";
+import { formatTime, symptomLabel } from "../../src/features/episodes/format";
+import { episodeInputOf } from "../../src/features/episodes/input";
+import { deviceTimezone } from "../../src/features/log/form";
+import { LogSheet } from "../../src/features/log/LogSheet";
+import { findOngoing } from "../../src/features/log/ongoing";
+import type { SaveState } from "../../src/features/log/saver";
+import { isLocale } from "../../src/i18n";
+import { usePreferences } from "../../src/profile";
 import { haptics } from "../../src/theme/motion";
-import { textStyle } from "../../src/theme/typography";
+import { radii, type Theme } from "../../src/theme/tokens";
+import { useStyles } from "../../src/theme/useStyles";
 
 export function greetingKey(hour: number) {
   if (hour >= 5 && hour < 12) return "log.greeting.morning";
@@ -21,82 +29,192 @@ export function greetingKey(hour: number) {
   return "log.greeting.evening";
 }
 
-export default function LogScreen() {
-  const styles = useStyles(makeStyles);
-  const { t } = useTranslation();
-  const backend = useBackend();
-  const router = useRouter();
-  const [saved, setSaved] = useState<StoredEpisode | null>(null);
-  const [formKey, setFormKey] = useState(0);
+/** What the last tap led to; the title says it. */
+type Outcome =
+  | { kind: "none" }
+  | { kind: "fine"; checkInId: string | null }
+  | { kind: "logged" }
+  | { kind: "over" }
+  | { kind: "failed" };
 
-  if (saved) {
-    return (
-      <Screen
-        title={t("nav.log")}
-        banner={saved.red_flag ? <EmergencyBanner /> : null}
-      >
-        <Text style={styles.success} role="status" testID="save-success">
-          {`✓ ${t("log.saved")}`}
-        </Text>
-        {saved.pending_sync && (
-          <Text style={styles.pending} testID="save-pending">
-            {t("log.savedOffline")}
-          </Text>
-        )}
-        <View style={styles.actions}>
-          <Button
-            label={t("log.viewTimeline")}
-            onPress={() => {
-              router.push("/timeline");
-            }}
-          />
-          <Button
-            label={t("log.logAnother")}
-            variant="secondary"
-            onPress={() => {
-              setSaved(null);
-              setFormKey((k) => k + 1);
-            }}
-          />
-        </View>
-      </Screen>
+/** Today (FLOW-V2.md §4): four faces, and a card while symptoms last. */
+export default function TodayScreen() {
+  const styles = useStyles(makeStyles);
+  const { t, i18n } = useTranslation();
+  const locale = isLocale(i18n.language) ? i18n.language : "en";
+  const backend = useBackend();
+  const { profile } = usePreferences();
+  const [episodes, setEpisodes] = useState<StoredEpisode[]>([]);
+  const [outcome, setOutcome] = useState<Outcome>({ kind: "none" });
+  const [logging, setLogging] = useState<{
+    level: Level;
+    existing?: StoredEpisode;
+  } | null>(null);
+
+  const load = useCallback(async () => {
+    const r = await backend.listEpisodes();
+    // Without the list the faces still work; History reports load errors.
+    if (r.ok) setEpisodes(r.value);
+  }, [backend]);
+  useFocusEffect(
+    useCallback(() => {
+      setOutcome({ kind: "none" });
+      void load();
+    }, [load]),
+  );
+
+  const ongoing = findOngoing(episodes, new Date());
+
+  const removeCheckIn = async () => {
+    if (outcome.kind === "fine" && outcome.checkInId !== null)
+      await checkInStore().remove(outcome.checkInId);
+  };
+
+  const pick = async (level: Level) => {
+    if (level > 0) {
+      setLogging({ level });
+      return;
+    }
+    if (outcome.kind === "fine") {
+      await removeCheckIn();
+      setOutcome({ kind: "none" });
+      return;
+    }
+    // Check-ins are stored in the demo build only until the table exists (AAI-044).
+    if (backend.mode !== "mock") {
+      setOutcome({ kind: "fine", checkInId: null });
+      return;
+    }
+    const r = await checkInStore().create({
+      checked_at: new Date().toISOString(),
+      timezone: deviceTimezone(),
+      exposures: [],
+      location: profile.home
+        ? { lat: profile.home.lat, lon: profile.home.lon, source: "home" }
+        : null,
+    });
+    if (r.ok) haptics.success();
+    setOutcome(
+      r.ok ? { kind: "fine", checkInId: r.value.id } : { kind: "failed" },
     );
-  }
+  };
+
+  const closed = async (result: Promise<SaveState>) => {
+    const edited = logging?.existing !== undefined;
+    setLogging(null);
+    const state = await result;
+    if (state.kind === "failed") setOutcome({ kind: "failed" });
+    else if (state.kind === "saved" && !edited) {
+      // A symptom right after "Fine" corrects that tap.
+      await removeCheckIn();
+      setOutcome({ kind: "logged" });
+    }
+    await load();
+  };
+
+  const endOngoing = async (episode: StoredEpisode) => {
+    const minutes = Math.max(
+      1,
+      Math.round((Date.now() - Date.parse(episode.started_at)) / 60_000),
+    );
+    const r = await backend.updateEpisode(episode.id, {
+      ...episodeInputOf(episode),
+      duration_minutes: minutes,
+    });
+    if (r.ok) haptics.success();
+    setOutcome({ kind: r.ok ? "over" : "failed" });
+    await load();
+  };
+
+  const shown: Level =
+    outcome.kind !== "fine" && ongoing ? toLevel(ongoing.severity) : 0;
+  const [eyebrow, heading] =
+    outcome.kind === "fine"
+      ? [
+          outcome.checkInId === null ? "" : t("log.savedTitle"),
+          t("today.fineTitle"),
+        ]
+      : outcome.kind === "logged"
+        ? [t("log.savedTitle"), t("today.loggedTitle")]
+        : [
+            outcome.kind === "over"
+              ? t("today.over")
+              : t(greetingKey(new Date().getHours())),
+            t("log.title"),
+          ];
 
   return (
-    <EpisodeForm
-      key={formKey}
-      initial={emptyForm()}
-      submitLabel={t("log.save")}
-      onSubmit={async (episode) => {
-        const result = await backend.createEpisode(episode);
-        if (result.ok) {
-          haptics.success();
-          setSaved(result.value);
-        }
-        return result.ok;
-      }}
-      note={(location) => <PollenNote location={location} />}
-      layout={(fields, action) => (
-        <Screen
-          title={t("nav.log")}
-          heading={t("log.title")}
-          eyebrow={t(greetingKey(new Date().getHours()))}
-          subtitle={t("log.subtitle")}
-          footer={action}
-        >
-          {fields}
-          {/* Demo build only until the Supabase check_ins table exists (AAI-044). */}
-          {backend.mode === "mock" && <CheckInCard />}
-        </Screen>
+    <Screen
+      title={t("nav.log")}
+      heading={heading}
+      eyebrow={eyebrow || undefined}
+      banner={ongoing?.red_flag ? <EmergencyBanner /> : null}
+      fill
+    >
+      {outcome.kind === "failed" && (
+        <Text variant="subhead" style={styles.error} role="alert">
+          {`⚠ ${t("today.failed")}`}
+        </Text>
       )}
-    />
+      <Flower level={shown} />
+      <FacePicker
+        label={t("log.title")}
+        value={outcome.kind === "fine" ? 0 : null}
+        onChange={(level) => void pick(level)}
+      />
+      {ongoing && (
+        <View style={styles.card} testID="ongoing">
+          <Face level={toLevel(ongoing.severity)} size={40} />
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              setLogging({
+                level: toLevel(ongoing.severity),
+                existing: ongoing,
+              });
+            }}
+            style={styles.cardText}
+            testID="ongoing-open"
+          >
+            <Text variant="headline" numberOfLines={1}>
+              {ongoing.symptoms.map((s) => symptomLabel(s, locale)).join(", ")}
+            </Text>
+            <Text variant="subhead" style={styles.muted}>
+              {t("today.since", {
+                time: formatTime(ongoing.started_at, locale),
+              })}
+            </Text>
+          </Pressable>
+          <Button
+            label={t("today.end")}
+            onPress={() => void endOngoing(ongoing)}
+            testID="ongoing-end"
+          />
+        </View>
+      )}
+      {logging && (
+        <LogSheet
+          level={logging.level}
+          existing={logging.existing}
+          history={episodes}
+          onClose={(result) => void closed(result)}
+        />
+      )}
+    </Screen>
   );
 }
 
 const makeStyles = ({ colors }: Theme) =>
   StyleSheet.create({
-    success: { ...textStyle("headline"), color: colors.primary },
-    pending: { ...textStyle("body"), color: colors.text },
-    actions: { gap: 8 },
+    card: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+      padding: 12,
+      borderRadius: radii.group,
+      backgroundColor: colors.surface,
+    },
+    cardText: { flex: 1, minHeight: 44, justifyContent: "center" },
+    muted: { color: colors.textSecondary },
+    error: { color: colors.danger },
   });

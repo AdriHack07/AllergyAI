@@ -21,6 +21,8 @@ export const lightColors = {
   onDangerFill: "#FFFFFF",
   chevron: "#BDBDC2",
   focus: "#E8A400",
+  scrim: "#00000066",
+  backdrop: "#D8E8DF",
 } as const;
 
 export type ThemeColors = Record<keyof typeof lightColors, string>;
@@ -44,14 +46,26 @@ export const darkColors: ThemeColors = {
   onDangerFill: "#FFFFFF",
   chevron: "#5A5E5B",
   focus: "#F5C451",
+  scrim: "#00000099",
+  backdrop: "#0A1510",
 };
+
+/** The flower and the faces: fixed picture colours, the same in both schemes. */
+export const illustration = {
+  petalLight: "#FFFFFF",
+  petalDark: "#F7EBC1",
+  pollen: "#F2C94C",
+  ink: "#3B2F08",
+  nose: "#E0694A",
+  tear: "#7CC4E8",
+} as const;
 
 export interface SeverityColors {
   fill: string;
   text: string;
 }
 
-/** Index = severity level: 0 none, 1 mild, 2 moderate, 3 severe. */
+/** Index = severity level: 0 fine, 1 a bit, 2 bad, 3 awful (FLOW-V2.md §3). */
 export type SeverityScale = readonly [
   SeverityColors,
   SeverityColors,
@@ -60,14 +74,14 @@ export type SeverityScale = readonly [
 ];
 
 export const lightSeverity: SeverityScale = [
-  { fill: "#E7E5E0", text: "#1C1C1E" },
+  { fill: "#FBE7A6", text: "#4A3A05" },
   { fill: "#BFE0CD", text: "#1C1C1E" },
   { fill: "#5FAE86", text: "#1C1C1E" },
   { fill: "#1E5C40", text: "#FFFFFF" },
 ];
 
 export const darkSeverity: SeverityScale = [
-  { fill: "#2E322F", text: "#F2F2EE" },
+  { fill: "#4A4326", text: "#FBE7A6" },
   { fill: "#2F5A44", text: "#F2F2EE" },
   { fill: "#4FA37A", text: "#08261A" },
   { fill: "#A6E3C2", text: "#08261A" },

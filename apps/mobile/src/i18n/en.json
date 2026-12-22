@@ -7,18 +7,17 @@
     }
   },
   "nav": {
-    "log": "Log",
-    "timeline": "Timeline",
-    "trends": "Trends",
+    "log": "Today",
+    "timeline": "History",
+    "trends": "Analysis",
     "report": "Report",
-    "settings": "Settings"
+    "settings": "Profile"
   },
   "tabs": {
-    "log": "Log",
-    "timeline": "Days",
-    "trends": "Patterns",
-    "report": "Report",
-    "settings": "You"
+    "log": "Today",
+    "timeline": "History",
+    "trends": "Analysis",
+    "settings": "Profile"
   },
   "onboarding": {
     "title": "Welcome",
@@ -37,10 +36,10 @@
     "fewerSymptoms": "Fewer symptoms",
     "severity": "How strong?",
     "severityLevel": {
-      "0": "None",
-      "1": "Mild",
-      "2": "Moderate",
-      "3": "Severe"
+      "0": "Fine",
+      "1": "A bit",
+      "2": "Bad",
+      "3": "Awful"
     },
     "onset": "When did it start?",
     "onsetNow": "Now",
@@ -61,9 +60,6 @@
     "notesHint": "Please leave out names and other personal details.",
     "save": "Save it",
     "saving": "Saving…",
-    "saved": "Episode saved.",
-    "viewTimeline": "View in Timeline",
-    "logAnother": "Log another",
     "saveFailed": "Couldn't save this episode. Your entry is still here, please try again.",
     "errors": {
       "symptomRequired": "Choose at least one symptom.",
@@ -84,29 +80,45 @@
       "failed": "Your location isn't available. You can search for a city instead, or skip this.",
       "search": "Or search for a city",
       "searchPlaceholder": "e.g. Vienna",
-      "noResults": "No matching city found."
+      "noResults": "No matching city found.",
+      "chosen": "Chosen place"
     },
     "savedOffline": "Saved on this device. It will be sent to your account as soon as you're online.",
     "title": "How are you feeling?",
-    "subtitle": "Tap everything that's bothering you.",
-    "pollenNote": "{{pollen}} is high around {{place}} today. Tissues handy?",
-    "pollenNoteHere": "{{pollen}} is high around you today. Tissues handy?",
     "greeting": {
       "morning": "Good morning",
       "afternoon": "Good afternoon",
       "evening": "Good evening"
-    }
+    },
+    "what": "What's bugging you?",
+    "savedTitle": "Saved",
+    "editTitle": "Edit",
+    "tapHint": "Tap one and it's saved",
+    "other": "Other",
+    "otherTitle": "Something else",
+    "moreCount": "{{count}} more",
+    "add": {
+      "location": "Location",
+      "time": "Time",
+      "note": "Note"
+    },
+    "around": "Around you",
+    "howLong": "How long?",
+    "minutes": "{{count}} min",
+    "durationTyped": "Or type the minutes",
+    "keepOne": "Keep at least one symptom. To remove the entry, delete it.",
+    "customStartShort": "Date and time, e.g. 2026-04-14 08:30"
   },
   "common": {
+    "close": "Close",
     "loading": "Loading…",
     "retry": "Try again",
     "cancel": "Cancel",
-    "notConfigured": "This build isn't connected to a server yet, so nothing can be loaded or saved."
+    "notConfigured": "This build isn't connected to a server yet, so nothing can be loaded or saved.",
+    "done": "Done",
+    "backTo": "Back to {{screen}}"
   },
   "timeline": {
-    "title": "Your days",
-    "footnote": "Tap an episode to see the weather and pollen around it.",
-    "highPollen": "{{pollen}} high",
     "today": "Today",
     "yesterday": "Yesterday",
     "emptyAction": "Log your first episode",
@@ -115,27 +127,12 @@
     "notSynced": "Not synced yet"
   },
   "episode": {
-    "title": "Episode",
-    "editTitle": "Edit episode",
-    "startedAt": "Started",
-    "duration": "Duration",
-    "exposures": "Exposures",
-    "notes": "Notes",
-    "notRecorded": "Not recorded",
-    "minutes": "{{count}} min",
-    "severityValue": "Severity {{level}} · {{label}}",
     "redFlagIndicator": "Emergency message shown",
     "edit": "Edit",
     "delete": "Delete",
     "deleteConfirm": "Delete this episode? This can't be undone.",
     "deleteYes": "Yes, delete",
-    "deleteFailed": "Couldn't delete this episode. Please try again.",
-    "saveChanges": "Save changes",
-    "backToTimeline": "Back to Timeline",
-    "notFoundTitle": "Episode not found",
-    "notFoundBody": "This episode doesn't exist or was deleted.",
-    "loadFailedTitle": "Couldn't load this episode",
-    "loadFailedBody": "Something went wrong while reading this entry. Please try again."
+    "deleteFailed": "Couldn't delete this episode. Please try again."
   },
   "context": {
     "title": "Weather, pollen and air quality",
@@ -199,8 +196,6 @@
     "demoHint": "Demo: no email is sent. Enter any 6 digits to continue."
   },
   "settings": {
-    "title": "You & your data",
-    "profile": "Your profile",
     "language": "Language",
     "units": "Units",
     "metric": "Metric (°C, km/h, mm)",
@@ -216,7 +211,7 @@
     "give": "Give consent: {{name}}",
     "withdrawHint": "Withdrawing stops new processing straight away; without AI consent no new reports are made. Data export and account deletion will be added here.",
     "demoData": "Sample data (demo only)",
-    "demoDataHint": "Adds about 30 made-up entries from a spring pollen season, so Timeline and Trends have something to show. They stay in this browser.",
+    "demoDataHint": "Adds about 30 made-up entries from a spring pollen season, so History and Analysis have something to show. They stay in this browser.",
     "addSamples": "Add sample entries",
     "samplesAdded_one": "Added {{count}} sample entry.",
     "samplesAdded_other": "Added {{count}} sample entries.",
@@ -232,7 +227,8 @@
     "wipeConfirm": "Delete all your entries, reports and settings from this browser? This can't be undone.",
     "wipeYes": "Yes, delete everything",
     "wipeFailed": "Couldn't delete your data. Please try again.",
-    "wipeDone": "Everything was deleted from this browser."
+    "wipeDone": "Everything was deleted from this browser.",
+    "subtitle": "Settings and your data"
   },
   "states": {
     "noEpisodes": {
@@ -287,7 +283,7 @@
     }
   },
   "trends": {
-    "title": "Patterns",
+    "title": "Analysis",
     "lastWeeks": "Last 8 weeks",
     "heroUnit_one": "episode",
     "heroUnit_other": "episodes",
@@ -321,7 +317,8 @@
     "contextNone": "No {{variable}} data for your episodes yet.",
     "withoutData_one": "{{count}} episode had no data for this and isn't counted.",
     "withoutData_other": "{{count}} episodes had no data for this and aren't counted.",
-    "disclaimer": "These charts show what happened at the same time, not why. Severity: 0 none to 3 severe."
+    "disclaimer": "These charts show what happened at the same time, not why. Severity: 0 none to 3 severe.",
+    "fullReport": "Full report"
   },
   "report": {
     "statusPossible": "Possible patterns to look into",
@@ -450,17 +447,30 @@
       }
     }
   },
-  "checkin": {
-    "title": "Feeling fine right now?",
-    "hintHome": "Reports compare days you felt fine with your episodes. Uses your home location for weather and pollen.",
-    "hintNoHome": "Reports compare days you felt fine with your episodes. Set a home location in Settings to add weather and pollen.",
-    "save": "I feel fine: save a check-in",
-    "saved": "Check-in saved.",
-    "failed": "Couldn't save the check-in. Please try again.",
-    "count_one": "{{count}} symptom-free check-in in the last {{days}} days.",
-    "count_other": "{{count}} symptom-free check-ins in the last {{days}} days.",
-    "showList": "Show my check-ins",
-    "hideList": "Hide my check-ins",
-    "delete": "Delete check-in from {{date}}"
+  "today": {
+    "fineTitle": "Lovely. Enjoy it!",
+    "loggedTitle": "Feel better soon",
+    "over": "Glad it passed",
+    "since": "since {{time}}",
+    "end": "It's over",
+    "failed": "That didn't save. Please try again."
+  },
+  "history": {
+    "none": "Nothing logged",
+    "fine": "You felt fine",
+    "deleteFine": "Delete this check-in? This can't be undone.",
+    "lasted": "lasted {{count}} min",
+    "options": "Options for {{name}}",
+    "high": "{{name}}, high",
+    "air": "Air, {{band}}",
+    "humid": "{{value}} % humid",
+    "units": "Pollen in grains/m³, air as European AQI.",
+    "showMonth": "{{month}}, show the month",
+    "showWeek": "{{month}}, show the week",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "atHome": "At home"
   }
 }
