@@ -27,7 +27,7 @@ describe("consent guard (AAI-013)", () => {
     mockConsents = createMockConsentStore(memoryStore());
   });
 
-  it.each(["/log", "/timeline", "/report", "/trigger"])(
+  it.each(["/log", "/timeline", "/report", "/trigger", "/profile/data"])(
     "without health consent %s is unreachable and shows the consent screen",
     async (url) => {
       await renderRouter("./app", { initialUrl: url });
@@ -70,7 +70,7 @@ describe("consent guard (AAI-013)", () => {
 
   it("withdrawing health consent in Settings closes Log again", async () => {
     await mockConsents.grant(["health_data", "ai_processing"]);
-    await renderRouter("./app", { initialUrl: "/settings" });
+    await renderRouter("./app", { initialUrl: "/profile/privacy" });
     expect(await screen.findByText("AI reports: consent given")).toBeTruthy();
     await fireEvent.press(screen.getByTestId("consent-toggle-ai_processing"));
     expect(await screen.findByText("AI reports: no consent")).toBeTruthy();

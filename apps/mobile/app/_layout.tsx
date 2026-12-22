@@ -61,6 +61,7 @@ function Routes() {
         <Stack.Screen name="report" />
         <Stack.Screen name="paywall" options={{ presentation: "modal" }} />
         <Stack.Screen name="trigger" />
+        <Stack.Screen name="profile/[page]" />
       </Stack.Protected>
     </Stack>
   );

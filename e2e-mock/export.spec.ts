@@ -9,6 +9,7 @@ test("Settings: download my data as JSON and CSV", async ({ page }) => {
   await expect(byTestId(page, "samples-result")).toHaveText(
     "Added 30 sample entries.",
   );
+  await byTestId(page, "open-data").click();
 
   const [json] = await Promise.all([
     page.waitForEvent("download"),
