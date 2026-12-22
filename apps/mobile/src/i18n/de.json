@@ -273,7 +273,7 @@
         "short": "Gesundheitsdaten"
       },
       "ai": {
-        "label": "Ich willige ein, dass aus meinen Einträgen erstellte Zusammenfassungen, einschließlich meiner Notizen, an einen KI-Anbieter (Anthropic) gesendet werden, um meine Auswertungen zu schreiben. Der Anbieter kann sie außerhalb der EU verarbeiten. Sie enthalten keinen Namen, keine E-Mail und keine Fotos; Orte bleiben auf etwa 1 km gerundet.",
+        "label": "Ich willige ein, dass aus meinen Einträgen erstellte Zusammenfassungen, einschließlich meiner Notizen, an einen KI-Anbieter gesendet werden, um meine Auswertungen zu schreiben. Der Anbieter kann sie außerhalb der EU verarbeiten. Sie enthalten keinen Namen, keine E-Mail und keine Fotos; Orte bleiben auf etwa 1 km gerundet.",
         "note": "Nur für Auswertungen nötig. Erfassen funktioniert auch ohne.",
         "short": "KI-Auswertungen"
       },

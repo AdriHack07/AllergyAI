@@ -17,7 +17,7 @@ apps/mobile        Expo (React Native, expo-router) app; also builds for web (us
 apps/web           Landing page (Astro, static, EN/DE)
 packages/core      Pure TypeScript: zod schemas, feature extraction, safety rules, red-flag detector. No I/O.
 packages/providers Weather/pollen adapters (Open-Meteo + mock), cache, rate-limit handling
-packages/llm       LLM gateway: prompt files, schema, Anthropic client wrapper, mock client
+packages/llm       LLM gateway: prompt files, schema, Gemini and Anthropic clients, mock client
 supabase/          migrations, pgTAP tests (supabase/tests), seed, edge functions (thin Deno wrappers over packages/*)
 schemas/           JSON Schemas that are the contract (hypothesis report etc.)
 fixtures/          Golden episodes, recorded provider responses, recorded LLM responses
@@ -113,7 +113,7 @@ The canonical list is `config/banned-phrases.json` (EN + DE regexes). `pnpm chec
 ## LLM usage
 
 - Provider, model, effort and spend caps are in DECISIONS.md. Read model id and limits from config, not literals scattered in code.
-- Use the official Anthropic TypeScript SDK (`@anthropic-ai/sdk`) with structured outputs (`output_config.format`) against `schemas/hypothesis-report.schema.json`. Validate again with zod; never trust the response shape.
+- The provider is Google Gemini (`packages/llm/src/gemini.ts`, REST, structured output); the Anthropic client stays behind the same `LlmClient` interface. Both answer against `schemas/hypothesis-report.schema.json`. Validate again with zod; never trust the response shape.
 - Prompts are versioned files in `packages/llm/prompts/vN/` with a CHANGELOG. The audit record stores prompt version, schema version, model id, feature-set hash and token usage.
 - CI uses the mock client and recorded responses only. Live calls happen only in the `eval-live` workflow (manual or nightly), which has a hard per-run budget.
 

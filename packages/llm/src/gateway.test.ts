@@ -6,7 +6,7 @@ import {
   createAnthropicClient,
   type CreateMessage,
 } from "./anthropic.js";
-import { FALLBACK_BETA, LLM_CONFIG } from "./config.js";
+import { FALLBACK_BETA, ANTHROPIC_CONFIG } from "./config.js";
 import { createMockLlmClient, loadRecordings } from "./mock.js";
 import { renderDataBlock } from "./prompt.js";
 
@@ -24,7 +24,7 @@ const evidence = (feature_hash: string): EvidenceRecord => ({
 });
 
 describe("MockLlmClient (recorded responses through the production parser)", () => {
-  const client = createMockLlmClient();
+  const client = createMockLlmClient({ config: ANTHROPIC_CONFIG });
 
   it("valid response -> parsed report with usage and estimated cost", async () => {
     const result = await client.generateReport(evidence("mock-valid-en"));
@@ -85,8 +85,8 @@ describe("MockLlmClient (recorded responses through the production parser)", () 
 describe("Anthropic client", () => {
   it("builds the request from config: model, effort, schema format, fallbacks", () => {
     const body = buildRequest(evidence("h"));
-    expect(body.model).toBe(LLM_CONFIG.model);
-    expect(body.max_tokens).toBe(LLM_CONFIG.maxTokens);
+    expect(body.model).toBe(ANTHROPIC_CONFIG.model);
+    expect(body.max_tokens).toBe(ANTHROPIC_CONFIG.maxTokens);
     expect(body.output_config.effort).toBe("low");
     expect(body.output_config.format.type).toBe("json_schema");
     expect(body.betas).toEqual([FALLBACK_BETA]);

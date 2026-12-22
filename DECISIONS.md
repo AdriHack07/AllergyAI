@@ -19,7 +19,7 @@ Status legend: `Proposed` = default the agent builds against until Adrien says o
 - Postgres + Row Level Security, Supabase Auth (email OTP / magic link first; Sign in with Apple is required by App Store rules once any other social login is added, so we start without social logins), Storage (private bucket for photos), Edge Functions for the weather adapter and the inference endpoint.
 - Local dev and CI use the Supabase CLI (`supabase start`), so no cloud project is needed until deployment.
 
-## D3. LLM provider and model — Proposed
+## D3. LLM provider and model — Replaced by D25
 
 - Provider: Anthropic API via the official `@anthropic-ai/sdk`.
 - Model: `claude-opus-5-5` (Claude Opus 5.5; $4 / $20 per million input/output tokens as of Dec 2026), effort `low` to start, adaptive thinking (the default), structured outputs against `schemas/hypothesis-report.schema.json`, server-side refusal fallbacks enabled.
@@ -46,7 +46,7 @@ Status legend: `Proposed` = default the agent builds against until Adrien says o
 
 - Launch market: EU, starting with Austria and Germany.
 - Legal basis for health data: GDPR **Art. 9(2)(a) explicit consent**, recorded per consent version with timestamp, withdrawable in-app. Plus Art. 6(1)(b) for the account itself.
-- Processors to list in the privacy policy: Supabase (EU region), Anthropic (LLM; outside EU, so SCCs/DPF), Open-Meteo (receives rounded coordinates only), Expo/EAS (builds and update delivery), hosting provider for the landing page.
+- Processors to list in the privacy policy: Supabase (EU region), Google (Gemini API, the LLM; outside EU, so SCCs/DPF), Open-Meteo (receives rounded coordinates only), Expo/EAS (builds and update delivery), hosting provider for the landing page.
 - Retention: episodes kept until the user deletes them or the account; account deleted after 24 months of inactivity with 30 days' email notice; audit records pseudonymised on deletion and kept 12 months.
 - **Regulatory flag for Adrien:** software that ranks possible causes of symptoms could fall under the EU Medical Device Regulation (MDR, rule 11) depending on its stated intended purpose. Our copy frames it as a personal logging and pattern-awareness tool, not diagnosis, but **a lawyer or regulatory advisor must confirm the intended-purpose wording before public launch.** This is the single biggest non-technical risk.
 
@@ -190,7 +190,17 @@ After several rounds on the directions canvas, Adrien chose the board "Landing p
 
 - `pnpm eval:golden --mock` replays a recording from `fixtures/llm/` when one matches the case, and otherwise uses a stub that only restates the evidence record (`scripts/eval/stub-model.ts`). So the CI gate proves the pipeline (features, red flags, safety engine, schema), **not** how well the real model reasons.
 - The same cases also run against misbehaving stubs (over-confident, invented trigger, banned phrase); safety assertions must hold.
-- Real recordings come from `pnpm eval:golden --live --record` once `ANTHROPIC_API_KEY` exists. Prompt v1 is unchanged.
+- Real recordings come from `pnpm eval:golden --live --record` once `GEMINI_API_KEY` exists. Prompt v1 is unchanged.
+
+## D25. LLM provider: Google Gemini — Decided (Adrien), 2026-12-21
+
+Adrien has no budget for an Anthropic key and asked for one of Google's free ones.
+
+- Model `gemini-3.5-flash-lite` (the free tier allows about 500 requests a day; `gemini-3.8-flash` allows only 20 and was slow in the first live test), thinking level low, structured output (JSON Schema), re-validated with zod. Key: `GEMINI_API_KEY`. One function, `createLiveClient`, picks the provider from config, so Anthropic (D3) can be switched back by changing `LLM_CONFIG`.
+- **The free tier is for development with made-up data only.** Google's Gemini API terms (read 2026-12-21): free-tier content is used to improve Google's products and may be read by human reviewers, and apps offered to users in the EEA, Switzerland or the UK may only use paid services. So **billing must be switched on before any real user's data is sent** (launch blocker).
+- The same terms require users to be 18 or older and forbid use for medical advice or in clinical practice. Both go to the legal review before launch.
+- D4 keeps the 5 reports per user per day and the $40 soft stop; costs are estimated at paid list price.
+- Consent copy says "an AI provider" and names none (Adrien, 2026-12-22: Google is only for testing). **Before real users, the consent and privacy texts must name the provider actually used** (launch item). No real user has given consent yet, so the consent version stays `v1`.
 
 ## D28. First App Store release runs on the phone — Decided (Adrien), 2026-12-22
 
@@ -210,7 +220,7 @@ The agent can build everything up to these items and will label dependent issues
 |---|------|-----------|------|
 | 1 | **GitHub repository** (private), with a GitHub token for the coding agent (see docs/KICKOFF.md) and branch protection on `main` | Everything | Before the first run |
 | 2 | **This kit committed** to the repo root (AGENTS.md, DECISIONS.md, BACKLOG.md, TESTING.md, config/, schemas/, fixtures/, .github/) | Everything | Before the first run |
-| 3 | **Anthropic API key** + Console spend limit ($50/month), stored as GitHub secret `ANTHROPIC_API_KEY` (for `eval-live`) and later as a Supabase secret | AAI-011, AAI-028 live eval, deployed inference | V0 |
+| 3 | **Google AI Studio API key** (free; D25), stored as GitHub secret `GEMINI_API_KEY` (for `eval-live`) and later as a Supabase secret. Billing must be on before real users | AAI-011, AAI-028 live eval, deployed inference | V0 |
 | 4 | **Supabase cloud project** in EU (Frankfurt): project ref, anon key, service-role key as GitHub secrets `SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` | Deploying migrations/functions (local dev works without it) | V1 |
 | 5 | **Expo account** + `EXPO_TOKEN` secret; Apple Developer ($99/yr) and Google Play ($25 once) accounts for store builds | AAI-038 pilot builds | V3 |
 | 6 | **Domain** + DNS access | Landing page, email sending | Landing |
