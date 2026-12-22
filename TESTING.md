@@ -15,7 +15,7 @@ The agent works unattended, so CI is the only reviewer most nights. Every rule i
 | Integration (local Supabase) | Vitest against `supabase start` + Mailpit (`pnpm test:integration`), e.g. email OTP sign-in | `supabase/integration/` | locally after `supabase start`; CI step proposed in a `needs-human` PR |
 | Accessibility | `@axe-core/playwright` on every route of the web build; Lighthouse CI for the landing page | `e2e/a11y.spec.ts` (Supabase, AAI-037), `e2e-mock/a11y.spec.ts` (demo build, in `pnpm grind:test`), `apps/web` | every PR |
 | Golden eval (mock) | `pnpm eval:golden --mock` with recorded model output | `fixtures/golden/` | every PR |
-| Golden eval (live) | `pnpm eval:golden --live`, real Anthropic API, budget-capped | `eval-live` workflow | nightly + manual; required before a milestone closes |
+| Golden eval (live) | `pnpm eval:golden --live`, real Gemini API, budget-capped | `eval-live` workflow | nightly + manual; required before a milestone closes |
 | Copy safety | `pnpm check:phrases`, `pnpm check:i18n` | repo-wide | every PR |
 | Secrets / deps | gitleaks, `pnpm audit --audit-level high` | repo-wide | every PR |
 

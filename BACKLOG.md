@@ -554,3 +554,47 @@ Deps: 041, 057
 AC:
 - [ ] Test: the count endpoint returns `{ count }` only and works for the anon role without reading rows (pgTAP or function test).
 - [ ] Playwright on mock count: N flowers render; reduced motion shows them without the grow animation.
+
+## Milestone Flow v2 — four tabs, two-tap logging
+
+Added on 22 Dec (DECISIONS D26). Spec: `docs/design/FLOW-V2.md`; read only the sections an issue names. Look at `docs/design/prototype/flow-v2.html` for the feel, don't copy its code. Safety copy, consent and red-flag rules do not change. Every UI issue attaches web-build screenshots (390×664, light and dark) and keeps axe at zero serious/critical.
+
+Milestone check: on the Pages demo a signed-in user logs a symptom with two taps, sees it in History without opening anything, and Analysis compares episodes with fine days.
+
+### AAI-070 Faces, flower and sheet
+Deps: 054
+- Spec §3, §4. Components `Face`, `FacePicker`, `Flower` and `Sheet` (bottom sheet: x, drag down, tap outside, Escape; focus moves in and back). New scale words in EN and DE.
+AC:
+- [ ] Component tests: every face shows its word and announces its state; the sheet closes in all four ways; reduced motion renders final states.
+- [ ] Contrast test covers the new "Fine" colours.
+
+### AAI-071 Today and the logging popup
+Deps: 070
+- Spec §4. Replaces the form on `/log`. Fine stores a check-in (demo store until the Supabase table exists).
+AC:
+- [ ] Test: face + symptom creates one episode with two taps; further changes update the same episode, also when tapped quickly.
+- [ ] Test: a red-flag symptom or note shows the emergency message at once and before other content (EN and DE).
+- [ ] Test: removing the last symptom removes the entry; a failed save is shown and nothing is lost.
+- [ ] Test: "It's over" stores the duration.
+
+### AAI-072 Four tabs
+Deps: 071
+- Spec §2, §7. Tab names and icons; the report opens from Analysis and leaves the tab bar.
+AC:
+- [ ] Auth and consent guards still cover every route; about-analysis and report have a way back.
+- [ ] Labels fit at 320 pt in EN and DE.
+
+### AAI-073 History
+Deps: 071
+- Spec §5. Week strip, month calendar, full entry cards, Edit through the logging popup, Delete with the existing confirmation.
+AC:
+- [ ] Tests: day grouping uses the entry's own time zone; not-synced and red-flag markers are visible; empty, loading, offline and error states stay.
+- [ ] Every day is a button with a full spoken date and its state.
+
+### AAI-074 Analysis
+Deps: 072
+- Spec §6. Pure functions in `packages/core` for the comparison and the band; screen and detail page in the app.
+AC:
+- [ ] Unit tests for each band rule at its limits, missing context, no fine days, and the symptom and week filters.
+- [ ] Locked: no trigger, pollen type or comparison is rendered on Analysis, `/trigger`, `/report` or History; the export stays complete.
+- [ ] Every factor shows sample size, dates and what it is hard to separate from; phrases check passes in EN and DE.

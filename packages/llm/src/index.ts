@@ -1,4 +1,16 @@
-export { LLM_CONFIG, FALLBACK_BETA, type LlmConfig } from "./config.js";
+export {
+  ANTHROPIC_CONFIG,
+  FALLBACK_BETA,
+  GEMINI_CONFIG,
+  LLM_CONFIG,
+  type LlmConfig,
+} from "./config.js";
+export {
+  buildGeminiRequest,
+  createGeminiClient,
+  toGeminiSchema,
+} from "./gemini.js";
+export { createLiveClient } from "./live.js";
 export type {
   LlmClient,
   LlmError,

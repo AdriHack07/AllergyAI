@@ -2,7 +2,7 @@
 
 Status: draft by the build agent (AAI-009), not legal advice. Review with a privacy lawyer before public launch (DECISIONS D6). Update this file in the same PR as any change to what data we collect, where it goes, or who can read it.
 
-Scope: the AllergyAI mobile app (Expo, also built for web), the Supabase EU project (Postgres, Auth, Storage, Edge Functions), the LLM call to Anthropic, the weather/pollen calls to Open-Meteo, the public demo preview on GitHub Pages (DECISIONS D14), and the landing page.
+Scope: the AllergyAI mobile app (Expo, also built for web), the Supabase EU project (Postgres, Auth, Storage, Edge Functions), the LLM call to Google (Gemini API), the weather/pollen calls to Open-Meteo, the public demo preview on GitHub Pages (DECISIONS D14), and the landing page.
 
 Method: STRIDE per asset (Spoofing, Tampering, Repudiation, Information disclosure, Denial of service, Elevation of privilege). "Owner" is who keeps the mitigation true: **Agent** = whichever coding agent works the backlog (enforced by code, tests and CI), **Adrien** = account, setting or legal step only he can take.
 
@@ -11,14 +11,14 @@ Method: STRIDE per asset (Spoofing, Tampering, Repudiation, Information disclosu
 | ID | Asset | Sensitivity | Where it lives |
 |---|---|---|---|
 | A1 | Symptom episodes (symptoms, severity, times, exposures) | GDPR Art. 9 health data | Supabase `episodes`, `episode_symptoms`, `episode_exposures`; device storage before sync |
-| A2 | Free-text notes | Art. 9, may contain third-party or identifying details | Supabase `episodes.notes`; sent to Anthropic inside the evidence record |
+| A2 | Free-text notes | Art. 9, may contain third-party or identifying details | Supabase `episodes.notes`; sent to Google (Gemini API) inside the evidence record |
 | A3 | Photos | Art. 9, may show faces or places | Private Supabase Storage bucket; never sent to the LLM in the MVP |
 | A4 | Location (rounded to 2 dp, ~1 km) | Personal data; precise GPS would be high risk | Supabase `episodes.location_rounded`, profile home location; sent to Open-Meteo |
 | A5 | Account identity (email, auth tokens) | Personal data | Supabase Auth; session token on device |
 | A6 | Consent records | Proof of legal basis | Supabase `consents` |
 | A7 | Hypothesis reports | Art. 9 derived data | Supabase `reports` |
 | A8 | Audit records (ids, hashes, versions, token counts) | Pseudonymous operational data | Supabase `inference_audit`; logs |
-| A9 | Secrets (Anthropic API key, Supabase service key, Open-Meteo key) | Critical | Supabase secrets, GitHub Actions secrets; never in the app bundle |
+| A9 | Secrets (Gemini API key, Supabase service key, Open-Meteo key) | Critical | Supabase secrets, GitHub Actions secrets; never in the app bundle |
 | A10 | Demo-preview data | Visitor's own browser storage only | `localStorage` on the visitor's device (mock backend) |
 
 ## Threats
@@ -32,7 +32,7 @@ Method: STRIDE per asset (Spoofing, Tampering, Repudiation, Information disclosu
 | T5 | I | Notes, emails or location end up in logs, analytics or error reports | A2, A4, A5 |
 | T6 | I | Health data processed before explicit consent, or after it is withdrawn | A1–A3, A7 |
 | T7 | T | Prompt injection in notes makes the LLM produce unsafe, diagnostic or manipulated output | A7 |
-| T8 | I | Data sent to Anthropic beyond what the report needs, or retained there | A1, A2 |
+| T8 | I | Data sent to Google (Gemini API) beyond what the report needs, or retained there | A1, A2 |
 | T9 | I | Photo metadata (EXIF GPS, device) leaks location | A3, A4 |
 | T10 | I | Photos reachable through public or long-lived URLs | A3 |
 | T11 | R | We cannot show which model, prompt and inputs produced a report | A7, A8 |
@@ -52,11 +52,11 @@ Method: STRIDE per asset (Spoofing, Tampering, Repudiation, Information disclosu
 | T5 | Logs and audit rows carry ids, hashes, versions, token counts, durations, error codes only | AGENTS.md rule; review checklist; AAI-027 audit test | Agent |
 | T6 | Consent recorded per version before any episode is processed; withdrawal stops processing | AAI-013 tests | Agent (code), Adrien (legal sign-off of consent text) |
 | T7 | Notes passed as clearly delimited data; deterministic red flags (not LLM); banned-phrase post-filter with safe fallback; confidence clamped by sample size; golden injection fixture | `pnpm check:phrases`, red-flag contract tests, golden eval (AAI-028/030) | Agent |
-| T8 | Only the derived evidence record is sent (no name, email, photo or precise location); Anthropic listed as processor with SCCs/DPF | AAI-010/027 payload tests; privacy policy | Agent (payload), Adrien (DPA) |
+| T8 | Only the derived evidence record is sent (no name, email, photo or precise location); Google (Gemini API) listed as processor with SCCs/DPF | AAI-010/027 payload tests; privacy policy | Agent (payload), Adrien (DPA) |
 | T9 | EXIF stripped on device before upload | AAI-021 test | Agent |
 | T10 | Private bucket, short-lived signed URLs | AAI-021 tests; Storage policies in pgTAP | Agent |
 | T11 | `inference_audit` stores model id, prompt version, schema version, feature hash, token usage | AAI-027 tests | Agent |
-| T12 | 5 reports per user per day, $40 monthly soft stop, $50 Console hard cap; provider cache and backoff | AAI-027 tests; Anthropic Console limit | Agent (code), Adrien (Console limit) |
+| T12 | 5 reports per user per day, $40 monthly soft stop, $50 Console hard cap; provider cache and backoff | AAI-027 tests; Google (Gemini API) Console limit | Agent (code), Adrien (Console limit) |
 | T13 | Keys only in Supabase/GitHub secrets; gitleaks in CI; no `EXPO_PUBLIC_` secrets | CI `secrets` job | Agent |
 | T14 | Episode delete cascades to symptoms, exposures, photos, context; account delete removes all rows and storage and pseudonymises audit rows | AAI-016 and AAI-033 tests | Agent |
 | T15 | No third-party trackers or analytics SDKs in the app | Review checklist; dependency review | Agent |
@@ -64,6 +64,6 @@ Method: STRIDE per asset (Spoofing, Tampering, Repudiation, Information disclosu
 
 ## Residual risks
 
-- Free-text notes can contain anything, including other people's data; we send them to Anthropic because they carry exposure information. The consent screen says so (AAI-013).
-- Anthropic processes data outside the EU (DECISIONS D3/D6); depends on SCCs/DPF being in place.
+- Free-text notes can contain anything, including other people's data; we send them to Google (Gemini API) because they carry exposure information. The consent screen says so (AAI-013).
+- Google (Gemini API) processes data outside the EU (DECISIONS D3/D6); depends on SCCs/DPF being in place.
 - Regulatory: the intended-purpose wording may bring the app under EU MDR (DECISIONS D6). Legal review before launch.

@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { err, HypothesisReport, type EvidenceRecord, type Result } from "core";
-import { FALLBACK_BETA, LLM_CONFIG, type LlmConfig } from "./config.js";
+import { FALLBACK_BETA, ANTHROPIC_CONFIG, type LlmConfig } from "./config.js";
 import { parseReportResponse } from "./parse.js";
 import { renderDataBlock, SYSTEM_PROMPT } from "./prompt.js";
 import type {
@@ -17,7 +17,7 @@ const REPORT_FORMAT = zodOutputFormat(HypothesisReport);
 /** Builds the Messages API request body for one report. Exported for tests. */
 export function buildRequest(
   evidence: EvidenceRecord,
-  config: LlmConfig = LLM_CONFIG,
+  config: LlmConfig = ANTHROPIC_CONFIG,
 ) {
   return {
     model: config.model,
@@ -57,7 +57,7 @@ export function mapSdkError(error: unknown): LlmError {
 export function createAnthropicClient(
   options: { config?: LlmConfig; createMessage?: CreateMessage } = {},
 ): LlmClient {
-  const config = options.config ?? LLM_CONFIG;
+  const config = options.config ?? ANTHROPIC_CONFIG;
   const createMessage =
     options.createMessage ??
     (() => {
