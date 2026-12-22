@@ -1,6 +1,5 @@
 ---
 title: "How to keep an allergy diary"
-slug: "how-to-keep-an-allergy-diary"
 description: "Five things to write down in an allergy diary, and why the good days count."
 ---
 

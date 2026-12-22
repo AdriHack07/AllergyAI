@@ -5,20 +5,21 @@ import {
   useMemo,
   type ReactNode,
 } from "react";
-import { createMockProvider } from "providers";
 import { browserStore, createMockBackend } from "./mock";
 import { createOutboxBackend, nextDelay, type OutboxBackend } from "./outbox";
 import { getSupabaseClient } from "../supabase/client";
 import { createSupabaseBackend } from "./supabase";
-import type { Backend } from "./types";
+import { contextProvider } from "./provider";
+import { buildMode, type Backend } from "./types";
 
 export * from "./types";
 
-/** EXPO_PUBLIC_BACKEND=mock selects the demo backend; anything else is Supabase. */
+/** EXPO_PUBLIC_BACKEND picks the demo, the on-phone or the Supabase backend. */
 export function createBackend(
-  mode = process.env.EXPO_PUBLIC_BACKEND as string | undefined,
+  value = process.env.EXPO_PUBLIC_BACKEND as string | undefined,
 ): Backend {
-  if (mode !== "mock") {
+  const mode = buildMode(value);
+  if (mode === "supabase") {
     // Episodes are queued on the device first and synced (AAI-020), per signed-in user.
     const client = getSupabaseClient();
     return createOutboxBackend(createSupabaseBackend(client), browserStore(), {
@@ -28,12 +29,7 @@ export function createBackend(
           : null,
     });
   }
-  const providers = process.env.EXPO_PUBLIC_PROVIDERS as string | undefined;
-  return createMockBackend(
-    undefined,
-    undefined,
-    providers === "mock" ? createMockProvider({ latencyMs: 300 }) : null,
-  );
+  return createMockBackend(undefined, undefined, contextProvider(), mode);
 }
 
 const BackendContext = createContext<Backend | null>(null);
@@ -47,6 +43,9 @@ export function BackendProvider({
 }) {
   const value = useMemo(() => backend ?? createBackend(), [backend]);
   useOutboxSync(value);
+  useEffect(() => {
+    void value.retryContext?.();
+  }, [value]);
   return (
     <BackendContext.Provider value={value}>{children}</BackendContext.Provider>
   );

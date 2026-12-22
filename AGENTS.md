@@ -22,7 +22,7 @@ supabase/          migrations, pgTAP tests (supabase/tests), seed, edge function
 schemas/           JSON Schemas that are the contract (hypothesis report etc.)
 fixtures/          Golden episodes, recorded provider responses, recorded LLM responses
 config/            banned-phrases.json, red-flags.json, lighthouse budgets
-docs/              privacy threat model, data lifecycle, known limitations, ADRs; docs/design/ = UI design system (build from it) + LANDING.md (landing page spec) + DELIGHT-BACKLOG.md (parked ideas: don't build until moved into BACKLOG.md); docs/marketing/ = marketing engine (posts, articles, emails, weekly routine)
+docs/              privacy threat model, data lifecycle, known limitations, ADRs; docs/design/ = UI design system + FLOW-V2.md (screens and logging; build from both) + LANDING.md (landing page spec) + DELIGHT-BACKLOG.md (parked ideas: don't build until moved into BACKLOG.md); docs/marketing/ = marketing engine (posts, articles, emails, weekly routine)
 scripts/           repo checks (banned phrases, safety lock, eval runner, seeds); scripts/marketing/ = weekly post picker + images; scripts/grind/ = grinder test + preview server
 grind.json         Night Grinder manifest (kind web, install/test/build/start, protected paths)
 ```
@@ -56,7 +56,7 @@ There are two ways to work in this repo. The rules below apply to both, except w
 - Do not wait for CI inside a session (see "Token budget"). Push, open the PR, end the session; the next session checks it once with `gh pr checks <pr>` and merges with `gh pr merge <pr> --squash --delete-branch` only when every required check is green and rule 4 allows it.
 - Progress log: append to `docs/RUN-LOG.md` at the end of every run (its own small PR).
 - Expo telemetry is disabled in `build:web` (`EXPO_NO_TELEMETRY=1`); the build needs no Expo account.
-- Offline preview: `pnpm grind:build` (web build with `EXPO_PUBLIC_BACKEND=mock` and `EXPO_PUBLIC_PROVIDERS=mock`), then `PORT=4173 pnpm grind:start`. The mock backend is a test double for previews and E2E only (DECISIONS D13); production builds use Supabase. The same build is published as a public demo at https://adrihack07.github.io/AllergyAI/ on every push to `main` (DECISIONS D14, `.github/workflows/preview-pages.yml`); the same workflow publishes the landing page (`apps/web`) at https://adrihack07.github.io/AllergyAI/landing/ (D20).
+- Offline preview: `pnpm grind:build` (web build with `EXPO_PUBLIC_BACKEND=mock` and `EXPO_PUBLIC_PROVIDERS=mock`), then `PORT=4173 pnpm grind:start`. The mock backend is a test double for previews and E2E only (DECISIONS D13); the first store release uses `EXPO_PUBLIC_BACKEND=local` (on the phone, no server, D28); later releases use Supabase. The same build is published as a public demo at https://adrihack07.github.io/AllergyAI/ on every push to `main` (DECISIONS D14, `.github/workflows/preview-pages.yml`); the same workflow publishes the landing page (`apps/web`) at https://adrihack07.github.io/AllergyAI/landing/ (D20).
 
 ## Token budget
 

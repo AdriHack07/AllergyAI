@@ -1,0 +1,5 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Used once when you tap “Use my location”, rounded to about 1 km, to look up weather, pollen and air quality for an entry."
+  }
+}

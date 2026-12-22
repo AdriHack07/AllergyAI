@@ -1,0 +1,5 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Wird einmal verwendet, wenn du „Meinen Standort verwenden“ antippst, auf etwa 1 km gerundet, um Wetter, Pollen und Luftqualität für einen Eintrag abzurufen."
+  }
+}

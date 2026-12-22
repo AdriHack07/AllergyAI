@@ -1,6 +1,5 @@
 ---
 title: "When is pollen season in Austria?"
-slug: "when-is-pollen-season-in-austria"
 description: "When hazel, alder, birch, grasses and ragweed usually start flowering in Austria, and what a calendar cannot tell you."
 ---
 

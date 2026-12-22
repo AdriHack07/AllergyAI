@@ -1,0 +1,147 @@
+---
+import type { Content } from "../../content.js";
+import Icon from "../Icon.astro";
+import Face from "./Face.astro";
+
+interface Props {
+  t: Content["visual"];
+}
+const { t } = Astro.props;
+const l = t.log;
+const faces = [t.phone.face1, t.phone.face2, t.phone.face3];
+---
+
+<div class="card log" role="img" aria-label={l.label}>
+  <div class="step rule">
+    <b class="n">1</b>
+    <div>
+      <span class="what">{l.step1}</span>
+      <div class="faces">
+        {faces.map((name, i) => <span class:list={{ on: i === 1 }}><Face level={(i + 1) as 1 | 2 | 3} size={i === 1 ? 58 : 48} />{name}</span>)}
+      </div>
+    </div>
+  </div>
+  <div class="step rule">
+    <b class="n">2</b>
+    <div>
+      <span class="what">{l.step2}</span>
+      <div class="chips">
+        <span class="chip on"><i><Icon name="wind" size={16} /></i>{l.sneezing}</span>
+        <span class="chip"><i><Icon name="eye" size={16} /></i>{l.itchyEyes}</span>
+      </div>
+    </div>
+  </div>
+  <div class="step">
+    <b class="n">3</b>
+    <div>
+      <span class="what">{l.step3}</span>
+      <div class="saved"><Icon name="check" weight={2.6} />{l.saved}<span><Icon name="clock" size={14} />0:05</span></div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .log {
+    padding: 6px 20px;
+  }
+  .step {
+    display: flex;
+    gap: 14px;
+    padding: 16px 0;
+  }
+  .step > div {
+    display: grid;
+    flex: 1;
+    gap: 10px;
+    min-width: 0;
+  }
+  .n {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--color-primary);
+    color: #fff;
+    font-size: 14px;
+  }
+  .what {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--color-text-quiet);
+  }
+  .faces {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    align-items: end;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .faces span {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    color: var(--color-text-quiet);
+  }
+  .faces .on {
+    color: var(--color-text);
+  }
+  .faces span:not(.on) :global(svg) {
+    opacity: 0.5;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 14px 5px 5px;
+    border-radius: 99px;
+    background: var(--color-background);
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .chip i {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--color-fill);
+  }
+  .chip.on {
+    background: var(--color-primary);
+    color: #fff;
+  }
+  .chip.on i {
+    background: #fff;
+    color: var(--color-primary);
+  }
+  .saved {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 0 8px 0 16px;
+    border-radius: 23px;
+    background: var(--color-primary);
+    color: #fff;
+    font-weight: 700;
+  }
+  .saved span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: auto;
+    padding: 4px 11px;
+    border-radius: 99px;
+    background: var(--color-on-primary-soft);
+    font-size: 14px;
+  }
+</style>

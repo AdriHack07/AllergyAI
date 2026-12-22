@@ -2,8 +2,8 @@
 // AAI-041: target of the links in the sign-up emails. Nothing happens until the button is
 // pressed, because mail scanners open links on their own. The token sits after "#", so it
 // never reaches the web server's logs.
-import Base from "../layouts/Base.astro";
-import type { Lang } from "../articles";
+import Page from "../layouts/Page.astro";
+import type { Lang } from "../pages-list";
 
 interface Props {
   lang: Lang;
@@ -51,13 +51,13 @@ const texts = {
 const t = texts[action];
 ---
 
-<Base
+<Page
   lang={lang}
   title={t.title}
   description={t.body}
   paths={{ en: `/en/${action}/`, de: `/de/${action}/` }}
 >
-  <main>
+  <main class="wrap">
     <h1>{t.title}</h1>
     <div
       id="waitlist-action"
@@ -68,11 +68,11 @@ const t = texts[action];
       data-failed={texts.failed}
     >
       <p role="status">{t.body}</p>
-      <button type="button" data-cta="primary">{t.button}</button>
+      <button class="btn" type="button" data-cta="primary">{t.button}</button>
     </div>
     <noscript><p>{texts.noscript}</p></noscript>
   </main>
-</Base>
+</Page>
 
 <script>
   const box = document.querySelector<HTMLElement>("#waitlist-action");
@@ -109,18 +109,10 @@ const t = texts[action];
 
 <style>
   button {
-    min-height: 44px;
-    padding: 0 var(--space-lg);
     border: 0;
-    border-radius: 999px;
-    background: var(--color-primary);
-    color: var(--color-on-primary);
-    font: inherit;
-    font-weight: 600;
     cursor: pointer;
   }
-  button:focus-visible {
-    outline: 3px solid var(--color-focus);
-    outline-offset: 2px;
+  button[hidden] {
+    display: none;
   }
 </style>

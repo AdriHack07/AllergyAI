@@ -1,30 +1,63 @@
 {
-  "title": "AllergyAI: Beschwerden erfassen, mögliche Muster sehen",
+  "title": "{{name}}: Versteh deine Allergien",
   "description": "Ein Beschwerde-Tagebuch, das jedem Eintrag Wetter, Pollen und Luftqualität hinzufügt und auf mögliche Muster hinweist. Kein Medizinprodukt und keine Diagnose.",
   "otherLanguage": "English",
   "languageNav": "Sprache",
+  "headerCta": "Benachrichtigen",
+  "example": "Beispiel",
   "hero": {
-    "heading": "Beschwerden erfassen. Mögliche Muster sehen.",
-    "lead": "AllergyAI ist ein Beschwerde-Tagebuch, das jedem Eintrag Wetter-, Pollen- und Luftqualitätsdaten hinzufügt und zeigt, was mit deinen Beschwerden zusammenhängen könnte, immer mit der Angabe, wie viel dafür spricht.",
+    "caption": "07:30 · Die Birkenblüte beginnt",
+    "heading": "Versteh deine <em>Allergien</em>.",
+    "lead": "Notier in Sekunden, wie es dir geht. {{name}} ergänzt Pollen, Wetter und Luft um dich herum und zeigt mögliche Muster, ehrlich.",
     "cta": "Zum Start benachrichtigen",
-    "status": "In Entwicklung. Noch nicht in den App-Stores."
+    "ctaSecondary": "So funktioniert's",
+    "status": "In Entwicklung, zuerst fürs iPhone. Noch nicht im App Store."
   },
-  "how": {
-    "heading": "So funktioniert es",
-    "steps": {
-      "log": {
-        "title": "Erfassen",
-        "body": "Notiere, was du spürst, wie stark es ist und was du gerade gemacht hast. Ein schneller Eintrag dauert unter 30 Sekunden."
-      },
-      "context": {
-        "title": "Umgebung",
-        "body": "Jeder Eintrag bekommt Wetter, Pollen und Luftqualität für deine Gegend zu diesem Zeitpunkt, aus öffentlichen Datenquellen. Dein Standort wird schon auf dem Handy auf etwa 1 km gerundet."
-      },
-      "report": {
-        "title": "Vorsichtiger Bericht",
-        "body": "Nach einigen Einträgen listet ein Bericht mögliche Auslöser mit dem, was dafür und dagegen spricht, auf wie vielen Einträgen er beruht und was noch fehlt."
-      }
+  "log": {
+    "caption": "08:40 · Erstes Niesen",
+    "heading": "In <em>fünf Sekunden</em> notiert.",
+    "lead": "Tipp an, wie schlimm es ist und was du spürst, fertig. Dann weiter mit deinem Morgen."
+  },
+  "context": {
+    "caption": "08:40 · Im Hintergrund",
+    "heading": "Jeder Eintrag bekommt das <em>ganze Bild</em>.",
+    "lead": "Zu jedem Eintrag ergänzen wir 14 Werte zu Pollen, Wetter und Luftqualität für den Ort, an dem du warst, aus öffentlichen Daten."
+  },
+  "patterns": {
+    "caption": "Jede Woche",
+    "heading": "Sieh deine <em>Muster</em>.",
+    "lead": "Sieh, wie sich deine Wochen zusammenfügen: wann Beschwerden kommen, welche, und wie schlimm sie waren."
+  },
+  "midCta": {
+    "heading": "Der Frühling kommt. Sei bereit.",
+    "body": "Erfahr es zuerst, wenn {{name}} startet, rechtzeitig zur Pollensaison."
+  },
+  "honest": {
+    "caption": "Sechs Wochen später",
+    "heading": "<em>Ehrlich</em> in dem, was es weiß.",
+    "lead": "Die Analyse, ein kostenpflichtiges Extra, zeigt mögliche Auslöser, was dafür spricht, was dagegen, und wie viele Hinweise es gibt. Sie ist keine Diagnose."
+  },
+  "privacy": {
+    "caption": "Jede Nacht",
+    "heading": "Deine Daten <em>bleiben deine</em>.",
+    "lead": "Nichts wird ausgewertet, bevor du zustimmst. Keine Werbung, und du kannst alles jederzeit exportieren oder löschen.",
+    "cta": "Unser Datenschutz-Versprechen",
+    "listHeading": "Datenschutz-Versprechen",
+    "items": {
+      "consent": "Nichts über deine Gesundheit wird verarbeitet, bevor du zustimmst, und du kannst jederzeit widerrufen.",
+      "rounding": "Standorte werden auf etwa 1 km gerundet, bevor sie dein Handy verlassen.",
+      "noAds": "Keine Werbung in der App.",
+      "control": "Exportiere deine Daten oder lösche alles, wann immer du willst."
     }
+  },
+  "notify": {
+    "heading": "Sei dabei, wenn es <em>blüht</em>.",
+    "body": "Eine Anmeldung für Neuigkeiten zum Start ist in Arbeit. Bis dahin gibt es nichts anzumelden, und auf dieser Seite wird nichts erfasst.",
+    "soon": "Anmeldung kommt bald"
+  },
+  "safety": {
+    "heading": "Sicherheit zuerst",
+    "body": "Atemnot, Schwellung von Hals oder Zunge, Ohnmacht oder schnell schlimmer werdende Beschwerden brauchen sofort Hilfe. Im Notfall: 112 anrufen."
   },
   "isNot": {
     "heading": "Was es ist und was nicht",
@@ -41,29 +74,16 @@
       "emergency": "Ein Notdienst"
     }
   },
-  "privacy": {
-    "heading": "Datenschutz-Versprechen",
-    "items": {
-      "consent": "Nichts über deine Gesundheit wird verarbeitet, bevor du zustimmst, und du kannst jederzeit widerrufen.",
-      "rounding": "Standorte werden auf etwa 1 km gerundet, bevor sie dein Handy verlassen.",
-      "noTracking": "Keine Werbung und keine Tracking-Tools in der App.",
-      "control": "Exportiere deine Daten oder lösche dein Konto mit allem darin, wann immer du willst."
-    }
-  },
-  "safety": {
-    "heading": "Sicherheit zuerst",
-    "body": "Atemnot, Schwellung von Hals oder Zunge, Ohnmacht oder schnell schlimmer werdende Beschwerden brauchen sofort Hilfe. Im Notfall: 112 anrufen."
-  },
   "faq": {
-    "heading": "Fragen",
+    "heading": "Gute <em>Fragen</em>.",
     "items": {
       "allergic": {
-        "q": "Kann AllergyAI mir sagen, worauf ich allergisch reagiere?",
+        "q": "Kann {{name}} mir sagen, worauf ich allergisch reagiere?",
         "a": "Nein. Es zeigt mögliche Muster in deinen eigenen Einträgen. Nur eine Ärztin oder ein Arzt kann Allergien testen und feststellen."
       },
       "howMany": {
         "q": "Wie viele Einträge braucht es?",
-        "a": "Bei weniger als drei ähnlichen Einträgen sagt der Bericht, dass es nicht genug Hinweise gibt. Je mehr du erfasst, desto mehr kann verglichen werden."
+        "a": "Bei weniger als drei ähnlichen Einträgen sagt die App, dass es nicht genug Hinweise gibt. Je mehr du erfasst, desto mehr kann verglichen werden."
       },
       "dataSource": {
         "q": "Woher kommen die Wetter- und Pollendaten?",
@@ -71,17 +91,91 @@
       },
       "whoSees": {
         "q": "Wer sieht meine Einträge?",
-        "a": "Nur du. Berichte werden nur dann mit Hilfe eines KI-Anbieters erstellt, wenn du dem gesondert zustimmst."
+        "a": "Deine Einträge sind nur für dich. Die Analyse nutzt einen KI-Anbieter, und nur wenn du dem gesondert zustimmst. Vor dem Start steht in der Datenschutzerklärung, was dein Handy verlässt und warum."
+      },
+      "cost": {
+        "q": "Was wird es kosten?",
+        "a": "Das Tagebuch soll kostenlos sein. Die Analyse möglicher Auslöser wird ein kostenpflichtiges Extra. Der Preis steht noch nicht fest."
       }
-    }
-  },
-  "notify": {
-    "heading": "Benachrichtigung",
-    "body": "Eine Anmeldung für Neuigkeiten zum Start ist in Arbeit. Bis dahin gibt es nichts anzumelden, und auf dieser Seite wird nichts erfasst."
+    },
+    "title": "Fragen zu {{name}}",
+    "description": "Was {{name}} macht und was nicht, woher die Daten kommen und wer deine Einträge sieht.",
+    "back": "Zur Startseite"
   },
   "footer": {
-    "note": "AllergyAI gibt keine medizinischen Ratschläge.",
+    "note": "{{name}} gibt keine medizinischen Ratschläge.",
+    "nav": "Weitere Seiten",
+    "questions": "Fragen",
+    "privacy": "Datenschutz",
     "legal": "Impressum und Datenschutzerklärung erscheinen hier vor dem Start."
   },
-  "illustrationLabel": "Illustration: ein Tagebucheintrag neben Sonne, Wolke und Pollenkorn"
+  "visual": {
+    "phone": {
+      "label": "Beispiel für den Heute-Bildschirm der App: eine lächelnde Blume, die Frage Wie geht's dir gerade? und vier Gesichter von Gut bis Furchtbar.",
+      "greeting": "Guten Morgen",
+      "question": "Wie geht's dir gerade?",
+      "face0": "Gut",
+      "face1": "Leicht",
+      "face2": "Schlimm",
+      "face3": "Furchtbar",
+      "today": "Heute",
+      "history": "Verlauf",
+      "analysis": "Analyse",
+      "profile": "Profil"
+    },
+    "log": {
+      "label": "Beispiel für einen Eintrag in drei Schritten: Gesicht Schlimm antippen, Niesen antippen, nach fünf Sekunden gespeichert.",
+      "step1": "Tipp an, wie schlimm es ist",
+      "step2": "Tipp an, was du spürst",
+      "step3": "Fertig",
+      "sneezing": "Niesen",
+      "itchyEyes": "Augenjucken",
+      "saved": "Gespeichert"
+    },
+    "map": {
+      "label": "Beispielkarte mit dem Ort eines Eintrags und den 14 ergänzten Werten: 6 Pollenarten, 5 Wetterwerte und 3 Werte zur Luftqualität.",
+      "pollen": "Pollen",
+      "wind": "Wind",
+      "air": "Luft",
+      "entry": "Niesen · 08:40",
+      "added": "14 Werte ergänzt",
+      "pollenCount": "6 Arten",
+      "pollenText": "Birke, Gräser, Erle und 3 weitere",
+      "weather": "Wetter",
+      "weatherCount": "5 Werte",
+      "weatherText": "Temperatur, Luftfeuchte, Wind und 2 weitere",
+      "airQuality": "Luftqualität",
+      "airCount": "3 Werte",
+      "airText": "Feinstaub und 2 weitere"
+    },
+    "patterns": {
+      "label": "Beispieldiagramm: Episoden pro Woche über acht Wochen. Am häufigsten Niesen, meist morgens.",
+      "title": "Dein Frühling",
+      "range": "Episoden in 8 Wochen",
+      "oftenLabel": "Am häufigsten",
+      "often": "Niesen",
+      "usualLabel": "Meistens",
+      "usual": "Morgens"
+    },
+    "evidence": {
+      "label": "Beispiel für einen möglichen Auslöser: Birkenpollen, wenige Hinweise. 4 Einträge passen, 2 sprechen dagegen, und es ist schwer von windigen Tagen zu trennen.",
+      "kicker": "Möglicher Auslöser",
+      "name": "Birkenpollen",
+      "band": "Wenige Hinweise",
+      "fit": "Einträge, die passen",
+      "against": "Einträge dagegen",
+      "apart": "Schwer zu trennen von",
+      "apartValue": "Windigen Tagen"
+    },
+    "data": {
+      "label": "Beispiel für die Dateneinstellungen: Auswertung nur mit Zustimmung, Werbung nie, Knöpfe zum Exportieren und Löschen.",
+      "title": "Deine Daten",
+      "analyse": "Einträge auswerten",
+      "analyseNote": "Nur mit Zustimmung",
+      "ads": "Werbung",
+      "adsNote": "Nie",
+      "export": "Exportieren",
+      "delete": "Alles löschen"
+    }
+  }
 }

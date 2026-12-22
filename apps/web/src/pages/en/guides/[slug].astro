@@ -1,12 +1,13 @@
 ---
 import ArticlePage from "../../../components/ArticlePage.astro";
+import { slugOf } from "../../../articles";
 import { articles } from "../../../load-articles";
 
 export function getStaticPaths() {
   return articles
     .filter((article) => article.lang === "en")
     .map((article) => ({
-      params: { slug: article.meta.slug },
+      params: { slug: slugOf(article, "en") },
       props: { article },
     }));
 }

@@ -1,0 +1,10 @@
+---
+interface Props {
+  x: number;
+  y: number;
+  r: number;
+}
+const { x, y, r } = Astro.props;
+---
+
+<g><rect x={x - 5} y={y - r * 1.2} width="10" height={r * 1.2} rx="5" fill="var(--trunk)" /><circle cx={x} cy={y - r * 1.5} r={r} fill="var(--w-tree)" /><circle cx={x + r * 0.34} cy={y - r * 1.75} r={r * 0.42} fill="var(--leaf-3)" opacity=".6" /></g>

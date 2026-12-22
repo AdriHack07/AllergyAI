@@ -1,13 +1,14 @@
-import { CONSENT_TYPES, type ConsentType } from "core";
+import type { ConsentType } from "core";
 import { Redirect, useRouter } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { StyleSheet, Text } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Button } from "../src/components/Button";
 import { Card } from "../src/components/Card";
 import { Checkbox } from "../src/components/Checkbox";
 import { Screen } from "../src/components/Screen";
-import { useConsent } from "../src/consent";
+import { useBackend } from "../src/backend";
+import { consentTypes, useConsent } from "../src/consent";
 import { consumeWipedFlag } from "../src/features/deletion/demoWipe";
 import { type Theme } from "../src/theme/tokens";
 import { useStyles } from "../src/theme/useStyles";
@@ -25,11 +26,16 @@ export default function ConsentScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const { state, grant } = useConsent();
+  const types = consentTypes(useBackend().mode);
   const [ticked, setTicked] = useState<ReadonlySet<ConsentType>>(new Set());
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   // AAI-033: a wipe also removes consent, so the gate lands here; confirm it here.
-  const [wiped] = useState(() => consumeWipedFlag());
+  // In an effect, because React can throw a first render away and the flag reads once.
+  const [wiped, setWiped] = useState(false);
+  useEffect(() => {
+    if (consumeWipedFlag()) setWiped(true);
+  }, []);
 
   if (state.status === "ready" && state.active.has("health_data")) {
     return <Redirect href="/log" />;
@@ -45,7 +51,7 @@ export default function ConsentScreen() {
   const submit = async () => {
     setBusy(true);
     setFailed(false);
-    const done = await grant(CONSENT_TYPES.filter((c) => ticked.has(c)));
+    const done = await grant(types.filter((c) => ticked.has(c)));
     setBusy(false);
     if (done) router.replace("/log");
     else setFailed(true);
@@ -64,7 +70,7 @@ export default function ConsentScreen() {
       <Card>
         <Text style={styles.body}>{t("consent.v1.intro")}</Text>
       </Card>
-      {CONSENT_TYPES.map((type) => (
+      {types.map((type) => (
         <Checkbox
           key={type}
           label={t(`consent.v1.${KEY[type]}.label`)}

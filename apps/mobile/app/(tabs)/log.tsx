@@ -2,7 +2,7 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { useBackend, type StoredEpisode } from "../../src/backend";
+import { isOnDevice, useBackend, type StoredEpisode } from "../../src/backend";
 import { CheckInCard } from "../../src/checkins/CheckInCard";
 import { Button } from "../../src/components/Button";
 import { EmergencyBanner } from "../../src/components/EmergencyBanner";
@@ -86,8 +86,8 @@ export default function LogScreen() {
           footer={action}
         >
           {fields}
-          {/* Demo build only until the Supabase check_ins table exists (AAI-044). */}
-          {backend.mode === "mock" && <CheckInCard />}
+          {/* Not with Supabase until the app uses its check_ins table (AAI-044). */}
+          {isOnDevice(backend.mode) && <CheckInCard />}
         </Screen>
       )}
     />

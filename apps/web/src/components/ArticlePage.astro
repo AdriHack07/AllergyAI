@@ -1,5 +1,7 @@
 ---
-import Base from "../layouts/Base.astro";
+import Page from "../layouts/Page.astro";
+import { withBase } from "../content";
+import { HOME } from "../pages-list";
 import type { Article } from "../articles";
 
 interface Props {
@@ -7,7 +9,6 @@ interface Props {
 }
 const { article } = Astro.props;
 const { Content, lang, meta, paths } = article;
-const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 const t =
   lang === "de"
     ? {
@@ -22,21 +23,31 @@ const t =
       };
 ---
 
-<Base lang={lang} title={meta.title} description={meta.description} paths={paths}>
-  <main>
+<Page lang={lang} title={meta.title} description={meta.description} paths={paths}>
+  <main class="wrap">
     <article>
       <h1>{meta.title}</h1>
       <Content />
     </article>
-    <aside>
+    <aside class="card">
       <h2>{t.heading}</h2>
       <p>{t.body}</p>
-      <p><a href={`${base}/${lang}/`} data-cta="primary">{t.cta}</a></p>
+      <p><a class="btn" href={withBase(import.meta.env.BASE_URL, HOME[lang])} data-cta="primary">{t.cta}</a></p>
     </aside>
   </main>
-</Base>
+</Page>
 
 <style>
+  main > * {
+    max-width: 680px;
+  }
+  article :global(h2) {
+    margin: 48px 0 12px;
+    font: 600 28px/1.2 var(--font-display);
+  }
+  article :global(li) {
+    margin-bottom: 8px;
+  }
   article :global(table) {
     display: block;
     overflow-x: auto;
@@ -44,22 +55,17 @@ const t =
   }
   article :global(th),
   article :global(td) {
-    padding: var(--space-sm) var(--space-md) var(--space-sm) 0;
+    padding: 8px 20px 8px 0;
     text-align: left;
     vertical-align: top;
   }
   aside {
-    margin-top: var(--space-xl);
-    padding: var(--space-lg);
-    border-radius: 16px;
-    background: var(--color-surface);
+    box-sizing: border-box;
+    margin-top: 64px;
+    padding: 32px;
   }
   aside h2 {
-    margin-top: 0;
-  }
-  a[data-cta] {
-    display: inline-block;
-    min-height: 44px;
-    line-height: 44px;
+    margin: 0;
+    font: 600 28px/1.2 var(--font-display);
   }
 </style>

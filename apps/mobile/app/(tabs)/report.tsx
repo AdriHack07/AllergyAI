@@ -3,6 +3,7 @@ import { useCallback, useState } from "react";
 import { StyleSheet, Text } from "react-native";
 import { useTranslation } from "react-i18next";
 import {
+  isOnDevice,
   useBackend,
   type BackendError,
   type StoredEpisode,
@@ -41,8 +42,9 @@ type State =
     };
 
 /**
- * AAI-029 Report tab. On the demo build the report is drafted on the device and passes
- * the same safety engine as real reports; with Supabase it waits for AAI-027.
+ * AAI-029 Report tab. In the demo and the on-phone release the report is drafted on the
+ * device by counting rules and passes the same safety engine as AI reports, so it needs no
+ * AI consent on the phone. With Supabase it waits for AAI-027.
  */
 export default function ReportScreen() {
   const styles = useStyles(makeStyles);
@@ -53,7 +55,7 @@ export default function ReportScreen() {
   const [state, setState] = useState<State>({ kind: "loading" });
 
   const load = useCallback(() => {
-    if (backend.mode !== "mock") return;
+    if (!isOnDevice(backend.mode)) return;
     void Promise.all([backend.listEpisodes(), checkInStore().list()]).then(
       ([r, c]) => {
         setState(
@@ -75,14 +77,14 @@ export default function ReportScreen() {
   const aiConsent =
     consent.status === "ready" && consent.active.has("ai_processing");
 
-  if (!aiConsent)
+  if (!aiConsent && backend.mode !== "local")
     return (
       <Screen title={t("nav.report")}>
         <AppState kind="consentMissing" />
       </Screen>
     );
 
-  if (backend.mode !== "mock")
+  if (!isOnDevice(backend.mode))
     return (
       <Screen title={t("nav.report")}>
         <AppState kind="reportUnavailable" />
@@ -110,7 +112,14 @@ export default function ReportScreen() {
   const basis = episodeBasis(episodes, checkIns.length);
   const generate = () => {
     const next: SavedReport = {
-      report: buildDemoReport(episodes, locale, new Date(), t, checkIns),
+      report: buildDemoReport(
+        episodes,
+        locale,
+        new Date(),
+        t,
+        checkIns,
+        backend.mode,
+      ),
       basis,
       created_at: new Date().toISOString(),
     };

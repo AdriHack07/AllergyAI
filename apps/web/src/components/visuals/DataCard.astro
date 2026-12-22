@@ -1,0 +1,106 @@
+---
+// A picture of the data settings, not real controls.
+import type { Content } from "../../content.js";
+import Icon from "../Icon.astro";
+
+interface Props {
+  t: Content["visual"]["data"];
+}
+const { t } = Astro.props;
+const rows = [[t.analyse, t.analyseNote, true], [t.ads, t.adsNote, false]] as const;
+---
+
+<div class="card data" role="img" aria-label={t.label}>
+  <div class="head"><span class="badge"><Icon name="shield" size={22} /></span><b class="display">{t.title}</b></div>
+  {
+    rows.map(([name, note, on]) => (
+      <div class="row rule">
+        <span><b>{name}</b><span class="quiet">{note}</span></span>
+        <i class:list={["switch", { on }]} />
+      </div>
+    ))
+  }
+  <div class="buttons"><span>{t.export}</span><span class="danger">{t.delete}</span></div>
+</div>
+
+<style>
+  .data {
+    padding: 20px 20px 6px;
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+  .head b {
+    font-size: 26px;
+    letter-spacing: -0.02em;
+  }
+  .head .badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+  }
+  .row > span {
+    display: grid;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .row b {
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .switch {
+    position: relative;
+    flex: none;
+    width: 48px;
+    height: 28px;
+    border-radius: 14px;
+    background: var(--color-fill);
+  }
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 2px 4px rgb(0 0 0 / 0.18);
+  }
+  .switch.on {
+    background: var(--color-primary);
+  }
+  .switch.on::after {
+    left: 22px;
+  }
+  .buttons {
+    display: flex;
+    gap: 10px;
+    padding: 14px 0;
+  }
+  .buttons span {
+    display: grid;
+    flex: 1;
+    place-items: center;
+    min-height: 44px;
+    border-radius: 22px;
+    background: var(--color-primary-soft);
+    color: var(--color-on-primary-soft);
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .buttons .danger {
+    background: var(--color-danger-soft);
+    color: var(--color-on-danger-soft);
+  }
+</style>

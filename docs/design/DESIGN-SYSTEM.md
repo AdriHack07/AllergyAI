@@ -2,6 +2,8 @@
 
 Status: **Decided (Adrien), 2026-12-20** (DECISIONS D19). Visual reference: board "D4 · Clear Bloom, iOS and warm" in the directions canvas (https://claude.ai/artifact/SBWLoQXx4BWKb8vTX54aVt). This file is the source of truth; the canvas is a picture of it. Implementation: BACKLOG "Milestone Design" (AAI-045 to AAI-054).
 
+**Flow v2 (DECISIONS D26):** what the screens are and how logging works changed on 2026-12-22. That is in [FLOW-V2.md](FLOW-V2.md). Colours, type, spacing and motion below stay valid; where the two files disagree on screens, components or copy, FLOW-V2.md wins.
+
 **In one line:** an iOS-native app (large titles, inset grouped lists, segmented controls, floating glass tab bar) in a calm palette (warm stone, white, leaf green), made friendly by soft serif titles, a colourful severity scale, round symptom cards and warm words.
 
 **What Adrien rejected on the way, so don't drift back:** outlines and borders on everything, boxes inside boxes, uneven spacing (read as "AI-generated"); bare hairline lists with no warmth (read as "blunt" and "Android"). The target is how a good iOS app feels: native structure, generous but consistent spacing, one layer of white surfaces on a tinted ground, warmth in type, colour accents and copy.

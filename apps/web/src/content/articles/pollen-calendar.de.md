@@ -1,6 +1,5 @@
 ---
 title: "Wann fliegen welche Pollen in Österreich?"
-slug: "wann-fliegen-welche-pollen"
 description: "Wann Hasel, Erle, Birke, Gräser und Ragweed in Österreich meist zu blühen beginnen, und was der Kalender nicht sagen kann."
 ---
 

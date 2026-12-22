@@ -227,12 +227,14 @@
     "exportDone": "Your file is ready. Check your downloads.",
     "exportFailed": "Couldn't create the file. Please try again.",
     "wipeTitle": "Delete everything",
-    "wipeHint": "Deletes all your entries, reports and settings from this browser. Download your data first if you want to keep a copy.",
+    "wipeHint": "Deletes all your entries, reports and settings from this device. Download your data first if you want to keep a copy.",
     "wipe": "Delete everything",
-    "wipeConfirm": "Delete all your entries, reports and settings from this browser? This can't be undone.",
+    "wipeConfirm": "Delete all your entries, reports and settings from this device? This can't be undone.",
     "wipeYes": "Yes, delete everything",
     "wipeFailed": "Couldn't delete your data. Please try again.",
-    "wipeDone": "Everything was deleted from this browser."
+    "wipeDone": "Everything was deleted from this device.",
+    "onPhone": "Your entries stay on this phone.",
+    "withdrawHintLocal": "Withdrawing stops new processing straight away."
   },
   "states": {
     "noEpisodes": {
@@ -409,7 +411,8 @@
     "limitation": {
       "demo": "Demo mode: this report was drafted by simple counting rules on this device, not by the AI model.",
       "association": "Things that happen at the same time are not necessarily related.",
-      "window": "Only episodes from the last {{days}} days are included."
+      "window": "Only episodes from the last {{days}} days are included.",
+      "local": "This report was made by simple counting rules on this device. No AI was used."
     },
     "counterFine_one": "{{label}} was also present on {{count}} of your symptom-free check-ins.",
     "counterFine_other": "{{label}} was also present on {{count}} of your symptom-free check-ins."
@@ -447,6 +450,10 @@
       "validation": {
         "title": "No clinical study",
         "body": "This app has not been tested in a clinical study, and its reports have not been compared with allergy tests or doctors' findings."
+      },
+      "rules": {
+        "title": "Simple counting rules",
+        "body": "Reports are made on your phone by counting what occurred together with your symptoms. No AI is used. The app checks every report and replaces it with a cautious one if the check fails, but a report can still be wrong."
       }
     }
   },

@@ -1,25 +1,27 @@
 import { describe, expect, it } from "vitest";
-import { pairArticles } from "./articles.js";
+import { pairArticles, slugOf } from "./articles.js";
 
-const page = (slug: string) => ({
-  frontmatter: { title: slug, slug, description: "d" },
+const page = (title: string) => ({
+  frontmatter: { title, description: "d" },
   Content: null,
 });
+const addresses = { a: { en: "/en/guides/one/", de: "/de/ratgeber/eins/" } };
+const both = { "./x/a.de.md": page("Eins"), "./x/a.en.md": page("One") };
 
 describe("pairArticles", () => {
-  it("gives every article its address in both languages", () => {
-    const list = pairArticles({
-      "./content/articles/a-b.de.md": page("eins"),
-      "./content/articles/a-b.en.md": page("one"),
-    });
-    expect(list.map((a) => [a.lang, a.paths])).toEqual([
-      ["de", { en: "/en/guides/one/", de: "/de/ratgeber/eins/" }],
-      ["en", { en: "/en/guides/one/", de: "/de/ratgeber/eins/" }],
+  it("joins each text with its address", () => {
+    const list = pairArticles(both, addresses);
+    expect(list.map((a) => [a.meta.title, slugOf(a, a.lang)])).toEqual([
+      ["One", "one"],
+      ["Eins", "eins"],
     ]);
   });
-  it("fails the build when a translation is missing", () => {
-    expect(() => pairArticles({ "a.de.md": page("eins") })).toThrow(
-      "article a has no en version",
-    );
+  it("fails the build on a missing translation or an unlisted file", () => {
+    expect(() =>
+      pairArticles({ "./x/a.de.md": page("Eins") }, addresses),
+    ).toThrow("article a has no en version");
+    expect(() =>
+      pairArticles({ ...both, "./x/b.de.md": page("Zwei") }, addresses),
+    ).toThrow("no address");
   });
 });

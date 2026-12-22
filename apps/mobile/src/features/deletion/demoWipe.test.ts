@@ -1,6 +1,6 @@
 import {
   consumeWipedFlag,
-  deleteEverythingInBrowser,
+  deleteEverythingOnDevice,
   wipeAppStorage,
 } from "./demoWipe";
 
@@ -46,7 +46,10 @@ describe("delete everything on the demo build (AAI-033)", () => {
     const sessionStorage = fakeStorage({});
     const location = { reload: jest.fn() };
     const g = { localStorage, sessionStorage, location };
-    expect(deleteEverythingInBrowser(g)).toBe(true);
+    const restart = () => {
+      location.reload();
+    };
+    expect(deleteEverythingOnDevice(g, restart)).toBe(true);
     expect(localStorage.map.size).toBe(0);
     expect(location.reload).toHaveBeenCalledTimes(1);
     expect(consumeWipedFlag(g)).toBe(true);
@@ -55,7 +58,17 @@ describe("delete everything on the demo build (AAI-033)", () => {
 
   it("reports failure when storage is unavailable", () => {
     const location = { reload: jest.fn() };
-    expect(deleteEverythingInBrowser({ location })).toBe(false);
+    expect(deleteEverythingOnDevice({}, location.reload)).toBe(false);
     expect(location.reload).not.toHaveBeenCalled();
+  });
+
+  it("keeps the flag in localStorage on a phone, which has no sessionStorage", () => {
+    const localStorage = fakeStorage({ "allergyai.demo.v1.episodes": "[]" });
+    const restart = jest.fn();
+    expect(deleteEverythingOnDevice({ localStorage }, restart)).toBe(true);
+    expect([...localStorage.map.keys()]).toEqual(["allergyai.wiped"]);
+    expect(restart).toHaveBeenCalledTimes(1);
+    expect(consumeWipedFlag({ localStorage })).toBe(true);
+    expect(localStorage.map.size).toBe(0);
   });
 });

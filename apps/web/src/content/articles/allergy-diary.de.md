@@ -1,6 +1,5 @@
 ---
 title: "Allergietagebuch führen: was hineingehört"
-slug: "allergietagebuch-fuehren"
 description: "Fünf Angaben, die in ein Allergietagebuch gehören, und warum gute Tage zählen."
 ---
 
