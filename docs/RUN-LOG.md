@@ -127,7 +127,7 @@ Adrien saw only "Close pull request" on #50: main had moved on and branch protec
 
 - Merged: AAI-027 report endpoint (#124), AAI-028 golden eval (#126), AAI-032 server export (#127). AAI-029 already works on the demo build.
 - Waiting on Adrien: #129 switches the report to Google Gemini (D25). Needs a free AI Studio key as GitHub secret `GEMINI_API_KEY`, then a merge; steps are in the PR.
-- **Money/legal, before launch:** the Gemini free tier may use inputs for training and is not allowed for apps offered to EEA users. Turn billing on before any real health data is sent. Google's terms also require users to be 18+ and forbid medical-advice use; include both in the legal review.
+- **Money/legal, before launch:** the Gemini free tier may use inputs for training and is not allowed for apps offered to EEA users. Turn billing on before any real health data is sent. The consent text names no AI provider while Google is only for testing; name the real one in the consent and privacy texts before launch. Google's terms also require users to be 18+ and forbid medical-advice use; include both in the legal review.
 - Not done yet: AAI-033 server account deletion (written, goes in after #129); the demo "Delete everything" lands on the consent screen without its confirmation (`e2e-mock/delete.spec.ts` fails on main); the app still calls no server endpoint for reports (needs the hosted Supabase project and the Deno entry files).
 ## 2026-12-21 — Milestone Design, AAI-045 to AAI-054 (Claude)
 

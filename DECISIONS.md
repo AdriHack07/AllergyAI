@@ -200,7 +200,7 @@ Adrien has no budget for an Anthropic key and asked for one of Google's free one
 - **The free tier is for development with made-up data only.** Google's Gemini API terms (read 2026-12-21): free-tier content is used to improve Google's products and may be read by human reviewers, and apps offered to users in the EEA, Switzerland or the UK may only use paid services. So **billing must be switched on before any real user's data is sent** (launch blocker).
 - The same terms require users to be 18 or older and forbid use for medical advice or in clinical practice. Both go to the legal review before launch.
 - D4 keeps the 5 reports per user per day and the $40 soft stop; costs are estimated at paid list price.
-- Consent copy now names Google. No real user has given consent yet, so the consent version stays `v1`.
+- Consent copy says "an AI provider" and names none (Adrien, 2026-12-22: Google is only for testing). **Before real users, the consent and privacy texts must name the provider actually used** (launch item). No real user has given consent yet, so the consent version stays `v1`.
 
 ## What only Adrien supplies
 

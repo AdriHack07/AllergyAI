@@ -271,7 +271,7 @@
         "short": "Health data"
       },
       "ai": {
-        "label": "I agree that summaries made from my entries, including my notes, are sent to an AI provider (Google) to write my evidence reports. The provider may process them outside the EU. They contain no name, email or photos, and locations stay rounded to about 1 km.",
+        "label": "I agree that summaries made from my entries, including my notes, are sent to an AI provider to write my evidence reports. The provider may process them outside the EU. They contain no name, email or photos, and locations stay rounded to about 1 km.",
         "note": "Needed for reports only. Logging works without it.",
         "short": "AI reports"
       },
