@@ -41,6 +41,12 @@ const petals = [0, 45, 90, 135, 180, 225, 270, 315];
   .mood {
     opacity: 0;
   }
+  @media (prefers-reduced-motion: no-preference) {
+    .head,
+    .petals {
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+  }
   [data-mood="0"] .m0,
   [data-mood="1"] .m1,
   [data-mood="2"] .m2,

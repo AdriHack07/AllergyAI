@@ -5,6 +5,7 @@ import {
   checkMotion,
   checkPageHtml,
   checkSitemap,
+  clientJsBytes,
 } from "../src/html-check.js";
 import { HOME, PAGES, type Lang } from "../src/pages-list.js";
 import site from "../src/site.json" with { type: "json" };
@@ -12,6 +13,18 @@ import site from "../src/site.json" with { type: "json" };
 const dist = (f: string) =>
   readFileSync(new URL(`../dist/${f}`, import.meta.url), "utf8");
 
+/** A built script together with the chunks it imports. */
+function script(src: string): string {
+  const code = dist(`_astro/${src.slice(src.lastIndexOf("/") + 1)}`);
+  const imports = [
+    ...code.matchAll(/(?:from|import)\s*["'`](\.\/[^"'`]+)["'`]/g),
+  ];
+  return code + imports.map((m) => script(m[1] ?? "")).join("");
+}
+
+/** DECISIONS D21: 25 KB of client JS per page, gzipped. */
+const JS_BUDGET = 25 * 1024;
+let largestJs = 0;
 const problems: string[] = [];
 const langs: readonly Lang[] = ["en", "de"];
 for (const page of PAGES)
@@ -19,6 +32,11 @@ for (const page of PAGES)
     const path = page[lang];
     const html = dist(`${path.slice(1)}index.html`);
     const found = [...checkPageHtml(html, lang), ...checkMotion(html)];
+
+    const js = clientJsBytes(html, (src) => script(src));
+    largestJs = Math.max(largestJs, js);
+    if (js > JS_BUDGET)
+      found.push(`client JS is ${String(js)} bytes gzipped, over the budget`);
     if (path === HOME[lang]) found.push(...checkHomeHtml(html));
     problems.push(...found.map((p) => `${path}: ${p}`));
   }
@@ -30,5 +48,5 @@ if (problems.length > 0) {
   process.exit(1);
 }
 process.stdout.write(
-  `web build check ok (${String(PAGES.length * 2)} pages: lang + hreflang, one h1, one CTA, OG tags, hidden SVGs, reduced motion, no client JS; sitemap + robots)\n`,
+  `web build check ok (${String(PAGES.length * 2)} pages: lang + hreflang, one h1, one CTA, OG tags, hidden SVGs, reduced motion, at most ${String(largestJs)} bytes of client JS; sitemap + robots)\n`,
 );

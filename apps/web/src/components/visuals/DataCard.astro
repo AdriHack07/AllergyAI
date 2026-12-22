@@ -7,7 +7,7 @@ interface Props {
   t: Content["visual"]["data"];
 }
 const { t } = Astro.props;
-const rows = [[t.analyse, t.analyseNote, true], [t.ads, t.adsNote, false]] as const;
+const rows = [[t.analyse, t.analyseNote, true], [t.usage, t.usageNote, false], [t.ads, t.adsNote, false]] as const;
 ---
 
 <div class="card data" role="img" aria-label={t.label}>

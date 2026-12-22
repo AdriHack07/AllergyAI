@@ -1,7 +1,10 @@
 ---
 // "One day with the app" (docs/design/LANDING.md): seven parts from a spring morning to the night.
 import Page from "./Page.astro";
+import GuideGrain from "../components/GuideGrain.astro";
 import Icon from "../components/Icon.astro";
+import PollenYear from "../components/PollenYear.astro";
+import ShakeBirch from "../components/ShakeBirch.astro";
 import Story from "../components/Story.astro";
 import DataCard from "../components/visuals/DataCard.astro";
 import EvidenceCard from "../components/visuals/EvidenceCard.astro";
@@ -27,8 +30,9 @@ const heroHeading = t.hero.heading.replace(/<em>(.*?)<\/em>(\S*)/, `<span class=
 ---
 
 <Page lang={lang} title={t.title} description={t.description}>
+  <div class="sky" aria-hidden="true"><i></i></div>
   <main>
-    <section class="wrap hero" aria-labelledby="hero-heading">
+    <section class="wrap hero" data-sky="dawn" aria-labelledby="hero-heading">
       <div class="text">
         <span class="caption"><Icon name="sun" />{t.hero.caption}</span>
         <h1 id="hero-heading" set:html={heroHeading} />
@@ -39,28 +43,35 @@ const heroHeading = t.hero.heading.replace(/<em>(.*?)<\/em>(\S*)/, `<span class=
         </div>
         <p class="status">{t.hero.status}</p>
       </div>
-      <div class="stage" style="--h:700px">
+      <div class="stage" style="--h:730px">
         <World time="dawn" h={700} />
+        <GuideGrain lang={lang} plant="birch" />
+        <ShakeBirch label={t.shake.label} bless={t.shake.bless} x={66} y={280} />
         <Phone t={v.phone} />
-        <span class="example" aria-hidden="true">{t.example}</span>
+        <span class="example" data-hint>{t.example}</span>
+        <span class="sr" data-live aria-live="polite"></span>
       </div>
     </section>
 
-    <Story id="log" icon="wind" height={600} example={t.example} visualFirst {...t.log}>
+    <Story id="log" sky="morning" icon="wind" height={600} example={t.example} visualFirst {...t.log}>
       <World time="morning" h={600} />
+      <GuideGrain lang={lang} plant="alder" />
+      <ShakeBirch label={t.shake.label} bless={t.shake.bless} x={56} y={240} />
       <LogCard t={v} />
       <a slot="action" class="btn soft small" href="#notify" data-cta="secondary">{t.hero.cta}</a>
     </Story>
 
-    <Story id="context" icon="pin" height={640} example={t.example} {...t.context}>
+    <Story id="context" sky="morning" icon="pin" height={640} example={t.example} {...t.context}>
       <MapCard t={v.map} />
     </Story>
 
-    <Story id="patterns" icon="bars" height={640} example={t.example} visualFirst stageClass="mint" {...t.patterns}>
+    <Story id="patterns" sky="morning" icon="bars" height={640} example={t.example} visualFirst stageClass="mint" {...t.patterns}>
       <PatternsCard t={v.patterns} />
     </Story>
 
-    <div class="wrap mid">
+    <PollenYear lang={lang} />
+
+    <div class="wrap mid" data-sky="evening">
       <div class="band">
         <svg class="grains" aria-hidden="true" viewBox="0 0 400 200">
           <PollenGrain x={300} y={36} r={10} drift={0} /><PollenGrain x={356} y={166} r={7} drift={1} /><PollenGrain x={236} y={172} r={6} drift={2} /><PollenGrain x={372} y={30} r={5} drift={0} /><PollenGrain x={190} y={40} r={5} drift={1} />
@@ -73,13 +84,15 @@ const heroHeading = t.hero.heading.replace(/<em>(.*?)<\/em>(\S*)/, `<span class=
       </div>
     </div>
 
-    <Story id="honest" icon="info" height={640} example={t.example} {...t.honest}>
+    <Story id="honest" sky="evening" icon="info" height={640} example={t.example} {...t.honest}>
       <World time="evening" h={640} />
+      <GuideGrain lang={lang} plant="grass" />
       <EvidenceCard t={v.evidence} />
     </Story>
 
     <Story
       id="privacy"
+      sky="night"
       icon="shield"
       height={620}
       example={t.example}
@@ -93,7 +106,7 @@ const heroHeading = t.hero.heading.replace(/<em>(.*?)<\/em>(\S*)/, `<span class=
       <a slot="action" class="btn soft small" href={`${withBase(import.meta.env.BASE_URL, FAQ[lang])}#privacy`}>{t.privacy.cta}</a>
     </Story>
 
-    <section id="notify" class="wrap notify" aria-labelledby="notify-heading">
+    <section id="notify" data-sky="dawn" class="wrap notify" aria-labelledby="notify-heading">
       <div class="closing">
         <h2 id="notify-heading" set:html={t.notify.heading} />
         <p>{t.notify.body}</p>
@@ -103,6 +116,9 @@ const heroHeading = t.hero.heading.replace(/<em>(.*?)<\/em>(\S*)/, `<span class=
     </section>
   </main>
 </Page>
+<script>
+  import "../scripts/sky.js";
+</script>
 
 <style>
   .hero {
