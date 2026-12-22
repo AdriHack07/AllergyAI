@@ -1,7 +1,8 @@
 ---
 from: 01-08
 until: 03-31
-ground: stone
+ground: mint
+screen: today
 headline_de: Versteh deine *Allergien*.
 headline_en: Make sense of your *allergies*.
 ---

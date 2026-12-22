@@ -2,7 +2,6 @@
 from: 02-15
 until: 06-30
 ground: mint
-screen: trends
 headline_de: Fünf Dinge fürs *Allergietagebuch*.
 headline_en: Five things for your *allergy diary*.
 ---

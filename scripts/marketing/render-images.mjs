@@ -44,7 +44,17 @@ for (const post of loadPosts()) {
     em{color:${key}}
     img{width:780px;margin:0 auto;border-radius:64px 64px 0 0}
   </style><h1 lang="de">${headline}</h1>${screen}`);
-  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    // Long German words: shrink the headline until it fits.
+    const h1 = document.querySelector("h1");
+    for (
+      let size = 168;
+      h1.scrollWidth > h1.clientWidth && size > 60;
+      size -= 4
+    )
+      h1.style.fontSize = `${size}px`;
+  });
   await page.screenshot({ path: join(ROOT, "images", `${post.id}.png`) });
 }
 await browser.close();
