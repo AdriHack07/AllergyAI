@@ -12,7 +12,7 @@ import {
   exportText,
   saveExport,
 } from "../../src/features/export/buildExport";
-import { deleteEverythingInBrowser } from "../../src/features/deletion/demoWipe";
+import { deleteEverythingOnDevice } from "../../src/features/deletion/demoWipe";
 import { Chip } from "../../src/components/Chip";
 import {
   ListGroup,
@@ -275,7 +275,7 @@ export default function SettingsScreen() {
                   label={t("settings.wipeYes")}
                   variant="danger"
                   onPress={() => {
-                    setWipeFailed(!deleteEverythingInBrowser());
+                    setWipeFailed(!deleteEverythingOnDevice());
                   }}
                   testID="wipe-yes"
                 />

@@ -7,6 +7,7 @@ import {
   ok,
   type Result,
 } from "core";
+import { File, Paths } from "expo-file-system";
 import { Platform, Share } from "react-native";
 import type { Backend, BackendError } from "../../backend";
 import type { Profile } from "../../profile";
@@ -90,8 +91,20 @@ export async function saveExport(
       }, 1000);
       return true;
     }
-    await Share.share({ title: name, message: text });
-    return true;
+    // A temporary copy for the share sheet: exports hold health data, so it is removed after.
+    const file = new File(Paths.cache, name);
+    try {
+      file.create({ overwrite: true });
+      await file.write(text);
+      const result = await Share.share(
+        Platform.OS === "ios"
+          ? { url: file.uri }
+          : { title: name, message: text },
+      );
+      return result.action !== Share.dismissedAction;
+    } finally {
+      if (file.exists) file.delete();
+    }
   } catch {
     return false;
   }
