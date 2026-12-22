@@ -143,3 +143,9 @@ Adrien saw only "Close pull request" on #50: main had moved on and branch protec
 - Open: the app has not been compiled for iOS yet. GitHub's Mac runners had no capacity on the first try.
 
 **Needs Adrien:** the steps in "App Store: what only Adrien can do" (project thread), starting with the medical-device question.
+
+## 2026-12-22 — AI report, continued (Claude)
+
+- Merged: #129 (report on Google Gemini for testing; live eval passed: safety 100%, reasoning 88.9%). AAI-033 server account deletion follows this entry.
+- Follow-ups: the live model leaves out some missing-information items (G06, G09) and counterevidence (G16). Photo storage cleanup on account deletion waits for AAI-021.
+- Not built: the Deno entry files and the app calling the report, export and delete endpoints. Both need the hosted Supabase project.
