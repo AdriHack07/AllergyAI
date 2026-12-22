@@ -8,7 +8,7 @@ AllergyAI is a mobile symptom logger plus a cautious hypothesis engine. It combi
 
 Done for the MVP means: a new user can log an episode, see environmental context, receive a cautious evidence report, understand its limitations, and export or delete their data with no hidden side effects.
 
-Out of scope until Adrien says otherwise: the marketing engine, training our own model, medication advice, clinician portals, payments, push notifications, native-only features without a web fallback.
+Out of scope until Adrien says otherwise: training our own model, medication advice, clinician portals, payments, push notifications, native-only features without a web fallback.
 
 ## Repository layout
 
@@ -22,8 +22,8 @@ supabase/          migrations, pgTAP tests (supabase/tests), seed, edge function
 schemas/           JSON Schemas that are the contract (hypothesis report etc.)
 fixtures/          Golden episodes, recorded provider responses, recorded LLM responses
 config/            banned-phrases.json, red-flags.json, lighthouse budgets
-docs/              privacy threat model, data lifecycle, known limitations, ADRs; docs/design/ = UI design system (build from it) + LANDING.md (landing page spec) + DELIGHT-BACKLOG.md (parked ideas: don't build until moved into BACKLOG.md)
-scripts/           repo checks (banned phrases, safety lock, eval runner, seeds); scripts/grind/ = grinder test + preview server
+docs/              privacy threat model, data lifecycle, known limitations, ADRs; docs/design/ = UI design system (build from it) + LANDING.md (landing page spec) + DELIGHT-BACKLOG.md (parked ideas: don't build until moved into BACKLOG.md); docs/marketing/ = marketing engine (posts, articles, emails, weekly routine)
+scripts/           repo checks (banned phrases, safety lock, eval runner, seeds); scripts/marketing/ = weekly post picker + images; scripts/grind/ = grinder test + preview server
 grind.json         Night Grinder manifest (kind web, install/test/build/start, protected paths)
 ```
 

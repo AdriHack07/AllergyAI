@@ -129,3 +129,10 @@ Adrien saw only "Close pull request" on #50: main had moved on and branch protec
 - Screenshots, `docs/screenshots/design-v1/<name>-{light,dark}.png`: about-analysis, consent, edit, episode, log, not-found, onboarding, report, report-intro, settings, sign-in, timeline, trends. Regenerate with `node scripts/screenshot-design.mjs` (also runs axe on each).
 - Fixed (AAI-033): after "Delete everything" the confirmation now shows on the consent screen; `delete.spec.ts` gives consent again before reopening health screens.
 - Open: the pollen note is only in the mock build; no save-label morph or severity ring spring; the 200% tab label fix is not checked on a device; Dynamic Type and the native splash are untested.
+
+## 2026-12-22 — marketing engine (Claude)
+
+- Added `docs/marketing/` (12 posts with images, 2 articles, 4 sign-up emails, all DE and EN), the weekly post picker and the `marketing-weekly` workflow. Proposed as DECISIONS D27.
+- Not checked: the live pollen request from the workflow (Open-Meteo is unreachable from Claude's container; tests use a stand-in response).
+
+**Needs Adrien:** review the copy and merge the PR. The engine stays off until `MARKETING_NAME` and `MARKETING_LINK` are set, after the sign-up list and legal notice are live.

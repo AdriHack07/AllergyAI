@@ -25,7 +25,9 @@
     "test:integration": "vitest run -c supabase/integration/vitest.config.ts",
     "spike:e2e": "tsx scripts/spike-e2e.ts",
     "eval:golden": "tsx scripts/eval-golden.ts",
-    "seed:demo": "tsx scripts/seed/demo.ts"
+    "seed:demo": "tsx scripts/seed/demo.ts",
+    "marketing:next": "node scripts/marketing/weekly.mjs",
+    "marketing:images": "node scripts/marketing/render-images.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
