@@ -1,6 +1,6 @@
 # Sign-up emails
 
-For AAI-041. Each email ends with the footer. Send only to confirmed addresses, except email 1. Placeholders: `{{name}}`, `{{confirm_link}}`, `{{app_link}}`, `{{unsubscribe_link}}`, `{{legal_notice}}`, `{{article_link}}`.
+Emails 1 and 2 are sent by `supabase/functions/waitlist` (AAI-041); a test keeps its texts equal to this file. Emails 3 and 4 have no sender yet. Each email ends with the footer. Send only to confirmed addresses, except email 1. Placeholders: `{{name}}`, `{{confirm_link}}`, `{{app_link}}`, `{{unsubscribe_link}}`, `{{legal_notice}}`, `{{article_link}}`.
 
 **Footer DE:** Du bekommst diese Mail, weil du dich für Neuigkeiten zu {{name}} angemeldet hast. Abmelden: {{unsubscribe_link}} · {{legal_notice}}
 
@@ -36,7 +36,7 @@ Wasn't you? Just ignore this email.
 
 Schön, dass du da bist!
 
-Wir schreiben dir selten: wenn die Birkenzeit beginnt und wenn {{name}} fertig ist.
+Wir schreiben dir selten: wenn die Birkenzeit beginnt und wenn {{name}} fertig ist, zuerst fürs iPhone.
 
 Bis dahin ein Tipp, der ohne App funktioniert: Schreib auch die Tage auf, an denen es dir gut geht. Ohne sie fehlt der Vergleich. Mehr dazu: {{article_link}}
 
@@ -46,7 +46,7 @@ Eine Frage hätten wir noch: Was nervt dich im Frühling am meisten? Antworte ei
 
 Lovely to have you!
 
-We'll write rarely: when birch season starts and when {{name}} is ready.
+We'll write rarely: when birch season starts and when {{name}} is ready, iPhone first.
 
 Until then, a tip that works without any app: write down the days you feel fine, too. Without them there's nothing to compare. More on that: {{article_link}}
 

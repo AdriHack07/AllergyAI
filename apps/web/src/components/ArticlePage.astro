@@ -1,0 +1,65 @@
+---
+import Base from "../layouts/Base.astro";
+import type { Article } from "../articles";
+
+interface Props {
+  article: Article<any>;
+}
+const { article } = Astro.props;
+const { Content, lang, meta, paths } = article;
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const t =
+  lang === "de"
+    ? {
+        heading: "Lieber am Handy?",
+        body: "Wir bauen ein Allergietagebuch, das Pollen, Wetter und Luftqualität zu jedem Eintrag ergänzt. Es ist noch in Entwicklung, zuerst fürs iPhone.",
+        cta: "Zur App",
+      }
+    : {
+        heading: "Rather use your phone?",
+        body: "We're building an allergy diary that adds pollen, weather and air quality to every entry. It's still in development, iPhone first.",
+        cta: "See the app",
+      };
+---
+
+<Base lang={lang} title={meta.title} description={meta.description} paths={paths}>
+  <main>
+    <article>
+      <h1>{meta.title}</h1>
+      <Content />
+    </article>
+    <aside>
+      <h2>{t.heading}</h2>
+      <p>{t.body}</p>
+      <p><a href={`${base}/${lang}/`} data-cta="primary">{t.cta}</a></p>
+    </aside>
+  </main>
+</Base>
+
+<style>
+  article :global(table) {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+  }
+  article :global(th),
+  article :global(td) {
+    padding: var(--space-sm) var(--space-md) var(--space-sm) 0;
+    text-align: left;
+    vertical-align: top;
+  }
+  aside {
+    margin-top: var(--space-xl);
+    padding: var(--space-lg);
+    border-radius: 16px;
+    background: var(--color-surface);
+  }
+  aside h2 {
+    margin-top: 0;
+  }
+  a[data-cta] {
+    display: inline-block;
+    min-height: 44px;
+    line-height: 44px;
+  }
+</style>

@@ -14,12 +14,16 @@ Each post goes out once per year. If the forecast can't be reached, pollen posts
 
 `pnpm marketing:next` prints the post that is due without opening anything.
 
+## Sign-up list
+
+The code is in `supabase/functions/waitlist` (service, database, email texts) and is tested, but it is not deployed. Going live needs a hosted Supabase project (EU), an email sender with a verified domain (Resend), the legal notice, and the Deno entry file that wires them together. The website then gets `PUBLIC_WAITLIST_URL`, and the form appears.
+
 ## Channels
 
 | Channel | Job | Effort |
 |---|---|---|
 | Sign-up list (`emails/`) | The only audience we own. Everything else points here. | Automatic once AAI-041 is live |
-| Search articles (`articles/`) | Answer what people look up each season | None after publishing |
+| Search articles (`apps/web/src/content/articles/`) | Answer what people look up each season | None after publishing |
 | Instagram (`posts/`) | Shows the tone and the app | About 5 minutes a week |
 | Local press and printed cards | One push at the start of birch season | One afternoon a year |
 
@@ -41,7 +45,7 @@ Timing: [MedUni Vienna, Pollenservice Wien](https://www.meduniwien.ac.at/web/en/
 
 - The safety rules in `AGENTS.md` apply. Marketing text helps define a product's intended purpose under EU medical device law, so one careless caption matters.
 - Never promise to find a cause, name an allergy, or suggest treatment. No invented reviews, numbers or users.
-- Say the app is in development until it is in the store.
+- Say the app is in development until it is in the store. The first version is iPhone only, keeps entries on the phone and has no AI report, so promise none of the rest.
 - Write `{{name}}` and `{{link}}`, never the real name or address. Keep the name out of images.
 - Every factual claim names its source in the caption.
 - Forecast posts credit Open-Meteo and CAMS.

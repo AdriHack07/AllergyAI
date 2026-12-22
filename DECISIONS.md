@@ -198,6 +198,7 @@ After several rounds on the directions canvas, Adrien chose the board "Landing p
 - Four channels: sign-up list, search articles, Instagram, and local press plus printed cards once a year. No paid ads, no cold email (Austrian law requires prior consent).
 - `marketing-weekly` opens one ready-to-paste post per week as a GitHub issue, timed by the pollen forecast. A person publishes it. No social accounts or tokens are connected.
 - Off until the repo variables `MARKETING_NAME` and `MARKETING_LINK` are set, which should wait for the sign-up list (AAI-041) and the legal notice.
+- Sign-up list (AAI-041): links in the emails carry the entry id signed with a server secret, so no token is stored. Confirming and unsubscribing need a button press, because mail scanners open links. Unconfirmed addresses are deleted after 7 days, unsubscribed ones at once.
 - The forecast is one Open-Meteo request a week on the free tier. It moves to the commercial plan together with the app (D5).
 
 ## What only Adrien supplies

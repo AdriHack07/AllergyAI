@@ -1,0 +1,16 @@
+---
+import ArticlePage from "../../../components/ArticlePage.astro";
+import { articles } from "../../../load-articles";
+
+export function getStaticPaths() {
+  return articles
+    .filter((article) => article.lang === "de")
+    .map((article) => ({
+      params: { slug: article.meta.slug },
+      props: { article },
+    }));
+}
+const { article } = Astro.props;
+---
+
+<ArticlePage article={article} />

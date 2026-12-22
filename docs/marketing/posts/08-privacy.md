@@ -10,7 +10,9 @@ headline_en: Your data *stays yours*.
 
 Wie es dir geht, geht nur dich etwas an.
 
-Keine Werbung und keine Tracker in der App. Nichts wird verarbeitet, bevor du zustimmst. Exportieren und löschen kannst du jederzeit, und gelöscht heißt gelöscht.
+In der ersten Version bleiben deine Einträge auf deinem Handy. Nur für Wetter und Pollen fragt die App mit deinem ungefähren Ort nach.
+
+Keine Werbung, keine Tracker, kein Login. Exportieren und löschen kannst du jederzeit.
 
 Fragen dazu? Schreib sie in die Kommentare, aber bitte ohne Gesundheitsdaten.
 
@@ -18,6 +20,8 @@ Fragen dazu? Schreib sie in die Kommentare, aber bitte ohne Gesundheitsdaten.
 
 How you feel is your business.
 
-No ads and no trackers in the app. Nothing is processed before you agree. You can export or delete everything at any time, and deleted means deleted.
+In the first version, your entries stay on your phone. The app only sends your approximate location, to look up weather and pollen.
+
+No ads, no trackers, no login. You can export or delete everything at any time.
 
 Questions? Ask in the comments, but please leave out health details.

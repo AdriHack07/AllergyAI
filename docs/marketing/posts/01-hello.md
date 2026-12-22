@@ -12,7 +12,7 @@ Hallo! Wir bauen {{name}}, ein Tagebuch für alle, bei denen der Frühling in de
 
 Du notierst, wie es dir geht. Die App ergänzt Pollen, Wetter und Luftqualität. Mit der Zeit siehst du mögliche Muster, und wir sagen dazu, wie gut sie belegt sind.
 
-Noch sind wir in Entwicklung. Wer zum Start eine Mail möchte: {{link}}
+Noch sind wir in Entwicklung, zuerst fürs iPhone. Wer zum Start eine Mail möchte: {{link}}
 
 {{name}} ersetzt keine ärztliche Abklärung.
 
@@ -22,6 +22,6 @@ Hello! We're building {{name}}, a diary for everyone whose spring starts in thei
 
 You note how you feel. The app adds pollen, weather and air quality. Over time you see possible patterns, and we tell you how much evidence there is.
 
-We're still in development. Want an email when it's ready? {{link}}
+We're still in development, iPhone first. Want an email when it's ready? {{link}}
 
 {{name}} does not replace medical advice.

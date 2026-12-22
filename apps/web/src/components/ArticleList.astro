@@ -1,0 +1,57 @@
+---
+import Base from "../layouts/Base.astro";
+import { ARTICLES_ROOT, type Lang } from "../articles";
+import { articles } from "../load-articles";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const t =
+  lang === "de"
+    ? {
+        title: "Ratgeber: Pollen und Allergietagebuch",
+        description:
+          "Kurze Artikel zur Pollensaison in Österreich und zum Führen eines Allergietagebuchs.",
+      }
+    : {
+        title: "Guides: pollen and allergy diaries",
+        description:
+          "Short articles about pollen season in Austria and keeping an allergy diary.",
+      };
+---
+
+<Base lang={lang} title={t.title} description={t.description} paths={ARTICLES_ROOT}>
+  <main>
+    <h1>{t.title}</h1>
+    <ul>
+      {
+        articles
+          .filter((a) => a.lang === lang)
+          .map((a) => (
+            <li>
+              <a href={`${base}${a.paths[lang]}`}>{a.meta.title}</a>
+              <p>{a.meta.description}</p>
+            </li>
+          ))
+      }
+    </ul>
+  </main>
+</Base>
+
+<style>
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+  a {
+    display: inline-block;
+    min-height: 44px;
+    line-height: 44px;
+    font-weight: 600;
+  }
+  p {
+    margin-top: 0;
+  }
+</style>

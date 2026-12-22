@@ -1,0 +1,126 @@
+---
+// AAI-041: target of the links in the sign-up emails. Nothing happens until the button is
+// pressed, because mail scanners open links on their own. The token sits after "#", so it
+// never reaches the web server's logs.
+import Base from "../layouts/Base.astro";
+import type { Lang } from "../articles";
+
+interface Props {
+  lang: Lang;
+  action: "confirm" | "unsubscribe";
+}
+const { lang, action } = Astro.props;
+const texts = {
+  de: {
+    confirm: {
+      title: "Anmeldung bestätigen",
+      body: "Ein Klick noch, dann melden wir uns zum Start.",
+      button: "Ja, ich bin dabei",
+      done: "Danke! Du bist dabei.",
+    },
+    unsubscribe: {
+      title: "Abmelden",
+      body: "Wir löschen deine Adresse und schreiben dir nicht mehr.",
+      button: "Adresse löschen",
+      done: "Erledigt. Deine Adresse ist gelöscht.",
+    },
+    invalid:
+      "Dieser Link ist abgelaufen oder unvollständig. Bitte öffne ihn noch einmal aus der E-Mail oder melde dich neu an.",
+    failed: "Das hat gerade nicht geklappt. Bitte versuch es später noch einmal.",
+    noscript: "Für diesen Schritt braucht dein Browser JavaScript.",
+  },
+  en: {
+    confirm: {
+      title: "Confirm your sign-up",
+      body: "One more click and we'll write to you at launch.",
+      button: "Yes, count me in",
+      done: "Thank you! You're in.",
+    },
+    unsubscribe: {
+      title: "Unsubscribe",
+      body: "We'll delete your address and stop writing to you.",
+      button: "Delete my address",
+      done: "Done. Your address is deleted.",
+    },
+    invalid:
+      "This link has expired or is incomplete. Please open it again from the email, or sign up again.",
+    failed: "That didn't work just now. Please try again later.",
+    noscript: "Your browser needs JavaScript for this step.",
+  },
+}[lang];
+const t = texts[action];
+---
+
+<Base
+  lang={lang}
+  title={t.title}
+  description={t.body}
+  paths={{ en: `/en/${action}/`, de: `/de/${action}/` }}
+>
+  <main>
+    <h1>{t.title}</h1>
+    <div
+      id="waitlist-action"
+      data-action={action}
+      data-url={import.meta.env.PUBLIC_WAITLIST_URL ?? ""}
+      data-done={t.done}
+      data-invalid={texts.invalid}
+      data-failed={texts.failed}
+    >
+      <p role="status">{t.body}</p>
+      <button type="button" data-cta="primary">{t.button}</button>
+    </div>
+    <noscript><p>{texts.noscript}</p></noscript>
+  </main>
+</Base>
+
+<script>
+  const box = document.querySelector<HTMLElement>("#waitlist-action");
+  const status = box?.querySelector("p");
+  const button = box?.querySelector("button");
+  if (box && status && button) {
+    const { action, url, done, invalid, failed } = box.dataset;
+    button.addEventListener("click", async () => {
+      const token = location.hash.slice(1);
+      if (!token) {
+        status.textContent = invalid ?? "";
+        return;
+      }
+      button.disabled = true;
+      let result = failed;
+      try {
+        const response = await fetch(url ?? "", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ action, token }),
+        });
+        if (url && response.ok) result = done;
+        else if (response.status === 400 || response.status === 404)
+          result = invalid;
+      } catch {
+        // Keeps the "try again later" text.
+      }
+      status.textContent = result ?? "";
+      if (result === failed) button.disabled = false;
+      else button.hidden = true;
+    });
+  }
+</script>
+
+<style>
+  button {
+    min-height: 44px;
+    padding: 0 var(--space-lg);
+    border: 0;
+    border-radius: 999px;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+</style>
