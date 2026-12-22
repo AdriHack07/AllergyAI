@@ -28,14 +28,14 @@ Drafts and rules for the first iOS release, which runs on the phone without a se
 | 5 | Consent wording for the on-phone release: name Open-Meteo, drop the "Draft wording" line after legal review | Any release |
 | 6 | The iPhone's backup can include the entries database. Exclude it, or say so in the policy | Any release |
 | 7 | Hosted Supabase, edge function entry files, the app calling the report endpoint, email sender, server account deletion, a way in for App Review | AI release |
-| 8 | Paid analysis: Paid Apps Agreement with bank and tax details, terms of use and a restore button, prices in the listing, an in-app purchase submitted with the app, and a way for App Review to see the paid screens | Any release with the paywall |
-| 9 | Usage data and A/B tests: consent or another legal basis reviewed, no symptoms, notes or locations in events, policy and label updated. "No tracking" in the listing must still be true | Any release with usage data |
+| 8 | Premium: Paid Apps Agreement with bank and tax details; one subscription group with `com.adrihack07.allergyai.premium.yearly` and `.monthly`, sent to review with the first version and a paywall screenshot each; terms and privacy links in the description; `PRIVACY_URL` in `src/premium/config.ts`; "Delete everything" says it does not cancel the subscription | Any release with the paywall |
+| 9 | Usage counts (`EXPO_PUBLIC_USAGE_URL`; off and hidden without it): opt-in and off by default, daily counts without health data or ids, own Supabase project in Frankfurt, kept 24 months. Needs that project running and the policy text below | Any release with usage counts |
 | 10 | Open-Meteo commercial plan, with its key kept on a small server and not in the app. Then the server, not Open-Meteo, receives the rounded coordinates | Any release with the paywall |
 | 11 | Paid Gemini tier and data processing agreements | AI release |
 
 ## Listing draft
 
-`[App name]` is open (DECISIONS D10). Category: Health & Fitness. Price: free to download, no ads. The trigger analysis is an in-app purchase (Adrien, 2026-12-22). Copy may sell "possible triggers", never a way to find out what someone is allergic to: that would promise a diagnosis.
+`[App name]` is open (DECISIONS D10). Category: Health & Fitness. Price: free to download, no ads. The trigger analysis is a subscription, "Premium", yearly or monthly (Adrien, 2026-12-22; StoreKit 2, no purchase service). Copy may sell "possible triggers", never a way to find out what someone is allergic to: that would promise a diagnosis.
 
 ### English
 
@@ -54,7 +54,9 @@ Drafts and rules for the first iOS release, which runs on the phone without a se
 > • Calm patterns that say so when there is too little to go on
 > • Your location is rounded to about 1 km
 > • Export or delete everything at any time
-> • No ads, no tracking
+> • No ads, no tracking. You choose whether to share anonymous usage counts
+>
+> Premium is an optional subscription that adds the analysis. It renews automatically until you cancel it in your Apple Account settings. Logging, history, export and deletion are free.
 >
 > [App name] is a diary. It gives no diagnosis and does not replace medical advice. Please talk to a doctor before making medical decisions. In an emergency, call 112.
 >
@@ -77,7 +79,9 @@ Drafts and rules for the first iOS release, which runs on the phone without a se
 > • Ruhige Auswertungen, die offen sagen, wenn es noch zu wenig Daten gibt
 > • Dein Ort wird auf etwa 1 km gerundet
 > • Alles jederzeit exportieren oder löschen
-> • Keine Werbung, kein Tracking
+> • Keine Werbung, kein Tracking. Du entscheidest, ob du anonyme Nutzungszahlen teilst
+>
+> Premium ist ein optionales Abo, das die Auswertung ergänzt. Es verlängert sich automatisch, bis du es in den Einstellungen deines Apple Accounts kündigst. Erfassen, Verlauf, Export und Löschen sind kostenlos.
 >
 > [App-Name] ist ein Tagebuch. Es stellt keine Diagnose und ersetzt keinen ärztlichen Rat. Bitte sprich mit einer Ärztin oder einem Arzt, bevor du medizinische Entscheidungen triffst. Im Notfall wähle 112.
 >
@@ -95,15 +99,15 @@ Apple counts data as collected when it leaves the phone and is kept longer than 
 | User ID | Not collected | Collected, app functionality, linked |
 | Other user content (notes) | Not collected | Collected, app functionality, linked |
 | Photos | Not collected | Only once AAI-021 ships |
-| Product interaction | Collected, analytics, once usage data ships. Linked or not depends on whether it carries a user or device id | Same |
-| Purchase history | Not collected by us if Apple's StoreKit is used directly. Declare it if a purchase service such as RevenueCat is added | Same |
+| Product interaction | Collected for analytics once usage counts ship: **not** linked, no user, device or install id | Same |
+| Purchase history | Not collected: Apple handles purchases, and usage counts carry no identity | Same |
 | Tracking | No | No |
 
 Age rating questionnaire: "Medical or Treatment Information": infrequent. Everything else: none. Export compliance is answered in `app.json` (standard encryption only).
 
 ## Notes for App Review (on-phone release)
 
-> [App name] is a personal symptom diary. It adds public weather, pollen and air-quality data to entries and counts what occurred together. It gives no diagnosis and no treatment or medication advice, and it is not a medical device. There is no account and no sign-in: all entries stay on the device. Only a location rounded to about 1 km is sent to Open-Meteo to fetch the data, and only if the user adds a location. To see a pattern report, add three or more entries, then open Analysis. The method and its limits are described under "About this analysis".
+> [App name] is a personal symptom diary. It adds public weather, pollen and air-quality data to entries and counts what occurred together. It gives no diagnosis and no treatment or medication advice, and it is not a medical device. There is no account and no sign-in: all entries stay on the device. Only a location rounded to about 1 km is sent to Open-Meteo to fetch the data, and only if the user adds a location. To see a pattern report, add three or more entries, open Analysis and subscribe to Premium (sandbox); it opens Possible triggers and the full report. If the reviewer agrees to share usage counts, daily counts of features used are sent without health data or any id. The method and its limits are described under "About this analysis".
 
 "It is not a medical device" stays only if the regulatory review supports it.
 
@@ -115,6 +119,7 @@ PR 97 describes the version with accounts and AI. For an on-phone release these 
 |---|---|---|
 | What we process | Your entries, notes, settings and reports are stored only on your phone. We have no account system and cannot see them. Your phone's own backup may include them, depending on your settings. | Deine Einträge, Notizen, Einstellungen und Berichte werden nur auf deinem Handy gespeichert. Es gibt kein Konto, und wir können sie nicht sehen. Je nach deinen Einstellungen kann das Backup deines Handys sie enthalten. |
 | Weather, pollen, air quality | If you add a location, its rounded coordinates (about 1 km) and the time are sent from your phone to Open-Meteo. When you search for a city, the text you type is sent. Open-Meteo also sees your IP address and deletes its server logs after 90 days. No symptoms or notes are sent. | Wenn du einen Ort hinzufügst, werden die gerundeten Koordinaten (etwa 1 km) und die Zeit von deinem Handy an Open-Meteo gesendet. Bei der Städtesuche wird der eingegebene Text gesendet. Open-Meteo sieht dabei auch deine IP-Adresse und löscht seine Server-Protokolle nach 90 Tagen. Beschwerden oder Notizen werden nicht gesendet. |
+| Usage counts | Only if you agree: daily counts of screens and features used, app version, language and platform. No health data, notes, places or identifiers. Stored in Frankfurt (Supabase) for 24 months. Supabase sees your IP address during sending; we do not store it with the counts. Counts already sent cannot be traced to you, so they cannot be deleted individually. | Nur wenn du zustimmst: tägliche Zählungen genutzter Ansichten und Funktionen, App-Version, Sprache und Plattform. Keine Gesundheitsdaten, Notizen, Orte oder Kennungen. Gespeichert in Frankfurt (Supabase) für 24 Monate. Supabase sieht beim Senden deine IP-Adresse; wir speichern sie nicht mit den Zählungen. Gesendete Zählungen lassen sich dir nicht zuordnen und daher nicht einzeln löschen. |
 | Reports | Reports are calculated on your phone with counting rules. No AI model is used and nothing is sent. | Berichte werden auf deinem Handy mit Zählregeln berechnet. Es wird kein KI-Modell verwendet und nichts gesendet. |
 | How long | Until you delete an entry, use "Delete everything" or remove the app. | Bis du einen Eintrag löschst, "Alles löschen" verwendest oder die App entfernst. |
 
@@ -125,5 +130,7 @@ Needs the Expo and Apple accounts. Then, in `apps/mobile`:
 1. `npx eas-cli@latest login`, then `npx eas-cli@latest init` (writes the project id into `app.json`).
 2. `npx eas-cli@latest build --platform ios --profile production` (offers to create the signing certificate).
 3. `npx eas-cli@latest submit --platform ios --latest` sends it to TestFlight.
+
+The widget adds a second App ID and the app group `group.com.adrihack07.allergyai`; EAS creates both on the first signed build.
 
 The bundle id `com.adrihack07.allergyai` cannot be changed after the first upload. Users never see it.

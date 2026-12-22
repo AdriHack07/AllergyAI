@@ -18,16 +18,23 @@ const api = backlog as {
 };
 
 describe("parseBacklog", () => {
-  const issues = api.parseBacklog(
-    readFileSync(resolve(import.meta.dirname, "../../BACKLOG.md"), "utf8"),
+  const markdown = readFileSync(
+    resolve(import.meta.dirname, "../../BACKLOG.md"),
+    "utf8",
   );
+  const issues = api.parseBacklog(markdown);
 
-  it("finds all issues in order with milestones", () => {
-    // 65-89 are reserved for work planned in parallel.
-    expect(issues.map((i) => i.number)).toEqual([
-      ...Array.from({ length: 64 }, (_, k) => k + 1),
-      90,
-    ]);
+  // Numbers may have gaps: threads reserve blocks so their issues don't collide.
+  it("finds every issue heading once, in order, with milestones", () => {
+    const headings = [...markdown.matchAll(/^### AAI-(\d+)/gm)].map((m) =>
+      Number(m[1]),
+    );
+    const numbers = issues.map((i) => i.number);
+    expect(numbers).toEqual(headings);
+    expect(numbers).toEqual([...new Set(numbers)].sort((a, b) => a - b));
+    expect(numbers.slice(0, 64)).toEqual(
+      Array.from({ length: 64 }, (_, k) => k + 1),
+    );
     expect(issues.every((i) => i.milestone?.startsWith("milestone:"))).toBe(
       true,
     );
