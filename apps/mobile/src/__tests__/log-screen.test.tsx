@@ -1,18 +1,17 @@
 import { Slot } from "expo-router";
 import {
-  act,
   fireEvent,
   renderRouter,
   screen,
   waitFor,
 } from "expo-router/testing-library";
-import { AppProviders } from "../AppProviders";
-import { createMockBackend, memoryStore } from "../backend/mock";
-import type { Backend } from "../backend";
+import { err } from "core";
 import LogScreen, { greetingKey } from "../../app/(tabs)/log";
-import { createMockProvider, type WeatherProvider } from "providers";
-import { setPollenProvider } from "../features/log/pollen";
+import { AppProviders } from "../AppProviders";
 import { createMockAuth } from "../auth/mock";
+import type { Backend, EpisodeInput } from "../backend";
+import { createMockBackend, memoryStore } from "../backend/mock";
+import { createMockCheckInStore, setCheckInStore } from "../checkins/store";
 import { createMockProfileStore } from "../profile/mock";
 
 jest.mock("expo-localization", () => ({
@@ -45,78 +44,228 @@ async function renderLog(
         </AppProviders>
       ),
       log: LogScreen,
-      timeline: () => null,
     },
     { initialUrl: "/log" },
   );
 }
 
-describe("Log screen", () => {
-  it("saves a minimal episode", async () => {
+const press = async (id: string) =>
+  fireEvent.press(await screen.findByTestId(id));
+const stored = async (backend: Backend) => {
+  const r = await backend.listEpisodes();
+  if (!r.ok) throw new Error(r.error);
+  return r.value;
+};
+const episode = (patch: Partial<EpisodeInput> = {}): EpisodeInput => ({
+  started_at: new Date(Date.now() - 45 * 60_000).toISOString(),
+  timezone: "Europe/Vienna",
+  severity: 2,
+  duration_minutes: null,
+  onset_to_peak_minutes: null,
+  symptoms: ["sneezing"],
+  exposures: [],
+  notes: "",
+  location: null,
+  context: null,
+  red_flag_rules: [],
+  ...patch,
+});
+
+let checkIns = createMockCheckInStore(memoryStore());
+beforeEach(() => {
+  checkIns = createMockCheckInStore(memoryStore());
+  setCheckInStore(checkIns);
+});
+afterAll(() => {
+  setCheckInStore(null);
+});
+
+describe("Today", () => {
+  it("logs an episode with two taps: a face and a symptom", async () => {
     const backend = createMockBackend(memoryStore());
-    await renderLog(backend);
-    await fireEvent.press(await screen.findByTestId("symptom-sneezing"));
-    await fireEvent.press(screen.getByTestId("severity-1"));
-    await fireEvent.press(screen.getByTestId("save-episode"));
-    expect(await screen.findByTestId("save-success")).toBeTruthy();
+    await renderLog(backend, "en", "Vienna");
+    await press("face-2");
+    await press("symptom-sneezing");
+    expect(await screen.findByText("Saved")).toBeTruthy();
     expect(screen.queryByTestId("emergency-banner")).toBeNull();
-    const list = await backend.listEpisodes();
-    expect(list.ok && list.value.map((e) => e.symptoms)).toEqual([
-      ["sneezing"],
-    ]);
+    const list = await stored(backend);
+    expect(list).toHaveLength(1);
+    expect(list[0]).toMatchObject({
+      symptoms: ["sneezing"],
+      severity: 2,
+      location: { lat: 48.21, lon: 16.37, source: "home" },
+    });
   });
 
-  it("shows a translated error for a future start time and saves nothing", async () => {
+  it("keeps quick taps in one episode", async () => {
+    const backend = createMockBackend(memoryStore());
+    const create = jest.spyOn(backend, "createEpisode");
+    await renderLog(backend);
+    await press("face-1");
+    await press("symptom-sneezing");
+    await press("symptom-itchy_eyes");
+    await press("symptom-runny_nose");
+    await press("symptom-sneezing");
+    await press("sheet-close");
+    expect(await screen.findByText("Feel better soon")).toBeTruthy();
+    const list = await stored(backend);
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(list.map((e) => e.symptoms)).toEqual([["itchy_eyes", "runny_nose"]]);
+  });
+
+  it("removes the entry when its last symptom is taken back", async () => {
+    const backend = createMockBackend(memoryStore());
+    await renderLog(backend);
+    await press("face-1");
+    await press("symptom-sneezing");
+    await screen.findByText("Saved");
+    await press("symptom-sneezing");
+    expect(await screen.findByText("What's bugging you?")).toBeTruthy();
+    await press("sheet-close");
+    expect(await screen.findByText("How are you feeling?")).toBeTruthy();
+    expect(await stored(backend)).toEqual([]);
+  });
+
+  it.each([
+    ["en", /call 112 or go to the nearest emergency/],
+    ["de", /Notaufnahme/],
+  ] as const)(
+    "shows the emergency message at once and first for throat swelling (%s)",
+    async (locale, message) => {
+      const backend = createMockBackend(memoryStore());
+      // The message must not wait for the save.
+      jest
+        .spyOn(backend, "createEpisode")
+        .mockReturnValue(new Promise(() => undefined));
+      await renderLog(backend, locale);
+      await press("face-2");
+      await press("symptom-other");
+      await press("symptom-throat_swelling");
+      expect(screen.getByTestId("emergency-banner")).toBeTruthy();
+      expect(screen.getByText(message)).toBeTruthy();
+      const tree = JSON.stringify(screen.toJSON());
+      const sheet = tree.indexOf('"log-sheet"');
+      const banner = tree.indexOf('"emergency-banner"', sheet);
+      expect(sheet).toBeGreaterThan(-1);
+      expect(banner).toBeGreaterThan(sheet);
+      expect(banner).toBeLessThan(tree.indexOf('"heading"', sheet));
+    },
+  );
+
+  it("checks a German note for red flags and keeps the message on Today", async () => {
     const backend = createMockBackend(memoryStore());
     await renderLog(backend, "de");
-    await fireEvent.press(await screen.findByTestId("symptom-sneezing"));
-    await fireEvent.press(screen.getByTestId("severity-1"));
-    await fireEvent.press(screen.getByTestId("onset-earlier"));
-    const future = new Date(Date.now() + 2 * 60 * 60 * 1000);
-    const p = (n: number) => String(n).padStart(2, "0");
+    await press("face-2");
+    await press("symptom-other");
+    await press("symptom-hives");
+    await press("add-note");
+    await fireEvent.changeText(
+      screen.getByTestId("notes"),
+      "Nach dem Wespenstich bin ich kurz ohnmächtig geworden",
+    );
+    await press("part-done");
+    expect(screen.getByTestId("emergency-banner")).toBeTruthy();
+    await press("sheet-close");
+    await screen.findByTestId("ongoing");
+    expect(screen.getByTestId("emergency-banner")).toBeTruthy();
+    expect((await stored(backend))[0]?.red_flag).toBe(true);
+  });
+
+  it("says when a save failed and saves the same choices on retry", async () => {
+    const backend = createMockBackend(memoryStore());
+    jest
+      .spyOn(backend, "createEpisode")
+      .mockResolvedValueOnce(err("storage_unavailable"));
+    await renderLog(backend);
+    await press("face-3");
+    await press("symptom-sneezing");
+    expect(await screen.findByText(/Couldn't save this episode/)).toBeTruthy();
+    expect(screen.getByTestId("symptom-sneezing")).toBeChecked();
+    await press("save-retry");
+    expect(await screen.findByText("Saved")).toBeTruthy();
+    expect(await stored(backend)).toHaveLength(1);
+  });
+
+  it("adds place, time, duration and note to the saved episode", async () => {
+    const backend = createMockBackend(memoryStore());
+    await renderLog(backend);
+    await press("face-2");
+    await press("symptom-itchy_eyes");
+    await press("add-location");
+    await press("exposure-animals");
+    await press("part-done");
+    await press("add-time");
+    await press("earlier-120");
+    await fireEvent.changeText(screen.getByTestId("duration"), "45");
+    await press("part-done");
+    await press("add-note");
+    await fireEvent.changeText(
+      screen.getByTestId("notes"),
+      "Visited a friend with a cat",
+    );
+    await press("part-done");
+    await press("sheet-close");
+    await screen.findByText("Feel better soon");
+    const [e] = await stored(backend);
+    expect(e).toMatchObject({
+      duration_minutes: 45,
+      notes: "Visited a friend with a cat",
+      exposures: [{ category: "animal", item: "animals" }],
+    });
+    const ago = Date.now() - Date.parse(e?.started_at ?? "");
+    expect(Math.round(ago / 60_000)).toBe(120);
+  });
+
+  it("explains a start time in the future and keeps the old one", async () => {
+    const backend = createMockBackend(memoryStore());
+    await renderLog(backend, "de");
+    await press("face-1");
+    await press("symptom-sneezing");
+    await press("add-time");
     await fireEvent.changeText(
       screen.getByTestId("custom-start"),
-      `${String(future.getFullYear())}-${p(future.getMonth() + 1)}-${p(future.getDate())} ${p(future.getHours())}:${p(future.getMinutes())}`,
+      "2099-01-01 08:00",
     );
-    await fireEvent.press(screen.getByTestId("save-episode"));
+    await press("part-done");
     expect(
       await screen.findByText(/Der Beginn kann nicht in der Zukunft liegen/),
     ).toBeTruthy();
-    const list = await backend.listEpisodes();
-    expect(list.ok && list.value).toEqual([]);
+    const [e] = await stored(backend);
+    expect(Date.parse(e?.started_at ?? "")).toBeLessThanOrEqual(Date.now());
   });
 
-  it("renders the emergency banner before any other content for throat swelling", async () => {
+  it("ends an ongoing episode with its duration", async () => {
     const backend = createMockBackend(memoryStore());
+    await backend.createEpisode(episode());
     await renderLog(backend);
-    await fireEvent.press(await screen.findByText("More symptoms"));
-    await fireEvent.press(screen.getByTestId("symptom-throat_swelling"));
-    await fireEvent.press(screen.getByTestId("severity-2"));
-    await fireEvent.press(screen.getByTestId("save-episode"));
-    const banner = await screen.findByTestId("emergency-banner");
-    expect(banner).toBeTruthy();
-    expect(
-      screen.getByText(/call 112 or go to the nearest emergency/),
-    ).toBeTruthy();
-    // Banner comes before every other element, including the screen title.
-    const tree = JSON.stringify(screen.toJSON());
-    expect(tree.indexOf('"emergency-banner"')).toBeGreaterThan(-1);
-    expect(tree.indexOf('"emergency-banner"')).toBeLessThan(
-      tree.indexOf('"header"'),
-    );
-    const list = await backend.listEpisodes();
-    expect(list.ok && list.value[0]?.red_flag).toBe(true);
+    await press("ongoing-end");
+    expect(await screen.findByText("Glad it passed")).toBeTruthy();
+    expect((await stored(backend))[0]?.duration_minutes).toBe(45);
+    await waitFor(() => {
+      expect(screen.queryByTestId("ongoing")).toBeNull();
+    });
   });
 
-  it("shows severity words and announces the selected state", async () => {
+  it("keeps the last symptom of an entry that is only edited", async () => {
+    const backend = createMockBackend(memoryStore());
+    await backend.createEpisode(episode());
+    await renderLog(backend);
+    await press("ongoing-open");
+    await press("symptom-sneezing");
+    expect(screen.getByText(/Keep at least one symptom/)).toBeTruthy();
+    expect((await stored(backend))[0]?.symptoms).toEqual(["sneezing"]);
+  });
+
+  it("saves a check-in with one tap on Fine and takes it back with another", async () => {
     await renderLog(createMockBackend(memoryStore()));
-    for (const word of ["None", "Mild", "Moderate", "Severe"])
-      expect(await screen.findByText(word)).toBeTruthy();
-    await fireEvent.press(screen.getByTestId("severity-2"));
-    await fireEvent.press(screen.getByTestId("symptom-cough"));
-    expect(screen.getByRole("radio", { name: "Moderate" })).toBeChecked();
-    expect(screen.getByRole("radio", { name: "Mild" })).not.toBeChecked();
-    expect(screen.getByRole("checkbox", { name: "Cough" })).toBeChecked();
+    await press("face-0");
+    expect(await screen.findByText("Lovely. Enjoy it!")).toBeTruthy();
+    let list = await checkIns.list();
+    expect(list.ok && list.value).toHaveLength(1);
+    await press("face-0");
+    expect(await screen.findByText("How are you feeling?")).toBeTruthy();
+    list = await checkIns.list();
+    expect(list.ok && list.value).toEqual([]);
   });
 
   it("greets by local hour", () => {
@@ -130,57 +279,5 @@ describe("Log screen", () => {
       "afternoon",
       "evening",
     ]);
-  });
-});
-
-describe("Log screen pollen note", () => {
-  /** The mock city context for Vienna with the given birch count and nothing else. */
-  const birch = (count: number): WeatherProvider => ({
-    name: "stub",
-    async getContext(request) {
-      const r = await createMockProvider().getContext(request);
-      if (!r.ok || r.value.status !== "ok") return r;
-      const none = {
-        alder: 0,
-        birch: count,
-        grass: 0,
-        mugwort: 0,
-        olive: 0,
-        ragweed: 0,
-      };
-      return { ok: true, value: { ...r.value, pollen_grains_m3: none } };
-    },
-  });
-  afterEach(() => {
-    setPollenProvider(undefined);
-  });
-
-  it("is shown when a level is high at the home location", async () => {
-    setPollenProvider(birch(100));
-    await renderLog(createMockBackend(memoryStore()), "en", "Vienna");
-    expect(
-      await screen.findByLabelText(
-        "Birch pollen is high around Vienna today. Tissues handy?",
-      ),
-    ).toBeTruthy();
-  });
-
-  it("is hidden when the level is low", async () => {
-    const provider = birch(99);
-    const spy = jest.spyOn(provider, "getContext");
-    setPollenProvider(provider);
-    await renderLog(createMockBackend(memoryStore()), "en", "Vienna");
-    await waitFor(() => {
-      expect(spy).toHaveBeenCalled();
-    });
-    await act(() => spy.mock.results[0]?.value as Promise<unknown>);
-    expect(screen.queryByTestId("pollen-note")).toBeNull();
-  });
-
-  it("is hidden when the level is unknown", async () => {
-    setPollenProvider(null);
-    await renderLog(createMockBackend(memoryStore()), "en", "Vienna");
-    expect(await screen.findByTestId("save-episode")).toBeTruthy();
-    expect(screen.queryByTestId("pollen-note")).toBeNull();
   });
 });

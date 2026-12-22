@@ -7,18 +7,17 @@
     }
   },
   "nav": {
-    "log": "Log",
-    "timeline": "Timeline",
-    "trends": "Trends",
+    "log": "Today",
+    "timeline": "History",
+    "trends": "Analysis",
     "report": "Report",
-    "settings": "Settings"
+    "settings": "Profile"
   },
   "tabs": {
-    "log": "Log",
-    "timeline": "Days",
-    "trends": "Patterns",
-    "report": "Report",
-    "settings": "You"
+    "log": "Today",
+    "timeline": "History",
+    "trends": "Analysis",
+    "settings": "Profile"
   },
   "onboarding": {
     "title": "Welcome",
@@ -37,10 +36,10 @@
     "fewerSymptoms": "Fewer symptoms",
     "severity": "How strong?",
     "severityLevel": {
-      "0": "None",
-      "1": "Mild",
-      "2": "Moderate",
-      "3": "Severe"
+      "0": "Fine",
+      "1": "A bit",
+      "2": "Bad",
+      "3": "Awful"
     },
     "onset": "When did it start?",
     "onsetNow": "Now",
@@ -61,9 +60,6 @@
     "notesHint": "Please leave out names and other personal details.",
     "save": "Save it",
     "saving": "Saving…",
-    "saved": "Episode saved.",
-    "viewTimeline": "View in Timeline",
-    "logAnother": "Log another",
     "saveFailed": "Couldn't save this episode. Your entry is still here, please try again.",
     "errors": {
       "symptomRequired": "Choose at least one symptom.",
@@ -84,29 +80,45 @@
       "failed": "Your location isn't available. You can search for a city instead, or skip this.",
       "search": "Or search for a city",
       "searchPlaceholder": "e.g. Vienna",
-      "noResults": "No matching city found."
+      "noResults": "No matching city found.",
+      "chosen": "Chosen place"
     },
     "savedOffline": "Saved on this device. It will be sent to your account as soon as you're online.",
     "title": "How are you feeling?",
-    "subtitle": "Tap everything that's bothering you.",
-    "pollenNote": "{{pollen}} is high around {{place}} today. Tissues handy?",
-    "pollenNoteHere": "{{pollen}} is high around you today. Tissues handy?",
     "greeting": {
       "morning": "Good morning",
       "afternoon": "Good afternoon",
       "evening": "Good evening"
-    }
+    },
+    "what": "What's bugging you?",
+    "savedTitle": "Saved",
+    "editTitle": "Edit",
+    "tapHint": "Tap one and it's saved",
+    "other": "Other",
+    "otherTitle": "Something else",
+    "moreCount": "{{count}} more",
+    "add": {
+      "location": "Location",
+      "time": "Time",
+      "note": "Note"
+    },
+    "around": "Around you",
+    "howLong": "How long?",
+    "minutes": "{{count}} min",
+    "durationTyped": "Or type the minutes",
+    "keepOne": "Keep at least one symptom. To remove the entry, delete it.",
+    "customStartShort": "Date and time, e.g. 2026-04-14 08:30"
   },
   "common": {
+    "close": "Close",
     "loading": "Loading…",
     "retry": "Try again",
     "cancel": "Cancel",
-    "notConfigured": "This build isn't connected to a server yet, so nothing can be loaded or saved."
+    "notConfigured": "This build isn't connected to a server yet, so nothing can be loaded or saved.",
+    "done": "Done",
+    "backTo": "Back to {{screen}}"
   },
   "timeline": {
-    "title": "Your days",
-    "footnote": "Tap an episode to see the weather and pollen around it.",
-    "highPollen": "{{pollen}} high",
     "today": "Today",
     "yesterday": "Yesterday",
     "emptyAction": "Log your first episode",
@@ -115,27 +127,12 @@
     "notSynced": "Not synced yet"
   },
   "episode": {
-    "title": "Episode",
-    "editTitle": "Edit episode",
-    "startedAt": "Started",
-    "duration": "Duration",
-    "exposures": "Exposures",
-    "notes": "Notes",
-    "notRecorded": "Not recorded",
-    "minutes": "{{count}} min",
-    "severityValue": "Severity {{level}} · {{label}}",
     "redFlagIndicator": "Emergency message shown",
     "edit": "Edit",
     "delete": "Delete",
     "deleteConfirm": "Delete this episode? This can't be undone.",
     "deleteYes": "Yes, delete",
-    "deleteFailed": "Couldn't delete this episode. Please try again.",
-    "saveChanges": "Save changes",
-    "backToTimeline": "Back to Timeline",
-    "notFoundTitle": "Episode not found",
-    "notFoundBody": "This episode doesn't exist or was deleted.",
-    "loadFailedTitle": "Couldn't load this episode",
-    "loadFailedBody": "Something went wrong while reading this entry. Please try again."
+    "deleteFailed": "Couldn't delete this episode. Please try again."
   },
   "context": {
     "title": "Weather, pollen and air quality",
@@ -199,13 +196,15 @@
     "demoHint": "Demo: no email is sent. Enter any 6 digits to continue."
   },
   "settings": {
-    "title": "You & your data",
-    "profile": "Your profile",
     "language": "Language",
     "units": "Units",
     "metric": "Metric (°C, km/h, mm)",
     "imperial": "Imperial (°F, mph, in)",
     "home": "Home location (optional)",
+    "metricShort": "Metric",
+    "imperialShort": "Imperial",
+    "homeShort": "Home",
+    "notSet": "Not set",
     "homeHint": "Used for weather and pollen when an entry has no location. Stored rounded to about 1 km.",
     "saveFailed": "Couldn't save this setting. Please try again.",
     "account": "Account",
@@ -216,7 +215,7 @@
     "give": "Give consent: {{name}}",
     "withdrawHint": "Withdrawing stops new processing straight away; without AI consent no new reports are made. Data export and account deletion will be added here.",
     "demoData": "Sample data (demo only)",
-    "demoDataHint": "Adds about 30 made-up entries from a spring pollen season, so Timeline and Trends have something to show. They stay in this browser.",
+    "demoDataHint": "Adds about 30 made-up entries from a spring pollen season, so History and Analysis have something to show. They stay in this browser.",
     "addSamples": "Add sample entries",
     "samplesAdded_one": "Added {{count}} sample entry.",
     "samplesAdded_other": "Added {{count}} sample entries.",
@@ -234,7 +233,8 @@
     "wipeFailed": "Couldn't delete your data. Please try again.",
     "wipeDone": "Everything was deleted from this device.",
     "onPhone": "Your entries stay on this phone.",
-    "withdrawHintLocal": "Withdrawing stops new processing straight away."
+    "withdrawHintLocal": "Withdrawing stops new processing straight away.",
+    "subtitle": "Settings and your data"
   },
   "states": {
     "noEpisodes": {
@@ -289,41 +289,20 @@
     }
   },
   "trends": {
-    "title": "Patterns",
-    "lastWeeks": "Last 8 weeks",
-    "heroUnit_one": "episode",
-    "heroUnit_other": "episodes",
     "weeklyTitle": "Episodes per week",
     "symptomFilter": "Show symptom",
     "allSymptoms": "All symptoms",
     "episodes_one": "{{count}} episode",
     "episodes_other": "{{count}} episodes",
-    "weeklySummary_one": "{{subject}}: {{count}} episode in the last 8 weeks. Most in the week of {{week}} ({{max}}).",
-    "weeklySummary_other": "{{subject}}: {{count}} episodes in the last 8 weeks. Most in the week of {{week}} ({{max}}).",
-    "weeklyNone": "{{subject}}: no episodes in the last 8 weeks.",
-    "contextTitle": "Severity and conditions",
-    "variableFilter": "Compare with",
-    "variable": {
-      "birch": "Birch pollen",
-      "grass": "Grass pollen",
-      "humidity": "Humidity",
-      "aqi": "Air quality index"
-    },
     "level": {
       "low": "Low",
       "medium": "Medium",
       "high": "High"
     },
     "noEpisodes": "no episodes",
-    "levelValue_one": "avg {{mean}} · {{count}} episode",
-    "levelValue_other": "avg {{mean}} · {{count}} episodes",
-    "contextPart_one": "{{level}}: average severity {{mean}} ({{count}} episode)",
-    "contextPart_other": "{{level}}: average severity {{mean}} ({{count}} episodes)",
-    "contextSummary": "{{variable}} on the day of each episode. {{parts}}.",
-    "contextNone": "No {{variable}} data for your episodes yet.",
     "withoutData_one": "{{count}} episode had no data for this and isn't counted.",
     "withoutData_other": "{{count}} episodes had no data for this and aren't counted.",
-    "disclaimer": "These charts show what happened at the same time, not why. Severity: 0 none to 3 severe."
+    "fullReport": "Full report"
   },
   "report": {
     "statusPossible": "Possible patterns to look into",
@@ -457,19 +436,6 @@
       }
     }
   },
-  "checkin": {
-    "title": "Feeling fine right now?",
-    "hintHome": "Reports compare days you felt fine with your episodes. Uses your home location for weather and pollen.",
-    "hintNoHome": "Reports compare days you felt fine with your episodes. Set a home location in Settings to add weather and pollen.",
-    "save": "I feel fine: save a check-in",
-    "saved": "Check-in saved.",
-    "failed": "Couldn't save the check-in. Please try again.",
-    "count_one": "{{count}} symptom-free check-in in the last {{days}} days.",
-    "count_other": "{{count}} symptom-free check-ins in the last {{days}} days.",
-    "showList": "Show my check-ins",
-    "hideList": "Hide my check-ins",
-    "delete": "Delete check-in from {{date}}"
-  },
   "premium": {
     "row": "Premium",
     "active": "Active",
@@ -532,5 +498,82 @@
       "network": "The App Store can't be reached. Please check your connection and try again.",
       "failed": "That didn't work. Please try again."
     }
+  },
+  "today": {
+    "fineTitle": "Lovely. Enjoy it!",
+    "loggedTitle": "Feel better soon",
+    "over": "Glad it passed",
+    "since": "since {{time}}",
+    "end": "It's over",
+    "failed": "That didn't save. Please try again."
+  },
+  "history": {
+    "none": "Nothing logged",
+    "fine": "You felt fine",
+    "deleteFine": "Delete this check-in? This can't be undone.",
+    "lasted": "lasted {{count}} min",
+    "options": "Options for {{name}}",
+    "pollen": "Pollen",
+    "pollenLevel": {
+      "none": "None",
+      "low": "Low",
+      "high": "High"
+    },
+    "air": "Air, {{band}}",
+    "humid": "{{value}} % humid",
+    "units": "Air as European AQI.",
+    "showMonth": "{{month}}, show the month",
+    "showWeek": "{{month}}, show the week",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "atHome": "At home"
+  },
+  "analysis": {
+    "period": "Period",
+    "weeks_one": "{{count}} week",
+    "weeks_other": "{{count}} weeks",
+    "window": "{{start}} to {{end}}",
+    "chart": "Episodes per week and average {{pollen}}",
+    "weekOf": "Week of {{date}}",
+    "averageOf": "Average {{pollen}}",
+    "pollenAverage": "{{pollen}}: {{value}} grains/m³ on average",
+    "noPollen": "no pollen data",
+    "factor": "Possible trigger",
+    "factors": "Possible triggers",
+    "noFactors": "Nothing stood out around these episodes yet. Add a place or what was around you when you log.",
+    "showAll": "Show all {{count}}",
+    "ofEpisodes_one": "{{with}} of {{count}} episode",
+    "ofEpisodes_other": "{{with}} of {{count}} episodes",
+    "ofFineDays_one": "{{with}} of {{count}} fine day",
+    "ofFineDays_other": "{{with}} of {{count}} fine days",
+    "noFineDays": "no fine days yet",
+    "fineDays_one": "{{count}} fine day",
+    "fineDays_other": "{{count}} fine days",
+    "band": {
+      "insufficient": "Not enough evidence",
+      "low": "Low confidence",
+      "moderate": "Moderate confidence"
+    },
+    "onlySymptom": "Only episodes with: {{symptom}}",
+    "strength": "How strong it felt: {{name}}",
+    "strengthNote": "Average strength of your episodes at each level.",
+    "againstNoFine": "There are no fine days that show whether this was around, so there is nothing to compare with yet.",
+    "againstFine_one": "{{name}} was also there on {{with}} of {{count}} fine day.",
+    "againstFine_other": "{{name}} was also there on {{with}} of {{count}} fine days.",
+    "againstMissing_one": "It was missing in {{missing}} of {{count}} episode.",
+    "againstMissing_other": "It was missing in {{missing}} of {{count}} episodes.",
+    "overlaps": "Hard to separate from",
+    "overlap": "{{name}} ({{with}} of the same {{count}})",
+    "noOverlaps": "Nothing else stood out in the same episodes.",
+    "limits": "Limits",
+    "basis": "Based on {{episodes}} and {{fineDays}}.",
+    "fromPollen": "Counted from {{value}} grains/m³.",
+    "fromAqi": "Counted from {{value}} on the European air quality index.",
+    "coincidence": "This may be associated with your symptoms, or it may be coincidence.",
+    "disclaimer": "This is not a diagnosis. These patterns can be wrong. If you are worried, talk to a doctor.",
+    "goneTitle": "Nothing to show",
+    "goneBody": "This doesn't appear in your entries for this period."
   }
 }

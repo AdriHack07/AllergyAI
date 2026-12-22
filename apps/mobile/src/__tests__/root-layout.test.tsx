@@ -43,8 +43,6 @@ describe("root layout", () => {
   it("renders a tab placeholder screen", async () => {
     mockedGetLocales.mockReturnValue([{ languageCode: "de" }]);
     await renderRouter("./app", { initialUrl: "/settings" });
-    expect(
-      await screen.findByRole("header", { name: "Du & deine Daten" }),
-    ).toBeTruthy();
+    expect(await screen.findByRole("header", { name: "Profil" })).toBeTruthy();
   });
 });

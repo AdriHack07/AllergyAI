@@ -159,3 +159,10 @@ Adrien saw only "Close pull request" on #50: main had moved on and branch protec
 - Local only: `pnpm --filter web e2e`. Running it in CI needs a change to `.github/**`.
 
 **Needs Adrien:** the consent sentence next to the sign-up form; v2 or v3 for the hero.
+
+## 2026-12-22 — Flow v2, AAI-070 to AAI-074 (Claude)
+
+- Merged: spec with the free/paid split (#144), logging popup and Today (#150), four tabs (#155), History (#156), Analysis behind the paywall (#157), Profile as a short list (this PR).
+- Screenshots: `docs/screenshots/flow-v2/`, regenerate with `node scripts/screenshot-flow.mjs` (also runs axe on each state).
+- Fine days say nothing about exposures yet, so logged exposures (outdoors, pets) stay at "Not enough evidence". Asking for them after "Fine" would fix that, at the cost of a slower tap.
+- Open, needs Adrien: grinder checks C07, C24 and C25 still describe the old screens; the "Trouble breathing or swelling?" button in the popup is red-flag copy. Both come in one `needs-human` PR.

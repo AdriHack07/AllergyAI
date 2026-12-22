@@ -23,16 +23,14 @@ describe("auth guard (AAI-012)", () => {
     mockAuth = createMockAuth({ signedIn: false });
   });
 
-  it.each(["/log", "/timeline", "/settings", "/episode?id=x", "/edit?id=x"])(
+  it.each(["/log", "/timeline", "/settings"])(
     "signed-out user opening %s lands on onboarding",
     async (url) => {
       await renderRouter("./app", { initialUrl: url });
       expect(
         await screen.findByRole("header", { name: "Welcome" }),
       ).toBeTruthy();
-      expect(
-        screen.queryByRole("header", { name: "You & your data" }),
-      ).toBeNull();
+      expect(screen.queryByRole("header", { name: "Profile" })).toBeNull();
     },
   );
 
@@ -69,9 +67,7 @@ describe("auth guard (AAI-012)", () => {
     expect(await screen.findByRole("header", { name: "Welcome" })).toBeTruthy();
     expect(screen.queryByRole("header", { name: "Sign in" })).toBeNull();
     await renderRouter("./app", { initialUrl: "/settings" });
-    expect(
-      await screen.findByRole("header", { name: "You & your data" }),
-    ).toBeTruthy();
+    expect(await screen.findByRole("header", { name: "Profile" })).toBeTruthy();
     await act(async () => {
       await mockAuth.signOut();
     });
