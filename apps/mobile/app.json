@@ -3,12 +3,59 @@
     "name": "AllergyAI",
     "slug": "allergyai",
     "scheme": "allergyai",
-    "version": "0.0.0",
+    "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "platforms": ["ios", "android", "web"],
-    "web": { "output": "static", "bundler": "metro" },
-    "plugins": ["expo-router", "expo-localization"],
-    "experiments": { "typedRoutes": false }
+    "web": {
+      "output": "static",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-localization",
+      "expo-sqlite",
+      ["expo-secure-store", { "faceIDPermission": false }],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Used once when you tap “Use my location”, rounded to about 1 km, to look up weather, pollen and air quality for an entry.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "motionUsagePermission": false
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#F3F2EE",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "dark": {
+            "backgroundColor": "#121412"
+          }
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false
+    },
+    "icon": "./assets/icon.png",
+    "ios": {
+      "bundleIdentifier": "com.adrihack07.allergyai",
+      "supportsTablet": false,
+      "infoPlist": {
+        "CFBundleAllowMixedLocalizations": true,
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.adrihack07.allergyai",
+      "allowBackup": false
+    },
+    "locales": {
+      "en": "./locales/en.json",
+      "de": "./locales/de.json"
+    }
   }
 }

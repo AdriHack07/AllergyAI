@@ -24,8 +24,8 @@ export const ExportEpisode = Episode.extend({
 export const ExportBundle = z.strictObject({
   format_version: z.literal(EXPORT_FORMAT_VERSION),
   exported_at: IsoDateTime,
-  /** "demo" exports come from the in-browser demo build and hold no server data. */
-  source: z.enum(["demo", "server"]),
+  /** "demo": the browser demo. "device": the on-phone release. Both hold no server data. */
+  source: z.enum(["demo", "device", "server"]),
   profile: z
     .strictObject({
       locale: z.enum(["en", "de"]),

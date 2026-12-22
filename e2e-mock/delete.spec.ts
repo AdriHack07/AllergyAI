@@ -21,7 +21,7 @@ test("Settings: delete everything, with confirmation", async ({ page }) => {
   await byTestId(page, "wipe").click();
   await byTestId(page, "wipe-yes").click();
   await expect(byTestId(page, "wipe-done")).toHaveText(
-    "Everything was deleted from this browser.",
+    "Everything was deleted from this device.",
   );
   const left = await page.evaluate(() =>
     Object.keys(localStorage).filter((k) => k.startsWith("allergyai.")),

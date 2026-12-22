@@ -1,4 +1,4 @@
-import { activeConsents, type ConsentType } from "core";
+import { activeConsents, CONSENT_TYPES, type ConsentType } from "core";
 import {
   createContext,
   useCallback,
@@ -9,10 +9,15 @@ import {
   type ReactNode,
 } from "react";
 import { useAuth } from "../auth";
+import type { BackendMode } from "../backend/types";
 import { createConsentStore } from "./create";
 import type { ConsentStore } from "./types";
 
 export type { ConsentStore } from "./types";
+
+/** The on-phone release sends nothing to an AI provider and has no photos (D28). */
+export const consentTypes = (mode: BackendMode): readonly ConsentType[] =>
+  mode === "local" ? ["health_data"] : CONSENT_TYPES;
 
 export type ConsentState =
   | { status: "loading" }

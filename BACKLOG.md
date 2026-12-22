@@ -598,3 +598,16 @@ AC:
 - [ ] Unit tests for each band rule at its limits, missing context, no fine days, and the symptom and week filters.
 - [ ] Locked: no trigger, pollen type or comparison is rendered on Analysis, `/trigger`, `/report` or History; the export stays complete.
 - [ ] Every factor shows sample size, dates and what it is hard to separate from; phrases check passes in EN and DE.
+
+---
+
+## Milestone V3 — App Store release
+
+### AAI-090 On-phone release mode
+Deps: 038 · DECISIONS D28
+- `EXPO_PUBLIC_BACKEND=local`: on-device storage, real Open-Meteo data, no sign-in, no AI, no demo wording.
+AC:
+- [x] Consent, Report and Settings show no AI, account or demo items (`local-mode.test.tsx`).
+- [x] Entries logged offline get their weather later (`local.test.ts`).
+- [x] Every EAS profile uses it (`store-config.test.ts`).
+- [ ] Checked on a real iPhone: restart keeps entries, location, export, delete.

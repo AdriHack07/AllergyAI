@@ -1,21 +1,18 @@
 import { HIGH_POLLEN, POLLEN_TYPES } from "core";
-import { createMockProvider, type WeatherProvider } from "providers";
+import type { WeatherProvider } from "providers";
 import { useEffect, useState } from "react";
+import { contextProvider } from "../../backend/provider";
 
 type PollenType = (typeof POLLEN_TYPES)[number];
 
 let override: WeatherProvider | null | undefined;
-let mock: WeatherProvider | null = null;
 
 /**
  * The context provider the app can call itself. With Supabase, context is fetched
  * server-side, so the app has none and the pollen level stays unknown.
  */
 function pollenProvider(): WeatherProvider | null {
-  if (override !== undefined) return override;
-  if (process.env.EXPO_PUBLIC_PROVIDERS !== "mock") return null;
-  mock ??= createMockProvider({ latencyMs: 300 });
-  return mock;
+  return override !== undefined ? override : contextProvider();
 }
 
 /** Tests only. */
