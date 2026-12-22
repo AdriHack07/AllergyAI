@@ -154,3 +154,10 @@ Adrien saw only "Close pull request" on #50: main had moved on and branch protec
 
 - Checked with the widget package's own runtime on Linux; not compiled for iOS yet. That needs the GitHub Mac workflow, which had no free Mac on 22 Dec.
 - Known: the widget gallery shows its name and description in English only.
+
+## 2026-12-22 — Flow v2, AAI-070 to AAI-074 (Claude)
+
+- Merged: spec with the free/paid split (#144), logging popup and Today (#150), four tabs (#155), History (#156), Analysis behind the paywall (#157), Profile as a short list (this PR).
+- Screenshots: `docs/screenshots/flow-v2/`, regenerate with `node scripts/screenshot-flow.mjs` (also runs axe on each state).
+- Fine days say nothing about exposures yet, so logged exposures (outdoors, pets) stay at "Not enough evidence". Asking for them after "Fine" would fix that, at the cost of a slower tap.
+- Open, needs Adrien: grinder checks C07, C24 and C25 still describe the old screens; the "Trouble breathing or swelling?" button in the popup is red-flag copy. Both come in one `needs-human` PR.

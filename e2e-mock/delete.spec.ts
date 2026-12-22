@@ -16,6 +16,7 @@ test("Settings: delete everything, with confirmation", async ({ page }) => {
   await expect(byTestId(page, "report-status")).toBeVisible();
 
   await page.goto("/settings");
+  await byTestId(page, "open-data").click();
   await byTestId(page, "wipe").click();
   await expect(byTestId(page, "wipe-yes")).toBeVisible();
   await expectNoSeriousA11yViolations(page);
