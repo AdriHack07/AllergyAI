@@ -202,6 +202,25 @@ Adrien has no budget for an Anthropic key and asked for one of Google's free one
 - D4 keeps the 5 reports per user per day and the $40 soft stop; costs are estimated at paid list price.
 - Consent copy says "an AI provider" and names none (Adrien, 2026-12-22: Google is only for testing). **Before real users, the consent and privacy texts must name the provider actually used** (launch item). No real user has given consent yet, so the consent version stays `v1`.
 
+## D26. Flow v2: four tabs, two-tap logging — Decided (Adrien), 2026-12-22
+
+- After tapping through four prototype rounds, Adrien replaced the five tabs and the logging form. Spec: `docs/design/FLOW-V2.md`. It supersedes the screen and copy parts of D19; colours, type and spacing stay.
+- Tabs: Today, History, Analysis, Profile. Logging: pick a face, tap a symptom, saved. No Save button; details are optional and come afterwards. "Fine" stores a symptom-free check-in.
+- The scale words change from None/Mild/Moderate/Severe to Fine/A bit/Bad/Awful. The stored values (0 to 3) don't change, and exports keep the number.
+- Analysis compares episodes with fine days using counts from code. The confidence rules are in the spec, section 6, and never exceed `moderate`.
+- The analysis is paid: the free version doesn't show which trigger goes with the episodes. The split is in the spec, section 6. The emergency message, deletion and the full export are always free.
+- Grinder checks C07, C24 and C25 still describe the old Log screen. Changing them needs Adrien's approval, so they get their own `needs-human` PR.
+
+## D28. First App Store release runs on the phone — Decided (Adrien), 2026-12-22
+
+Adrien chose the on-phone version for the first App Store release. The AI version (accounts, Supabase, report endpoint) follows as an update.
+
+- `EXPO_PUBLIC_BACKEND=local` selects it: entries, check-ins, settings, consent and reports stay on the phone. No sign-in, no server, no AI provider, no photos. `eas.json` sets it for every build profile, and a test forbids the demo backend there.
+- It shares the on-device store with the demo (`createMockBackend`), but has no demo label and no sample data, and gets weather, pollen, air quality and city names from Open-Meteo. The phone sends rounded coordinates and the time, or the typed city name.
+- Entries logged without a connection get their weather at a later app start.
+- Reports use the counting rules of D16 and the same safety engine, and say that no AI was used. Only the `health_data` consent is asked for.
+- Later the same day Adrien decided that the trigger analysis is sold behind a paywall, and asked for iOS widgets and usage data with A/B testing in the first release. Those are specified in their own entries. Selling anything ends the use of Open-Meteo's free tier (D5): the commercial plan and a way to keep its key out of the app are needed before launch.
+
 ## D40. Paywall — Decided (Adrien), 2026-12-22; prices, period and trial open
 
 - **Adrien:** the analysis is paid, the free app must not give the answer away, and the paywall is built now.

@@ -1,7 +1,8 @@
 import { CheckIn, err, ok, type Result } from "core";
-import { createMockProvider, type WeatherProvider } from "providers";
+import type { WeatherProvider } from "providers";
 import { z } from "zod";
 import { browserStore, type KeyValueStore } from "../backend/mock";
+import { contextProvider } from "../backend/provider";
 
 export const DEMO_CHECKINS_KEY = "allergyai.demo.v1.checkins";
 
@@ -105,12 +106,7 @@ let current: CheckInStore | null = null;
 
 /** The store the app uses (demo build). */
 export function checkInStore(): CheckInStore {
-  current ??= createMockCheckInStore(
-    browserStore(),
-    process.env.EXPO_PUBLIC_PROVIDERS === "mock"
-      ? createMockProvider({ latencyMs: 300 })
-      : null,
-  );
+  current ??= createMockCheckInStore(browserStore(), contextProvider());
   return current;
 }
 

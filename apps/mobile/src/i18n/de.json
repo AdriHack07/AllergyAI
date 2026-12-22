@@ -227,12 +227,14 @@
     "exportDone": "Deine Datei ist fertig. Sieh in deinen Downloads nach.",
     "exportFailed": "Die Datei konnte nicht erstellt werden. Bitte versuche es erneut.",
     "wipeTitle": "Alles löschen",
-    "wipeHint": "Löscht alle deine Einträge, Berichte und Einstellungen aus diesem Browser. Lade deine Daten vorher herunter, wenn du eine Kopie behalten möchtest.",
+    "wipeHint": "Löscht alle deine Einträge, Berichte und Einstellungen von diesem Gerät. Lade deine Daten vorher herunter, wenn du eine Kopie behalten möchtest.",
     "wipe": "Alles löschen",
-    "wipeConfirm": "Alle deine Einträge, Berichte und Einstellungen aus diesem Browser löschen? Das kann nicht rückgängig gemacht werden.",
+    "wipeConfirm": "Alle deine Einträge, Berichte und Einstellungen von diesem Gerät löschen? Das kann nicht rückgängig gemacht werden.",
     "wipeYes": "Ja, alles löschen",
     "wipeFailed": "Deine Daten konnten nicht gelöscht werden. Bitte versuche es erneut.",
-    "wipeDone": "Alles wurde aus diesem Browser gelöscht."
+    "wipeDone": "Alles wurde von diesem Gerät gelöscht.",
+    "onPhone": "Deine Einträge bleiben auf diesem Handy.",
+    "withdrawHintLocal": "Ein Widerruf stoppt die weitere Verarbeitung sofort."
   },
   "states": {
     "noEpisodes": {
@@ -409,7 +411,8 @@
     "limitation": {
       "demo": "Demo-Modus: Dieser Bericht wurde mit einfachen Zählregeln auf diesem Gerät erstellt, nicht vom KI-Modell.",
       "association": "Was gleichzeitig passiert, hängt nicht unbedingt zusammen.",
-      "window": "Nur Episoden der letzten {{days}} Tage sind berücksichtigt."
+      "window": "Nur Episoden der letzten {{days}} Tage sind berücksichtigt.",
+      "local": "Dieser Bericht wurde mit einfachen Zählregeln auf diesem Gerät erstellt. Es wurde keine KI verwendet."
     },
     "counterFine_one": "{{label}} kam auch bei {{count}} deiner Check-ins ohne Beschwerden vor.",
     "counterFine_other": "{{label}} kam auch bei {{count}} deiner Check-ins ohne Beschwerden vor."
@@ -447,6 +450,10 @@
       "validation": {
         "title": "Keine klinische Studie",
         "body": "Diese App wurde in keiner klinischen Studie untersucht, und ihre Berichte wurden nicht mit Allergietests oder ärztlichen Befunden verglichen."
+      },
+      "rules": {
+        "title": "Einfache Zählregeln",
+        "body": "Berichte entstehen auf deinem Handy, indem gezählt wird, was gleichzeitig mit deinen Beschwerden aufgetreten ist. Es wird keine KI verwendet. Die App prüft jeden Bericht und ersetzt ihn durch einen vorsichtigen, wenn die Prüfung fehlschlägt, aber ein Bericht kann trotzdem falsch sein."
       }
     }
   },

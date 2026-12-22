@@ -4,6 +4,8 @@ jest.mock(
   "react-native-safe-area-context",
   () => require("react-native-safe-area-context/jest/mock").default,
 );
+// Phone storage is native SQLite; Jest tests pass their own stores or use memory.
+jest.mock("expo-sqlite/localStorage/install", () => ({}));
 
 // The App Store module is native; purchase logic is tested with a fake (premium/*.test.ts).
 jest.mock("expo-iap", () => ({}));

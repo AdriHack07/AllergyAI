@@ -9,7 +9,7 @@ import {
   type HypothesisReport,
 } from "core";
 import type { TFunction } from "i18next";
-import type { StoredEpisode } from "../../backend";
+import type { BackendMode, StoredEpisode } from "../../backend";
 import type { Locale } from "../../i18n";
 
 /** Hypotheses shown in a demo report (the schema allows up to 5). */
@@ -51,6 +51,7 @@ export function draftDemoReport(
   evidence: EvidenceRecord,
   episodes: readonly StoredEpisode[],
   t: TFunction,
+  mode: BackendMode = "mock",
 ): HypothesisReport {
   const n = evidence.sample_size;
   const label = (id: string) => triggerLabel(id, episodes, t);
@@ -135,7 +136,11 @@ export function draftDemoReport(
       n < 3 ? "demoReport.nextMore" : "demoReport.nextSymptomFree",
     ),
     limitations: [
-      t("demoReport.limitation.demo"),
+      t(
+        mode === "local"
+          ? "demoReport.limitation.local"
+          : "demoReport.limitation.demo",
+      ),
       t("demoReport.limitation.association"),
       t("demoReport.limitation.window", { days: 90 }),
     ],
@@ -153,6 +158,7 @@ export function buildDemoReport(
   asOf: Date,
   t: TFunction,
   checkIns: readonly CheckIn[] = [],
+  mode: BackendMode = "mock",
 ): HypothesisReport {
   const evidence = extractFeatures({
     episodes,
@@ -170,7 +176,7 @@ export function buildDemoReport(
       for (const r of e.red_flag_rules) rules.add(r);
   const redFlag = { present: rules.size > 0, matched_rules: [...rules].sort() };
 
-  const draft = draftDemoReport(evidence, episodes, t);
+  const draft = draftDemoReport(evidence, episodes, t, mode);
   for (const attempt of [1, 2] as const) {
     const outcome = applySafetyRules(draft, { evidence, redFlag, attempt });
     if (outcome.kind !== "retry") return outcome.report;

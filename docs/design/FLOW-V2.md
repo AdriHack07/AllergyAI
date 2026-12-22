@@ -1,0 +1,95 @@
+# Flow v2: four tabs and two-tap logging
+
+Status: **Decided (Adrien), 2026-12-22** (DECISIONS D26). Tappable reference: [prototype/flow-v2.html](prototype/flow-v2.html) (open it in a phone-sized browser; sample data only). This file is the source of truth; the prototype shows the feel. Implementation: BACKLOG "Milestone Flow v2" (AAI-070 to AAI-074). Colours, type, spacing and motion come from [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md).
+
+**Why:** the first build worked but felt like a web form. Logging took a long scroll and a Save button, five tabs overlapped, and texts explained what the screen should have shown.
+
+## 1. Rules
+
+- A screen fits a phone without scrolling where it can (reference 390 × 664, Safari on a small iPhone). Long lists, large text sizes and very small phones may scroll; content is never cut off.
+- Tap instead of type, defaults instead of questions. Everything beyond "how bad" and "what" is optional and comes after saving.
+- Popups are for logging and editing only. Looking at data happens on the page.
+- No explaining sentences where a label or the layout can say it. Safety, consent and legal texts are the exception and keep their approved wording.
+
+## 2. Tabs
+
+Each tab answers one question.
+
+| Tab (EN / DE) | Route | Question | Replaces |
+|---|---|---|---|
+| Today / Heute | `/log` | How am I now? | Log |
+| History / Verlauf | `/timeline` | What happened? | Days |
+| Analysis / Analyse | `/trends` | What might be behind it? | Patterns; the report opens from here (`/report`) |
+| Profile / Profil | `/settings` | My settings and data | You |
+
+Routes keep their names, so links and guards keep working.
+
+## 3. The four faces
+
+One scale everywhere, stored as severity 0 to 3. The word is always shown with the face.
+
+| Level | EN | DE | Face |
+|---|---|---|---|
+| 0 | Fine | Gut | closed happy eyes, smile (fill `#FBE7A6`, dark `#5A5130`) |
+| 1 | A bit | Leicht | dots, straight mouth |
+| 2 | Bad | Schlimm | worried brows, wavy mouth |
+| 3 | Awful | Furchtbar | closed eyes, frown, two tears |
+
+Levels 1 to 3 use the severity scale colours. An episode always has level 1 to 3; "Fine" stores a symptom-free check-in, not an episode. Older episodes stored with level 0 stay readable.
+
+## 4. Today and logging
+
+**Today** holds the greeting, "How are you feeling?", a flower that mirrors the state (happy, straight, worried, crying) and the four faces. Nothing else, except one card while symptoms last: face, symptoms, "since 08:42" and the button **It's over**, which stores the duration.
+
+- **Fine:** one tap saves a check-in. The title says so. Tapping Fine again takes it back.
+- **A bit, Bad, Awful:** opens the logging popup with that face chosen.
+
+**The logging popup** is a bottom sheet with an x (also: drag down, tap outside, Escape).
+
+1. Title: "What's bugging you?", then "Saved" with a check once stored.
+2. Faces for level 1 to 3, so the strength can be corrected.
+3. The person's five most-used symptoms (fixed common order until there is history) and **Other**, which lists the rest.
+4. Buttons **Location**, **Time**, **Note**. Each opens its own small sheet; once set, the button shows the value. "Around you" (outdoors, animals, food, cleaning products, new cosmetics) sits in Location.
+5. At Awful: the button "Trouble breathing or swelling?", which opens the emergency message.
+
+Behaviour:
+
+- The first symptom tap saves. There is no Save, Undo or Done button. Later taps update the same episode. Closing keeps what was saved.
+- Removing the last symptom of a new entry removes the entry. When editing an older one, at least one symptom stays.
+- Editing from History uses the same popup, titled "Edit".
+- **Safety:** red flags are checked in code on every change (symptoms and notes). A new red flag shows the emergency message at once, above everything, without animation, with the approved text. This includes the first tap on a red-flag symptom.
+- A failed save says so in the popup and keeps the choices. Offline saves use the existing outbox.
+
+## 5. History
+
+- Header: month name and arrows. Below it one week as faces with weekday and date; swipe or use the arrows. Tapping the month name opens the month calendar in place of the week; picking a day closes it.
+- The chosen day's entries sit below in full: face, symptoms, strength, time, duration, pollen, air quality, temperature and humidity, place, exposures, note, sync and red-flag markers. No detail popup. Without the paid analysis the pollen shows its overall level only, not the type (§6).
+- "…" on an entry offers Edit and Delete (Delete asks first, existing wording).
+- A day without entries says "You felt fine" (check-in) or "Nothing logged".
+
+## 6. Analysis
+
+Descriptive numbers from code, no AI. Filters: symptom, and the last 4, 8 or 12 weeks.
+
+- **Weekly chart:** episodes a week, and under it the average of the main pollen type, meaning the one that stands out most in the period, on its own scale, sharing the time axis. Tapping a week shows its numbers.
+- **Possible triggers:** for each factor, two bars: how many episodes it was there for, and on how many fine days ("14 of 23", "2 of 11"). Always counts, never bare percentages, and only entries that recorded the factor count: a check-in without exposures says nothing about exposures. Next to the name, the confidence band in words.
+- **Detail page** (pushed, swipe back): both counts, how strong it felt at low, medium and high levels, what speaks against it, what it is hard to separate from, the dates covered, limits.
+- The row "Full report" opens the AI report.
+- The line "This is not a diagnosis. These patterns can be wrong. If you are worried, talk to a doctor." is always on the page.
+
+**Free and paid** (Adrien, 2026-12-22): the analysis is what people pay for, so the free version must not show which trigger goes with the episodes.
+
+- Paid: the possible triggers, their detail pages, the pollen part of the weekly chart, the full report, and the pollen type on History entries. Locked parts are not rendered at all, so nothing leaks to screen readers.
+- Free: logging, History, the weekly episode count, both filters, the "not a diagnosis" line.
+- Never behind the paywall: the emergency message, deleting data, and the export, which stays complete because people have a right to their own data.
+- The locked state never hints at a result or promises to find an allergy.
+
+**Band, set in code** (`packages/core`): `insufficient` with fewer than 3 matching episodes, fewer than 3 fine days with data, or when the factor is not more common in episodes than on fine days. `moderate` only from 6 matching episodes, present in at least 60 % of episodes and less than half as common on fine days. Everything else is `low`. There is no `high`.
+
+## 7. Profile
+
+The settings screen, without the profile card: language, units, home, privacy, your data, about, sign out, delete. Pages open by push.
+
+## 8. Not in this milestone
+
+The paywall screen, the Home Screen widgets, and usage data with A/B tests are part of the MVP (Adrien, 2026-12-22) and get their own specs and issues.
