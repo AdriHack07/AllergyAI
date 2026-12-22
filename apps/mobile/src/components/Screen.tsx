@@ -27,6 +27,8 @@ interface ScreenProps {
   children?: ReactNode;
   eyebrow?: string;
   subtitle?: string;
+  /** Replaces the large title, for screens whose title does something (History). */
+  header?: ReactNode;
   /** Visible title when it differs from the document title. */
   heading?: string;
   /** Floats 12 above the tab bar (the Log screen's main action). */
@@ -43,6 +45,7 @@ export function Screen({
   eyebrow,
   subtitle,
   heading = title,
+  header,
   footer,
   fill = false,
 }: ScreenProps) {
@@ -69,7 +72,9 @@ export function Screen({
         {banner}
         {back && <BackButton {...back} />}
         <DemoMarker />
-        <LargeTitle title={heading} eyebrow={eyebrow} subtitle={subtitle} />
+        {header ?? (
+          <LargeTitle title={heading} eyebrow={eyebrow} subtitle={subtitle} />
+        )}
         {children}
       </ScrollView>
       {footer !== undefined && (

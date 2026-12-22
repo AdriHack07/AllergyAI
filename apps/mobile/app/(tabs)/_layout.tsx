@@ -8,7 +8,7 @@ import { useTheme } from "../../src/theme/useTheme";
 const TABS = ["log", "timeline", "trends", "settings"] as const;
 
 const TAB_ICONS: Record<(typeof TABS)[number], IconName> = {
-  log: "flower",
+  log: "leaf",
   timeline: "calendar",
   trends: "bars",
   settings: "person",

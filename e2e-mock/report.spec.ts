@@ -30,9 +30,12 @@ test("Report: create from sample entries, cautious and accessible", async ({
   await expect(byTestId(page, "report-generate-again")).toBeDisabled();
   await expectNoSeriousA11yViolations(page);
 
-  // Evidence links open the episode.
+  // Evidence links open History on the day of the episode.
   await page.locator('[data-testid^="report-episode-"]').first().click();
-  await expect(page).toHaveURL(/\/episode\?id=/);
+  await expect(page).toHaveURL(/\/timeline\?episode=/);
+  await expect(
+    page.locator('[data-testid^="timeline-item-"]:visible').first(),
+  ).toBeVisible();
 });
 
 // AAI-036: every report links to "About this analysis".
