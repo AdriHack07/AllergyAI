@@ -118,6 +118,17 @@ jobs:
           supabase start
           pnpm --filter mobile build:web
           pnpm e2e
+      # The demo build (mock backend, offline) suite with axe on every route: the same
+      # e2e-mock run as `pnpm grind:test`, so it also gates main, not only local runs.
+      - uses: pnpm/action-setup@v4
+        if: steps.gate.outputs.run != 'true'
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.run != 'true'
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: |
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps chromium
+          pnpm e2e:mock
       - uses: actions/upload-artifact@v4
         if: failure() && steps.gate.outputs.run == 'true'
         with: { name: playwright-report, path: playwright-report }
