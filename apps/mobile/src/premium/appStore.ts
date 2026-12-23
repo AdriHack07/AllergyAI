@@ -17,6 +17,7 @@ export type Iap = Pick<
   | "requestPurchase"
   | "finishTransaction"
   | "getActiveSubscriptions"
+  | "getPendingTransactionsIOS"
   | "restorePurchases"
   | "deepLinkToSubscriptions"
   | "isEligibleForIntroOfferIOS"
@@ -24,6 +25,7 @@ export type Iap = Pick<
   | "purchaseErrorListener"
 >;
 
+const subscriptions = [PRODUCT_IDS.yearly, PRODUCT_IDS.monthly];
 const skus = Object.values(PRODUCT_IDS);
 const DAYS = { day: 1, week: 7, month: 30, year: 365, unknown: 0 } as const;
 
@@ -101,11 +103,14 @@ export function createAppStorePremiumStore(iap: Iap): PremiumStore {
       answer(ok("pending"));
       return;
     }
-    try {
-      await iap.finishTransaction({ purchase, isConsumable: false });
-    } catch {
-      // Paid either way. StoreKit delivers an unfinished transaction again next launch.
-    }
+    // A paid report stays unfinished until it is created: StoreKit then keeps it, also
+    // through a crash, "Delete everything" or a reinstall (see `spendReportCredit`).
+    if (purchase.productId !== PRODUCT_IDS.report)
+      try {
+        await iap.finishTransaction({ purchase, isConsumable: false });
+      } catch {
+        // Paid either way. StoreKit delivers an unfinished transaction again next launch.
+      }
     answer(ok("purchased"));
     for (const listener of listeners) listener();
   };
@@ -132,23 +137,66 @@ export function createAppStorePremiumStore(iap: Iap): PremiumStore {
   const isActive = async (): Promise<Result<boolean, PremiumError>> => {
     try {
       await connect();
-      const active = await iap.getActiveSubscriptions(skus);
-      return ok(active.some((s) => s.isActive && skus.includes(s.productId)));
+      const active = await iap.getActiveSubscriptions(subscriptions);
+      return ok(
+        active.some((s) => s.isActive && subscriptions.includes(s.productId)),
+      );
     } catch (e) {
       return err(toError(e));
     }
   };
 
+  /** Paid reports that were not created yet. */
+  const unusedReports = async () => {
+    await connect();
+    const open = await iap.getPendingTransactionsIOS();
+    return open.filter((p) => p.productId === PRODUCT_IDS.report);
+  };
+
   return {
     mode: "app_store",
     isActive,
+    async reportCredits() {
+      try {
+        return ok((await unusedReports()).length);
+      } catch (e) {
+        return err(toError(e));
+      }
+    },
+    async spendReportCredit() {
+      try {
+        const [purchase] = await unusedReports();
+        if (!purchase) return err("failed");
+        await iap.finishTransaction({ purchase, isConsumable: true });
+        return ok(null);
+      } catch (e) {
+        return err(toError(e));
+      }
+    },
     async plans() {
       try {
         await connect();
         const products =
-          (await iap.fetchProducts({ skus, type: "subs" })) ?? [];
+          (await iap.fetchProducts({ skus: subscriptions, type: "subs" })) ??
+          [];
+        const single =
+          (await iap.fetchProducts({
+            skus: [PRODUCT_IDS.report],
+            type: "in-app",
+          })) ?? [];
         const plans: Plan[] = [];
         for (const id of PLAN_ORDER) {
+          if (id === "report") {
+            const report = single.find((x) => x.id === PRODUCT_IDS.report);
+            if (report)
+              plans.push({
+                id,
+                price: report.displayPrice,
+                pricePerMonth: null,
+                trialDays: null,
+              });
+            continue;
+          }
           const p = products.find((x) => x.id === PRODUCT_IDS[id]);
           if (p?.platform !== "ios" || p.type !== "subs") continue;
           const trial = p.subscriptionOffers?.find(
@@ -186,7 +234,7 @@ export function createAppStorePremiumStore(iap: Iap): PremiumStore {
         // The result arrives through the listeners; only a refused request ends here.
         iap
           .requestPurchase({
-            type: "subs",
+            type: id === "report" ? "in-app" : "subs",
             request: { apple: { sku: PRODUCT_IDS[id] } },
           })
           .catch((e: unknown) => {
