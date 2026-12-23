@@ -85,7 +85,9 @@ function Report() {
   }, [backend]);
   useFocusEffect(load);
   const { state: consent } = useConsent();
-  const paid = usePremium().status === "unlocked";
+  const { status, reportCredits, store, refresh } = usePremium();
+  const subscribed = status === "unlocked";
+  const canCreate = subscribed || reportCredits > 0;
   const back = {
     label: t("tabs.trends"),
     onPress: () => {
@@ -128,7 +130,7 @@ function Report() {
     );
 
   const { episodes, checkIns, saved } = state;
-  if (!paid)
+  if (!canCreate && saved?.bought !== true)
     return (
       <Screen title={t("nav.report")} back={back}>
         <PremiumGate episodes={episodes.length} fineDays={checkIns.length}>
@@ -149,8 +151,12 @@ function Report() {
       ),
       basis,
       created_at: new Date().toISOString(),
+      // Replacing a bought report must not lock it when a subscription ends.
+      bought: !subscribed || saved?.bought === true,
     };
-    saveReport(reportStore(), next);
+    // A paid report is used up only once it is safely stored.
+    if (saveReport(reportStore(), next) && !subscribed)
+      void store.spendReportCredit().then(refresh);
     setState({ kind: "ready", episodes, checkIns, saved: next });
   };
 
@@ -210,8 +216,14 @@ function Report() {
         })}
       </Text>
       <Button
-        label={t("report.generateAgain")}
-        onPress={generate}
+        label={t(canCreate ? "report.generateAgain" : "premium.newReport")}
+        onPress={
+          canCreate
+            ? generate
+            : () => {
+                router.push("/paywall");
+              }
+        }
         disabled={upToDate}
         variant="secondary"
         testID="report-generate-again"

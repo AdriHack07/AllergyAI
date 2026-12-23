@@ -16,21 +16,21 @@ export function PlanOption({
   plan,
   selected,
   disabled,
+  note,
   onPress,
 }: {
   plan: Plan;
   selected: boolean;
   disabled: boolean;
+  /** Why this plan can't be chosen yet. */
+  note?: string;
   onPress: () => void;
 }) {
   const styles = useStyles(makeStyles);
   const { colors } = useTheme();
   const { t } = useTranslation();
   const name = t(`premium.plan.${plan.id}`);
-  const billed = t(
-    plan.id === "yearly" ? "premium.plan.perYear" : "premium.plan.perMonth",
-    { price: plan.price },
-  );
+  const billed = t(`premium.plan.billed.${plan.id}`, { price: plan.price });
   const small = [
     plan.trialDays === null
       ? null
@@ -38,6 +38,7 @@ export function PlanOption({
     plan.pricePerMonth === null
       ? null
       : t("premium.plan.equals", { price: plan.pricePerMonth }),
+    note ?? null,
   ].filter((s) => s !== null);
   return (
     <Pressable

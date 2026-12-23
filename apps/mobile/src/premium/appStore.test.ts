@@ -43,12 +43,17 @@ function fake(over: Partial<Record<keyof Iap, unknown>> = {}) {
   } = {};
   const iap = {
     initConnection: jest.fn().mockResolvedValue(true),
-    fetchProducts: jest
-      .fn()
-      .mockResolvedValue([
-        product(PRODUCT_IDS.monthly, 4.99),
-        product(PRODUCT_IDS.yearly, 29.99, weekTrial),
-      ]),
+    fetchProducts: jest.fn(({ type }: { type: string }) =>
+      Promise.resolve(
+        type === "subs"
+          ? [
+              product(PRODUCT_IDS.monthly, 5),
+              product(PRODUCT_IDS.yearly, 30, weekTrial),
+            ]
+          : [{ id: PRODUCT_IDS.report, displayPrice: "€5" }],
+      ),
+    ),
+    getPendingTransactionsIOS: jest.fn().mockResolvedValue([]),
     requestPurchase: jest.fn().mockResolvedValue(null),
     finishTransaction: jest.fn().mockResolvedValue(undefined),
     getActiveSubscriptions: jest.fn().mockResolvedValue([]),
@@ -78,11 +83,12 @@ describe("App Store premium store", () => {
       value: [
         {
           id: "yearly",
-          price: "€29.99",
+          price: "€30",
           pricePerMonth: expect.stringContaining("2.50") as string,
           trialDays: 7,
         },
-        { id: "monthly", price: "€4.99", pricePerMonth: null, trialDays: null },
+        { id: "monthly", price: "€5", pricePerMonth: null, trialDays: null },
+        { id: "report", price: "€5", pricePerMonth: null, trialDays: null },
       ],
     });
   });
@@ -114,6 +120,39 @@ describe("App Store premium store", () => {
     expect(await result).toEqual({ ok: true, value: "purchased" });
     expect(iap.finishTransaction).toHaveBeenCalledTimes(1);
     expect(changed).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps a paid report open in StoreKit until it is created", async () => {
+    const open = purchase(PRODUCT_IDS.report);
+    const { store, iap, on } = fake({
+      getPendingTransactionsIOS: jest
+        .fn()
+        .mockResolvedValue([purchase(PRODUCT_IDS.yearly), open]),
+    });
+    const result = store.buy("report");
+    await flush();
+    expect(iap.requestPurchase).toHaveBeenCalledWith({
+      type: "in-app",
+      request: { apple: { sku: PRODUCT_IDS.report } },
+    });
+    on.updated?.(open);
+    expect(await result).toEqual({ ok: true, value: "purchased" });
+    expect(iap.finishTransaction).not.toHaveBeenCalled();
+    expect(await store.reportCredits()).toEqual({ ok: true, value: 1 });
+    expect(await store.spendReportCredit()).toEqual({ ok: true, value: null });
+    expect(iap.finishTransaction).toHaveBeenCalledWith({
+      purchase: open,
+      isConsumable: true,
+    });
+  });
+
+  it("has nothing to spend without a paid report", async () => {
+    const { store, iap } = fake();
+    expect(await store.spendReportCredit()).toEqual({
+      ok: false,
+      error: "failed",
+    });
+    expect(iap.finishTransaction).not.toHaveBeenCalled();
   });
 
   it("does not finish or unlock a purchase that waits for approval", async () => {

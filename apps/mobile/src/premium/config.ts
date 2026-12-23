@@ -7,10 +7,12 @@ import type { PlanId } from "./types";
 export const PRODUCT_IDS: Record<PlanId, string> = {
   yearly: "com.adrihack07.allergyai.premium.yearly",
   monthly: "com.adrihack07.allergyai.premium.monthly",
+  /** A consumable: it can be bought again for a later report. */
+  report: "com.adrihack07.allergyai.report",
 };
 
 /** Order on the paywall, and the plan chosen when it opens. */
-export const PLAN_ORDER: readonly PlanId[] = ["yearly", "monthly"];
+export const PLAN_ORDER: readonly PlanId[] = ["yearly", "monthly", "report"];
 export const DEFAULT_PLAN: PlanId = "yearly";
 
 /** Below this many of each, the comparison can't say anything (FLOW-V2.md §6). */

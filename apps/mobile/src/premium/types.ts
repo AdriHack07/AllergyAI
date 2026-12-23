@@ -1,6 +1,7 @@
 import type { Result } from "core";
 
-export type PlanId = "yearly" | "monthly";
+/** The two subscriptions, and one report bought on its own (DECISIONS D40). */
+export type PlanId = "yearly" | "monthly" | "report";
 
 /** A plan as the store sells it. Prices come from the store, never from the app. */
 export interface Plan {
@@ -22,13 +23,17 @@ export type PurchaseOutcome =
 export type PremiumError = "unavailable" | "network" | "failed";
 
 /**
- * Buying and checking Premium. The store account is the only record of a purchase:
- * nothing about it is saved by the app or sent anywhere else (DECISIONS D40).
+ * Buying and checking Premium. The store account is the only record of a subscription or
+ * an unused report: the app saves neither and sends nothing anywhere (DECISIONS D40).
  */
 export interface PremiumStore {
   readonly mode: "demo" | "app_store" | "none";
   plans(): Promise<Result<Plan[], PremiumError>>;
   isActive(): Promise<Result<boolean, PremiumError>>;
+  /** Single reports that are paid for but not created yet. */
+  reportCredits(): Promise<Result<number, PremiumError>>;
+  /** Uses up one credit. Call it only once the report is saved. */
+  spendReportCredit(): Promise<Result<null, PremiumError>>;
   buy(id: PlanId): Promise<Result<PurchaseOutcome, PremiumError>>;
   /** Asks the store again; true when an active subscription was found. */
   restore(): Promise<Result<boolean, PremiumError>>;
