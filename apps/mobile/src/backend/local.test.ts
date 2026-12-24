@@ -1,4 +1,4 @@
-import { ok } from "core";
+import { ok, roundLocation } from "core";
 import { createMockProvider } from "providers";
 import { createMockBackend, memoryStore } from "./mock";
 import { buildMode, isOnDevice, type EpisodeInput } from "./types";
@@ -12,7 +12,10 @@ const input: EpisodeInput = {
   symptoms: ["sneezing"],
   exposures: [],
   notes: "",
-  location: { lat: 48.21, lon: 16.37, source: "manual_place" },
+  location: {
+    ...roundLocation({ lat: 48.21, lon: 16.37 }),
+    source: "manual_place",
+  },
   context: null,
   red_flag_rules: [],
 };

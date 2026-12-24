@@ -1,3 +1,4 @@
+import { roundLocation } from "./location.js";
 import type { CheckIn, ContextSnapshot, Episode, Exposure } from "./schemas.js";
 
 /**
@@ -81,6 +82,8 @@ function demoContext(
   };
 }
 
+const VIENNA = roundLocation({ lat: 48.21, lon: 16.37 });
+
 export function demoEpisodes(
   end: Date,
   count = DEMO_EPISODE_COUNT,
@@ -116,7 +119,7 @@ export function demoEpisodes(
       symptoms: [...(SYMPTOM_SETS[i % SYMPTOM_SETS.length] ?? ["sneezing"])],
       exposures: [...(EXPOSURES[i % EXPOSURES.length] ?? [])],
       notes: "",
-      location: { lat: 48.21, lon: 16.37, source: "manual_place" },
+      location: { ...VIENNA, source: "manual_place" },
       context,
     };
   });
@@ -142,7 +145,7 @@ export function demoCheckIns(end: Date): DemoCheckIn[] {
       checked_at: at.toISOString(),
       timezone: "Europe/Vienna",
       exposures: [],
-      location: { lat: 48.21, lon: 16.37, source: "home" },
+      location: { ...VIENNA, source: "home" },
       context: demoContext(
         100 + offset,
         day,
