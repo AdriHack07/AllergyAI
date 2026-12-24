@@ -1,5 +1,6 @@
 import { Slot } from "expo-router";
 import {
+  act,
   fireEvent,
   renderRouter,
   screen,
@@ -17,6 +18,7 @@ import { createMockCheckInStore, setCheckInStore } from "../checkins/store";
 import { premiumStore } from "../test-utils/premium";
 import { aqiBand } from "../features/history/aqi";
 import { addDays, dayKeyIn } from "../features/history/calendar";
+import { createMockProvider } from "providers";
 import { createSupabaseBackend } from "../backend/supabase";
 
 jest.mock("expo-localization", () => ({
@@ -363,6 +365,76 @@ describe("An entry's options", () => {
       // What the popup doesn't edit is kept.
       expect(r.ok && r.value.exposures).toEqual(created.exposures);
     });
+  });
+});
+
+describe("Editing what is around the time and place", () => {
+  it("keeps the exact time and the weather when only the strength changes", async () => {
+    const backend = createMockBackend(
+      memoryStore(),
+      undefined,
+      createMockProvider({ mode: "server_error" }),
+    );
+    const created = await create(backend, {
+      started_at: new Date(Date.now() - 1234).toISOString(),
+      location: {
+        ...roundLocation({ lat: 48.21, lon: 16.37 }),
+        source: "home",
+      },
+      context: ok,
+    });
+    await renderApp(backend, "/timeline");
+    await fireEvent.press(await screen.findByTestId("entry-options"));
+    await fireEvent.press(screen.getByTestId("episode-edit"));
+    await fireEvent.press(await screen.findByTestId("face-3"));
+    await fireEvent.press(screen.getByTestId("add-location"));
+    expect(await screen.findByTestId("location-chosen")).toHaveTextContent(
+      /At home/,
+    );
+    await fireEvent.press(screen.getByTestId("part-done"));
+    await fireEvent.press(screen.getByTestId("sheet-close"));
+    await waitFor(async () => {
+      const r = await backend.getEpisode(created.id);
+      expect(r.ok && r.value).toMatchObject({
+        severity: 3,
+        started_at: created.started_at,
+        location: created.location,
+        context: ok,
+      });
+    });
+    expect(await screen.findByText(/^Awful, /)).toBeTruthy();
+  });
+
+  it("shows the weather as soon as it has arrived", async () => {
+    const online = createMockProvider();
+    let answer = () => {};
+    const asked = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
+    const backend = createMockBackend(memoryStore(), undefined, {
+      ...online,
+      getContext: async (r) => {
+        await asked;
+        return online.getContext(r);
+      },
+    });
+    const r = await backend.createEpisode(
+      input({
+        timezone: DEVICE_ZONE,
+        location: {
+          ...roundLocation({ lat: 48.21, lon: 16.37 }),
+          source: "home",
+        },
+      }),
+    );
+    expect(r.ok).toBe(true);
+    await renderApp(backend, "/timeline");
+    expect(await screen.findByText(/aren't loaded yet/)).toBeTruthy();
+    await act(async () => {
+      answer();
+      await backend.contextSettled?.();
+    });
+    expect(await screen.findByTestId("context-card")).toBeTruthy();
   });
 });
 

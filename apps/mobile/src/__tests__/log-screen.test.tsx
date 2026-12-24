@@ -13,6 +13,7 @@ import type { Backend, EpisodeInput } from "../backend";
 import { createMockBackend, memoryStore } from "../backend/mock";
 import { createMockCheckInStore, setCheckInStore } from "../checkins/store";
 import { createMockProfileStore } from "../profile/mock";
+import { watchAppState } from "../test-utils/appState";
 
 jest.mock("expo-localization", () => ({
   getLocales: jest.fn(() => [{ languageCode: "en", regionCode: "DE" }]),
@@ -75,6 +76,9 @@ let checkIns = createMockCheckInStore(memoryStore());
 beforeEach(() => {
   checkIns = createMockCheckInStore(memoryStore());
   setCheckInStore(checkIns);
+});
+afterEach(() => {
+  jest.useRealTimers();
 });
 afterAll(() => {
   setCheckInStore(null);
@@ -269,6 +273,25 @@ describe("Today", () => {
     expect(await screen.findByText("How are you feeling?")).toBeTruthy();
     list = await checkIns.list();
     expect(list.ok && list.value).toEqual([]);
+  });
+
+  it("starts afresh the next day: Fine is a new check-in, the old one stays", async () => {
+    const leaveAndReturn = watchAppState();
+    await renderLog(createMockBackend(memoryStore()));
+    await press("face-0");
+    expect(await screen.findByText("Lovely. Enjoy it!")).toBeTruthy();
+    // A look at another app doesn't end the visit.
+    await leaveAndReturn();
+    expect(screen.getByText("Lovely. Enjoy it!")).toBeTruthy();
+
+    // renderRouter turns fake timers on.
+    jest.setSystemTime(Date.now() + 20 * 3_600_000);
+    await leaveAndReturn();
+    expect(await screen.findByText("How are you feeling?")).toBeTruthy();
+    await press("face-0");
+    expect(await screen.findByText("Lovely. Enjoy it!")).toBeTruthy();
+    const list = await checkIns.list();
+    expect(list.ok && list.value).toHaveLength(2);
   });
 
   it("greets by local hour", () => {

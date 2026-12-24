@@ -122,19 +122,20 @@ function History({
   const latest = [...days.keys()].reduce((a, b) => (a > b ? a : b), today);
 
   const linked = episodes.find((e) => e.id === linkedId);
-  const [picked, setPicked] = useState<{ link?: string; day: string }>({
-    day: today,
+  // Null is today, whichever day that is: the app can stay open overnight.
+  const [picked, setPicked] = useState<{ link?: string; day: string | null }>({
+    day: null,
   });
   // A new link wins until the person picks another day.
   const selected =
     linked && picked.link !== linked.id
       ? dayKeyIn(linked.started_at, linked.timezone)
-      : picked.day;
+      : (picked.day ?? today);
   const select = useCallback(
     (day: string) => {
-      setPicked({ link: linkedId, day });
+      setPicked({ link: linkedId, day: day === today ? null : day });
     },
-    [linkedId],
+    [linkedId, today],
   );
 
   /** Any day of the month on show, or null while the week is. */

@@ -12,21 +12,25 @@ import { canonicalSymptomCode, isSymptomCode } from "./symptoms.js";
 /** UTC ISO-8601 instant, e.g. 2026-04-14T08:30:00Z. */
 export const IsoDateTime = z.iso.datetime({ offset: true });
 
+/** Building a DateTimeFormat is slow on phones and every stored entry has a zone. */
+const knownZones = new Set<string>();
+
+function isTimezone(tz: string): boolean {
+  if (knownZones.has(tz)) return true;
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: tz });
+  } catch {
+    return false;
+  }
+  knownZones.add(tz);
+  return true;
+}
+
 /** IANA timezone name, e.g. Europe/Vienna. */
 export const IanaTimezone = z
   .string()
   .min(1)
-  .refine(
-    (tz) => {
-      try {
-        new Intl.DateTimeFormat("en", { timeZone: tz });
-        return true;
-      } catch {
-        return false;
-      }
-    },
-    { error: "invalid_timezone" },
-  );
+  .refine(isTimezone, { error: "invalid_timezone" });
 
 const coordinate = (limit: number) =>
   z

@@ -411,7 +411,7 @@
       },
       "sampleSize": {
         "title": "Wie viele Episoden es braucht",
-        "body": "Mit weniger als 3 Episoden sagt ein Bericht, dass es zu wenige Hinweise gibt. Mit 3 bis 5 höchstens \"niedrig\", mit 6 oder mehr höchstens \"mittel\". Eine höhere Stufe gibt es nicht. Tage ohne Beschwerden werden noch nicht erfasst, daher lässt sich nicht sagen, wie oft etwas ohne Beschwerden vorkommt."
+        "body": "Mit weniger als 3 Episoden sagt ein Bericht, dass es zu wenige Hinweise gibt. Mit 3 bis 5 höchstens \"niedrig\", mit 6 oder mehr höchstens \"mittel\". Eine höhere Stufe gibt es nicht. Tage, an denen du „Gut“ angetippt hast, zeigen, wie oft etwas ohne Beschwerden da ist; ohne sie fehlt der Vergleich."
       },
       "pollen": {
         "title": "Pollendaten: nur Europa, je nach Saison",

@@ -13,14 +13,15 @@ import {
 import type { TFunction } from "i18next";
 import type { BackendMode, StoredEpisode } from "../../backend";
 import type { Locale } from "../../i18n";
+import { EXPOSURE_CHIPS } from "../log/form";
 import { fromContext } from "../context/Attribution";
 
 /** Hypotheses shown in a demo report (the schema allows up to 5). */
 const MAX_HYPOTHESES = 3;
 
 /**
- * Human label for a trigger id. Pollen, air and weather come from i18n; logged
- * exposures use the item text the user typed (it is their own data).
+ * Human label for a trigger id. Pollen, air, weather and the popup's exposures come from
+ * i18n; other exposures use the text the user typed (it is their own data).
  */
 export function triggerLabel(
   triggerId: string,
@@ -31,6 +32,8 @@ export function triggerLabel(
   if (kind === "pollen") return t(`demoReport.trigger.pollen.${rest}`);
   if (kind === "air_quality") return t("demoReport.trigger.aqi_poor");
   if (kind === "weather") return t(`demoReport.trigger.weather.${rest}`);
+  const chip = EXPOSURE_CHIPS.find((c) => slug(c.key) === rest);
+  if (chip) return t(`log.exposure.${chip.key}`);
   for (const e of episodes)
     for (const x of e.exposures)
       if (slug(x.item) === rest) {

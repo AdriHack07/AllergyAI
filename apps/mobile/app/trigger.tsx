@@ -7,7 +7,7 @@ import {
   type ConfidenceBand,
 } from "core";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { StoredEpisode } from "../src/backend";
@@ -78,7 +78,12 @@ function Trigger() {
     );
   if (state.kind === "ready")
     return (
-      <Detail episodes={state.episodes} checkIns={state.checkIns} back={back} />
+      <Detail
+        episodes={state.episodes}
+        checkIns={state.checkIns}
+        now={state.readAt}
+        back={back}
+      />
     );
   return (
     <Screen title={t("analysis.factor")} back={back}>
@@ -101,10 +106,12 @@ function Trigger() {
 function Detail({
   episodes,
   checkIns,
+  now,
   back,
 }: {
   episodes: StoredEpisode[];
   checkIns: CheckIn[];
+  now: Date;
   back: ScreenBack;
 }) {
   const styles = useStyles(makeStyles);
@@ -115,7 +122,6 @@ function Detail({
     weeks?: string;
     symptom?: string;
   }>();
-  const [now] = useState(() => new Date());
   const symptom = params.symptom ?? null;
   const result = analyse({
     episodes,

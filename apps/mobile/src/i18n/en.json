@@ -411,7 +411,7 @@
       },
       "sampleSize": {
         "title": "How many episodes it takes",
-        "body": "With fewer than 3 episodes a report says there is not enough evidence. With 3 to 5 it says \"low\" at most, and with 6 or more \"moderate\" at most. There is no higher level. Days without symptoms aren't recorded yet, so a report can't tell how often something happens without symptoms."
+        "body": "With fewer than 3 episodes a report says there is not enough evidence. With 3 to 5 it says \"low\" at most, and with 6 or more \"moderate\" at most. There is no higher level. Days you marked as fine show how often something is there without symptoms; without them a report has nothing to compare with."
       },
       "pollen": {
         "title": "Pollen data: Europe only, by season",

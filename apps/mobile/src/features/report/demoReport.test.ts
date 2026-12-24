@@ -1,7 +1,7 @@
 import { bannedPhraseHits, demoEpisodes, HypothesisReport } from "core";
 import type { StoredEpisode } from "../../backend";
 import { createI18n } from "../../i18n";
-import { buildDemoReport } from "./demoReport";
+import { buildDemoReport, triggerLabel } from "./demoReport";
 import { episodeBasis } from "./store";
 
 jest.mock("expo-localization", () => ({
@@ -51,6 +51,12 @@ describe("demo report (AAI-029 on the mock backend)", () => {
     expect(report.missing_information.map((m) => m.key)).toContain(
       "more_episodes",
     );
+  });
+
+  it("names the popup's exposures in the person's language", () => {
+    const name = (id: string) => triggerLabel(id, [], createI18n("de").t);
+    expect(name("exposure.cleaning_products")).toBe("Putzmittel");
+    expect(name("exposure.outdoors")).toBe("Draußen");
   });
 
   it("takes red flags from the episodes, not from the draft", () => {

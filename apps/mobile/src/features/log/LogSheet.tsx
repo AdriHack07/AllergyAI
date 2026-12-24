@@ -36,11 +36,12 @@ import { textStyle } from "../../theme/typography";
 import { useStyles } from "../../theme/useStyles";
 import { useTheme } from "../../theme/useTheme";
 import { formatTime, symptomLabel } from "../episodes/format";
-import { LocationPicker } from "../location/LocationPicker";
+import { LocationPicker, locationName } from "../location/LocationPicker";
 import {
   EARLIER_OPTIONS_MIN,
   emptyForm,
   EXPOSURE_CHIPS,
+  formatLocalDateTime,
   formFromEpisode,
   validateLogForm,
   type FieldErrors,
@@ -59,8 +60,13 @@ function withStored(input: EpisodeInput, stored: StoredEpisode): EpisodeInput {
   const sameSpot =
     input.location?.lat === stored.location?.lat &&
     input.location?.lon === stored.location?.lon;
+  // The form shows minutes only. An untouched time keeps its seconds, or every edit would
+  // count as a new time and drop the weather already stored.
+  const minute = (iso: string) => formatLocalDateTime(new Date(iso));
+  const sameTime = minute(input.started_at) === minute(stored.started_at);
   return {
     ...input,
+    started_at: sameTime ? stored.started_at : input.started_at,
     timezone: stored.timezone,
     onset_to_peak_minutes: stored.onset_to_peak_minutes,
     location: sameSpot ? stored.location : input.location,
@@ -192,14 +198,7 @@ export function LogSheet({
   const exposureNames = form.exposures.map((e) => t(`log.exposure.${e}`));
   const atHome = form.location?.source === "home";
   const place =
-    form.location === null || atHome
-      ? null
-      : (form.location.placeName ??
-        t(
-          form.location.source === "gps_rounded"
-            ? "log.location.current"
-            : "log.location.chosen",
-        ));
+    form.location === null || atHome ? null : locationName(form.location, t);
   const minutes = form.durationMinutes
     ? t("log.minutes", { count: Number(form.durationMinutes) })
     : null;

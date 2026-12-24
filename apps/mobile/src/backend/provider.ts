@@ -18,8 +18,7 @@ export function contextProvider(): WeatherProvider | null {
     else
       current =
         buildMode() === "local"
-          ? // Saving waits for this, so give up early; retryContext catches up later.
-            createOpenMeteoProvider({ timeoutMs: 4000, maxTries: 1 })
+          ? createOpenMeteoProvider({ maxTries: 2 })
           : null;
   }
   return current;

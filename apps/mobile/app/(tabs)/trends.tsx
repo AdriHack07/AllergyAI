@@ -97,15 +97,23 @@ export default function AnalysisScreen() {
         />
       </Screen>
     );
-  return <Analysis episodes={state.episodes} checkIns={state.checkIns} />;
+  return (
+    <Analysis
+      episodes={state.episodes}
+      checkIns={state.checkIns}
+      now={state.readAt}
+    />
+  );
 }
 
 function Analysis({
   episodes,
   checkIns,
+  now,
 }: {
   episodes: StoredEpisode[];
   checkIns: CheckIn[];
+  now: Date;
 }) {
   const styles = useStyles(makeStyles);
   const { colors } = useTheme();
@@ -116,7 +124,6 @@ function Analysis({
   const [symptom, setSymptom] = useState<string | null>(null);
   const [choosing, setChoosing] = useState(false);
   const [week, setWeek] = useState<number | null>(null);
-  const [now] = useState(() => new Date());
 
   const result = analyse({
     episodes,

@@ -1,4 +1,5 @@
 import type { RoundedCoords } from "core";
+import type { TFunction } from "i18next";
 import type { Place, PlaceSearch } from "providers";
 import { useMemo, useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
@@ -15,6 +16,17 @@ export interface ChosenLocation {
   source: "gps_rounded" | "manual_place" | "home";
   /** Place name for manual choices; null for device location. */
   placeName: string | null;
+}
+
+/** Stored entries keep no place name, only how the place was chosen. */
+export function locationName(value: ChosenLocation, t: TFunction): string {
+  if (value.placeName !== null) return value.placeName;
+  if (value.source === "home") return t("history.atHome");
+  return t(
+    value.source === "gps_rounded"
+      ? "log.location.current"
+      : "log.location.chosen",
+  );
 }
 
 interface LocationPickerProps {
@@ -69,7 +81,7 @@ export function LocationPicker({
       <View style={styles.group}>
         {heading !== null && <Text style={styles.label}>{heading}</Text>}
         <Text style={styles.value} testID="location-chosen">
-          {`📍 ${value.placeName ?? t("log.location.current")}`}
+          {`📍 ${locationName(value, t)}`}
         </Text>
         <Text style={styles.hint}>{t("log.location.privacy")}</Text>
         <Button

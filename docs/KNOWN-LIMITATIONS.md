@@ -12,7 +12,7 @@ A report lists things that were present together with your symptoms ("possible t
 
 ## Sample size and confidence
 
-Code, not the model, decides how confident a report may sound, from the number of episodes in the observation window (90 days by default): fewer than 3 episodes → "insufficient evidence"; 3–5 → at most "low"; 6 or more → at most "moderate". There is no "high". The app does not yet record symptom-free days, so it can't tell how often a candidate occurs without symptoms; reports list this as missing information.
+Code, not the model, decides how confident a report may sound, from the number of episodes in the observation window (90 days by default): fewer than 3 episodes → "insufficient evidence"; 3–5 → at most "low"; 6 or more → at most "moderate". There is no "high". Days marked as fine show how often a candidate is there without symptoms; when there are none, reports list them as missing information.
 
 ## Pollen data: Europe only and seasonal
 
