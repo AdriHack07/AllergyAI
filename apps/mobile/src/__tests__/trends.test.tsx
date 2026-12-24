@@ -5,11 +5,17 @@ import {
   screen,
   waitFor,
 } from "expo-router/testing-library";
-import { type ContextSnapshot, roundLocation } from "core";
+import {
+  type ContextSnapshot,
+  type HomeDays,
+  roundLocation,
+  valuesOf,
+} from "core";
 import { AppProviders } from "../AppProviders";
 import { createMockBackend, memoryStore } from "../backend/mock";
 import type { Backend, EpisodeInput } from "../backend";
 import { createMockAuth } from "../auth/mock";
+import { createMockProfileStore } from "../profile/mock";
 import { createMockCheckInStore, setCheckInStore } from "../checkins/store";
 import { createGrantedMockConsentStore } from "../consent/mock";
 import { Animated, StyleSheet } from "react-native";
@@ -81,12 +87,18 @@ const episode = (over: Partial<EpisodeInput>): EpisodeInput => ({
   ...over,
 });
 
+const mockHomeDays = jest.fn<Promise<HomeDays | null>, []>();
+jest.mock("../features/analysis/homeDays", () => ({
+  loadHomeDays: () => mockHomeDays(),
+}));
+
 let premium = premiumStore(true);
 
 let checkIns = createMockCheckInStore(memoryStore());
 beforeEach(() => {
   checkIns = createMockCheckInStore(memoryStore());
   setCheckInStore(checkIns);
+  mockHomeDays.mockResolvedValue(null);
 });
 
 async function renderAnalysis(
@@ -95,6 +107,13 @@ async function renderAnalysis(
   initialUrl = "/trends",
 ) {
   const auth = createMockAuth();
+  const profileStore = createMockProfileStore(memoryStore());
+  await profileStore.save({
+    locale,
+    units: "metric",
+    timezone: "Europe/Vienna",
+    home: { ...roundLocation({ lat: 48.21, lon: 16.37 }), placeName: "Vienna" },
+  });
   const consentStore = createGrantedMockConsentStore();
   await renderRouter(
     {
@@ -105,6 +124,7 @@ async function renderAnalysis(
           auth={auth}
           consentStore={consentStore}
           premiumStore={premium}
+          profileStore={profileStore}
         >
           <Slot />
         </AppProviders>
@@ -301,6 +321,58 @@ describe("Analysis (AAI-074)", () => {
     expect(screen.getByText(/^This is not a diagnosis\./)).toBeTruthy();
     await fireEvent.press(screen.getByTestId("screen-back"));
     expect(await screen.findByTestId("factor-pollen.birch")).toBeTruthy();
+  });
+
+  it("the detail page says when the difference may be coincidence (AAI-150)", async () => {
+    const backend = createMockBackend(memoryStore());
+    for (let i = 0; i < 5; i += 1)
+      await backend.createEpisode(
+        episode({
+          context: ctx(i < 3 ? 300 : 0),
+          started_at: daysAgo(1 + 2 * i),
+        }),
+        { keepContext: true },
+      );
+    for (let i = 0; i < 4; i += 1)
+      await checkIns.create(
+        {
+          checked_at: daysAgo(2 + 2 * i),
+          timezone: "Europe/Vienna",
+          exposures: [],
+          location: null,
+        },
+        ctx(i < 1 ? 300 : 0),
+      );
+    await renderAnalysis(backend, "en", "/trigger?id=pollen.birch");
+    expect(await screen.findByTestId("trigger-band")).toHaveTextContent(
+      /Not enough evidence/,
+    );
+    expect(
+      screen.getByText(
+        /The difference is still small enough to be coincidence/,
+      ),
+    ).toBeTruthy();
+  });
+
+  it("the detail page says when days without an entry were compared (AAI-151)", async () => {
+    const day = (n: number) => daysAgo(n).slice(0, 10);
+    mockHomeDays.mockResolvedValue({
+      home: roundLocation({ lat: 48.21, lon: 16.37 }),
+      // Two days between the entries on which nothing was logged.
+      days: [10, 12].map((n) => ({
+        date: day(n),
+        values: valuesOf(ctx(0)),
+      })),
+      source: "fixture",
+      attribution: "fixture",
+    });
+    await renderAnalysis(await pattern(), "en", "/trigger?id=pollen.birch");
+    expect(
+      await screen.findByText(
+        /so 2 days without an entry were compared too\. Some of them may not have been good days\./,
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText("0 of 6 other days")).toBeTruthy();
   });
 
   it("a link to something not in the entries says so", async () => {
