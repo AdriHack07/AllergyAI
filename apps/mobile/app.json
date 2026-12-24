@@ -42,7 +42,7 @@
           "widgets": [
             {
               "name": "LogWidget",
-              "displayName": "AllergyAI",
+              "displayName": "Quick log",
               "description": "How are you feeling?",
               "ios": {
                 "supportedFamilies": [
