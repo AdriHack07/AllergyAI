@@ -123,7 +123,7 @@ exports[`app states (de) consentMissing 1`] = `
       ]
     }
   >
-    Für Auswertungen werden Zusammenfassungen deiner Einträge an einen KI-Anbieter gesendet; dafür braucht es deine Einwilligung. Du kannst sie in den Einstellungen geben. Erfassen funktioniert auch ohne.
+    Für Auswertungen werden Zusammenfassungen deiner Einträge an einen KI-Anbieter gesendet; dafür braucht es deine Einwilligung. Du kannst sie im Profil geben. Erfassen funktioniert auch ohne.
   </Text>
 </View>
 `;
@@ -924,7 +924,7 @@ exports[`app states (en) consentMissing 1`] = `
       ]
     }
   >
-    Reports send summaries of your entries to an AI provider, which needs your consent. You can give it in Settings. Logging works without it.
+    Reports send summaries of your entries to an AI provider, which needs your consent. You can give it in Profile. Logging works without it.
   </Text>
 </View>
 `;

@@ -130,6 +130,8 @@ export function LogSheet({
   );
   const [quick] = useState(() => quickSymptoms(history, existing?.symptoms));
   const [part, setPart] = useState<Part | null>(null);
+  // "Trouble breathing or swelling?" was tapped: show the message, store nothing.
+  const [askedForHelp, setAskedForHelp] = useState(false);
   const [keepOne, setKeepOne] = useState(false);
   const [save, setSave] = useState<SaveState>(
     existing ? { kind: "saved", episode: existing } : { kind: "empty" },
@@ -179,6 +181,7 @@ export function LogSheet({
 
   // Checked on what is on screen, so the message never waits for a save.
   const isFlagged = (notes: string) =>
+    askedForHelp ||
     detectRedFlags({
       symptoms: form.symptoms,
       severity: form.severity ?? 0,
@@ -320,6 +323,15 @@ export function LogSheet({
           <Text variant="subhead" style={styles.hint} testID="save-pending">
             {t("log.savedOffline")}
           </Text>
+        ) : form.severity === 3 && !flagged ? (
+          <Button
+            label={t("log.troubleBreathing")}
+            variant="danger"
+            onPress={() => {
+              setAskedForHelp(true);
+            }}
+            testID="ask-help"
+          />
         ) : inBook ? (
           <Text variant="subhead" style={styles.hint} testID="save-state">
             {save.kind === "saving" ? t("log.saving") : " "}
