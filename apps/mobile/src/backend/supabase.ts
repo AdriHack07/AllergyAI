@@ -6,6 +6,7 @@ import {
   type BackendError,
   type EpisodeInput,
 } from "./types";
+import { removeEpisodePhotos } from "./photos";
 
 const SELECT = `id, started_at, timezone, duration_minutes, severity, onset_to_peak_minutes,
   location_lat, location_lon, location_source, notes, red_flag, created_at, updated_at,
@@ -178,6 +179,12 @@ export function createSupabaseBackend(client: SupabaseClient | null): Backend {
       save(null, input, options?.idempotencyKey),
     updateEpisode: (id, input) => save(id, input),
     async deleteEpisode(id) {
+      // Photos first: if any remain, the entry stays and the deletion can be repeated.
+      const photos = await removeEpisodePhotos(client, id);
+      if (!photos.ok)
+        return err(
+          photos.error === "offline" ? "offline" : "storage_unavailable",
+        );
       const { data, error } = await client
         .from("episodes")
         .delete()

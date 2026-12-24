@@ -53,8 +53,8 @@ Method: STRIDE per asset (Spoofing, Tampering, Repudiation, Information disclosu
 | T6 | Consent recorded per version before any episode is processed; withdrawal stops processing | AAI-013 tests | Agent (code), Adrien (legal sign-off of consent text) |
 | T7 | Notes passed as clearly delimited data; deterministic red flags (not LLM); banned-phrase post-filter with safe fallback; confidence clamped by sample size; golden injection fixture | `pnpm check:phrases`, red-flag contract tests, golden eval (AAI-028/030) | Agent |
 | T8 | Only the derived evidence record is sent (no name, email, photo or precise location); Google (Gemini API) listed as processor with SCCs/DPF | AAI-010/027 payload tests; privacy policy | Agent (payload), Adrien (DPA) |
-| T9 | EXIF stripped on device before upload | AAI-021 test | Agent |
-| T10 | Private bucket, short-lived signed URLs | AAI-021 tests; Storage policies in pgTAP | Agent |
+| T9 | All image metadata (EXIF incl. GPS, XMP, IPTC, comments, trailing data) removed on the device before upload; non-JPEG input is rejected. The server does not re-check, so a modified client could upload its own metadata into its own private folder | `packages/core/src/jpeg.test.ts`, `supabase/integration/episode-photos.test.ts` | Agent |
+| T10 | Private bucket, owner-only policies, app requests signed URLs of at most 10 minutes (the lifetime is chosen by the client that signs, only for its own objects) | `supabase/tests/080_episode_photos.sql`, AAI-021 tests | Agent |
 | T11 | `inference_audit` stores model id, prompt version, schema version, feature hash, token usage | AAI-027 tests | Agent |
 | T12 | 5 reports per user per day, $40 monthly soft stop, $50 Console hard cap; provider cache and backoff | AAI-027 tests; Google (Gemini API) Console limit | Agent (code), Adrien (Console limit) |
 | T13 | Keys only in Supabase/GitHub secrets; gitleaks in CI; no `EXPO_PUBLIC_` secrets | CI `secrets` job | Agent |
