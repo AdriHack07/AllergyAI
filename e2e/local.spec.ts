@@ -238,6 +238,12 @@ test("first start to delete everything", async ({ page, context, network }) => {
     expectNoPersonalData(network.sent.slice(before));
   });
 
+  await test.step("the next start opens Today, not the welcome screen", async () => {
+    await page.goto("/");
+    await expect(heading(page, "How are you feeling?")).toBeVisible();
+    await expect(heading(page, "Welcome")).toHaveCount(0);
+  });
+
   await test.step("reload keeps everything; edit; delete", async () => {
     await page.goto("/timeline");
     await page.reload();

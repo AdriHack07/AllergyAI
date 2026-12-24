@@ -26,5 +26,3 @@ export const MIN_FINE_DAYS = 5;
 /** Apple's standard licence agreement; must be linked wherever a subscription is sold. */
 export const TERMS_URL =
   "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/";
-/** Release blocker: Apple requires this link too. Set it once the policy page is live. */
-export const PRIVACY_URL: string | null = null;

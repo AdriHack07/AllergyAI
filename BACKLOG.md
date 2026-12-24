@@ -674,10 +674,10 @@ AC:
 
 ### AAI-131 Sandbox purchase test and release settings
 Deps: 130 · label `blocked`
-- Needs the Apple Developer account, the Paid Apps agreement and the three products from `config.ts`. Set `PRIVACY_URL`.
+- Needs the Apple Developer account, the Paid Apps agreement and the three products from `config.ts`. Set the website in `apps/mobile/src/legal/site.json`.
 AC:
 - [ ] The milestone check passes on a real iPhone; the result is noted in docs/RUN-LOG.md.
-- [ ] A test fails a production build while `PRIVACY_URL` is null.
+- [ ] A test fails a production build while the website in `site.json` is null.
 
 ### AAI-132 Prices and the single report
 Deps: 130

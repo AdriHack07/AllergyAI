@@ -229,6 +229,8 @@
     "wipeHint": "Deletes all your entries, reports and settings from this device. Download your data first if you want to keep a copy.",
     "wipe": "Delete everything",
     "wipeConfirm": "Delete all your entries, reports and settings from this device? This can't be undone.",
+    "wipeSubscription": "This does not cancel your Premium subscription. You can cancel it in your Apple account settings.",
+    "legal": { "privacy": "Privacy policy", "imprint": "Legal notice" },
     "wipeYes": "Yes, delete everything",
     "wipeFailed": "Couldn't delete your data. Please try again.",
     "wipeDone": "Everything was deleted from this device.",

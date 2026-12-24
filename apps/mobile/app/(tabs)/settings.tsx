@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Linking, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../../src/auth";
 import { useBackend } from "../../src/backend";
@@ -11,6 +11,7 @@ import { SectionHeader } from "../../src/components/SectionHeader";
 import { addSampleEntries } from "../../src/features/demo/sampleData";
 import { LANGUAGES } from "../../src/features/settings/languages";
 import type { ProfilePage } from "../../src/features/settings/pages";
+import { legalUrl, type LegalPage } from "../../src/legal";
 import { PremiumRow } from "../../src/premium/PremiumRow";
 import { usePreferences } from "../../src/profile";
 import { type Theme } from "../../src/theme/tokens";
@@ -20,7 +21,7 @@ import { textStyle } from "../../src/theme/typography";
 /** Profile (FLOW-V2.md §7): a short list; every setting opens its own page. */
 export default function ProfileScreen() {
   const styles = useStyles(makeStyles);
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const router = useRouter();
   const { client, state } = useAuth();
   const { profile } = usePreferences();
@@ -45,6 +46,18 @@ export default function ProfileScreen() {
       testID={`open-${page}`}
     />
   );
+
+  const legalRow = (page: LegalPage, icon: IconName) => {
+    const url = legalUrl(page, i18n.language);
+    return url === null ? null : (
+      <ListRow
+        icon={icon}
+        label={t(`settings.legal.${page}`)}
+        onPress={() => void Linking.openURL(url)}
+        testID={`legal-${page}`}
+      />
+    );
+  };
 
   return (
     <Screen
@@ -79,6 +92,8 @@ export default function ProfileScreen() {
       <ListGroup>
         {row("privacy", "shield", t("settings.privacy"))}
         {row("data", "share", t("settings.yourData"))}
+        {legalRow("privacy", "report")}
+        {legalRow("imprint", "info")}
       </ListGroup>
 
       {backend.mode === "mock" && (
