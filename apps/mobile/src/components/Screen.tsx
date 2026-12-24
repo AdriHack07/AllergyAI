@@ -63,6 +63,8 @@ export function Screen({
         <title>{title}</title>
       </Head>
       <ScrollView
+        // Otherwise the first tap on a search result only closes the keyboard.
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={[
           styles.content,
           fill && styles.fill,

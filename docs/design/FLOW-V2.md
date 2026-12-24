@@ -66,7 +66,7 @@ Behaviour:
 - The chosen day's entries sit below in full: face, symptoms, strength, time, duration, the overall pollen level (none, low or high), air quality, temperature and humidity, "At home" (other places are stored without a name), exposures, note, sync and red-flag markers. No detail popup. The pollen type is left out on purpose (§6).
 - "…" on an entry opens Edit and Delete inside the entry (Delete asks first, existing wording).
 - An entry stays on the day it was where it was logged. After travelling west that day can be after today here; the calendar then reaches it, and only later days are off.
-- A day without entries says "You felt fine" (check-in) or "Nothing logged".
+- A day without entries says "You felt fine" (check-in) or "Nothing logged". For today and the six days before, "Nothing logged" comes with the button **I felt fine**, which stores a check-in for noon of that day. Older days are not offered: that would be guessing.
 
 ## 6. Analysis
 
@@ -85,12 +85,23 @@ Descriptive numbers from code, no AI. Filters: symptom, and the last 4, 8 or 12 
 - Never behind the paywall: the emergency message, deleting data, and the export, which stays complete because people have a right to their own data.
 - The locked state never hints at a result or promises to find an allergy.
 
+**Before there is enough to compare** (`MIN_EPISODES` and `MIN_FINE_DAYS` in `src/premium/config.ts`), a card shows both counts as faces filling up, for free and paid users alike. While home is not set, a row leads to it, because fine days get their weather from there.
+
 **Band, set in code** (`packages/core`): `insufficient` with fewer than 3 matching episodes, fewer than 3 fine days with data, or when the factor is not more common in episodes than on fine days. `moderate` only from 6 matching episodes, present in at least 60 % of episodes and less than half as common on fine days. Everything else is `low`. There is no `high`.
 
 ## 7. Profile
 
-A short list without the profile card: language, units and home with their values, Premium, privacy, your data, sign out. Each row opens its own page (`/profile/<page>`) by push. Export and delete are under "Your data".
+A short list without the profile card: language, units, home and reminder with their values, Premium, privacy, your data, sign out. Each row opens its own page (`/profile/<page>`) by push. Export and delete are under "Your data".
 
-## 8. Not in this milestone
+## 8. First run and reminder
+
+Welcome, consent, then two optional questions, each on its own screen with **Not now**, then Today. Every later start opens Today directly.
+
+1. **Where's home?** Use my location, or search for a city. Choosing saves and goes on. It is asked because "Fine" is one tap and has no place of its own.
+2. **When should we ask?** Four times to pick from, 6 PM chosen. Only the button "Remind me at 6 PM" opens the system's permission question. A "no" there goes on to Today without a reminder.
+
+The reminder is one notification a day, planned on the phone (no server, no push). A day with an entry stays quiet. The text names no symptom, because it can show on the lock screen. After 14 days without opening the app it stops. Profile > Reminder changes the time or switches it off. Where nothing can be planned (web), the question and the row are left out; the demo shows them and says that nothing will ring.
+
+## 9. Not in this milestone
 
 The paywall screen, the Home Screen widgets, and usage data with A/B tests are part of the MVP (Adrien, 2026-12-22) and get their own specs and issues.

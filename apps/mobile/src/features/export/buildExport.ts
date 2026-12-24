@@ -12,6 +12,7 @@ import { Platform, Share } from "react-native";
 import type { Backend, BackendError } from "../../backend";
 import type { Profile } from "../../profile";
 import { checkInStore } from "../../checkins/store";
+import { loadReminder } from "../../reminders/store";
 import { loadReport, reportStore } from "../report/store";
 
 const EXPORT_SOURCE = {
@@ -34,6 +35,7 @@ export async function buildExport(
   if (!episodes.ok) return episodes;
   const checkIns = await checkInStore().list();
   if (!checkIns.ok) return err("storage_unavailable");
+  const reminder = loadReminder();
   const saved = loadReport(reportStore());
   const bundle = ExportBundle.safeParse({
     format_version: EXPORT_FORMAT_VERSION,
@@ -49,6 +51,11 @@ export async function buildExport(
         place_name: profile.home.placeName,
       },
     },
+    reminder:
+      reminder &&
+      [reminder.hour, reminder.minute]
+        .map((n) => String(n).padStart(2, "0"))
+        .join(":"),
     // Oldest first. Parsing drops device-only fields (sync flags).
     episodes: [...episodes.value].sort((a, b) =>
       a.started_at.localeCompare(b.started_at),

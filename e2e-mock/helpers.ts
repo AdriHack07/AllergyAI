@@ -22,6 +22,18 @@ export async function expectNoSeriousA11yViolations(page: Page): Promise<void> {
 export const byTestId = (page: Page, id: string) =>
   page.locator(`[data-testid="${id}"]:visible`);
 
+/** Skips the questions after consent (AAI-150); the web release has no reminder question. */
+export async function skipSetup(
+  page: Page,
+  { reminder = true } = {},
+): Promise<void> {
+  await expect(byTestId(page, "place-search")).toBeVisible();
+  await byTestId(page, "setup-skip").click();
+  if (!reminder) return;
+  await expect(byTestId(page, "setup-remind")).toBeVisible();
+  await byTestId(page, "setup-skip").click();
+}
+
 /** Picks a symptom in the logging popup; less common ones sit under "Other". */
 export async function pickSymptom(page: Page, symptom: string): Promise<void> {
   const pill = byTestId(page, `symptom-${symptom}`);

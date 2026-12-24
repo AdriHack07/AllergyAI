@@ -261,6 +261,15 @@ AAI-021 without a screen: the first release has no photos (D28) and FLOW-V2 has 
 
 The pre-rendered pages are English and know nothing about what is stored, so German readers saw English first and React threw hydration error #418. The export and the browser's first render are now empty, and the app renders right after, which it needs JavaScript for anyway. Profile pages get their own exported files. iOS and Android are unaffected.
 
+## D60. First run and daily reminder — Proposed (agent, 2026-12-24)
+
+- Only 16.4 % of people in one allergy-diary study were still recording after 14 days ([PMC7105930](https://pmc.ncbi.nlm.nih.gov/articles/PMC7105930/)), and the analysis needs both bad and fine days. Hence a reminder, visible progress, and filling in a missed fine day.
+- **Local notifications only** (`expo-notifications` with `enableRemoteNotifications: false`, so the app has no push entitlement). Push notifications stay out of scope.
+- Each of the next 14 days is planned as its own notification instead of one that repeats: a repeating one could not skip a day that already has an entry, and would nag for ever. The plan is renewed whenever the app opens, comes to the front or leaves it, so logging code knows nothing about it.
+- The setting belongs to the phone (`allergyai.reminder.v1`), not to the profile. It is in the export and goes with "Delete everything". Withdrawing health consent removes all planned reminders.
+- No streaks: a day without an entry must not feel like a failure, and pressure would invite made-up entries.
+- Home is asked in the first run, after consent, because without it fine days have no weather and pollen can't be compared.
+
 ## What only Adrien supplies
 
 The agent can build everything up to these items and will label dependent issues `blocked` until they exist.

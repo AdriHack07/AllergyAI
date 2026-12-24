@@ -13,6 +13,8 @@ import { LANGUAGES } from "../../src/features/settings/languages";
 import type { ProfilePage } from "../../src/features/settings/pages";
 import { PremiumRow } from "../../src/premium/PremiumRow";
 import { usePreferences } from "../../src/profile";
+import { useReminders } from "../../src/reminders";
+import { reminderTimeText } from "../../src/reminders/times";
 import { type Theme } from "../../src/theme/tokens";
 import { useStyles } from "../../src/theme/useStyles";
 import { textStyle } from "../../src/theme/typography";
@@ -25,6 +27,7 @@ export default function ProfileScreen() {
   const { client, state } = useAuth();
   const { profile } = usePreferences();
   const backend = useBackend();
+  const reminders = useReminders();
   const [samplesAdded, setSamplesAdded] = useState<number | null | undefined>(
     undefined,
   );
@@ -70,8 +73,19 @@ export default function ProfileScreen() {
           "home",
           "home",
           t("settings.homeShort"),
-          profile.home?.placeName ?? t("settings.notSet"),
+          profile.home
+            ? (profile.home.placeName ?? t("log.location.current"))
+            : t("settings.notSet"),
         )}
+        {reminders.available &&
+          row(
+            "reminder",
+            "clock",
+            t("reminder.title"),
+            reminders.time
+              ? reminderTimeText(reminders.time, profile.locale)
+              : t("reminder.off"),
+          )}
       </ListGroup>
       <ListGroup>
         <PremiumRow />

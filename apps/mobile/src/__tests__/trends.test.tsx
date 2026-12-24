@@ -13,6 +13,7 @@ import { createMockAuth } from "../auth/mock";
 import { createMockCheckInStore, setCheckInStore } from "../checkins/store";
 import { createGrantedMockConsentStore } from "../consent/mock";
 import { Animated, StyleSheet } from "react-native";
+import { MIN_EPISODES, MIN_FINE_DAYS } from "../premium/config";
 import { premiumStore } from "../test-utils/premium";
 import { useReducedMotion } from "../theme/motion";
 import TrendsScreen from "../../app/(tabs)/trends";
@@ -193,6 +194,39 @@ describe("Analysis while locked", () => {
     await renderAnalysis(await pattern(), "en", "/trigger?id=pollen.birch");
     expect(await screen.findByTestId("premium-locked")).toBeTruthy();
     expect(JSON.stringify(screen.toJSON())).not.toMatch(/birch|of \d+/i);
+  });
+});
+
+describe("Progress to the first comparison (AAI-152)", () => {
+  it("counts fine days, not taps, before the first symptom", async () => {
+    for (const day of [1, 1, 2])
+      await checkIns.create({
+        checked_at: daysAgo(day),
+        timezone: "Europe/Vienna",
+        exposures: [],
+        location: null,
+      });
+    await renderAnalysis(createMockBackend(memoryStore()));
+    expect(
+      await screen.findByRole("img", {
+        name: `Fine days: 2 of ${String(MIN_FINE_DAYS)}`,
+      }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("img", {
+        name: `Entries with symptoms: 0 of ${String(MIN_EPISODES)}`,
+      }),
+    ).toBeTruthy();
+    expect(screen.queryByTestId("state-noEpisodes")).toBeNull();
+    // Without a home these days have no weather to compare.
+    expect(screen.getByTestId("progress-home")).toBeTruthy();
+  });
+
+  it("is gone once there is enough", async () => {
+    premium = premiumStore(true);
+    await renderAnalysis(await pattern());
+    expect(await screen.findByTestId("factor-pollen.birch")).toBeTruthy();
+    expect(screen.queryByTestId("progress")).toBeNull();
   });
 });
 

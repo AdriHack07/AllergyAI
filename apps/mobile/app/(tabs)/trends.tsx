@@ -12,6 +12,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { StoredEpisode } from "../../src/backend";
 import { AppState } from "../../src/components/AppState";
+import { Card } from "../../src/components/Card";
 import { Chip } from "../../src/components/Chip";
 import { Icon } from "../../src/components/Icon";
 import { ListGroup, ListRow } from "../../src/components/ListGroup";
@@ -20,6 +21,11 @@ import { Segments } from "../../src/components/Segments";
 import { StateMessage } from "../../src/components/StateMessage";
 import { Text } from "../../src/components/Text";
 import { FactorList } from "../../src/features/analysis/FactorList";
+import {
+  enoughToCompare,
+  HomeMissing,
+  ProgressRows,
+} from "../../src/features/analysis/Progress";
 import {
   WEEK_OPTIONS,
   windowText,
@@ -86,18 +92,51 @@ export default function AnalysisScreen() {
   if (state.episodes.length === 0)
     return (
       <Screen title={t("nav.trends")}>
-        <AppState
-          kind="noEpisodes"
-          action={{
-            label: t("timeline.emptyAction"),
-            onPress: () => {
-              router.push("/log");
-            },
-          }}
-        />
+        {state.checkIns.length === 0 ? (
+          <AppState
+            kind="noEpisodes"
+            action={{
+              label: t("timeline.emptyAction"),
+              onPress: () => {
+                router.push("/log");
+              },
+            }}
+          />
+        ) : (
+          <NotYet
+            episodes={0}
+            fineDays={
+              analyse({
+                episodes: [],
+                checkIns: state.checkIns,
+                now: new Date(),
+                weeks: 8,
+                dayOf: dayKeyIn,
+              }).fineDays
+            }
+          />
+        )}
+        <HomeMissing />
       </Screen>
     );
   return <Analysis episodes={state.episodes} checkIns={state.checkIns} />;
+}
+
+/** What is still needed before anything can be compared, for everyone. */
+function NotYet(props: { episodes: number; fineDays: number }) {
+  const styles = useStyles(makeStyles);
+  const { t } = useTranslation();
+  return (
+    <Card testID="progress">
+      <Text variant="headline" role="heading" aria-level={2}>
+        {t("premium.locked.title")}
+      </Text>
+      <Text variant="subhead" style={styles.secondary}>
+        {t("progress.needed")}
+      </Text>
+      <ProgressRows {...props} />
+    </Card>
+  );
 }
 
 function Analysis({
@@ -312,6 +351,12 @@ function Analysis({
       </View>
 
       <PremiumGate episodes={result.episodes.length} fineDays={result.fineDays}>
+        {!enoughToCompare(result.episodes.length, result.fineDays) && (
+          <NotYet
+            episodes={result.episodes.length}
+            fineDays={result.fineDays}
+          />
+        )}
         <FactorList
           // A new filter starts again with the first few.
           key={`${String(weeks)} ${symptom ?? ""}`}
@@ -322,6 +367,7 @@ function Analysis({
         />
         {fullReport}
       </PremiumGate>
+      <HomeMissing />
       {status === "locked" &&
         (reportCredits > 0 || hasBoughtReport()) &&
         fullReport}

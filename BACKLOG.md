@@ -685,3 +685,24 @@ Deps: 130
 AC:
 - [ ] A single report is sold only when there is enough to compare, is used up once it is saved, and stays readable without a subscription.
 - [ ] The terms say that it is no subscription and can't be restored on another phone.
+
+## Milestone Habit — first run and reminder
+
+### AAI-150 Setup after consent
+Deps: 013, 014 · FLOW-V2.md §8
+- Home and reminder time, each skippable, then Today.
+AC:
+- [x] Answers are saved and shown in Profile; both can be skipped (`setup.test.tsx`, `e2e-mock/consent.spec.ts`).
+
+### AAI-151 Daily reminder on the phone
+Deps: 150 · DECISIONS D60
+AC:
+- [x] Quiet on days with an entry; two weeks ahead at most; gone without consent, when off, or when denied (`reminders.test.tsx`).
+- [x] No push entitlement in the iOS build (`store-config.test.ts`).
+- [ ] On a real iPhone: it arrives, opens Today, and stays away after logging.
+
+### AAI-152 Progress and missed days
+Deps: 073, 074
+AC:
+- [x] Analysis shows how many entries and fine days are still needed, counting days, not taps (`trends.test.tsx`).
+- [x] A fine day of the last week can be filled in from History (`timeline.test.tsx`).

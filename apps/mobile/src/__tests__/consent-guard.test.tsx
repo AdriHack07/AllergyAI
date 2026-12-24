@@ -55,10 +55,15 @@ describe("consent guard (AAI-013)", () => {
     expect(records.ok && records.value).toEqual([]);
   });
 
-  it("granting health consent only opens Log and records just that consent", async () => {
+  it("granting health consent only opens Log after setup and records just that consent", async () => {
     await renderRouter("./app", { initialUrl: "/log" });
     await fireEvent.press(await screen.findByTestId("consent-health_data"));
     await fireEvent.press(screen.getByTestId("consent-continue"));
+    // Both setup questions can be skipped (AAI-150).
+    await screen.findByRole("header", { name: "Where's home?" });
+    await fireEvent.press(screen.getByTestId("setup-skip"));
+    await screen.findByRole("header", { name: "When should we ask?" });
+    await fireEvent.press(screen.getByTestId("setup-skip"));
     expect(
       await screen.findByRole("header", { name: "How are you feeling?" }),
     ).toBeTruthy();

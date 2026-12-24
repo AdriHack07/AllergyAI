@@ -443,7 +443,6 @@
     "locked": {
       "title": "Possible triggers",
       "ready": "You have enough entries to compare. See what was there more often on days with symptoms than on fine days.",
-      "notYet": "To compare, the app needs at least {{needEpisodes}} entries with symptoms and {{needFine}} fine days. You have {{episodes}} and {{fineDays}}.",
       "open": "See Premium"
     },
     "title": "See your possible triggers",
@@ -540,7 +539,8 @@
     "nextWeek": "Next week",
     "previousMonth": "Previous month",
     "nextMonth": "Next month",
-    "atHome": "At home"
+    "atHome": "At home",
+    "addFine": "I felt fine"
   },
   "analysis": {
     "period": "Period",
@@ -587,5 +587,33 @@
     "disclaimer": "This is not a diagnosis. These patterns can be wrong. If you are worried, talk to a doctor.",
     "goneTitle": "Nothing to show",
     "goneBody": "This doesn't appear in your entries for this period."
+  },
+  "setup": {
+    "skip": "Not now",
+    "home": {
+      "title": "Where's home?",
+      "subtitle": "For the pollen and weather around you."
+    },
+    "reminder": {
+      "title": "When should we ask?",
+      "subtitle": "One question a day. Quiet when you've already logged.",
+      "set": "Remind me at {{time}}"
+    }
+  },
+  "reminder": {
+    "title": "Reminder",
+    "off": "Off",
+    "body": "One tap if you're fine.",
+    "hint": "Once a day, and not on days you've already logged. It stops after two weeks without opening the app.",
+    "blocked": "Notifications for this app are off in your phone's settings.",
+    "openSettings": "Open settings",
+    "demo": "Demo: the reminder only comes in the phone app."
+  },
+  "progress": {
+    "needed": "Needed to compare:",
+    "symptoms": "Entries with symptoms",
+    "fine": "Fine days",
+    "of": "{{count}} of {{need}}",
+    "homeHint": "Fine days get their weather data from here."
   }
 }

@@ -40,6 +40,12 @@ export const ExportBundle = z.strictObject({
         .nullable(),
     })
     .nullable(),
+  /** Time of the daily reminder on this device ("18:00"), or null when it is off. */
+  reminder: z
+    .string()
+    .regex(/^\d{2}:\d{2}$/)
+    .nullable()
+    .optional(),
   episodes: z.array(ExportEpisode),
   /** Symptom-free check-ins (AAI-044). */
   check_ins: z.array(CheckIn),

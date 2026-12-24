@@ -443,7 +443,6 @@
     "locked": {
       "title": "Mögliche Auslöser",
       "ready": "Du hast genug Einträge für einen Vergleich. Sieh dir an, was an Tagen mit Beschwerden öfter da war als an guten Tagen.",
-      "notYet": "Für einen Vergleich braucht die App mindestens {{needEpisodes}} Einträge mit Beschwerden und {{needFine}} gute Tage. Du hast {{episodes}} und {{fineDays}}.",
       "open": "Premium ansehen"
     },
     "title": "Sieh deine möglichen Auslöser",
@@ -540,7 +539,8 @@
     "nextWeek": "Nächste Woche",
     "previousMonth": "Vorheriger Monat",
     "nextMonth": "Nächster Monat",
-    "atHome": "Zu Hause"
+    "atHome": "Zu Hause",
+    "addFine": "Mir ging's gut"
   },
   "analysis": {
     "period": "Zeitraum",
@@ -587,5 +587,33 @@
     "disclaimer": "Das ist keine Diagnose. Diese Muster können falsch sein. Wenn du dir Sorgen machst, sprich mit einer Ärztin oder einem Arzt.",
     "goneTitle": "Nichts zu zeigen",
     "goneBody": "Das kommt in deinen Einträgen für diesen Zeitraum nicht vor."
+  },
+  "setup": {
+    "skip": "Jetzt nicht",
+    "home": {
+      "title": "Wo bist du zu Hause?",
+      "subtitle": "Für Pollen und Wetter um dich herum."
+    },
+    "reminder": {
+      "title": "Wann sollen wir fragen?",
+      "subtitle": "Eine Frage am Tag. Keine, wenn du schon eingetragen hast.",
+      "set": "Um {{time}} erinnern"
+    }
+  },
+  "reminder": {
+    "title": "Erinnerung",
+    "off": "Aus",
+    "body": "Geht's dir gut, reicht ein Tipp.",
+    "hint": "Einmal am Tag, und nicht an Tagen, an denen du schon eingetragen hast. Nach zwei Wochen ohne Öffnen der App hört sie auf.",
+    "blocked": "Mitteilungen für diese App sind in den Einstellungen deines Handys aus.",
+    "openSettings": "Einstellungen öffnen",
+    "demo": "Demo: Die Erinnerung kommt nur in der Handy-App."
+  },
+  "progress": {
+    "needed": "Für einen Vergleich nötig:",
+    "symptoms": "Einträge mit Beschwerden",
+    "fine": "Gute Tage",
+    "of": "{{count}} von {{need}}",
+    "homeHint": "Gute Tage bekommen ihre Wetterdaten von hier."
   }
 }

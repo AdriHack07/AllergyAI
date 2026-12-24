@@ -4,6 +4,7 @@ import {
   byTestId,
   expectNoSeriousA11yViolations,
   openLog,
+  skipSetup,
 } from "../e2e-mock/helpers.js";
 
 // AAI-090: the on-phone release as a new user meets it. Open-Meteo is answered from
@@ -142,6 +143,10 @@ test("first start to delete everything", async ({ page, context, network }) => {
     await expectNoSeriousA11yViolations(page);
     await byTestId(page, "consent-health_data").click();
     await byTestId(page, "consent-continue").click();
+    await expect(byTestId(page, "setup-skip")).toBeVisible();
+    await expectNoSeriousA11yViolations(page);
+    // The web can't plan notifications, so only the home question is asked here.
+    await skipSetup(page, { reminder: false });
     await expect(heading(page, "How are you feeling?")).toBeVisible();
     await expectReleaseBuild(page);
   });
@@ -335,6 +340,10 @@ test.describe("German", () => {
     await expect(byTestId(page, "consent-ai_processing")).toHaveCount(0);
     await byTestId(page, "consent-health_data").click();
     await byTestId(page, "consent-continue").click();
+    await expect(byTestId(page, "setup-skip")).toBeVisible();
+    await expectNoSeriousA11yViolations(page);
+    // The web can't plan notifications, so only the home question is asked here.
+    await skipSetup(page, { reminder: false });
     await expect(heading(page, "Wie geht's dir gerade?")).toBeVisible();
     await expectReleaseBuild(page);
     await openLog(page, "throat_swelling", 2);

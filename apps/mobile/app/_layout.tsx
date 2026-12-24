@@ -57,6 +57,7 @@ function Routes() {
       </Stack.Protected>
       <Stack.Protected guard={signedIn}>
         <Stack.Screen name="consent" />
+        <Stack.Screen name="setup" />
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="report" />
         <Stack.Screen name="paywall" options={{ presentation: "modal" }} />

@@ -6,11 +6,11 @@ import { Button } from "../components/Button";
 import { Card } from "../components/Card";
 import { Icon } from "../components/Icon";
 import { Text } from "../components/Text";
+import { enoughToCompare, ProgressRows } from "../features/analysis/Progress";
 import type { Theme } from "../theme/tokens";
 import { useStyles } from "../theme/useStyles";
 import { useTheme } from "../theme/useTheme";
 import { usePremium } from ".";
-import { MIN_EPISODES, MIN_FINE_DAYS } from "./config";
 
 /**
  * Shows its children to subscribers and one locked card to everyone else. Locked
@@ -34,7 +34,7 @@ export function PremiumGate({
   const { status } = usePremium();
   if (status === "unlocked") return <>{children}</>;
   if (status === "loading") return null;
-  const enough = episodes >= MIN_EPISODES && fineDays >= MIN_FINE_DAYS;
+  const enough = enoughToCompare(episodes, fineDays);
   return (
     <Card testID="premium-locked">
       <View style={styles.head}>
@@ -44,15 +44,9 @@ export function PremiumGate({
         </Text>
       </View>
       <Text variant="subhead" style={styles.body}>
-        {enough
-          ? t("premium.locked.ready")
-          : t("premium.locked.notYet", {
-              episodes,
-              fineDays,
-              needEpisodes: MIN_EPISODES,
-              needFine: MIN_FINE_DAYS,
-            })}
+        {t(enough ? "premium.locked.ready" : "progress.needed")}
       </Text>
+      {!enough && <ProgressRows episodes={episodes} fineDays={fineDays} />}
       <Button
         label={t("premium.locked.open")}
         variant={enough ? "primary" : "secondary"}

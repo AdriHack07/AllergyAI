@@ -37,7 +37,8 @@ export default function ConsentScreen() {
     if (consumeWipedFlag()) setWiped(true);
   }, []);
 
-  if (state.status === "ready" && state.active.has("health_data")) {
+  // While saving, submit decides where to go next.
+  if (!busy && state.status === "ready" && state.active.has("health_data")) {
     return <Redirect href="/log" />;
   }
 
@@ -52,9 +53,12 @@ export default function ConsentScreen() {
     setBusy(true);
     setFailed(false);
     const done = await grant(types.filter((c) => ticked.has(c)));
+    if (done) {
+      router.replace("/setup");
+      return;
+    }
     setBusy(false);
-    if (done) router.replace("/log");
-    else setFailed(true);
+    setFailed(true);
   };
 
   const canContinue = ticked.has("health_data") && !busy;

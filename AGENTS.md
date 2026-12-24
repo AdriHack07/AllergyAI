@@ -8,7 +8,7 @@ AllergyAI is a mobile symptom logger plus a cautious hypothesis engine. It combi
 
 Done for the MVP means: a new user can log an episode, see environmental context, receive a cautious evidence report, understand its limitations, and export or delete their data with no hidden side effects.
 
-Out of scope until Adrien says otherwise: the marketing engine, training our own model, medication advice, clinician portals, payments other than the App Store subscription (DECISIONS D40), push notifications, native-only features without a web fallback.
+Out of scope until Adrien says otherwise: the marketing engine, training our own model, medication advice, clinician portals, payments other than the App Store subscription (DECISIONS D40), push notifications (the daily reminder is planned on the phone, D60), native-only features without a web fallback.
 
 ## Repository layout
 
