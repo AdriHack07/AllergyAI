@@ -23,7 +23,8 @@ import { dateOfKey, monthGrid, weekOf } from "./calendar";
 
 interface CalendarProps {
   selected: string;
-  today: string;
+  /** The last day that can be opened; later ones are off. */
+  latest: string;
   levelOf: (day: string) => Level | null;
   onSelect: (day: string) => void;
 }
@@ -62,7 +63,7 @@ function useDayTexts() {
 /** One week as faces. Swiping sideways turns the week, like the arrows. */
 export function WeekStrip({
   selected,
-  today,
+  latest,
   levelOf,
   onSelect,
   onTurn,
@@ -85,7 +86,7 @@ export function WeekStrip({
     <View style={styles.week} {...swipe.panHandlers} testID="history-week">
       {weekOf(selected).map((day) => {
         const level = levelOf(day);
-        const future = day > today;
+        const future = day > latest;
         return (
           <View
             key={day}
@@ -138,7 +139,7 @@ export function WeekStrip({
 export function MonthGrid({
   month,
   selected,
-  today,
+  latest,
   levelOf,
   onSelect,
 }: CalendarProps & {
@@ -171,7 +172,7 @@ export function MonthGrid({
           {week.map((day, k) => {
             if (day === null) return <View key={k} style={styles.cell} />;
             const level = levelOf(day);
-            const future = day > today;
+            const future = day > latest;
             const tone = level === null ? null : severity[level];
             return (
               <Pressable

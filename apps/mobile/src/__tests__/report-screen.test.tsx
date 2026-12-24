@@ -1,13 +1,19 @@
 import { createMockCheckInStore, setCheckInStore } from "../checkins/store";
 import { Slot } from "expo-router";
-import { fireEvent, renderRouter, screen } from "expo-router/testing-library";
-import { demoEpisodes, type DemoEpisode } from "core";
+import {
+  fireEvent,
+  renderRouter,
+  screen,
+  waitFor,
+} from "expo-router/testing-library";
+import { demoCheckIns, demoEpisodes, type DemoEpisode } from "core";
 import { AppProviders } from "../AppProviders";
 import { createMockBackend, memoryStore } from "../backend/mock";
 import { createMockAuth } from "../auth/mock";
 import { createGrantedMockConsentStore } from "../consent/mock";
 import type { Backend, EpisodeInput } from "../backend";
 import { setReportStore } from "../features/report/store";
+import Paywall from "../../app/paywall";
 import ReportScreen from "../../app/report";
 import { premiumStore } from "../test-utils/premium";
 import AboutAnalysis, { ABOUT_SECTIONS } from "../../app/about-analysis";
@@ -53,6 +59,7 @@ async function open(backend: Backend) {
         </AppProviders>
       ),
       report: ReportScreen,
+      paywall: Paywall,
       log: () => null,
       episode: () => null,
       "about-analysis": AboutAnalysis,
@@ -78,6 +85,24 @@ describe("Report tab (AAI-029, demo backend)", () => {
     expect(
       screen.getByText(/This report already includes all your episodes/),
     ).toBeTruthy();
+  });
+
+  it("credits the data source under measured triggers (AAI-024)", async () => {
+    await open(await seeded(8));
+    await fireEvent.press(await screen.findByTestId("report-create"));
+    expect(await screen.findByTestId("context-attribution")).toHaveTextContent(
+      /^Source: .*Open-Meteo\.com/,
+    );
+  });
+
+  it("credits nothing when the report shows no measured trigger", async () => {
+    const backend = createMockBackend(memoryStore());
+    for (const e of demoEpisodes(new Date(), 4))
+      await backend.createEpisode({ ...toInput(e), context: null });
+    await open(backend);
+    await fireEvent.press(await screen.findByTestId("report-create"));
+    expect(await screen.findByTestId("report-status")).toBeTruthy();
+    expect(screen.queryByTestId("context-attribution")).toBeNull();
   });
 
   it("keeps the last report when the tab is opened again", async () => {
@@ -131,5 +156,77 @@ describe("Report tab (AAI-029, demo backend)", () => {
     expect(screen.queryByTestId("report-status")).toBeNull();
     expect(screen.queryByTestId("report-create")).toBeNull();
     premium = premiumStore(true);
+  });
+
+  describe("single report (D40)", () => {
+    const fineDays = async (n: number) => {
+      const store = createMockCheckInStore(memoryStore());
+      setCheckInStore(store);
+      for (const c of demoCheckIns(new Date()).slice(0, n))
+        await store.create(c);
+    };
+    beforeEach(() => {
+      premium = premiumStore(false);
+    });
+    afterEach(() => {
+      premium = premiumStore(true);
+    });
+
+    it("is bought once, created once, and stays readable", async () => {
+      await fineDays(3);
+      const backend = await seeded(5);
+      await open(backend);
+      await fireEvent.press(await screen.findByTestId("premium-open"));
+      await waitFor(() => {
+        expect(screen.getByTestId("plan-report")).toBeEnabled();
+      });
+      await fireEvent.press(screen.getByTestId("plan-report"));
+      expect(screen.getByTestId("paywall-terms")).toHaveTextContent(
+        /^€5\.00 once, no subscription/,
+      );
+      await fireEvent.press(screen.getByTestId("paywall-buy"));
+      await fireEvent.press(await screen.findByTestId("report-create"));
+      expect(await screen.findByTestId("report-status")).toBeTruthy();
+      expect(await premium.reportCredits()).toEqual({ ok: true, value: 0 });
+
+      // Something new was logged: another report has to be paid for.
+      const [extra] = demoEpisodes(new Date(), 1);
+      if (!extra) throw new Error("no demo episode");
+      await backend.createEpisode(toInput(extra));
+      await open(backend);
+      expect(await screen.findByTestId("report-status")).toBeTruthy();
+      await fireEvent.press(await screen.findByText("Get a new report"));
+      expect(await screen.findByTestId("paywall-buy")).toBeTruthy();
+    });
+
+    it("keeps the paid report when it can't be saved", async () => {
+      await premium.buy("report");
+      setReportStore({
+        ...memoryStore(),
+        setItem: () => {
+          throw new Error("full");
+        },
+      });
+      await open(await seeded(5));
+      await fireEvent.press(await screen.findByTestId("report-create"));
+      expect(await screen.findByTestId("report-status")).toBeTruthy();
+      expect(await premium.reportCredits()).toEqual({ ok: true, value: 1 });
+    });
+
+    it("doesn't lock a bought report after a subscription ends", async () => {
+      await premium.buy("report");
+      const backend = await seeded(5);
+      await open(backend);
+      await fireEvent.press(await screen.findByTestId("report-create"));
+      await premium.buy("yearly");
+      const [extra] = demoEpisodes(new Date(), 1);
+      if (!extra) throw new Error("no demo episode");
+      await backend.createEpisode(toInput(extra));
+      await open(backend);
+      await fireEvent.press(await screen.findByTestId("report-generate-again"));
+      await premium.manage();
+      await open(backend);
+      expect(await screen.findByTestId("report-status")).toBeTruthy();
+    });
   });
 });

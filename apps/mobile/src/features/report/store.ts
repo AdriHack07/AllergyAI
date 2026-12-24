@@ -10,6 +10,8 @@ export const SavedReport = z.object({
   report: HypothesisReport,
   basis: z.string(),
   created_at: z.iso.datetime({ offset: true }),
+  /** Bought as a single report, so it stays open without a subscription (D40). */
+  bought: z.boolean().optional(),
 });
 export type SavedReport = z.infer<typeof SavedReport>;
 
@@ -48,6 +50,10 @@ export function saveReport(store: KeyValueStore, saved: SavedReport): boolean {
     return false;
   }
 }
+
+/** True when a single report was bought and is saved on this device. */
+export const hasBoughtReport = (): boolean =>
+  loadReport(reportStore())?.bought === true;
 
 let current: KeyValueStore | null = null;
 

@@ -3,7 +3,7 @@ import { useFonts } from "expo-font";
 import { Stack, type ErrorBoundaryProps } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { ActivityIndicator, Platform, StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { AppProviders } from "../src/AppProviders";
@@ -67,7 +67,23 @@ function Routes() {
   );
 }
 
+const noChanges = () => () => {};
+
+/**
+ * False in the static web export and in the browser's first render, which have to match.
+ * The export knows neither the language nor what is stored, so it holds no screen; the
+ * app renders right after. iOS and Android have no export and render at once.
+ */
+function useCanRender(): boolean {
+  return useSyncExternalStore(
+    noChanges,
+    () => true,
+    () => Platform.OS !== "web",
+  );
+}
+
 export default function RootLayout() {
+  const canRender = useCanRender();
   const [loaded, error] = useFonts(fontMap);
   // A font that fails to load must not block the app: the system font stands in.
   const ready = loaded || error !== null;
@@ -75,7 +91,7 @@ export default function RootLayout() {
     if (ready) void SplashScreen.hideAsync();
   }, [ready]);
   // Web renders at once and swaps the font in (`font-display: swap`).
-  if (!ready && Platform.OS !== "web") return null;
+  if (!canRender || (!ready && Platform.OS !== "web")) return null;
   return (
     <AppProviders>
       <StatusBar style="auto" />

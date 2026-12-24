@@ -28,14 +28,14 @@ Drafts and rules for the first iOS release, which runs on the phone without a se
 | 5 | Consent wording for the on-phone release: name Open-Meteo, drop the "Draft wording" line after legal review | Any release |
 | 6 | The iPhone's backup can include the entries database. Exclude it, or say so in the policy | Any release |
 | 7 | Hosted Supabase, edge function entry files, the app calling the report endpoint, email sender, server account deletion, a way in for App Review | AI release |
-| 8 | Premium: Paid Apps Agreement with bank and tax details; one subscription group with `com.adrihack07.allergyai.premium.yearly` and `.monthly`, sent to review with the first version and a paywall screenshot each; terms and privacy links in the description; `PRIVACY_URL` in `src/premium/config.ts`; "Delete everything" says it does not cancel the subscription | Any release with the paywall |
+| 8 | Premium: Paid Apps Agreement with bank and tax details; one subscription group with `com.adrihack07.allergyai.premium.yearly` (€30) and `.monthly` (€5), no trial, and the consumable `com.adrihack07.allergyai.report` (€5), sent to review with the first version and a paywall screenshot each; terms and privacy links in the description; `PRIVACY_URL` in `src/premium/config.ts`; "Delete everything" says it does not cancel the subscription | Any release with the paywall |
 | 9 | Usage counts (`EXPO_PUBLIC_USAGE_URL`; off and hidden without it): opt-in and off by default, daily counts without health data or ids, own Supabase project in Frankfurt, kept 24 months. Needs that project running and the policy text below | Any release with usage counts |
 | 10 | Open-Meteo commercial plan, with its key kept on a small server and not in the app. Then the server, not Open-Meteo, receives the rounded coordinates | Any release with the paywall |
 | 11 | Paid Gemini tier and data processing agreements | AI release |
 
 ## Listing draft
 
-`[App name]` is open (DECISIONS D10). Category: Health & Fitness. Price: free to download, no ads. The trigger analysis is a subscription, "Premium", yearly or monthly (Adrien, 2026-12-22; StoreKit 2, no purchase service). Copy may sell "possible triggers", never a way to find out what someone is allergic to: that would promise a diagnosis.
+`[App name]` is open (DECISIONS D10). Category: Health & Fitness. Price: free to download, no ads. The trigger analysis is paid (Adrien, 2026-12-23, DECISIONS D40; StoreKit 2, no purchase service): €5 for one report, or "Premium" with unlimited reports at €5 a month or €30 a year. Copy may sell "possible triggers", never a way to find out what someone is allergic to: that would promise a diagnosis.
 
 ### English
 
@@ -56,7 +56,7 @@ Drafts and rules for the first iOS release, which runs on the phone without a se
 > • Export or delete everything at any time
 > • No ads, no tracking. You choose whether to share anonymous usage counts
 >
-> Premium is an optional subscription that adds the analysis. It renews automatically until you cancel it in your Apple Account settings. Logging, history, export and deletion are free.
+> You can buy a single report, or subscribe to Premium for the analysis and unlimited reports. The subscription renews automatically until you cancel it in your Apple Account settings. Logging, history, export and deletion are free.
 >
 > [App name] is a diary. It gives no diagnosis and does not replace medical advice. Please talk to a doctor before making medical decisions. In an emergency, call 112.
 >
@@ -81,7 +81,7 @@ Drafts and rules for the first iOS release, which runs on the phone without a se
 > • Alles jederzeit exportieren oder löschen
 > • Keine Werbung, kein Tracking. Du entscheidest, ob du anonyme Nutzungszahlen teilst
 >
-> Premium ist ein optionales Abo, das die Auswertung ergänzt. Es verlängert sich automatisch, bis du es in den Einstellungen deines Apple Accounts kündigst. Erfassen, Verlauf, Export und Löschen sind kostenlos.
+> Du kannst einen einzelnen Bericht kaufen oder Premium mit der Auswertung und unbegrenzten Berichten abonnieren. Das Abo verlängert sich automatisch, bis du es in den Einstellungen deines Apple Accounts kündigst. Erfassen, Verlauf, Export und Löschen sind kostenlos.
 >
 > [App-Name] ist ein Tagebuch. Es stellt keine Diagnose und ersetzt keinen ärztlichen Rat. Bitte sprich mit einer Ärztin oder einem Arzt, bevor du medizinische Entscheidungen triffst. Im Notfall wähle 112.
 >
@@ -107,7 +107,7 @@ Age rating questionnaire: "Medical or Treatment Information": infrequent. Everyt
 
 ## Notes for App Review (on-phone release)
 
-> [App name] is a personal symptom diary. It adds public weather, pollen and air-quality data to entries and counts what occurred together. It gives no diagnosis and no treatment or medication advice, and it is not a medical device. There is no account and no sign-in: all entries stay on the device. Only a location rounded to about 1 km is sent to Open-Meteo to fetch the data, and only if the user adds a location. To see a pattern report, add three or more entries, open Analysis and subscribe to Premium (sandbox); it opens Possible triggers and the full report. If the reviewer agrees to share usage counts, daily counts of features used are sent without health data or any id. The method and its limits are described under "About this analysis".
+> [App name] is a personal symptom diary. It adds public weather, pollen and air-quality data to entries and counts what occurred together. It gives no diagnosis and no treatment or medication advice, and it is not a medical device. There is no account and no sign-in: all entries stay on the device. Only a location rounded to about 1 km is sent to Open-Meteo to fetch the data, and only if the user adds a location. To see a pattern report, add three or more entries, open Analysis and subscribe to Premium (sandbox); it opens Possible triggers and the full report. A single report can be bought there instead, from three entries with symptoms and three fine days. If the reviewer agrees to share usage counts, daily counts of features used are sent without health data or any id. The method and its limits are described under "About this analysis".
 
 "It is not a medical device" stays only if the regulatory review supports it.
 

@@ -5,7 +5,7 @@ import {
   screen,
   waitFor,
 } from "expo-router/testing-library";
-import type { ContextSnapshot } from "core";
+import { type ContextSnapshot, roundLocation } from "core";
 import { AppProviders } from "../AppProviders";
 import { createMockBackend, memoryStore } from "../backend/mock";
 import type { Backend, EpisodeInput } from "../backend";
@@ -66,7 +66,7 @@ const daysAgo = (d: number) =>
 
 const episode = (over: Partial<EpisodeInput>): EpisodeInput => ({
   location: over.context
-    ? { lat: 48.21, lon: 16.37, source: "manual_place" }
+    ? { ...roundLocation({ lat: 48.21, lon: 16.37 }), source: "manual_place" }
     : null,
   started_at: daysAgo(1),
   timezone: "Europe/Vienna",
@@ -186,6 +186,7 @@ describe("Analysis while locked", () => {
       /birch|pollen|outdoors|confidence|\d of \d/i,
     );
     expect(screen.queryByTestId("open-report")).toBeNull();
+    expect(screen.queryByTestId("context-attribution")).toBeNull();
   });
 
   it("a direct link to a trigger shows the locked state only", async () => {
@@ -198,6 +199,35 @@ describe("Analysis while locked", () => {
 describe("Analysis (AAI-074)", () => {
   beforeEach(() => {
     premium = premiumStore(true);
+  });
+
+  it("credits the data source once under pollen values and triggers (AAI-024)", async () => {
+    await renderAnalysis(await pattern());
+    expect(await screen.findByTestId("context-attribution")).toHaveTextContent(
+      "Source: fixture",
+    );
+    await fireEvent.press(screen.getByTestId("factor-pollen.birch"));
+    await screen.findByTestId("trigger-band");
+    expect(
+      screen.getAllByTestId("context-attribution").at(-1),
+    ).toHaveTextContent("Source: fixture");
+  });
+
+  it("credits nothing when no context value is on screen", async () => {
+    const backend = createMockBackend(memoryStore());
+    for (let i = 0; i < 3; i += 1)
+      await backend.createEpisode(
+        episode({
+          started_at: daysAgo(1 + i),
+          exposures: [{ category: "food", item: "nuts" }],
+        }),
+      );
+    await renderAnalysis(backend, "en", "/trigger?id=food.nuts");
+    expect(await screen.findByTestId("trigger-band")).toBeTruthy();
+    expect(screen.queryByTestId("context-attribution")).toBeNull();
+    await fireEvent.press(screen.getByTestId("screen-back"));
+    expect(await screen.findByTestId("week-total")).toBeTruthy();
+    expect(screen.queryByTestId("context-attribution")).toBeNull();
   });
 
   it("shows weekly numbers, and a week's own when it is chosen", async () => {

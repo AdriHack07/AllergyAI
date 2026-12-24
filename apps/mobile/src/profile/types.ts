@@ -1,20 +1,14 @@
-import type { Result } from "core";
+import { Coords, type Result } from "core";
 import { z } from "zod";
-
-const twoDecimals = (n: number) => Math.round(n * 100) === n * 100;
 
 /** User preferences (AAI-014). Mirrors public.profiles. */
 export const Profile = z.object({
   locale: z.enum(["en", "de"]),
   units: z.enum(["metric", "imperial"]),
   timezone: z.string().min(1).max(64),
-  home: z
-    .object({
-      lat: z.number().min(-90).max(90).refine(twoDecimals),
-      lon: z.number().min(-180).max(180).refine(twoDecimals),
-      placeName: z.string().max(120).nullable(),
-    })
-    .nullable(),
+  home: Coords.extend({
+    placeName: z.string().max(120).nullable(),
+  }).nullable(),
 });
 export type Profile = z.infer<typeof Profile>;
 export type Units = Profile["units"];

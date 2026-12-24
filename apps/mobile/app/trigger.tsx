@@ -25,6 +25,7 @@ import {
   windowText,
 } from "../src/features/analysis/texts";
 import { useEntries } from "../src/features/analysis/useEntries";
+import { Attribution, fromContext } from "../src/features/context/Attribution";
 import { symptomLabel } from "../src/features/episodes/format";
 import { dayKeyIn } from "../src/features/history/calendar";
 import { triggerLabel } from "../src/features/report/demoReport";
@@ -160,6 +161,10 @@ function Detail({
   });
   const threshold = factorThreshold(factor.triggerId);
   const withoutData = result.episodes.length - sick.known;
+  // An exposure's page can still name a measured trigger under "overlaps".
+  const showsContext = [factor, ...factor.overlaps.slice(0, MAX_OVERLAPS)].some(
+    (f) => fromContext(f.triggerId),
+  );
 
   return (
     <Screen
@@ -262,6 +267,7 @@ function Detail({
           ].join(" ")}
         </Section>
       </View>
+      {showsContext && <Attribution entries={[...episodes, ...checkIns]} />}
       <Text variant="footnote" style={styles.disclaimer}>
         {t("analysis.disclaimer")}
       </Text>
