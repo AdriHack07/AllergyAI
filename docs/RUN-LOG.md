@@ -180,6 +180,16 @@ Adrien saw only "Close pull request" on #50: main had moved on and branch protec
 - Follow-ups: the live model leaves out some missing-information items (G06, G09) and counterevidence (G16). Photo storage cleanup on account deletion waits for AAI-021.
 - Not built: the Deno entry files and the app calling the report, export and delete endpoints. Both need the hosted Supabase project.
 
+## 2026-12-22 — landing page v2, AAI-055 to AAI-062 (Claude)
+
+- Merged: PR 148 (the page, questions page, English and German) and PR 153 (try-it phone, moving sky, pollen guide, birch, pollen year). Live at https://adrihack07.github.io/AllergyAI/landing/.
+- The app name and domain are one edit each in `apps/web/src/site.json`.
+- Sign-up form (part of AAI-041): built, off. It appears once `PUBLIC_WAITLIST_URL` and `PUBLIC_PRIVACY_PATH` are set in the build.
+- Not built: AAI-063 (live air for a city) needs the privacy policy and the Open-Meteo plan; AAI-064 (sign-up meadow) needs the live sign-up list.
+- Local only: `pnpm --filter web e2e`. Running it in CI needs a change to `.github/**`.
+
+**Needs Adrien:** the consent sentence next to the sign-up form; v2 or v3 for the hero.
+
 ## 2026-12-22 — Flow v2, AAI-070 to AAI-074 (Claude)
 
 - Merged: spec with the free/paid split (#144), logging popup and Today (#150), four tabs (#155), History (#156), Analysis behind the paywall (#157), Profile as a short list (this PR).
