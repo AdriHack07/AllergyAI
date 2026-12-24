@@ -89,23 +89,49 @@ describe("Paywall", () => {
     await fireEvent.press(await screen.findByTestId("premium-open"));
   };
 
-  it("names price, renewal, trial, restore and terms before buying", async () => {
+  it("names price, renewal, restore and terms before buying", async () => {
     await open(demo());
     expect(
       await screen.findByRole("button", {
-        name: "Subscribe for €29.99 a year",
+        name: "Subscribe for €30.00 a year",
       }),
     ).toBeTruthy();
     expect(screen.getByTestId("paywall-terms")).toHaveTextContent(
-      /Free for 7 days, then €29\.99 a year\. Renews until you cancel/,
+      /^€30\.00 a year, renews until you cancel/,
     );
     expect(screen.getByText(/not a diagnosis/)).toBeTruthy();
     expect(screen.getByTestId("paywall-restore")).toBeTruthy();
     expect(screen.getByTestId("paywall-terms-link")).toBeTruthy();
     await fireEvent.press(screen.getByTestId("plan-monthly"));
     expect(screen.getByTestId("paywall-terms")).toHaveTextContent(
-      /^€4\.99 a month, renews/,
+      /^€5\.00 a month, renews/,
     );
+  });
+
+  it("names the trial when the store offers one", async () => {
+    await open({
+      ...demo(),
+      plans: () =>
+        Promise.resolve(
+          ok([
+            {
+              id: "yearly" as const,
+              price: "€30.00",
+              pricePerMonth: "€2.50",
+              trialDays: 7,
+            },
+          ]),
+        ),
+    });
+    expect(await screen.findByTestId("paywall-terms")).toHaveTextContent(
+      /^Free for 7 days, then €30\.00 a year\. Renews until you cancel/,
+    );
+  });
+
+  it("sells no single report before there is enough to compare", async () => {
+    await open(demo());
+    expect(await screen.findByTestId("plan-report")).toBeDisabled();
+    expect(screen.getByText(/From 3 entries with symptoms/)).toBeTruthy();
   });
 
   it("unlocks after buying", async () => {

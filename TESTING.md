@@ -10,16 +10,21 @@ The agent works unattended, so CI is the only reviewer most nights. Every rule i
 | Component | jest-expo + React Native Testing Library | `apps/mobile` | every PR |
 | Database + RLS | pgTAP via `supabase test db` | `supabase/tests/` | every PR |
 | Edge-function integration | Vitest against local Supabase (`supabase start`), mock LLM, mock weather | `supabase/functions/**/__tests__` | every PR |
-| End-to-end | Playwright against the Expo **web** build + local Supabase + mocks | `e2e/` | every PR (from AAI-019) |
+| End-to-end | Playwright against the Expo **web** build + local Supabase + mailed sign-in codes (`supabase start`, then `pnpm e2e`; it builds the app itself) | `e2e/` | every PR (`e2e-a11y` job) |
+| End-to-end (on the phone) | Playwright against the `EXPO_PUBLIC_BACKEND=local` web build, the first App Store release (D28); `pnpm e2e:local`, no Supabase, Open-Meteo answered from fixtures | `e2e/local.spec.ts` | every PR (first half of `pnpm e2e` in `e2e-a11y`) |
 | End-to-end (mock) | Playwright against the mock-backend web build (`pnpm e2e:mock`), no network, no Supabase | `e2e-mock/` | `pnpm grind:test` (local / grinder); not a CI job yet |
 | Integration (local Supabase) | Vitest against `supabase start` + Mailpit (`pnpm test:integration`), e.g. email OTP sign-in | `supabase/integration/` | locally after `supabase start`; CI step proposed in a `needs-human` PR |
-| Accessibility | `@axe-core/playwright` on every route of the web build; Lighthouse CI for the landing page | `e2e/a11y.spec.ts` (Supabase, AAI-037), `e2e-mock/a11y.spec.ts` (demo build, in `pnpm grind:test`), `apps/web` | every PR |
+| Accessibility | `@axe-core/playwright` on every route of the web build; Lighthouse CI for the landing page | axe checks inside `e2e/journey.spec.ts` (Supabase), `e2e-mock/a11y.spec.ts` (demo build, in `pnpm grind:test`), `apps/web` | every PR |
 | Golden eval (mock) | `pnpm eval:golden --mock` with recorded model output | `fixtures/golden/` | every PR |
 | Golden eval (live) | `pnpm eval:golden --live`, real Gemini API, budget-capped | `eval-live` workflow | nightly + manual; required before a milestone closes |
 | Copy safety | `pnpm check:phrases`, `pnpm check:i18n` | repo-wide | every PR |
 | Secrets / deps | gitleaks, `pnpm audit --audit-level high` | repo-wide | every PR |
 
 No test calls a real network service except the `eval-live` workflow. Network is disabled in unit tests (msw `onUnhandledRequest: "error"`).
+
+`e2e/local.spec.ts` walks first start → health consent → log and check-in → city search → red flag → weather offline and filled in later → edit and delete → locked Analysis and paywall without a store → export → delete everything, plus German once. It fails on any request that leaves localhost other than the intercepted Open-Meteo ones. It is the web build: StoreKit, native storage and device location still need the iPhone check in AAI-090.
+
+`e2e/journey.spec.ts` walks signed-out guard → onboarding → sign-in → consent → three episodes (one red flag) → History → edit → delete (checked with the service role) → Analysis → report → export → sign out. Context snapshots, the AI report, the server export and account deletion are not reachable until the edge functions are deployed (DECISIONS D22); the spec checks what the screens do today and has to change when they arrive. A failed run uploads `playwright-report/` with traces and screenshots; `[stack]` lines in the log name failed calls to Supabase. No retries.
 
 ## Golden set
 
@@ -102,7 +107,7 @@ Jobs whose code doesn't exist yet exit 0 with a "skipped: not yet implemented" m
 - axe: zero `serious` or `critical` violations on every route of the web build and every landing page.
 - Lighthouse accessibility ≥ 0.95 on landing pages.
 - Touch targets ≥ 44×44 pt (component test helper `expectMinTouchTarget`).
-- Text scale 200% on Log and Report screens without clipped text. Checked as 200% browser zoom (the viewport halves) in `e2e-mock/a11y.spec.ts`: no element that hides overflow may cut off its text, and the page may not scroll sideways. Below 320 px wide the tab bar shows icons only; each tab keeps its label as its accessible name.
+- Text scale 200% on Log and Report screens without clipped text. Checked in `e2e-mock/a11y.spec.ts` (EN and DE) as 200% browser zoom (the viewport halves) on Today, the logging popup and its sheets, the emergency message, the report and the paywall: no text cut off or spilling out of its box, no control that cannot be scrolled into view, no sideways scrolling (`e2e-mock/layout.ts`, element boxes, no baseline images). `SCREENSHOTS=<dir>` saves what was checked. Zoom stands in for text size on web; Dynamic Type on a real iPhone is not tested. Below 320 px wide the tab bar shows icons only; each tab keeps its label as its accessible name.
 - Confidence bands and red-flag state use text + icon, never colour alone (component tests query by text).
 
 ## Performance thresholds

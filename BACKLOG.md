@@ -626,7 +626,14 @@ AC:
 
 ### AAI-131 Sandbox purchase test and release settings
 Deps: 130 · label `blocked`
-- Needs the Apple Developer account, the Paid Apps agreement and the two products from `config.ts`. Set `PRIVACY_URL`.
+- Needs the Apple Developer account, the Paid Apps agreement and the three products from `config.ts`. Set `PRIVACY_URL`.
 AC:
 - [ ] The milestone check passes on a real iPhone; the result is noted in docs/RUN-LOG.md.
 - [ ] A test fails a production build while `PRIVACY_URL` is null.
+
+### AAI-132 Prices and the single report
+Deps: 130
+- DECISIONS D40: EUR 5 per report, or EUR 5 a month or EUR 30 a year.
+AC:
+- [ ] A single report is sold only when there is enough to compare, is used up once it is saved, and stays readable without a subscription.
+- [ ] The terms say that it is no subscription and can't be restored on another phone.

@@ -1,16 +1,19 @@
+import { roundLocation } from "core";
 import { describe, expect, it } from "vitest";
 import { createMockProvider, MOCK_CITIES, type MockMode } from "./index.js";
 
 const vienna = {
-  lat: 48.21,
-  lon: 16.37,
+  ...roundLocation({ lat: 48.21, lon: 16.37 }),
   at: "2026-04-14T08:30:00Z",
   variables: ["weather", "pollen", "air_quality"] as const,
 };
 
 describe("mock weather provider", () => {
   it("returns the nearest fixture city's context", async () => {
-    const r = await createMockProvider().getContext({ ...vienna, lat: 48.2 });
+    const r = await createMockProvider().getContext({
+      ...vienna,
+      ...roundLocation({ lat: 48.2, lon: 16.37 }),
+    });
     expect(r.ok).toBe(true);
     if (r.ok && r.value.status === "ok") {
       expect(r.value.pollen_grains_m3?.birch).toBe(310);
@@ -35,8 +38,7 @@ describe("mock weather provider", () => {
   it("reports pollen as out of coverage outside Europe", async () => {
     const r = await createMockProvider().getContext({
       ...vienna,
-      lat: 40.71,
-      lon: -74.01,
+      ...roundLocation({ lat: 40.71, lon: -74.01 }),
     });
     expect(r.ok && r.value.status === "ok" && r.value.pollen_status).toBe(
       "out_of_coverage",
@@ -72,6 +74,7 @@ describe("mock weather provider", () => {
   it("rejects unrounded coordinates before doing anything", async () => {
     const r = await createMockProvider().getContext({
       ...vienna,
+      // @ts-expect-error a raw value: the runtime guard must still refuse it
       lat: 48.208176,
     });
     expect(r).toEqual({
