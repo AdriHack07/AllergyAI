@@ -13,8 +13,8 @@ jest.mock("expo-localization", () => ({
 }));
 
 const window = {
-  start: "2026-09-01T00:00:00Z",
-  end: "2026-11-30T00:00:00Z",
+  start: "2026-09-01T12:00:00Z",
+  end: "2026-11-30T12:00:00Z",
 };
 const noFlag = { present: false, matched_rules: [] };
 

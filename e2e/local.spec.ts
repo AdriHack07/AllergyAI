@@ -40,13 +40,7 @@ const test = base.extend<{ network: Network }>({
       const network: Network = { offline: false, sent: [] };
       const unexpected: string[] = [];
       const errors: string[] = [];
-      context.on("weberror", (e) => {
-        const { message } = e.error();
-        // Web only: React #418 means the pre-rendered page didn't match (German text, or a
-        // reload on /profile/data, which has no page of its own). It renders again. The
-        // iPhone build has no pre-rendered pages.
-        if (!message.includes("React error #418")) errors.push(message);
-      });
+      context.on("weberror", (e) => errors.push(e.error().message));
       await context.route("**/*", async (route: Route) => {
         const url = new URL(route.request().url());
         if (url.hostname === "127.0.0.1") return route.continue();
