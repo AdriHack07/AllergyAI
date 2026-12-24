@@ -52,7 +52,7 @@ The listing says "no tracking" and does not mention usage counts, because the re
 
 ## Privacy label answers
 
-Apple counts data as collected when it leaves the phone and is kept longer than the request needs. With the weather server (PR 179), the phone sends rounded coordinates and the hour, or a typed city name, to our function in Frankfurt. The function asks Open-Meteo, which never sees the phone's network address but [may keep the coordinates in its logs for 90 days](https://open-meteo.com/en/terms). Our server keeps the answer by place and hour, and an hourly changing keyed hash of the network address, both for about 2 hours. So location counts as collected, also in the on-phone release, but not as linked to anyone. Not checked yet: how long Supabase keeps its own request logs, which hold the network address.
+Apple counts data as collected when it leaves the phone and is kept longer than the request needs. With the weather server (PR 179), the phone sends rounded coordinates and the hour, or a typed city name, to our function in Frankfurt. The function asks Open-Meteo, which never sees the phone's network address but [may keep the coordinates in its logs for 90 days](https://open-meteo.com/en/terms). Our server keeps the answer by place and hour, and an hourly changing keyed hash of the network address, both for about 2 hours. So location counts as collected, also in the on-phone release, but not as linked to anyone. Supabase keeps its request logs, with the network address but no coordinates, for up to 7 days.
 
 | Data type | On-phone release | AI release |
 |---|---|---|
