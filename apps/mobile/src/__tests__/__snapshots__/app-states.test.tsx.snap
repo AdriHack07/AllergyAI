@@ -412,7 +412,7 @@ exports[`app states (de) noEpisodes 1`] = `
       ]
     }
   >
-    Wenn du Beschwerden erfasst, erscheinen sie hier, die neuesten zuerst.
+    Wenn du Beschwerden erfasst, erscheinen sie hier.
   </Text>
 </View>
 `;
@@ -1213,7 +1213,7 @@ exports[`app states (en) noEpisodes 1`] = `
       ]
     }
   >
-    When you log symptoms, they show up here, newest first.
+    When you log symptoms, they show up here.
   </Text>
 </View>
 `;

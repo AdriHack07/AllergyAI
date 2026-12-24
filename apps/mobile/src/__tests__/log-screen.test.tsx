@@ -14,8 +14,10 @@ import { createMockBackend, memoryStore } from "../backend/mock";
 import { createMockCheckInStore, setCheckInStore } from "../checkins/store";
 import { createMockProfileStore } from "../profile/mock";
 import { watchAppState } from "../test-utils/appState";
+import { reduceMotion } from "../test-utils/motion";
 
 jest.mock("expo-localization", () => ({
+  getCalendars: jest.fn(() => [{ uses24hourClock: null }]),
   getLocales: jest.fn(() => [{ languageCode: "en", regionCode: "DE" }]),
 }));
 
@@ -74,6 +76,7 @@ const episode = (patch: Partial<EpisodeInput> = {}): EpisodeInput => ({
 
 let checkIns = createMockCheckInStore(memoryStore());
 beforeEach(() => {
+  reduceMotion();
   checkIns = createMockCheckInStore(memoryStore());
   setCheckInStore(checkIns);
 });
@@ -203,7 +206,7 @@ describe("Today", () => {
     await press("part-done");
     await press("add-time");
     await press("earlier-120");
-    await fireEvent.changeText(screen.getByTestId("duration"), "45");
+    await press("duration-60");
     await press("part-done");
     await press("add-note");
     await fireEvent.changeText(
@@ -215,7 +218,7 @@ describe("Today", () => {
     await screen.findByText("Feel better soon");
     const [e] = await stored(backend);
     expect(e).toMatchObject({
-      duration_minutes: 45,
+      duration_minutes: 60,
       notes: "Visited a friend with a cat",
       exposures: [{ category: "animal", item: "animals" }],
     });
@@ -223,22 +226,24 @@ describe("Today", () => {
     expect(Math.round(ago / 60_000)).toBe(120);
   });
 
-  it("explains a start time in the future and keeps the old one", async () => {
+  it("takes the start time from the iPhone's own date picker", async () => {
     const backend = createMockBackend(memoryStore());
     await renderLog(backend, "de");
     await press("face-1");
     await press("symptom-sneezing");
     await press("add-time");
-    await fireEvent.changeText(
-      screen.getByTestId("custom-start"),
-      "2099-01-01 08:00",
-    );
+    const picker = await screen.findByTestId("custom-start");
+    // The picker offers nothing still to come.
+    expect(picker.props.maximumDate).toBeLessThanOrEqual(Date.now());
+    const at = new Date(Date.now() - 26 * 3600_000);
+    at.setSeconds(0, 0);
+    await fireEvent(picker, "onChange", {
+      nativeEvent: { timestamp: at.getTime(), utcOffset: 0 },
+    });
     await press("part-done");
-    expect(
-      await screen.findByText(/Der Beginn kann nicht in der Zukunft liegen/),
-    ).toBeTruthy();
-    const [e] = await stored(backend);
-    expect(Date.parse(e?.started_at ?? "")).toBeLessThanOrEqual(Date.now());
+    await press("sheet-close");
+    await screen.findByText("Gute Besserung");
+    expect((await stored(backend))[0]?.started_at).toBe(at.toISOString());
   });
 
   it("ends an ongoing episode with its duration", async () => {

@@ -28,14 +28,17 @@ export function DataPage() {
   const runExport = async (kind: "json" | "csv") => {
     const now = new Date();
     const bundle = await buildExport(backend, profile, now);
-    const saved =
-      bundle.ok &&
-      (await saveExport(
-        exportFileName(kind, now),
-        exportText(bundle.value, kind),
-        kind === "json" ? "application/json" : "text/csv",
-      ));
-    setExported({ kind, ok: saved });
+    const outcome = bundle.ok
+      ? await saveExport(
+          exportFileName(kind, now),
+          exportText(bundle.value, kind),
+          kind === "json" ? "application/json" : "text/csv",
+        )
+      : "failed";
+    // Closing the share sheet is a choice, not a failure.
+    setExported(
+      outcome === "closed" ? undefined : { kind, ok: outcome === "saved" },
+    );
   };
   const [confirmWipe, setConfirmWipe] = useState(false);
   const [wipeFailed, setWipeFailed] = useState(false);

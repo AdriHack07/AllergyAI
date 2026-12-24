@@ -249,7 +249,8 @@ function Detail({
         </Section>
         <Section title={t("analysis.limits")}>
           {[
-            `${windowText(result.window, locale, t)}.`,
+            // German dates already end in a full stop: "23. Apr."
+            windowText(result.window, locale, t).replace(/\.?$/, "."),
             t("analysis.basis", {
               episodes: t("trends.episodes", {
                 count: result.episodes.length,

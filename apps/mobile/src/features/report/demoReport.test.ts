@@ -5,6 +5,7 @@ import { buildDemoReport, triggerLabel } from "./demoReport";
 import { episodeBasis } from "./store";
 
 jest.mock("expo-localization", () => ({
+  getCalendars: jest.fn(() => [{ uses24hourClock: null }]),
   getLocales: jest.fn(() => [{ languageCode: "en", regionCode: "AT" }]),
 }));
 

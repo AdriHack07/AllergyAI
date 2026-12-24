@@ -1,8 +1,14 @@
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react-native";
 import { useState, type ReactElement } from "react";
 import { AccessibilityInfo, Text } from "react-native";
 import { I18nextProvider } from "react-i18next";
 import { createI18n } from "../i18n";
+import { DoneButton } from "./DoneButton";
 import type { Level } from "./Face";
 import { FacePicker } from "./FacePicker";
 import { Flower } from "./Flower";
@@ -66,15 +72,49 @@ describe("Sheet", () => {
     expect(screen.queryByText("content")).toBeNull();
   });
 
-  it("closes with the x, a tap outside, and Escape or back", async () => {
+  it.each([
+    [
+      "the x",
+      () => fireEvent.press(screen.getByRole("button", { name: "Close" })),
+    ],
+    [
+      "a tap outside",
+      () =>
+        fireEvent.press(
+          screen.getByTestId("sheet-scrim", { includeHiddenElements: true }),
+        ),
+    ],
+    [
+      "Escape or back",
+      () => fireEvent(screen.getByTestId("sheet-modal"), "requestClose"),
+    ],
+    ["its Done button", () => fireEvent.press(screen.getByTestId("part-done"))],
+  ])("%s keeps the input at once, then slides out", async (_, close) => {
     const onClose = jest.fn();
-    await show(sheet(onClose));
-    await fireEvent.press(screen.getByRole("button", { name: "Close" }));
-    await fireEvent.press(
-      screen.getByTestId("sheet-scrim", { includeHiddenElements: true }),
+    const onDismiss = jest.fn();
+    await show(
+      <Sheet open title="Time" onDismiss={onDismiss} onClose={onClose}>
+        <DoneButton />
+      </Sheet>,
     );
-    await fireEvent(screen.getByTestId("sheet-modal"), "requestClose");
-    expect(onClose).toHaveBeenCalledTimes(3);
+    await close();
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
+    await waitFor(() => {
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+  });
+
+  it("stays open when Done finds something to correct", async () => {
+    const onDismiss = jest.fn();
+    await show(
+      <Sheet open title="Time" onDismiss={onDismiss} onClose={jest.fn()}>
+        <DoneButton ready={() => false} />
+      </Sheet>,
+    );
+    await fireEvent.press(screen.getByTestId("part-done"));
+    expect(onDismiss).not.toHaveBeenCalled();
   });
 
   it("starts in its final position with reduced motion", async () => {

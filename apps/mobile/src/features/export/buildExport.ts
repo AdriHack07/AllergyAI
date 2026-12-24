@@ -77,12 +77,12 @@ export function exportText(bundle: ExportBundle, kind: "json" | "csv"): string {
     : episodesCsv(bundle.episodes);
 }
 
-/** Web: download the file. Native: the share sheet. Returns false if neither worked. */
+/** Web: download the file. Native: the share sheet. "closed" means the person closed the share sheet. */
 export async function saveExport(
   name: string,
   text: string,
   mime: string,
-): Promise<boolean> {
+): Promise<"saved" | "closed" | "failed"> {
   try {
     if (Platform.OS === "web") {
       const url = URL.createObjectURL(new Blob([text], { type: mime }));
@@ -95,7 +95,7 @@ export async function saveExport(
       setTimeout(() => {
         URL.revokeObjectURL(url);
       }, 1000);
-      return true;
+      return "saved";
     }
     // A temporary copy for the share sheet: exports hold health data, so it is removed after.
     const file = new File(Paths.cache, name);
@@ -107,11 +107,11 @@ export async function saveExport(
           ? { url: file.uri }
           : { title: name, message: text },
       );
-      return result.action !== Share.dismissedAction;
+      return result.action === Share.dismissedAction ? "closed" : "saved";
     } finally {
       if (file.exists) file.delete();
     }
   } catch {
-    return false;
+    return "failed";
   }
 }

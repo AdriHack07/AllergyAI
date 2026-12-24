@@ -254,7 +254,7 @@ test("onboarding, consent, three episodes, edit, delete, report, export, sign ou
       "throat_swelling",
     ]);
     await expect(byTestId(page, "export-result")).toHaveText(
-      "Your file is ready. Check your downloads.",
+      "Your file is ready.",
     );
     await expectNoSeriousA11yViolations(page);
   });

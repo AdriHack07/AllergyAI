@@ -40,7 +40,12 @@ export function Segments<T extends string | number>({
             focused && focusRing(colors.focus),
           ]}
         >
-          <Text variant="headline" style={styles.label}>
+          <Text
+            variant="headline"
+            // Side by side by design, so there is a limit to how far they can grow.
+            maxFontSizeMultiplier={1.4}
+            style={styles.label}
+          >
             {o.label}
           </Text>
         </Pressable>

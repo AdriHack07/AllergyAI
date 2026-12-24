@@ -11,7 +11,7 @@ import { FacePicker } from "../../src/components/FacePicker";
 import { Flower } from "../../src/components/Flower";
 import { Screen } from "../../src/components/Screen";
 import { Text } from "../../src/components/Text";
-import { formatTime, symptomLabel } from "../../src/features/episodes/format";
+import { startText, symptomLabel } from "../../src/features/episodes/format";
 import { episodeInputOf } from "../../src/features/episodes/input";
 import { deviceTimezone } from "../../src/features/log/form";
 import { LogSheet } from "../../src/features/log/LogSheet";
@@ -196,7 +196,11 @@ export default function TodayScreen() {
             </Text>
             <Text variant="subhead" style={styles.muted}>
               {t("today.since", {
-                time: formatTime(ongoing.started_at, locale),
+                time: startText(
+                  new Date(ongoing.started_at),
+                  new Date(),
+                  locale,
+                ),
               })}
             </Text>
           </Pressable>

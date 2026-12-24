@@ -35,6 +35,7 @@ import { symptomLabel } from "../../src/features/episodes/format";
 import { dayKeyIn } from "../../src/features/history/calendar";
 import { hasBoughtReport } from "../../src/features/report/store";
 import { isLocale } from "../../src/i18n";
+import { dateTag } from "../../src/i18n/region";
 import { usePremium } from "../../src/premium";
 import { PremiumGate } from "../../src/premium/PremiumGate";
 import { focusRing } from "../../src/theme/focusRing";
@@ -148,7 +149,7 @@ function Analysis({
     now,
     weeks,
   );
-  const shortDay = new Intl.DateTimeFormat(locale, {
+  const shortDay = new Intl.DateTimeFormat(dateTag(locale), {
     day: "numeric",
     month: "short",
     timeZone: "UTC",

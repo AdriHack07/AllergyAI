@@ -15,6 +15,7 @@ import {
 } from "../../backend";
 import { Button } from "../../components/Button";
 import { Chip } from "../../components/Chip";
+import { DoneButton } from "../../components/DoneButton";
 import { EmergencyBanner } from "../../components/EmergencyBanner";
 import { toLevel, type Level } from "../../components/Face";
 import { FacePicker } from "../../components/FacePicker";
@@ -35,24 +36,30 @@ import {
 import { textStyle } from "../../theme/typography";
 import { useStyles } from "../../theme/useStyles";
 import { useTheme } from "../../theme/useTheme";
-import { formatTime, symptomLabel } from "../episodes/format";
-import { LocationPicker, locationName } from "../location/LocationPicker";
+import { durationText, startText, symptomLabel } from "../episodes/format";
+import {
+  LocationPicker,
+  locationName,
+  type ChosenLocation,
+} from "../location/LocationPicker";
 import {
   EARLIER_OPTIONS_MIN,
   emptyForm,
   EXPOSURE_CHIPS,
   formatLocalDateTime,
   formFromEpisode,
+  parseLocalDateTime,
   validateLogForm,
   type FieldErrors,
   type LogForm,
 } from "./form";
 import { EpisodeSaver, type SaveState } from "./saver";
+import { StartPicker } from "./StartPicker";
 import { quickSymptoms, symptomIcon } from "./symptoms";
 
 /** Narrower than this (times the text size) Location, Time and Note wrap. */
 const ADD_MIN_WIDTH = 88;
-const DURATIONS_MIN = [15, 30, 60, 120] as const;
+const DURATIONS_MIN = [15, 30, 60, 120, 240, 480, 1440] as const;
 type Part = "other" | "location" | "time" | "note";
 
 /** Keeps what the popup doesn't edit when an episode is changed (AAI-019). */
@@ -103,6 +110,13 @@ export function LogSheet({
   const locale = isLocale(i18n.language) ? i18n.language : "en";
   const backend = useBackend();
   const { profile } = usePreferences();
+  const home: ChosenLocation | null = profile.home
+    ? {
+        coords: roundLocation(profile.home),
+        source: "home",
+        placeName: profile.home.placeName,
+      }
+    : null;
   // "Now" means when the popup opened, however long the person takes.
   const [openedAt] = useState(() => new Date());
   const [form, setForm] = useState<LogForm>(() =>
@@ -111,13 +125,7 @@ export function LogSheet({
       : {
           ...emptyForm(),
           severity: level,
-          location: profile.home
-            ? {
-                coords: roundLocation(profile.home),
-                source: "home",
-                placeName: profile.home.placeName,
-              }
-            : null,
+          location: home,
         },
   );
   const [quick] = useState(() => quickSymptoms(history, existing?.symptoms));
@@ -170,12 +178,14 @@ export function LogSheet({
   };
 
   // Checked on what is on screen, so the message never waits for a save.
-  const flagged = detectRedFlags({
-    symptoms: form.symptoms,
-    severity: form.severity ?? 0,
-    onset_to_peak_minutes: existing?.onset_to_peak_minutes ?? null,
-    notes: form.notes,
-  }).red_flag;
+  const isFlagged = (notes: string) =>
+    detectRedFlags({
+      symptoms: form.symptoms,
+      severity: form.severity ?? 0,
+      onset_to_peak_minutes: existing?.onset_to_peak_minutes ?? null,
+      notes,
+    }).red_flag;
+  const flagged = isFlagged(form.notes);
 
   const others = form.symptoms.filter((s) => !quick.includes(s));
   const otherLabel =
@@ -184,23 +194,19 @@ export function LogSheet({
       : others.length === 1
         ? symptomLabel(others[0] ?? "", locale)
         : t("log.moreCount", { count: others.length });
-  const start =
+  const startedAt =
     form.onset === "now"
       ? null
       : form.earlierMinutes !== null
-        ? formatTime(
-            new Date(
-              openedAt.getTime() - form.earlierMinutes * 60_000,
-            ).toISOString(),
-            locale,
-          )
-        : form.customStart.slice(11);
+        ? new Date(openedAt.getTime() - form.earlierMinutes * 60_000)
+        : parseLocalDateTime(form.customStart);
+  const start = startedAt && startText(startedAt, openedAt, locale);
   const exposureNames = form.exposures.map((e) => t(`log.exposure.${e}`));
   const atHome = form.location?.source === "home";
   const place =
     form.location === null || atHome ? null : locationName(form.location, t);
   const minutes = form.durationMinutes
-    ? t("log.minutes", { count: Number(form.durationMinutes) })
+    ? durationText(Number(form.durationMinutes), t)
     : null;
 
   const inBook = save.kind !== "empty" && form.symptoms.length > 0;
@@ -358,6 +364,7 @@ export function LogSheet({
       >
         <LocationPicker
           label={null}
+          home={home}
           value={form.location}
           onChange={(location) => {
             // Without a symptom there is nothing to save yet, only to remember.
@@ -386,13 +393,7 @@ export function LogSheet({
             />
           ))}
         </View>
-        <Button
-          label={t("common.done")}
-          onPress={() => {
-            setPart(null);
-          }}
-          testID="part-done"
-        />
+        <DoneButton />
       </Sheet>
 
       {part === "time" && (
@@ -414,11 +415,15 @@ export function LogSheet({
       {part === "note" && (
         <NoteSheet
           initial={form.notes}
-          onClose={(notes) => {
-            setPart(null);
+          onSave={(notes) => {
             if (notes === form.notes) return;
             if (form.symptoms.length === 0) setForm((f) => ({ ...f, notes }));
             else change({ notes });
+            // The emergency message is under this sheet: no animation in its way.
+            if (isFlagged(notes)) setPart(null);
+          }}
+          onClose={() => {
+            setPart(null);
           }}
         />
       )}
@@ -463,7 +468,7 @@ function AddButton({
   );
 }
 
-/** Quick choices apply at once; typed values when they are complete and valid. */
+/** Quick choices apply at once; another start time and the duration on closing. */
 function TimeSheet({
   form,
   openedAt,
@@ -480,8 +485,14 @@ function TimeSheet({
   const [start, setStart] = useState(form.customStart);
   const [duration, setDuration] = useState(form.durationMinutes);
   const [errors, setErrors] = useState<FieldErrors>({});
+  // "It's over" stores any number of minutes; that one is offered as well.
+  const [durations] = useState(() =>
+    [...new Set([...DURATIONS_MIN, Number(form.durationMinutes)])]
+      .filter((min) => min > 0)
+      .sort((a, b) => a - b),
+  );
 
-  const typed = (): { patch: Partial<LogForm>; errors: FieldErrors } => {
+  const chosen = (): { patch: Partial<LogForm>; errors: FieldErrors } => {
     const patch: Partial<LogForm> = {
       durationMinutes: duration,
       ...(start.trim() !== ""
@@ -499,24 +510,17 @@ function TimeSheet({
     );
     return { patch, errors: r.ok ? {} : r.errors };
   };
-  const done = () => {
-    const r = typed();
-    setErrors(r.errors);
-    if (Object.keys(r.errors).length > 0) return;
-    onApply(r.patch);
-    onClose();
-  };
 
   return (
     <Sheet
       open
       title={t("log.add.time")}
-      onClose={() => {
-        // The x keeps a valid entry and drops one that can't be saved.
-        const r = typed();
+      onDismiss={() => {
+        // The x keeps a valid time and drops one that can't be saved.
+        const r = chosen();
         if (Object.keys(r.errors).length === 0) onApply(r.patch);
-        onClose();
       }}
+      onClose={onClose}
     >
       <Text variant="headline">{t("log.onset")}</Text>
       <View style={styles.chips} role="radiogroup" aria-label={t("log.onset")}>
@@ -526,6 +530,7 @@ function TimeSheet({
           selected={form.onset === "now" && start === ""}
           onPress={() => {
             setStart("");
+            setErrors({});
             onApply({ onset: "now", earlierMinutes: null, customStart: "" });
           }}
           testID="onset-now"
@@ -542,6 +547,7 @@ function TimeSheet({
             selected={form.earlierMinutes === min && start === ""}
             onPress={() => {
               setStart("");
+              setErrors({});
               onApply({
                 onset: "earlier",
                 earlierMinutes: min,
@@ -552,16 +558,16 @@ function TimeSheet({
           />
         ))}
       </View>
-      {/* Above the field: a placeholder is cut off at large text sizes. */}
-      <Text variant="subhead" style={styles.fieldLabel}>
-        {t("log.customStart")}
-      </Text>
-      <TextInput
-        accessibilityLabel={t("log.customStart")}
+      <StartPicker
         value={start}
-        onChangeText={setStart}
-        style={styles.input}
-        testID="custom-start"
+        shown={
+          parseLocalDateTime(start) ??
+          new Date(openedAt.getTime() - (form.earlierMinutes ?? 0) * 60_000)
+        }
+        onChange={(value) => {
+          setStart(value);
+          setErrors({});
+        }}
       />
       {errors.start && (
         <Text variant="subhead" style={styles.error} role="alert">
@@ -574,11 +580,11 @@ function TimeSheet({
         role="radiogroup"
         aria-label={t("log.howLong")}
       >
-        {DURATIONS_MIN.map((min) => (
+        {durations.map((min) => (
           <Chip
             key={min}
             role="radio"
-            label={t("log.minutes", { count: min })}
+            label={durationText(min, t)}
             selected={duration === String(min)}
             onPress={() => {
               setDuration(duration === String(min) ? "" : String(min));
@@ -587,42 +593,39 @@ function TimeSheet({
           />
         ))}
       </View>
-      <Text variant="subhead" style={styles.fieldLabel}>
-        {t("log.durationTyped")}
-      </Text>
-      <TextInput
-        accessibilityLabel={t("log.durationTyped")}
-        value={duration}
-        onChangeText={setDuration}
-        inputMode="numeric"
-        style={styles.input}
-        testID="duration"
+      <DoneButton
+        ready={() => {
+          const r = chosen();
+          setErrors(r.errors);
+          return Object.keys(r.errors).length === 0;
+        }}
       />
-      {errors.duration && (
-        <Text variant="subhead" style={styles.error} role="alert">
-          {`⚠ ${t(`log.errors.${errors.duration}`)}`}
-        </Text>
-      )}
-      <Button label={t("common.done")} onPress={done} testID="part-done" />
     </Sheet>
   );
 }
 
 function NoteSheet({
   initial,
+  onSave,
   onClose,
 }: {
   initial: string;
-  onClose: (notes: string) => void;
+  /** At once on closing: a red flag in the note must not wait for the sheet. */
+  onSave: (notes: string) => void;
+  onClose: () => void;
 }) {
   const styles = useStyles(makeStyles);
   const { t } = useTranslation();
   const [notes, setNotes] = useState(initial);
-  const close = () => {
-    onClose(notes.trim());
-  };
   return (
-    <Sheet open title={t("log.add.note")} onClose={close}>
+    <Sheet
+      open
+      title={t("log.add.note")}
+      onDismiss={() => {
+        onSave(notes.trim());
+      }}
+      onClose={onClose}
+    >
       <TextInput
         accessibilityLabel={t("log.notes")}
         value={notes}
@@ -636,7 +639,7 @@ function NoteSheet({
       <Text variant="subhead" style={styles.hint}>
         {t("log.notesHint")}
       </Text>
-      <Button label={t("common.done")} onPress={close} testID="part-done" />
+      <DoneButton />
     </Sheet>
   );
 }
@@ -667,7 +670,6 @@ const makeStyles = ({ colors }: Theme) =>
     },
     status: { minHeight: 24, gap: 8 },
     hint: { color: colors.textSecondary, textAlign: "center" },
-    fieldLabel: { color: colors.textSecondary },
     error: { color: colors.danger },
     chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
     input: {

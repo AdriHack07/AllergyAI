@@ -4,7 +4,6 @@ import {
   fireEvent,
   renderRouter,
   screen,
-  waitFor,
 } from "expo-router/testing-library";
 import { err, type ContextSnapshot, roundLocation } from "core";
 import { AppProviders } from "../AppProviders";
@@ -20,8 +19,10 @@ import { aqiBand } from "../features/history/aqi";
 import { addDays, dayKeyIn } from "../features/history/calendar";
 import { createMockProvider } from "providers";
 import { createSupabaseBackend } from "../backend/supabase";
+import { reduceMotion } from "../test-utils/motion";
 
 jest.mock("expo-localization", () => ({
+  getCalendars: jest.fn(() => [{ uses24hourClock: null }]),
   getLocales: jest.fn(() => [{ languageCode: "en", regionCode: "AT" }]),
 }));
 
@@ -111,6 +112,8 @@ async function renderApp(
   );
 }
 
+beforeEach(reduceMotion);
+
 describe("History", () => {
   it.each([
     ["en", "No episodes yet", "Log your first episode"],
@@ -170,7 +173,7 @@ describe("History", () => {
     await create(backend, { severity: 2 });
     await renderApp(backend, "/timeline");
     const day = await screen.findByTestId(`day-${today()}`);
-    const spoken = new Intl.DateTimeFormat("en", {
+    const spoken = new Intl.DateTimeFormat("en-DE", {
       dateStyle: "full",
       timeZone: "UTC",
     }).format(new Date(`${today()}T00:00:00Z`));
@@ -238,7 +241,7 @@ describe("History", () => {
     await fireEvent.press(screen.getByTestId("history-next"));
     expect(await screen.findByText("Sneezing")).toBeTruthy();
     expect(screen.getByTestId("history-day")).toHaveTextContent(
-      "Monday, June 1, 2026",
+      "Monday, 1 June 2026",
     );
     expect(screen.getByTestId("day-2026-06-01")).toBeEnabled();
     expect(screen.getByTestId("day-2026-06-02")).toBeDisabled();
@@ -359,12 +362,10 @@ describe("An entry's options", () => {
     await fireEvent.press(await screen.findByTestId("face-3"));
     await fireEvent.press(screen.getByTestId("sheet-close"));
     expect(await screen.findByText(/^Awful, /)).toBeTruthy();
-    await waitFor(async () => {
-      const r = await backend.getEpisode(created.id);
-      expect(r.ok && r.value.severity).toBe(3);
-      // What the popup doesn't edit is kept.
-      expect(r.ok && r.value.exposures).toEqual(created.exposures);
-    });
+    const r = await backend.getEpisode(created.id);
+    expect(r.ok && r.value.severity).toBe(3);
+    // What the popup doesn't edit is kept.
+    expect(r.ok && r.value.exposures).toEqual(created.exposures);
   });
 });
 
@@ -393,16 +394,14 @@ describe("Editing what is around the time and place", () => {
     );
     await fireEvent.press(screen.getByTestId("part-done"));
     await fireEvent.press(screen.getByTestId("sheet-close"));
-    await waitFor(async () => {
-      const r = await backend.getEpisode(created.id);
-      expect(r.ok && r.value).toMatchObject({
-        severity: 3,
-        started_at: created.started_at,
-        location: created.location,
-        context: ok,
-      });
-    });
     expect(await screen.findByText(/^Awful, /)).toBeTruthy();
+    const r = await backend.getEpisode(created.id);
+    expect(r.ok && r.value).toMatchObject({
+      severity: 3,
+      started_at: created.started_at,
+      location: created.location,
+      context: ok,
+    });
   });
 
   it("shows the weather as soon as it has arrived", async () => {
