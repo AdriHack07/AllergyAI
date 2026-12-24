@@ -3,6 +3,7 @@
 import Base from "./Base.astro";
 import PollenGrain from "../components/world/PollenGrain.astro";
 import { content, withBase } from "../content.js";
+import { builtLegalPages, legalContent, legalPaths } from "../legal.js";
 import { FAQ, HOME, type Lang, type PagePaths } from "../pages-list.js";
 import site from "../site.json";
 
@@ -11,14 +12,17 @@ interface Props {
   title: string;
   description: string;
   paths?: PagePaths;
+  noindex?: boolean;
 }
-const { lang, title, description, paths = HOME } = Astro.props;
+const { lang, title, description, paths = HOME, noindex } = Astro.props;
 const t = content(lang);
 const other: Lang = lang === "de" ? "en" : "de";
+const legal = builtLegalPages(process.env.LEGAL_PREVIEW);
+const legalNav = legalContent(lang).nav;
 const link = (path: string) => withBase(import.meta.env.BASE_URL, path);
 ---
 
-<Base lang={lang} title={title} description={description} paths={paths}>
+<Base lang={lang} title={title} description={description} paths={paths} noindex={noindex}>
   <header class="wrap site-header">
     <a class="logo" href={link(HOME[lang])}>
       <span class="mark" aria-hidden="true"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><PollenGrain x={10} y={10} r={7} /></svg></span>
@@ -39,7 +43,17 @@ const link = (path: string) => withBase(import.meta.env.BASE_URL, path);
         <a href={`${link(FAQ[lang])}#privacy`}>{t.footer.privacy}</a>
       </nav>
     </div>
-    <p>{t.footer.legal}</p>
+    {
+      legal.length === 0 ? (
+        <p>{t.footer.legal}</p>
+      ) : (
+        <nav class="legal-links" aria-label={legalNav.label}>
+          {legal.map((page) => (
+            <a href={link(legalPaths(page)[lang])}>{legalNav[page]}</a>
+          ))}
+        </nav>
+      )
+    }
   </footer>
 </Base>
 
@@ -121,11 +135,13 @@ const link = (path: string) => withBase(import.meta.env.BASE_URL, path);
     justify-content: space-between;
     gap: 4px 24px;
   }
-  .footer-row nav {
+  .footer-row nav,
+  .legal-links {
     display: flex;
-    gap: 24px;
+    flex-wrap: wrap;
+    gap: 0 24px;
   }
-  .footer-row a {
+  .site-footer nav a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;

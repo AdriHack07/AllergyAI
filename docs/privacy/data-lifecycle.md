@@ -4,6 +4,18 @@ Status: draft by the build agent (AAI-009), not legal advice. It is the source f
 
 Legal bases (DECISIONS D6): **Art. 6(1)(b)** (contract) for the account; **Art. 9(2)(a)** explicit consent for all health data, recorded per consent version and withdrawable in the app.
 
+## First release (on the phone, DECISIONS D28)
+
+This is what the privacy policy (`apps/web/src/content/legal/`) describes. The tables below describe the later version with accounts and AI, except where they name the sign-up list.
+
+| Data | Where | Leaves the phone? | Kept |
+|---|---|---|---|
+| Entries, check-ins, notes, home location, latest report, settings, consents | SQLite file on the phone; can be in the iPhone's own backup | No | Until deleted in the app or the app is removed |
+| Rounded coordinates and time, or the typed place name | Our weather function (Supabase, Frankfurt), then OpenMeteo GmbH (Switzerland), which doesn't see the phone's IP address | Yes, only with a location | Fetched values by place and hour, no link to a person; Open-Meteo's logs 90 days |
+| Usage counts (D32) | Supabase, Frankfurt | Only after a yes | Counts 24 months, batch ids 7 days |
+| Purchases | Apple; the app reads Apple's signed record on the phone | Not to us | Tax records 7 years |
+| Sign-up list (website) | Supabase, Frankfurt; Resend (USA) sends | Not part of the app | Until unsubscribed, at most launch + 12 months; unconfirmed 7 days; Resend 30 days |
+
 ## Data items
 
 | Data item | Source | Purpose | Legal basis | Storage | Retention | Deletion path | Processors |

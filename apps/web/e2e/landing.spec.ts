@@ -2,6 +2,7 @@
 /// <reference lib="dom.iterable" />
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { builtLegalPages, legalPaths } from "../src/legal.js";
 import { PAGES } from "../src/pages-list.js";
 
 const axe = async (page: Page) =>
@@ -9,7 +10,9 @@ const axe = async (page: Page) =>
     (v) => `${v.id}: ${v.nodes.map((n) => n.html).join(" ")}`,
   );
 
-for (const path of PAGES.flatMap((p) => [p.en, p.de]))
+// With LEGAL_PREVIEW=1 (build and test) this covers the legal drafts too.
+const legal = builtLegalPages(process.env.LEGAL_PREVIEW).map(legalPaths);
+for (const path of [...PAGES, ...legal].flatMap((p) => [p.en, p.de]))
   test(`${path} has no axe violations and no sideways scroll`, async ({
     page,
   }) => {

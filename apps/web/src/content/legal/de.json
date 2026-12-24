@@ -1,0 +1,178 @@
+{
+  "banner": "ENTWURF, noch nicht gültig. Dieser Text wartet auf die rechtliche Prüfung.",
+  "updated": "Stand: 24. Dezember 2026",
+  "missing": "fehlt noch",
+  "nav": {
+    "label": "Rechtliches",
+    "privacy": "Datenschutz",
+    "terms": "Nutzungsbedingungen",
+    "imprint": "Impressum"
+  },
+  "fields": {
+    "operator": "Vor- und Nachname",
+    "address": "Straße, Hausnummer, PLZ, Ort, Land",
+    "place": "Ort",
+    "email": "E-Mail-Adresse",
+    "phone": "Telefonnummer",
+    "trade": "Wortlaut des Gewerbes",
+    "authority": "Gewerbebehörde",
+    "chamber": "Landeskammer und Fachgruppe",
+    "vat": "UID-Nummer",
+    "webHost": "Hosting-Anbieter der Website mit Sitz",
+    "mailHost": "Anbieter des E-Mail-Postfachs mit Sitz"
+  },
+  "privacy": {
+    "title": "Datenschutzerklärung",
+    "description": "Welche Daten {{name}} verarbeitet, was auf deinem Handy bleibt und welche Rechte du hast.",
+    "sections": {
+      "s01": {
+        "heading": "Das Wichtigste zuerst",
+        "body": "- Deine Einträge bleiben auf deinem Handy. Es gibt kein Konto, und wir können deine Einträge nicht sehen.\n- Für Wetter, Pollen und Luftqualität verlassen nur ein auf etwa 1 km gerundeter Ort und eine Uhrzeit dein Handy, ohne Beschwerden und ohne Notizen.\n- Nutzungszahlen senden wir nur, wenn du zustimmst.\n- Neuigkeiten per E-Mail bekommst du nur, wenn du dich dafür anmeldest und die Anmeldung bestätigst.\n- Käufe laufen über Apple. Deine Zahlungsdaten bekommen wir nicht.\n- Es gibt keine Werbung, und wir verkaufen keine Daten."
+      },
+      "s02": {
+        "heading": "Wer verantwortlich ist",
+        "body": "Verantwortlich im Sinn der Datenschutz-Grundverordnung (DSGVO):\n\n{{operator}}, {{address}}\nE-Mail: {{email}}\n\nEine Datenschutzbeauftragte oder ein Datenschutzbeauftragter ist nicht bestellt. Schreib uns bei Fragen einfach an diese Adresse."
+      },
+      "s03": {
+        "heading": "Was auf deinem Handy bleibt",
+        "body": "Die App speichert auf deinem Handy:\n\n- Beschwerden, Stärke, Zeitpunkt, Dauer, Umstände und Notizen\n- Tage, an denen es dir gut ging\n- gerundete Orte und, wenn du ihn einträgst, deinen Wohnort\n- die Wetter-, Pollen- und Luftwerte zu deinen Einträgen\n- deinen letzten Bericht, deine Einstellungen und deine Einwilligungen\n\nDas sind zum Teil Gesundheitsdaten. Die App speichert sie erst, wenn du ausdrücklich eingewilligt hast (Art. 9 Abs. 2 lit. a DSGVO). Diese Daten werden nicht an uns gesendet.\n\nBerichte und mögliche Auslöser berechnet die App auf deinem Handy mit festen Zählregeln. Es wird kein KI-Modell verwendet. Es gibt keine automatisierte Entscheidung, die dir gegenüber rechtliche Wirkung hat (Art. 22 DSGVO).\n\nWenn du Backups deines iPhones eingeschaltet hast, können deine Einträge darin enthalten sein, auch in iCloud. Das steuerst du in den Einstellungen deines iPhones. Wenn du deine Daten exportierst, entscheidest du selbst, wohin die Datei geht."
+      },
+      "s04": {
+        "heading": "Wetter, Pollen und Luftqualität",
+        "body": "Diese Werte ruft die App nur ab, wenn ein Eintrag einen Ort hat oder du einen Wohnort eingetragen hast. Der Ort ist freiwillig.\n\nWenn du \"Meinen Standort verwenden\" antippst, fragt die App deinen Standort einmal ab und rundet ihn sofort auf dem Handy auf etwa 1 km. Den genauen Standort speichert und sendet sie nicht.\n\nAn unseren Server gehen dann der gerundete Ort und der Zeitpunkt des Eintrags. Suchst du einen Ort nach Namen, gehen schon beim Tippen die eingegebenen Buchstaben und die Sprache der App an den Server. Dass es um Beschwerden geht, steht in der Anfrage nicht. Wie bei jeder Internetverbindung wird dabei deine IP-Adresse übertragen. Wir speichern sie nicht zusammen mit Ort oder Suchtext.\n\nUnser Server fragt die Werte bei der OpenMeteo GmbH in Bürglen, Schweiz, ab. Sie bekommt den gerundeten Ort, die Zeit oder den Suchtext, aber nicht deine IP-Adresse. Sie löscht einzelne Protokolleinträge nach 90 Tagen. Abgerufene Werte bewahren wir je Ort und Stunde auf, ohne Bezug zu dir.\n\nRechtsgrundlage ist, dass wir dir die gewünschte Funktion bereitstellen (Art. 6 Abs. 1 lit. b DSGVO), und unser berechtigtes Interesse, den Server vor Missbrauch zu schützen (Art. 6 Abs. 1 lit. f DSGVO)."
+      },
+      "s05": {
+        "heading": "Nutzungszahlen, nur mit deiner Zustimmung",
+        "body": "Wenn du zustimmst, sendet die App höchstens täglich Zählungen, zum Beispiel \"dreimal die Analyse geöffnet\". Dazu kommen App-Version, Sprache, Plattform, deine Antworten auf kurze Fragen zur App und welche Variante einer Ansicht du gesehen hast. So sehen wir, was funktioniert und was wir verbessern sollten.\n\nNicht dabei sind Beschwerden, Notizen, Orte, Pollenwerte, mögliche Auslöser und Kennungen von dir oder deinem Handy.\n\nGespeichert werden die Zahlen in Frankfurt, 24 Monate lang. Eine technische Nummer, die doppelte Sendungen verhindert, löschen wir nach 7 Tagen. Beim Senden wird deine IP-Adresse übertragen. Wir speichern sie nicht mit den Zahlen.\n\nRechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO und § 165 Abs. 3 TKG 2021). Du kannst sie jederzeit im Profil widerrufen. Noch nicht gesendete Zahlen werden dann gelöscht. Bereits gesendete Zahlen können wir dir nicht zuordnen und deshalb nicht einzeln löschen. Ohne Zustimmung funktioniert die App genauso."
+      },
+      "s06": {
+        "heading": "Käufe",
+        "body": "Berichte und Premium kaufst du über den App Store. Zahlung, Rechnung und Erstattung wickelt Apple ab, in eigener Verantwortung und nach der Datenschutzerklärung von Apple (apple.com/legal/privacy).\n\nDie App fragt auf deinem Handy bei Apple ab, ob ein Kauf oder ein Abo gültig ist, damit sie die bezahlten Funktionen freischaltet (Art. 6 Abs. 1 lit. b DSGVO). An uns wird dabei nichts gesendet. Von Apple bekommen wir Verkaufsberichte ohne deinen Namen und ohne deine Zahlungsdaten. Abrechnungsunterlagen bewahren wir auf, solange das Steuerrecht es verlangt, in der Regel 7 Jahre (Art. 6 Abs. 1 lit. c DSGVO)."
+      },
+      "s07": {
+        "heading": "Absturzberichte und Statistik von Apple",
+        "body": "Wenn du in den iPhone-Einstellungen erlaubt hast, Analysedaten mit App-Entwicklern zu teilen, stellt uns Apple Absturzberichte und zusammengefasste Statistiken bereit. Wir nutzen sie, um Fehler zu finden (Art. 6 Abs. 1 lit. f DSGVO). Du kannst das jederzeit in den iPhone-Einstellungen unter \"Datenschutz & Sicherheit\" abschalten. Die App selbst enthält kein Analysewerkzeug anderer Anbieter."
+      },
+      "s08": {
+        "heading": "Neuigkeiten per E-Mail",
+        "body": "Wenn du dich auf der Website anmeldest, speichern wir deine E-Mail-Adresse, deine Sprache, die Fassung des Einwilligungstexts und die Zeitpunkte von Anmeldung und Bestätigung. Du bekommst zuerst eine E-Mail mit einem Link. Erst wenn du bestätigst, stehst du auf der Liste. Danach schreiben wir dir selten: zum Start der App und rund um die Pollensaison.\n\nRechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO und § 174 TKG 2021). Du kannst dich jederzeit über den Link in jeder E-Mail abmelden oder uns schreiben. Dann löschen wir deinen Eintrag sofort. Unbestätigte Adressen löschen wir nach 7 Tagen, die ganze Liste spätestens 12 Monate nach dem Start der App.\n\nDie Liste liegt in Frankfurt. Den Versand übernimmt Resend in den USA. Dort werden Adresse, Inhalt und Versandprotokoll 30 Tage gespeichert. Ob du eine E-Mail öffnest oder einen Link anklickst, messen wir nicht."
+      },
+      "s09": {
+        "heading": "Diese Website",
+        "body": "Die Website setzt keine Cookies, speichert nichts in deinem Browser und lädt keine Inhalte von anderen Anbietern. Es gibt keine Werbung und keine Besucherstatistik.\n\nBeim Aufrufen verarbeitet unser Hosting-Anbieter technische Daten wie IP-Adresse, Zeitpunkt, aufgerufene Seite und Browser, um die Seite auszuliefern und Angriffe abzuwehren. Rechtsgrundlage ist unser berechtigtes Interesse an einer sicheren Website (Art. 6 Abs. 1 lit. f DSGVO).\n\nHosting-Anbieter: {{webHost}}"
+      },
+      "s10": {
+        "heading": "Wenn du uns schreibst",
+        "body": "Wir verwenden deine Adresse und deine Nachricht, um dir zu antworten (Art. 6 Abs. 1 lit. b oder f DSGVO), und löschen beides spätestens 12 Monate nach dem letzten Kontakt, wenn kein Gesetz eine längere Aufbewahrung verlangt. Bitte schick uns keine Gesundheitsdaten.\n\nAnbieter des Postfachs: {{mailHost}}"
+      },
+      "s11": {
+        "heading": "Wer Daten in unserem Auftrag verarbeitet",
+        "body": "- Supabase Pte. Ltd., Singapur: Server und Datenbank für Wetterabfragen, Nutzungszahlen und die E-Mail-Liste. Die Daten liegen in Frankfurt. Soweit Supabase von Singapur oder den USA aus darauf zugreift, etwa für technische Hilfe, gelten die Standardvertragsklauseln der EU.\n- Resend, USA: Versand der E-Mails. Es gelten die Standardvertragsklauseln der EU, zusätzlich ist Resend nach dem EU-US Data Privacy Framework zertifiziert.\n- Die oben genannten Anbieter von Website-Hosting und Postfach.\n\nEine Kopie der Standardvertragsklauseln schicken wir dir auf Anfrage. Die OpenMeteo GmbH in der Schweiz ist selbst verantwortlich. Für die Schweiz hat die EU-Kommission ein angemessenes Datenschutzniveau festgestellt. Sonst geben wir Daten nur weiter, wenn wir gesetzlich dazu verpflichtet sind."
+      },
+      "s12": {
+        "heading": "Löschen, mitnehmen, widerrufen",
+        "body": "Du kannst einzelne Einträge löschen oder im Profil alles exportieren und alles löschen. Wenn du die App entfernst, werden ihre Daten auf dem Handy ebenfalls gelöscht. In älteren Backups können sie noch enthalten sein.\n\nDie Einwilligung für Gesundheitsdaten kannst du jederzeit im Profil widerrufen. Was davor geschehen ist, bleibt rechtmäßig. Ein laufendes Abo endet nicht, wenn du Daten oder die App löschst. Du kündigst es in den Einstellungen deines Apple Accounts."
+      },
+      "s13": {
+        "heading": "Deine Rechte",
+        "body": "Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Datenübertragbarkeit. Einwilligungen kannst du jederzeit widerrufen.\n\nDu kannst der Verarbeitung widersprechen, die auf unserem berechtigten Interesse beruht.\n\nSchreib dafür an {{email}}. Für die Daten auf deinem Handy brauchst du uns nicht: Dort hast nur du Zugriff. Bei Nutzungszahlen und Wetterabfragen können wir nicht erkennen, welche von dir stammen (Art. 11 DSGVO).\n\nDu kannst dich auch bei einer Aufsichtsbehörde beschweren, in Österreich bei der Datenschutzbehörde in Wien (dsb.gv.at), sonst bei der Behörde an deinem Wohnort.\n\nDu bist nicht verpflichtet, uns Daten zu geben. Ohne Ort fehlen aber Wetter- und Pollenwerte, und ohne die Einwilligung für Gesundheitsdaten kann die App keine Einträge speichern."
+      },
+      "s14": {
+        "heading": "Änderungen",
+        "body": "Wenn sich die App ändert, passen wir diese Erklärung an. Bevor Daten für etwas Neues verwendet werden, das deine Einwilligung braucht, fragen wir dich in der App."
+      }
+    }
+  },
+  "terms": {
+    "title": "Nutzungsbedingungen",
+    "description": "Bedingungen für {{name}}: was die App kann und was nicht, Preise, Kündigung, Rücktritt und Gewährleistung.",
+    "sections": {
+      "s01": {
+        "heading": "Mit wem du es zu tun hast",
+        "body": "Anbieter der App {{name}} ist {{operator}}, {{address}}. Kontakt: {{email}}, Telefon {{phone}}.\n\nDiese Bedingungen gelten zwischen dir und dem Anbieter, nicht zwischen dir und Apple. Für den App Store gelten zusätzlich die Bedingungen von Apple."
+      },
+      "s02": {
+        "heading": "Was die App ist und was nicht",
+        "body": "{{name}} ist ein Tagebuch für Beschwerden. Die App ergänzt Wetter-, Pollen- und Luftwerte und zeigt, was öfter gleichzeitig mit deinen Beschwerden aufgetreten ist.\n\nDas sind mögliche Zusammenhänge in deinen eigenen Einträgen. Sie können falsch sein. Das Ergebnis kann auch lauten, dass es zu wenig Hinweise gibt. Die App stellt keine Diagnose und ist kein Ersatz für ärztlichen Rat. Beginne, ändere oder beende wegen der App keine Behandlung.\n\nDie App ist nicht für Notfälle gedacht. Bei Atemnot, Schwellungen im Hals, Ohnmacht oder anderen schweren Beschwerden ruf sofort 112."
+      },
+      "s03": {
+        "heading": "Wer die App nutzen kann",
+        "body": "Die App ist für Personen ab 16 Jahren gedacht. Wenn du noch nicht volljährig bist, brauchst du für Käufe die Zustimmung deiner Eltern oder Erziehungsberechtigten."
+      },
+      "s04": {
+        "heading": "Nutzungsrecht",
+        "body": "Du darfst die App auf Apple-Geräten, die dir gehören oder die du kontrollierst, für private Zwecke nutzen, so wie es die Nutzungsregeln der Bedingungen für Apple-Mediendienste erlauben. Dazu gehört die Nutzung über Familienfreigabe, soweit sie für den jeweiligen Kauf verfügbar ist. Das Nutzungsrecht ist nicht ausschließlich und nicht übertragbar.\n\nDeine Einträge gehören dir."
+      },
+      "s05": {
+        "heading": "Was kostenlos ist und was kostet",
+        "body": "Eintragen, Verlauf, Notfallhinweis, Export und Löschen sind kostenlos. Kostenpflichtig sind die Auswertung möglicher Auslöser und Berichte:\n\n- Ein Bericht: 5 € einmalig. Er umfasst alle Einträge bis zu diesem Zeitpunkt. Ein späterer Bericht ist ein neuer Kauf und ersetzt den alten.\n- Premium monatlich: 5 € pro Monat, mit unbegrenzten Berichten.\n- Premium jährlich: 30 € pro Jahr, mit unbegrenzten Berichten.\n\nDie Preise enthalten die Umsatzsteuer und gelten für Österreich. Maßgeblich ist der Preis, den dir der App Store vor dem Kauf anzeigt.\n\nEin einzelner Bericht wird nur auf diesem Handy gespeichert. Auf einem anderen Handy lässt er sich nicht wiederherstellen, und wenn du alles löschst, ist er weg. Exportiere deine Daten, wenn du ihn behalten willst."
+      },
+      "s06": {
+        "heading": "Abo: Laufzeit und Kündigung",
+        "body": "Das Abo läuft einen Monat oder ein Jahr und verlängert sich jeweils um denselben Zeitraum, bis du kündigst. Kündige spätestens 24 Stunden vor dem Ende des laufenden Zeitraums in den Einstellungen deines Apple Accounts unter \"Abonnements\". Premium bleibt dann bis zum Ende des bezahlten Zeitraums offen.\n\nDas Löschen der App oder deiner Daten beendet das Abo nicht. Eine Preiserhöhung kündigt Apple vorher an. Wo das Gesetz oder die Regeln von Apple es verlangen, gilt sie nur, wenn du zustimmst."
+      },
+      "s07": {
+        "heading": "Rücktrittsrecht",
+        "body": "Als Verbraucherin oder Verbraucher kannst du von einem Kauf innerhalb von 14 Tagen ab Vertragsabschluss ohne Angabe von Gründen zurücktreten. Es genügt, wenn du die Erklärung vor Ablauf der Frist absendest.\n\nAm schnellsten geht es bei Apple unter reportaproblem.apple.com, weil Apple die Zahlung erhalten hat und zurückzahlt. Du kannst den Rücktritt auch uns erklären: {{email}}. Wir bestätigen dir den Eingang und unterstützen dich bei der Rückzahlung.\n\nDie Rückzahlung erfolgt ohne unnötige Verzögerung, spätestens 14 Tage nach deiner Erklärung, mit demselben Zahlungsmittel und ohne Kosten für dich.\n\nBeim einzelnen Bericht erlischt das Rücktrittsrecht, sobald die App den Bericht erstellt hat, wenn du vorher ausdrücklich zugestimmt hast, dass sie sofort beginnt, und bestätigt hast, dass du damit dein Rücktrittsrecht verlierst."
+      },
+      "s08": {
+        "heading": "Muster für den Rücktritt",
+        "body": "Du kannst diesen Text verwenden, musst aber nicht:\n\nAn {{operator}}, {{address}}, {{email}}:\nHiermit trete ich von dem Vertrag über folgenden Kauf zurück: (Bericht, Premium monatlich oder Premium jährlich)\nGekauft am:\nBestellnummer aus der E-Mail von Apple:\nName:\nAnschrift:\nDatum:"
+      },
+      "s09": {
+        "heading": "Gewährleistung und Updates",
+        "body": "Für die App gilt das gesetzliche Gewährleistungsrecht. Wenn sie nicht das leistet, was vereinbart ist oder üblicherweise erwartet werden kann, kannst du verlangen, dass wir den Mangel beheben, und unter den gesetzlichen Voraussetzungen den Preis mindern oder den Vertrag auflösen. Wir stellen die Updates bereit, die nötig sind, damit die App weiter vertragsgemäß und sicher funktioniert. Installiere sie bitte bald.\n\nWartung und Hilfe leisten wir, nicht Apple. Bei einem Mangel kannst du dich auch an Apple wenden, und Apple kann dir den Kaufpreis erstatten. Weitere Gewährleistungspflichten hat Apple für diese App nicht, soweit das Gesetz nichts anderes vorsieht."
+      },
+      "s10": {
+        "heading": "Wetter-, Pollen- und Luftdaten",
+        "body": "Die Werte stammen aus Modellen und sind Schätzungen für ein Gebiet, keine Messung an deinem Standort. Pollenwerte gibt es nur für Europa und nur für bestimmte Pflanzen. Daten können fehlen oder verspätet kommen.\n\nQuellen: Wetterdaten von Open-Meteo.com (Lizenz CC BY 4.0), Pollen und Luftqualität aus der europäischen Luftqualitätsvorhersage des Copernicus-Atmosphärendienstes (CAMS)."
+      },
+      "s11": {
+        "heading": "Haftung",
+        "body": "Wir haften unbeschränkt für Schäden, die wir vorsätzlich oder grob fahrlässig verursachen, für Personenschäden und überall dort, wo die Haftung gesetzlich nicht ausgeschlossen werden kann, besonders nach dem Produkthaftungsgesetz.\n\nBei leichter Fahrlässigkeit haften wir für andere Schäden nur, wenn wir eine Pflicht verletzen, die für den Vertrag wesentlich ist, und nur für den Schaden, der dabei typischerweise vorhersehbar ist.\n\nDeine gesetzlichen Rechte als Verbraucherin oder Verbraucher bleiben unberührt."
+      },
+      "s12": {
+        "heading": "Änderungen und Ende des Angebots",
+        "body": "Wir entwickeln die App weiter. Für dich nachteilige Änderungen an bezahlten Funktionen machen wir nur aus einem triftigen Grund, ohne Zusatzkosten und mit rechtzeitiger Ankündigung. Beeinträchtigt eine Änderung dich mehr als geringfügig, kannst du den Vertrag kostenlos auflösen.\n\nWenn wir die App einstellen, sagen wir es rechtzeitig vorher, damit du deine Daten exportieren kannst. Für einen bezahlten Zeitraum, den du nicht mehr nutzen kannst, bekommst du den Preis anteilig zurück.\n\nÄndern wir diese Bedingungen, gilt die neue Fassung für dich erst, wenn du ihr zustimmst, zum Beispiel bei einem neuen Kauf."
+      },
+      "s13": {
+        "heading": "Regeln, die Apple verlangt",
+        "body": "- Für die App und ihren Inhalt sind wir verantwortlich, nicht Apple. Das gilt auch für Ansprüche wegen Produkthaftung, gesetzlicher Anforderungen, Verbraucherschutz und Datenschutz.\n- Behauptet jemand, dass die App Rechte Dritter verletzt, kümmern wir uns darum, nicht Apple.\n- Du bestätigst, dass du dich nicht in einem Land befindest, gegen das die USA ein Embargo verhängt haben, und dass du auf keiner US-Sanktionsliste stehst.\n- Halte bei der Nutzung auch Verträge mit anderen ein, zum Beispiel mit deinem Mobilfunkanbieter.\n- Apple und seine Tochtergesellschaften sind Drittbegünstigte dieser Bedingungen und können sie dir gegenüber durchsetzen."
+      },
+      "s14": {
+        "heading": "Recht und Streitigkeiten",
+        "body": "Es gilt österreichisches Recht ohne das UN-Kaufrecht. Wenn du in einem anderen Staat wohnst, behältst du den Schutz der zwingenden Verbraucherregeln dieses Staates. Es gelten die gesetzlichen Gerichtsstände.\n\nBitte schreib uns zuerst, wenn etwas nicht passt: {{email}}. An einem Verfahren vor einer Verbraucherschlichtungsstelle nehmen wir nicht verpflichtend teil. Kommen wir zu keiner Lösung, nennen wir dir die zuständige Stelle und sagen dir, ob wir teilnehmen."
+      }
+    }
+  },
+  "imprint": {
+    "title": "Impressum",
+    "description": "Angaben zum Anbieter von {{name}} nach E-Commerce-Gesetz, Gewerbeordnung und Mediengesetz.",
+    "sections": {
+      "s01": {
+        "heading": "Anbieter und Medieninhaber",
+        "body": "{{operator}}\n{{address}}\n\nE-Mail: {{email}}\nTelefon: {{phone}}"
+      },
+      "s02": {
+        "heading": "Unternehmen",
+        "body": "Rechtsform: Einzelunternehmen, nicht im Firmenbuch eingetragen\nUnternehmensgegenstand: Entwicklung und Vertrieb der App {{name}}\nGewerbe: {{trade}}\nStandort der Gewerbeberechtigung: {{place}}\nGewerbebehörde: {{authority}}\nMitglied der Wirtschaftskammer: {{chamber}}\nUID-Nummer: {{vat}}\n\nEs gilt die Gewerbeordnung, abrufbar unter ris.bka.gv.at."
+      },
+      "s03": {
+        "heading": "Offenlegung nach § 25 Mediengesetz",
+        "body": "Medieninhaber: {{operator}}, {{place}}\nGrundlegende Richtung: Informationen über die App {{name}} sowie über Pollen und das Führen eines Beschwerdetagebuchs."
+      },
+      "s04": {
+        "heading": "Geltungsbereich",
+        "body": "Dieses Impressum gilt für diese Website, die App {{name}}, unsere E-Mails und unsere Profile in sozialen Medien."
+      },
+      "s05": {
+        "heading": "Hinweis",
+        "body": "{{name}} ist ein Tagebuch, gibt keine medizinischen Ratschläge und stellt keine Diagnose. Im Notfall ruf 112."
+      },
+      "s06": {
+        "heading": "Quellen",
+        "body": "Wetterdaten von Open-Meteo.com (Lizenz CC BY 4.0). Pollen und Luftqualität: CAMS European air quality forecast, Copernicus Atmosphere Monitoring Service."
+      }
+    }
+  }
+}
