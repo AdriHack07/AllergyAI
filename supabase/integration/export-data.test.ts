@@ -46,6 +46,12 @@ describe("export-data on local Supabase", () => {
           { present: false, matched_rules: [] },
         );
         await admin.from("reports").insert({ user_id: id, report });
+        const checkIn = await user.from("check_ins").insert({
+          checked_at: "2026-04-14T18:00:00.000Z",
+          timezone: "Europe/Vienna",
+          exposures: [{ category: "food", item: `${note}-checkin` }],
+        });
+        expect(checkIn.error).toBeNull();
         return user;
       };
       const mine = await seed("mine-note");
@@ -73,6 +79,12 @@ describe("export-data on local Supabase", () => {
       expect(body.episodes).toHaveLength(1);
       expect(body.reports).toHaveLength(1);
       expect(body.consents).toHaveLength(1);
+      expect(body.check_ins).toEqual([
+        expect.objectContaining({
+          checked_at: "2026-04-14T18:00:00.000Z",
+          exposures: [{ category: "food", item: "mine-note-checkin" }],
+        }),
+      ]);
       expect(JSON.stringify(body)).not.toContain("other-note");
       const csv = await (await get("?format=csv")).text();
       expect(csv).toContain("mine-note");
