@@ -20,6 +20,7 @@ process.env.MAILPIT_URL = supabase.mailpitUrl;
 export default defineConfig({
   testDir: ".",
   testMatch: "**/*.spec.ts",
+  testIgnore: "local.spec.ts", // the on-phone build: local.config.ts
   outputDir: "../test-results",
   fullyParallel: false,
   workers: 1,
