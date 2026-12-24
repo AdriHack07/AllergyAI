@@ -107,7 +107,7 @@ Jobs whose code doesn't exist yet exit 0 with a "skipped: not yet implemented" m
 - axe: zero `serious` or `critical` violations on every route of the web build and every landing page.
 - Lighthouse accessibility ≥ 0.95 on landing pages.
 - Touch targets ≥ 44×44 pt (component test helper `expectMinTouchTarget`).
-- Text scale 200% on Log and Report screens without clipped text. Checked as 200% browser zoom (the viewport halves) in `e2e-mock/a11y.spec.ts`: no element that hides overflow may cut off its text, and the page may not scroll sideways. Below 320 px wide the tab bar shows icons only; each tab keeps its label as its accessible name.
+- Text scale 200% on Log and Report screens without clipped text. Checked in `e2e-mock/a11y.spec.ts` (EN and DE) as 200% browser zoom (the viewport halves) on Today, the logging popup and its sheets, the emergency message, the report and the paywall: no text cut off or spilling out of its box, no control that cannot be scrolled into view, no sideways scrolling (`e2e-mock/layout.ts`, element boxes, no baseline images). `SCREENSHOTS=<dir>` saves what was checked. Zoom stands in for text size on web; Dynamic Type on a real iPhone is not tested. Below 320 px wide the tab bar shows icons only; each tab keeps its label as its accessible name.
 - Confidence bands and red-flag state use text + icon, never colour alone (component tests query by text).
 
 ## Performance thresholds

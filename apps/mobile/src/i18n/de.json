@@ -106,8 +106,7 @@
     "howLong": "Wie lange?",
     "minutes": "{{count}} Min.",
     "durationTyped": "Oder Minuten eintippen",
-    "keepOne": "Mindestens ein Symptom muss bleiben. Zum Entfernen den Eintrag löschen.",
-    "customStartShort": "Datum, Zeit, z. B. 2026-04-14 08:30"
+    "keepOne": "Mindestens ein Symptom muss bleiben. Zum Entfernen den Eintrag löschen."
   },
   "common": {
     "close": "Schließen",

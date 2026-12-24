@@ -233,6 +233,11 @@ Adrien chose the on-phone version for the first App Store release. The AI versio
 - **Before release:** set `PRIVACY_URL`; a commercial Open-Meteo plan, because its free tier excludes apps with subscriptions; test a purchase on a real iPhone in Apple's sandbox.
 - Android has no purchases yet: it shows the locked state without a way to buy.
 
+## D52. 200% text: the emergency message scrolls with the popup on short screens (AAI-035) — Proposed (agent, 2026-12-24)
+
+- A pinned emergency message filled the whole logging popup at 200% text: the 112 button and the close button could not be reached. When the window height divided by the text size is under 600, the message, the title and the content now scroll as one, message first and on screen. Otherwise it stays pinned as before.
+- On web, 200% browser zoom stands in for 200% text size. Dynamic Type on a real iPhone is still untested.
+
 ## D50. Episode photos: storage and metadata — Proposed (agent, 2026-12-24)
 
 AAI-021 without a screen: the first release has no photos (D28) and FLOW-V2 has no place for one; where the button goes is Adrien's design call.
