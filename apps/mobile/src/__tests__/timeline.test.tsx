@@ -76,6 +76,9 @@ beforeEach(() => {
   checkIns = createMockCheckInStore(memoryStore());
   setCheckInStore(checkIns);
 });
+afterEach(() => {
+  jest.useRealTimers();
+});
 
 async function renderApp(
   backend: Backend,
@@ -217,6 +220,34 @@ describe("History", () => {
     await renderApp(backend, `/timeline?episode=${west.id}`);
     expect(await screen.findByText("Sneezing")).toBeTruthy();
     expect(screen.queryByTestId(`timeline-item-${east.id}`)).toBeNull();
+  });
+
+  it("keeps an entry from further east reachable after travelling west", async () => {
+    // Sunday evening here, 31 May; where it was logged it is already Monday, 1 June.
+    const now = new Date(2026, 4, 31, 19, 0);
+    jest.useFakeTimers({ now });
+    const at = new Date(now.getTime() - 30 * 60_000).toISOString();
+    expect(dayKeyIn(at, "Pacific/Kiritimati")).toBe("2026-06-01");
+    const backend = createMockBackend(memoryStore());
+    await create(backend, { started_at: at, timezone: "Pacific/Kiritimati" });
+    await renderApp(backend, "/timeline");
+    // Still today's page, and the next week can be turned to.
+    expect(await screen.findByTestId("history-day")).toHaveTextContent("Today");
+    await fireEvent.press(screen.getByTestId("history-next"));
+    expect(await screen.findByText("Sneezing")).toBeTruthy();
+    expect(screen.getByTestId("history-day")).toHaveTextContent(
+      "Monday, June 1, 2026",
+    );
+    expect(screen.getByTestId("day-2026-06-01")).toBeEnabled();
+    expect(screen.getByTestId("day-2026-06-02")).toBeDisabled();
+    expect(screen.getByTestId("history-next")).toBeDisabled();
+    // The month calendar reaches it too, from May.
+    await fireEvent.press(screen.getByTestId("history-previous"));
+    await fireEvent.press(screen.getByTestId("history-title"));
+    await fireEvent.press(await screen.findByTestId("history-next"));
+    expect(screen.getByTestId("day-2026-06-02")).toBeDisabled();
+    await fireEvent.press(screen.getByTestId("day-2026-06-01"));
+    expect(await screen.findByText("Sneezing")).toBeTruthy();
   });
 
   it("shows a check-in as a fine day and can delete it", async () => {
