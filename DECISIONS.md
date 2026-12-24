@@ -224,6 +224,17 @@ Adrien chose the on-phone version for the first App Store release. The AI versio
 - Reports use the counting rules of D16 and the same safety engine, and say that no AI was used. Only the `health_data` consent is asked for.
 - Later the same day Adrien decided that the trigger analysis is sold behind a paywall, and asked for iOS widgets and usage data with A/B testing in the first release. Those are specified in their own entries. Selling anything ends the use of Open-Meteo's free tier (D5): the commercial plan and a way to keep its key out of the app are needed before launch.
 
+## D32. Iteration machine: usage counts and A/B tests — Proposed (Claude), 2026-12-22
+
+Adrien asked for as much usage data as privacy allows, A/B tests of flows, layout and graphics, and continuous iteration. Rules, sources and the loop: `docs/iteration/README.md`.
+
+- **Opt-in, separate from health consent.** Needed under Austrian law and Apple's rules even for anonymous data.
+- **Counts, not people.** The phone sends daily counts from a fixed list. No user, device or install id, no time of day, no health data. Funnels and test results are worked out on the phone.
+- **Our own small collector** in the EU Supabase project (D2) instead of an analytics service: no third-party SDK (AGENTS.md rule stays), no new contract, free tier. Reconsider PostHog EU only if counts turn out to be too coarse.
+- **The first App Store release** stays on-phone for entries. With a yes, these counts are the only thing sent to us. Without `EXPO_PUBLIC_USAGE_URL` the feature is off and the question isn't shown.
+- **Tests are judged once**, at a planned size, with a guardrail. Under 200 new users in 8 weeks there are no A/B tests, only the weakest funnel step.
+- **The loop ends in one GitHub issue a week.** The repository is public, so issues show percentages, never totals.
+
 ## D40. Paywall — Decided (Adrien), 2026-12-22; prices decided 2026-12-23
 
 - **Adrien:** the analysis is paid, the free app must not give the answer away, and the paywall is built now.
