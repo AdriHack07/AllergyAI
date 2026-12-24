@@ -1,6 +1,6 @@
 -- 090_usage_counts.sql (AAI-112): counts only, one count per batch, closed to app users.
 begin;
-select plan(13);
+select plan(14);
 
 select ok((select bool_and(relrowsecurity) from pg_class
   where oid in ('public.usage_counts'::regclass, 'public.usage_batches'::regclass)), 'RLS is on');
@@ -9,6 +9,7 @@ select columns_are('public', 'usage_counts',
   array['day', 'name', 'props', 'age', 'app_version', 'locale', 'platform', 'n'],
   'no column for a person, a device, an address or a time');
 select columns_are('public', 'usage_batches', array['id', 'received_on'], 'batches hold nothing else');
+select is((select count(*)::int from cron.job where jobname = 'purge-usage' and active), 1, 'old rows go every day');
 
 create function pg_temp.batch(id text) returns jsonb language sql as $$
   select jsonb_build_object('batch_id', id, 'app_version', '1.0.0', 'locale', 'de', 'platform', 'ios',
