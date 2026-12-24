@@ -1,8 +1,9 @@
+import { roundLocation } from "core";
 import { describe, expect, it } from "vitest";
 import { createMockProvider } from "./mock.js";
 import { buildSnapshot, requestHash, SNAPSHOT_VARIABLES } from "./snapshot.js";
 
-const vienna = { lat: 48.21, lon: 16.37 };
+const vienna = roundLocation({ lat: 48.21, lon: 16.37 });
 const at = "2026-04-14T07:30:00.000Z";
 const now = () => new Date("2026-04-14T08:00:00.000Z");
 

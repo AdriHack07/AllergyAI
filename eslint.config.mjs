@@ -8,10 +8,13 @@ export default tseslint.config(
     ignores: [
       "**/node_modules/**",
       "**/dist/**",
+      "**/dist-local/**",
       "**/build/**",
       "**/coverage/**",
       "**/.expo/**",
       "**/.astro/**",
+      "**/playwright-report/**",
+      "**/test-results/**",
     ],
   },
   js.configs.recommended,

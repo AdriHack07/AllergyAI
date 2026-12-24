@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Icon } from "../components/Icon";
 import { Text } from "../components/Text";
@@ -16,21 +16,22 @@ export function PlanOption({
   plan,
   selected,
   disabled,
+  note,
   onPress,
 }: {
   plan: Plan;
   selected: boolean;
   disabled: boolean;
+  /** Why this plan can't be chosen yet. */
+  note?: string;
   onPress: () => void;
 }) {
   const styles = useStyles(makeStyles);
   const { colors } = useTheme();
   const { t } = useTranslation();
+  const { fontScale } = useWindowDimensions();
   const name = t(`premium.plan.${plan.id}`);
-  const billed = t(
-    plan.id === "yearly" ? "premium.plan.perYear" : "premium.plan.perMonth",
-    { price: plan.price },
-  );
+  const billed = t(`premium.plan.billed.${plan.id}`, { price: plan.price });
   const small = [
     plan.trialDays === null
       ? null
@@ -38,6 +39,7 @@ export function PlanOption({
     plan.pricePerMonth === null
       ? null
       : t("premium.plan.equals", { price: plan.pricePerMonth }),
+    note ?? null,
   ].filter((s) => s !== null);
   return (
     <Pressable
@@ -57,7 +59,7 @@ export function PlanOption({
       <View style={[styles.dot, selected && styles.dotSelected]}>
         {selected && <Icon name="check" size={16} color={colors.onPrimary} />}
       </View>
-      <View style={styles.texts}>
+      <View style={[styles.texts, { minWidth: 96 * fontScale }]}>
         <Text variant="subhead" style={selected && styles.onSelected}>
           {name}
         </Text>
@@ -86,6 +88,7 @@ const makeStyles = ({ colors }: Theme) =>
     row: {
       minHeight: 56,
       flexDirection: "row",
+      flexWrap: "wrap",
       alignItems: "center",
       gap: 12,
       paddingHorizontal: 16,
@@ -104,8 +107,8 @@ const makeStyles = ({ colors }: Theme) =>
       backgroundColor: colors.fill,
     },
     dotSelected: { backgroundColor: colors.primary },
-    texts: { flex: 1 },
-    // Shrinks and wraps at large text sizes instead of leaving the row.
-    price: { flexShrink: 1, textAlign: "right" },
+    texts: { flexGrow: 1, flexBasis: 0 },
+    // Moves under the name at large text sizes instead of leaving the row.
+    price: { flexShrink: 1, marginLeft: "auto", textAlign: "right" },
     small: { color: colors.textSecondary },
   });

@@ -106,8 +106,7 @@
     "howLong": "How long?",
     "minutes": "{{count}} min",
     "durationTyped": "Or type the minutes",
-    "keepOne": "Keep at least one symptom. To remove the entry, delete it.",
-    "customStartShort": "Date and time, e.g. 2026-04-14 08:30"
+    "keepOne": "Keep at least one symptom. To remove the entry, delete it."
   },
   "common": {
     "close": "Close",
@@ -456,23 +455,32 @@
       "of": "{{n}} of {{total}}"
     },
     "benefit": {
-      "triggers": "What was there more often on bad days",
-      "counts": "The counts behind it, and what speaks against it",
-      "report": "A full report you can take to your doctor"
+      "unlimited": "Unlimited full reports, for example for your doctor",
+      "live": "Possible triggers, updated with every entry",
+      "pollen": "Pollen types next to your symptoms",
+      "one": "One full report with all your entries so far",
+      "counts": "Possible triggers, and what speaks against them",
+      "kept": "Stays on this phone without a subscription"
     },
     "plan": {
       "label": "Plan",
       "yearly": "Yearly",
       "monthly": "Monthly",
-      "perYear": "{{price}} a year",
-      "perMonth": "{{price}} a month",
       "equals": "{{price}} per month",
       "trial_one": "First day free",
-      "trial_other": "First {{count}} days free"
+      "trial_other": "First {{count}} days free",
+      "report": "One report",
+      "billed": {
+        "yearly": "{{price}} a year",
+        "monthly": "{{price}} a month",
+        "report": "{{price}} once"
+      },
+      "reportFrom": "From {{needEpisodes}} entries with symptoms and {{needFine}} fine days"
     },
     "buy": {
       "yearly": "Subscribe for {{price}} a year",
-      "monthly": "Subscribe for {{price}} a month"
+      "monthly": "Subscribe for {{price}} a month",
+      "report": "Buy one report for {{price}}"
     },
     "terms": {
       "yearly": "{{price}} a year, renews until you cancel in your Apple account settings.",
@@ -480,10 +488,11 @@
       "yearlyTrial_one": "Free for {{count}} day, then {{price}} a year. Renews until you cancel in your Apple account settings, at least a day before the next charge.",
       "yearlyTrial_other": "Free for {{count}} days, then {{price}} a year. Renews until you cancel in your Apple account settings, at least a day before the next charge.",
       "monthlyTrial_one": "Free for {{count}} day, then {{price}} a month. Renews until you cancel in your Apple account settings, at least a day before the next charge.",
-      "monthlyTrial_other": "Free for {{count}} days, then {{price}} a month. Renews until you cancel in your Apple account settings, at least a day before the next charge."
+      "monthlyTrial_other": "Free for {{count}} days, then {{price}} a month. Renews until you cancel in your Apple account settings, at least a day before the next charge.",
+      "report": "{{price}} once, no subscription. The report is saved only on this phone and can't be restored on another one."
     },
     "limits": "This is not a diagnosis. The result can also be that there is not enough evidence. Logging, history and export stay free.",
-    "demoNote": "Demo: example prices, nothing is charged.",
+    "demoNote": "Demo: nothing is charged.",
     "restore": "Restore purchase",
     "termsLink": "Terms of use",
     "privacyLink": "Privacy policy",
@@ -492,12 +501,14 @@
     "activeTitle": "Premium is active",
     "activeBody": "Possible triggers and the full report are open in Analysis.",
     "message": {
-      "pending": "Your purchase is waiting for approval. Premium opens as soon as it is approved.",
+      "pending": "Your purchase is waiting for approval. It opens as soon as it is approved.",
       "nothingToRestore": "No active subscription was found for this Apple account.",
       "unavailable": "Premium can't be bought here at the moment.",
       "network": "The App Store can't be reached. Please check your connection and try again.",
       "failed": "That didn't work. Please try again."
-    }
+    },
+    "newReport": "Get a new report",
+    "openPaid": "Create your paid report"
   },
   "today": {
     "fineTitle": "Lovely. Enjoy it!",

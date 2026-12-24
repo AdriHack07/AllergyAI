@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { roundLocation } from "core";
 import { describe, expect, it } from "vitest";
 import { createSupabaseProfileStore } from "../../apps/mobile/src/profile/supabase";
 import { localSupabase, signInFreshUser } from "./local";
@@ -24,7 +25,10 @@ describe("Supabase profile store (local)", () => {
         locale: "de" as const,
         units: "metric" as const,
         timezone: "Europe/Vienna",
-        home: { lat: 48.21, lon: 16.37, placeName: "Wien" },
+        home: {
+          ...roundLocation({ lat: 48.21, lon: 16.37 }),
+          placeName: "Wien",
+        },
       };
       expect((await storeA.save(profile)).ok).toBe(true);
       expect((await storeA.save({ ...profile, units: "imperial" })).ok).toBe(
