@@ -156,3 +156,32 @@ Adrien saw only "Close pull request" on #50: main had moved on and branch protec
 - Screenshots: `docs/screenshots/flow-v2/`, regenerate with `node scripts/screenshot-flow.mjs` (also runs axe on each state).
 - Fine days say nothing about exposures yet, so logged exposures (outdoors, pets) stay at "Not enough evidence". Asking for them after "Fine" would fix that, at the cost of a slower tap.
 - Open, needs Adrien: grinder checks C07, C24 and C25 still describe the old screens; the "Trouble breathing or swelling?" button in the popup is red-flag copy. Both come in one `needs-human` PR.
+
+## 2026-12-24 — weekly run, 00:23 Vienna (Claude)
+
+**Merged**
+- #163 AAI-024: Analysis, the trigger page and the report credit the weather and pollen source (it was only in History).
+- #164 AAI-015: unrounded coordinates are now a type error for providers and storage. A saved home at some rounded values (such as 0.07) was refused; fixed.
+- #168 AAI-073: an entry logged in a zone ahead of the phone's can be opened in History again.
+- #166 AAI-037 (part): `pnpm e2e` walks the account version against a real local Supabase in CI.
+- #170 AAI-018 (also completes AAI-017 and AAI-019): the emergency banner shows only the locked text; edit and delete proven down to the database rows.
+- #171 AAI-090: `pnpm e2e` also walks the on-phone release build, with Open-Meteo answered from fixtures. Alone: `pnpm e2e:local`.
+- #167 AAI-021 (part): photo metadata removal, private bucket, deletion with the entry and the account. No screen.
+- #165 AAI-044: check-ins proven in the export and in account deletion. #162: History tests no longer fail around midnight.
+- Audited as complete, closed with this entry: AAI-020, AAI-030.
+
+**Waiting for Adrien**
+- #169 AAI-035: at double text size the emergency message covered the 112 and close buttons in the logging popup. Fixed there; `needs-human` because it changes how that message scrolls.
+- Older `needs-human` PRs: #91, #97, #145, #151, #154, #159, #160. #149 is unlabelled, but its thread asked Adrien first, so this run left it alone.
+
+**Blocked**
+- AAI-023, AAI-029, AAI-033 and AAI-037 (rest): the endpoints' Deno entry files and the app calling them need the hosted Supabase project in Frankfurt.
+- AAI-021 (rest): Flow v2 has no place for a photo, and the first release has none (D28). Add photos to the export before any screen offers them.
+- AAI-041, AAI-064: sign-up form (#154), domain and email sender.
+
+**Open**
+- Web only: a React hydration warning (#418) on German pages and after "Delete everything".
+- `report-view.test.tsx` snapshots fail on machines west of UTC (CI is in UTC).
+- Dynamic Type, purchases and native storage are still untested on a real iPhone.
+
+**Needs Adrien** (new): a look at #169.
