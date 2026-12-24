@@ -1,4 +1,4 @@
-# Landing page v2: "One day with AllergyAI"
+# Landing page v2: "One day with Anther"
 
 Status: **Decided (Adrien), 2026-12-20** (DECISIONS D21). Visual reference: board "Landing page · final v2" in the directions canvas (https://claude.ai/artifact/SBWLoQXx4BWKb8vTX54aVt), with screenshots committed next to this file: [`landing/landing-desktop-1440.jpg`](landing/landing-desktop-1440.jpg) and [`landing/landing-mobile-390.jpg`](landing/landing-mobile-390.jpg). This file is the source of truth, and the pictures show what it looks like. Implementation: BACKLOG "Milestone Landing v2" (AAI-055 to AAI-064).
 
@@ -59,7 +59,7 @@ All copy goes in `apps/web/src/content/{en,de}.json` and must pass `pnpm check:p
 |---|---|---|
 | hero.caption | 07:30 · Birch season starts | 07:30 · Die Birkenblüte beginnt |
 | hero.heading | Make sense of your *allergies*. | Versteh deine *Allergien*. |
-| hero.lead | Log how you feel in seconds. AllergyAI adds the pollen, weather and air around you, and shows possible patterns, honestly. | Notier in Sekunden, wie es dir geht. AllergyAI ergänzt Pollen, Wetter und Luft um dich herum und zeigt mögliche Muster, ehrlich. |
+| hero.lead | Log how you feel in seconds. Anther adds the pollen, weather and air around you, and shows possible patterns, honestly. | Notier in Sekunden, wie es dir geht. Anther ergänzt Pollen, Wetter und Luft um dich herum und zeigt mögliche Muster, ehrlich. |
 | hero.cta (primary) | Get notified at launch | Zum Start benachrichtigen |
 | hero.ctaSecondary | See how it works | So funktioniert's |
 | hero.status | In development. Not in app stores yet. | In Entwicklung. Noch nicht in den App Stores. |
@@ -73,10 +73,10 @@ All copy goes in `apps/web/src/content/{en,de}.json` and must pass `pnpm check:p
 | patterns.heading | See your *patterns*. | Sieh deine *Muster*. |
 | patterns.lead | Watch your weeks add up: when symptoms come, which ones, and what the air was doing. | Sieh, wie sich deine Wochen zusammenfügen: wann Beschwerden kommen, welche, und wie die Luft dabei war. |
 | midCta.heading | Spring is coming. Be ready. | Der Frühling kommt. Sei bereit. |
-| midCta.body | Hear first when AllergyAI opens, in time for pollen season. | Erfahr es zuerst, wenn AllergyAI startet, rechtzeitig zur Pollensaison. |
+| midCta.body | Hear first when Anther opens, in time for pollen season. | Erfahr es zuerst, wenn Anther startet, rechtzeitig zur Pollensaison. |
 | honest.caption | Six weeks later | Sechs Wochen später |
 | honest.heading | *Honest* about what it knows. | *Ehrlich* in dem, was es weiß. |
-| honest.lead | AllergyAI shows possible triggers, what fits, what doesn't, and what is still missing. It is not a diagnosis. | AllergyAI zeigt mögliche Auslöser, was dafür spricht, was dagegen, und was noch fehlt. Es ist keine Diagnose. |
+| honest.lead | Anther shows possible triggers, what fits, what doesn't, and what is still missing. It is not a diagnosis. | Anther zeigt mögliche Auslöser, was dafür spricht, was dagegen, und was noch fehlt. Es ist keine Diagnose. |
 | privacy.caption | Every night | Jede Nacht |
 | privacy.heading | Your data *stays yours*. | Deine Daten *bleiben deine*. |
 | privacy.lead | Nothing is analysed until you agree. No ads, no tracking, and you can export or delete everything, any time. | Nichts wird ausgewertet, bevor du zustimmst. Keine Werbung, kein Tracking, und du kannst alles jederzeit exportieren oder löschen. |
@@ -109,7 +109,7 @@ All app pictures are HTML/SVG drawn in code (no screenshots), marked `aria-hidde
 6. **Your data card** (night world): shield badge + "Your data"; row "Analyse my entries · Only if you agree" with an iOS switch on; row "Ads and tracking · Never" with a switch off; buttons "Export all" (`primarySoft`) and "Delete all" (`dangerSoft`). Decorative only, not real controls (`aria-hidden`, no focus).
 7. **Mid CTA band:** sun yellow `#F7EBC1` rounded 40 px band, a few pollen grains top right, heading + body left, primary-styled secondary CTA right.
 8. **Closing band:** `primary` green, 48 px radius, headline with `#BFE0CD` italic keyword, body, white pill ("Sign-up coming soon" until AAI-041, then the form), two hill layers at the bottom.
-9. **Footer:** the emergency strip (`dangerSoft` background, current safety copy with 112), then "AllergyAI does not give medical advice." and links: Questions (`/faq/`), Privacy, legal notice.
+9. **Footer:** the emergency strip (`dangerSoft` background, current safety copy with 112), then "Anther does not give medical advice." and links: Questions (`/faq/`), Privacy, legal notice.
 
 ## 5. Motion and interaction (Adrien picked ideas 1–7)
 

@@ -1,10 +1,10 @@
 # Known limitations
 
-What AllergyAI reports can and cannot tell you. The app's "About this analysis" screen (reachable from every report) says the same in plain words, in English and German; its copy lives in `apps/mobile/src/i18n/{en,de}.json` under `about`. `pnpm check:docs` asserts that every section below exists.
+What Anther reports can and cannot tell you. The app's "About this analysis" screen (reachable from every report) says the same in plain words, in English and German; its copy lives in `apps/mobile/src/i18n/{en,de}.json` under `about`. `pnpm check:docs` asserts that every section below exists.
 
 ## Not a diagnosis
 
-AllergyAI is a symptom diary with a cautious pattern finder. It does not diagnose allergies or any other condition, is no substitute for seeing a doctor or for an allergy test, and gives no medication or treatment advice. Breathing difficulty, swelling of the throat or tongue, fainting or rapidly worsening symptoms are emergencies: the app shows the emergency number (EU: 112) and nothing else matters more.
+Anther is a symptom diary with a cautious pattern finder. It does not diagnose allergies or any other condition, is no substitute for seeing a doctor or for an allergy test, and gives no medication or treatment advice. Breathing difficulty, swelling of the throat or tongue, fainting or rapidly worsening symptoms are emergencies: the app shows the emergency number (EU: 112) and nothing else matters more.
 
 ## Correlation is not causation
 
@@ -28,4 +28,4 @@ Reports are written by a large language model that only summarises evidence comp
 
 ## No clinical validation
 
-AllergyAI has not been tested in a clinical study, and its reports have not been compared with allergist diagnoses or test results. Nothing in the app may claim otherwise.
+Anther has not been tested in a clinical study, and its reports have not been compared with allergist diagnoses or test results. Nothing in the app may claim otherwise.
