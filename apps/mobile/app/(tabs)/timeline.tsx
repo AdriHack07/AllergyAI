@@ -118,6 +118,8 @@ function History({
     [episodes, checkIns],
   );
   const oldest = [...days.keys()].reduce((a, b) => (a < b ? a : b), today);
+  // After travelling west, an entry's own day can be after today here.
+  const latest = [...days.keys()].reduce((a, b) => (a > b ? a : b), today);
 
   const linked = episodes.find((e) => e.id === linkedId);
   const [picked, setPicked] = useState<{ link?: string; day: string }>({
@@ -143,10 +145,10 @@ function History({
     (weeks: 1 | -1) => {
       const next = addDays(selected, 7 * weeks);
       if (weeks < 0 && (weekOf(next)[6] ?? next) < oldest) return;
-      if ((weekOf(next)[0] ?? next) > today) return;
-      select(next > today ? today : next);
+      if ((weekOf(next)[0] ?? next) > latest) return;
+      select(next > latest ? latest : next);
     },
-    [oldest, select, selected, today],
+    [latest, oldest, select, selected],
   );
   const canGoBack =
     month === null
@@ -154,8 +156,8 @@ function History({
       : monthOf(month) > monthOf(oldest);
   const canGoOn =
     month === null
-      ? (weekOf(selected)[6] ?? selected) < today
-      : monthOf(month) < monthOf(today);
+      ? (weekOf(selected)[6] ?? selected) < latest
+      : monthOf(month) < monthOf(latest);
   const turn = (by: 1 | -1) => {
     if (month === null) turnWeek(by);
     else setMonth(addMonths(month, by));
@@ -263,7 +265,7 @@ function History({
       {month === null ? (
         <WeekStrip
           selected={selected}
-          today={today}
+          latest={latest}
           levelOf={levelOf}
           onSelect={select}
           onTurn={turnWeek}
@@ -272,7 +274,7 @@ function History({
         <MonthGrid
           month={month}
           selected={selected}
-          today={today}
+          latest={latest}
           levelOf={levelOf}
           onSelect={(day) => {
             select(day);
