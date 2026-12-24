@@ -1,3 +1,4 @@
+import { roundLocation } from "core";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
 import { AppProviders } from "../AppProviders";
@@ -74,7 +75,10 @@ describe("profile and settings (AAI-014)", () => {
       symptoms: ["sneezing"],
       exposures: [],
       notes: "",
-      location: { lat: 48.21, lon: 16.37, source: "home" },
+      location: {
+        ...roundLocation({ lat: 48.21, lon: 16.37 }),
+        source: "home",
+      },
       context: {
         status: "ok",
         temperature_c: 20,
@@ -132,8 +136,20 @@ describe("profile and settings (AAI-014)", () => {
       locale: "en",
       units: "metric",
       timezone: "UTC",
+      // @ts-expect-error raw values: the runtime check must still refuse them
       home: { lat: 48.2083, lon: 16.37, placeName: null },
     });
     expect(r).toEqual({ ok: false, error: "invalid_input" });
   });
+});
+
+it("accepts every rounded value, including ones floats can't hold exactly", async () => {
+  // 0.07 * 100 is 7.000000000000001: an exact comparison would refuse it.
+  const r = await createMockProfileStore(memoryStore()).save({
+    locale: "en",
+    units: "metric",
+    timezone: "UTC",
+    home: { ...roundLocation({ lat: 0.07, lon: 0.57 }), placeName: null },
+  });
+  expect(r.ok).toBe(true);
 });

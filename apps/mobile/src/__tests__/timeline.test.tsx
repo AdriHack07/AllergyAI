@@ -5,7 +5,7 @@ import {
   screen,
   waitFor,
 } from "expo-router/testing-library";
-import { err, type ContextSnapshot } from "core";
+import { err, type ContextSnapshot, roundLocation } from "core";
 import { AppProviders } from "../AppProviders";
 import { createMockAuth } from "../auth/mock";
 import { createOutboxBackend } from "../backend/outbox";
@@ -135,7 +135,10 @@ describe("History", () => {
       symptoms: ["sneezing", "itchy_eyes"],
       exposures: [{ category: "outdoors", item: "outdoors" }],
       notes: "Long walk",
-      location: { lat: 48.21, lon: 16.37, source: "home" },
+      location: {
+        ...roundLocation({ lat: 48.21, lon: 16.37 }),
+        source: "home",
+      },
       context: ok,
       red_flag_rules: ["breathing"],
     });
@@ -336,8 +339,7 @@ describe("Conditions around an entry (AAI-024)", () => {
   const show = async (
     context: ContextSnapshot | null,
     location: EpisodeInput["location"] = {
-      lat: 48.21,
-      lon: 16.37,
+      ...roundLocation({ lat: 48.21, lon: 16.37 }),
       source: "manual_place",
     },
     locale: "en" | "de" = "en",
