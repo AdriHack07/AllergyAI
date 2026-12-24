@@ -93,6 +93,7 @@
     "what": "Was plagt dich?",
     "savedTitle": "Gespeichert",
     "editTitle": "Bearbeiten",
+    "troubleBreathing": "Atemnot oder Schwellung?",
     "tapHint": "Einmal tippen, schon gespeichert",
     "other": "Anderes",
     "otherTitle": "Etwas anderes",
@@ -258,14 +259,14 @@
     },
     "consentMissing": {
       "title": "Einwilligung für Auswertungen nötig",
-      "body": "Für Auswertungen werden Zusammenfassungen deiner Einträge an einen KI-Anbieter gesendet; dafür braucht es deine Einwilligung. Du kannst sie in den Einstellungen geben. Erfassen funktioniert auch ohne."
+      "body": "Für Auswertungen werden Zusammenfassungen deiner Einträge an einen KI-Anbieter gesendet; dafür braucht es deine Einwilligung. Du kannst sie im Profil geben. Erfassen funktioniert auch ohne."
     }
   },
   "consent": {
     "v1": {
       "title": "Deine Einwilligung",
       "draft": "Entwurf, rechtliche Prüfung ausstehend.",
-      "intro": "Anther arbeitet mit Gesundheitsdaten über dich. Dafür braucht es zuerst deine ausdrückliche Einwilligung. Jede Auswahl unten ist getrennt, nichts ist vorausgewählt, und du kannst jede später in den Einstellungen widerrufen.",
+      "intro": "Anther arbeitet mit Gesundheitsdaten über dich. Dafür braucht es zuerst deine ausdrückliche Einwilligung. Jede Auswahl unten ist getrennt, nichts ist vorausgewählt, und du kannst jede später im Profil widerrufen.",
       "health": {
         "label": "Ich willige ein, dass Anther die Symptome, Zeiten, Notizen und gerundeten Orte (etwa 1 km), die ich erfasse, speichert und verarbeitet, um meinen Verlauf und mögliche Muster zu zeigen.",
         "note": "Erforderlich, um die App zu nutzen",
