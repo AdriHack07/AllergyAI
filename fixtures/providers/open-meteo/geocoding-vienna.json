@@ -1,0 +1,13 @@
+{
+  "$comment": "Hand-recorded in the shape of an Open-Meteo Geocoding response (AAI-090). Used only in tests; never fetched in CI.",
+  "results": [
+    {
+      "id": 2761369,
+      "name": "Vienna",
+      "latitude": 48.20849,
+      "longitude": 16.37208,
+      "country": "Austria"
+    }
+  ],
+  "generationtime_ms": 0.5
+}
