@@ -1,6 +1,6 @@
 /**
  * Open-Meteo adapter (AAI-007, DECISIONS D5).
- * Forecast API for episodes up to 2 days old, Archive API for older ones, Air Quality
+ * Forecast API for recent episodes (2 days, or `forecastMaxAgeMs`), Archive API for older ones, Air Quality
  * API for pollen (Europe only, CAMS), PM2.5, PM10 and the European AQI.
  * Coordinates must be rounded to 2 dp before any request; every response is validated
  * with zod; failures are values (ProviderError), never thrown.
@@ -36,6 +36,8 @@ export interface OpenMeteoOptions {
   apiKey?: string | null;
   fetch?: FetchLike;
   cache?: ContextCache | null;
+  /** Entries older than this use the Archive API. The Forecast API reaches back 92 days. */
+  forecastMaxAgeMs?: number;
   timeoutMs?: number;
   maxTries?: number;
   baseDelayMs?: number;
@@ -125,6 +127,7 @@ export function createOpenMeteoProvider(
   const doFetch: FetchLike =
     options.fetch ?? ((url, init) => globalThis.fetch(url, init));
   const cache = options.cache ?? null;
+  const forecastMaxAgeMs = options.forecastMaxAgeMs ?? FORECAST_MAX_AGE_MS;
   const timeoutMs = options.timeoutMs ?? 8000;
   const maxTries = options.maxTries ?? 3;
   const baseDelayMs = options.baseDelayMs ?? 500;
@@ -189,7 +192,7 @@ export function createOpenMeteoProvider(
       if (cached) return ok(cached);
 
       const ageMs = now() - Date.parse(request.at);
-      const isArchive = ageMs > FORECAST_MAX_AGE_MS;
+      const isArchive = ageMs > forecastMaxAgeMs;
       const weatherUrl = buildUrl(
         isArchive ? urls.archive : urls.forecast,
         request,

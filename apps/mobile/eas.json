@@ -8,7 +8,8 @@
       "distribution": "internal",
       "env": {
         "EXPO_NO_TELEMETRY": "1",
-        "EXPO_PUBLIC_BACKEND": "local"
+        "EXPO_PUBLIC_BACKEND": "local",
+        "EXPO_PUBLIC_WEATHER_URL": "https://ijpbphtgjmeofvrmhhww.supabase.co/functions/v1/weather?forceFunctionRegion=eu-central-1"
       }
     },
     "production": {
@@ -16,7 +17,8 @@
       "autoIncrement": true,
       "env": {
         "EXPO_NO_TELEMETRY": "1",
-        "EXPO_PUBLIC_BACKEND": "local"
+        "EXPO_PUBLIC_BACKEND": "local",
+        "EXPO_PUBLIC_WEATHER_URL": "https://ijpbphtgjmeofvrmhhww.supabase.co/functions/v1/weather?forceFunctionRegion=eu-central-1"
       }
     }
   },

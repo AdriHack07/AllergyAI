@@ -685,3 +685,13 @@ Deps: 130
 AC:
 - [ ] A single report is sold only when there is enough to compare, is used up once it is saved, and stays readable without a subscription.
 - [ ] The terms say that it is no subscription and can't be restored on another phone.
+
+### AAI-140 Weather function that keeps the Open-Meteo key off the phone
+Deps: 090 · DECISIONS D60
+- `supabase/functions/weather`; the app uses it when `EXPO_PUBLIC_WEATHER_URL` is set (`eas.json`).
+AC:
+- [x] The key goes only to Open-Meteo; exact coordinates, extra fields and other times are refused (`weather/service.test.ts`).
+- [x] Limits per address and per day; expired rows are deleted hourly (`100_weather_quota.sql`).
+- [x] The release build sends only rounded coordinates and the hour, or the typed city name, and only to our function (`pnpm e2e:local`).
+- [x] Deployed in Frankfurt and answering with live data.
+- [ ] `OPEN_METEO_API_KEY` set (needs the commercial plan) and Supabase on a plan that doesn't pause.
