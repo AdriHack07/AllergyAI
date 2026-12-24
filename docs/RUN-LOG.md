@@ -94,6 +94,36 @@ Append one dated entry per run. Newest at the bottom.
 4. Skim the landing page draft copy (AAI-040, screenshots in #80) when convenient; tone and branding are yours to change. A domain (for the landing URL and email) is needed before it goes live.
 5. Still open from before: `ANTHROPIC_API_KEY` secret + $50/month Console cap (for live eval), and the app name.
 
+## 2026-12-16 — nightly run (Claude, 01:30–06:30 Berlin)
+
+**Merged** (all on the demo build, i.e. the mock backend)
+- #84 report view component and #85 **Report tab**: "Create report" builds a cautious report from the logged entries with the real safety engine (rule-based stand-in for the LLM until AAI-027, DECISIONS D16); evidence links open the episodes; "Generate again" when entries change. Part of AAI-029.
+- #86 AAI-036 **About this analysis** screen + `docs/KNOWN-LIMITATIONS.md` (now required by `check:docs`).
+- #87 tab icons; #88 AAI-035 axe on every route + 200% zoom check on Log and Report (found and fixed cut-off tab labels).
+- #89 AAI-032 **download your data** as JSON (`schemas/export.schema.json`) or CSV, in Settings. #90 AAI-033 **Delete everything** on the demo, with confirmation.
+- #93/#94/#95/#96 AAI-044 (new, V2) **"I feel fine today" check-ins**: core features count symptom-free days (DECISIONS D17), Log screen card with a show/delete list, `check_ins` table with owner-only RLS + pgTAP.
+
+**Waiting for Adrien (needs-human PRs)**
+- #50 Pages demo preview: merge, then Settings → Pages → Source "GitHub Actions".
+- #61 CI pins the Supabase CLI (the `db` job hit "rate limit exceeded" again tonight; a re-run fixed it).
+- #70 AAI-013 consent (unblocks AAI-021, AAI-027 and the server halves of 029/032/033).
+- #91 CI runs the demo-build E2E + axe suite (`pnpm e2e:mock`); today it only runs locally.
+- #97 AAI-042 legal page drafts (EN/DE privacy, terms, imprint, cookies) behind a DRAFT banner + noindex; `LEGAL_APPROVED` can only flip with the `legal-approved` label.
+
+**Blocked**
+- AAI-041 waitlist: needs Docker/Mailpit for its tests (#61 adds the integration step) and an email sender + domain for real sending.
+- AAI-027 inference endpoint waits on #70; then AAI-028/030 and the server halves of 029/032/033/037.
+- AAI-038 pilot builds: Expo account.
+
+**Proposed DECISIONS changes**
+- D16 demo reports via a rule-based stand-in; D17 symptom-free check-ins (both merged, status Proposed).
+
+**Needs Adrien**
+1. Merge #50 and set the Pages source to GitHub Actions.
+2. Merge #61, #91 and the consent PR #70.
+3. Legal pages (#97): have them reviewed and supply the operator details for the Impressum (name, address, contact).
+4. Still open: app name, domain + email sender, `ANTHROPIC_API_KEY` + $50/month cap.
+
 ## 2026-12-17 — token budget rules (Claude, planner)
 
 - Added the "Token budget" section to `AGENTS.md` and recorded it as DECISIONS D18 (Adrien's call): one session per issue/PR, push then end without waiting on CI, read only the files needed, small models for routine coding, Opus only for planning and review.
@@ -168,6 +198,7 @@ Adrien saw only "Close pull request" on #50: main had moved on and branch protec
 - #171 AAI-090: `pnpm e2e` also walks the on-phone release build, with Open-Meteo answered from fixtures. Alone: `pnpm e2e:local`.
 - #167 AAI-021 (part): photo metadata removal, private bucket, deletion with the entry and the account. No screen.
 - #165 AAI-044: check-ins proven in the export and in account deletion. #162: History tests no longer fail around midnight.
+- #173 AAI-090: the web app no longer throws a page error when it opens in German or on a Profile page.
 - Audited as complete, closed with this entry: AAI-020, AAI-030.
 
 **Waiting for Adrien**
@@ -180,8 +211,6 @@ Adrien saw only "Close pull request" on #50: main had moved on and branch protec
 - AAI-041, AAI-064: sign-up form (#154), domain and email sender.
 
 **Open**
-- Web only: a React hydration warning (#418) on German pages and after "Delete everything".
-- `report-view.test.tsx` snapshots fail on machines west of UTC (CI is in UTC).
 - Dynamic Type, purchases and native storage are still untested on a real iPhone.
 
 **Needs Adrien** (new): a look at #169.
