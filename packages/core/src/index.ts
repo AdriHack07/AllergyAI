@@ -14,4 +14,6 @@ export * from "./trends.js";
 export * from "./analysis.js";
 export * from "./demo.js";
 export * from "./export.js";
+export * from "./experiments.js";
+export * from "./usage.js";
 export * from "./jpeg.js";
