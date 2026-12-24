@@ -1,12 +1,15 @@
 import { renderRouter, screen } from "expo-router/testing-library";
 import * as Localization from "expo-localization";
+import { memoryStore } from "../backend/mock";
+import {
+  createGrantedMockConsentStore,
+  createMockConsentStore,
+} from "../consent/mock";
 
-// These suites test other guards; consent is granted (AAI-013 has its own test).
+// Most of these start as someone who has set the app up; a new user has no consent yet.
+let mockConsents = createGrantedMockConsentStore();
 jest.mock("../consent/create", () => ({
-  createConsentStore: () =>
-    jest
-      .requireActual<typeof import("../consent/mock")>("../consent/mock")
-      .createGrantedMockConsentStore(),
+  createConsentStore: () => mockConsents,
 }));
 
 jest.mock("expo-localization", () => ({
@@ -24,11 +27,27 @@ jest.mock("../auth/create", () => ({
 
 const mockedGetLocales = Localization.getLocales as jest.Mock;
 
+const newUser = () => createMockConsentStore(memoryStore());
+
 describe("root layout", () => {
+  beforeEach(() => {
+    mockConsents = createGrantedMockConsentStore();
+  });
+
+  it("opens Today, not the welcome screen, for someone who has set it up", async () => {
+    mockedGetLocales.mockReturnValue([{ languageCode: "en" }]);
+    await renderRouter("./app", { initialUrl: "/" });
+    expect(
+      await screen.findByRole("header", { name: "How are you feeling?" }),
+    ).toBeTruthy();
+    expect(screen.queryByRole("header", { name: "Welcome" })).toBeNull();
+  });
+
   it.each([
     ["en", "Welcome", "Continue"],
     ["de", "Willkommen", "Weiter"],
   ])("renders onboarding in %s", async (languageCode, title, cta) => {
+    mockConsents = newUser();
     mockedGetLocales.mockReturnValue([{ languageCode }]);
     await renderRouter("./app", { initialUrl: "/" });
     expect(await screen.findByRole("header", { name: title })).toBeTruthy();
@@ -36,6 +55,7 @@ describe("root layout", () => {
   });
 
   it("falls back to English for unsupported device locales", async () => {
+    mockConsents = newUser();
     mockedGetLocales.mockReturnValue([{ languageCode: "fr" }]);
     await renderRouter("./app", { initialUrl: "/" });
     expect(await screen.findByRole("header", { name: "Welcome" })).toBeTruthy();

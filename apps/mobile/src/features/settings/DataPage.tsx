@@ -7,6 +7,7 @@ import { textStyle } from "../../theme/typography";
 import { isOnDevice, useBackend } from "../../backend";
 import { Button } from "../../components/Button";
 import { ListGroup, ListRow, ListSection } from "../../components/ListGroup";
+import { usePremium } from "../../premium";
 import { usePreferences } from "../../profile";
 import { deleteEverythingOnDevice } from "../deletion/demoWipe";
 import {
@@ -22,6 +23,7 @@ export function DataPage() {
   const { t } = useTranslation();
   const backend = useBackend();
   const { profile } = usePreferences();
+  const { status: premium } = usePremium();
   const [exported, setExported] = useState<
     { kind: "json" | "csv"; ok: boolean } | undefined
   >(undefined);
@@ -77,6 +79,11 @@ export function DataPage() {
                 <Text style={styles.body} role="alert">
                   {t("settings.wipeConfirm")}
                 </Text>
+                {premium === "unlocked" && (
+                  <Text style={styles.body} testID="wipe-subscription">
+                    {t("settings.wipeSubscription")}
+                  </Text>
+                )}
                 <Button
                   label={t("settings.wipeYes")}
                   variant="danger"
