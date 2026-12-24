@@ -3,7 +3,7 @@ import {
   MODERATE_CHANCE,
   weighEvidence,
   type DayObservation,
-  type Verdict,
+  type FitVerdict,
 } from "./evidence.js";
 import { HIGH_POLLEN, POOR_AQI, triggersOf } from "./features.js";
 import { dayContext, hadFactor, MEASURED, valuesOf } from "./days.js";
@@ -62,7 +62,7 @@ export interface Analysis {
   episodes: Episode[];
   /** Days with a check-in and no episode of any kind. */
   fineDays: number;
-  /** Days without any entry that were compared with as well (AAI-141). */
+  /** Days without any entry that were compared with as well (AAI-151). */
   unloggedDays: number;
   factors: Factor[];
 }
@@ -87,7 +87,7 @@ export function factorBand(episodes: Share, fineDays: Share): ConfidenceBand {
 /** The band after asking whether the counts could be coincidence or another factor. */
 export function settleBand(
   most: ConfidenceBand,
-  { chance, explainedBy, shared }: Verdict,
+  { chance, explainedBy, shared }: FitVerdict,
 ): { band: ConfidenceBand; heldBack: HeldBack | null } {
   if (most === "insufficient") return { band: most, heldBack: null };
   if (chance > LOW_CHANCE)
@@ -160,7 +160,7 @@ export interface AnalysisInput {
   /** Calendar day of an instant in a time zone ("YYYY-MM-DD"). */
   dayOf: (iso: string, timezone: string) => string;
   /**
-   * The air at home on every day (AAI-141). With few fine days, days without an entry are
+   * The air at home on every day (AAI-151). With few fine days, days without an entry are
    * compared with too, so people who only log bad days still get an answer about pollen.
    */
   homeDays?: readonly DayRecord[];

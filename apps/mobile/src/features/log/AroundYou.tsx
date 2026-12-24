@@ -9,7 +9,7 @@ import { EXPOSURE_CHIPS, type ExposureKey } from "./form";
 export type Around = Pick<Episode & CheckIn, "exposures" | "exposures_noted">;
 
 /**
- * "Around you" after an entry is saved (AAI-142), the same for good and bad days. Without it
+ * "Around you" after an entry is saved (AAI-152), the same for good and bad days. Without it
  * the analysis can't compare what people log themselves. Optional, one tap each, saves at once.
  */
 export function AroundYou({

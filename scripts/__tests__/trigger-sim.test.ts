@@ -4,7 +4,7 @@ import { LOGGERS, SCENARIOS } from "../trigger-sim/scenarios.js";
 import { simulate } from "../trigger-sim/world.js";
 
 /**
- * AAI-140 guard: the analysis must keep finding triggers we planted, and must rarely name
+ * AAI-150 guard: the analysis must keep finding triggers we planted, and must rarely name
  * ones that aren't there. Limits leave room for small changes; never loosen one to get green.
  */
 const scores = scoreAll("typical", 8, 40);

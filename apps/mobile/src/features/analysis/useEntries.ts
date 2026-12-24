@@ -23,7 +23,7 @@ export type EntriesState =
       kind: "ready";
       episodes: StoredEpisode[];
       checkIns: CheckIn[];
-      /** The air at home on each day, once known (AAI-141). */
+      /** The air at home on each day, once known (AAI-151). */
       homeDays: HomeDays | null;
     };
 

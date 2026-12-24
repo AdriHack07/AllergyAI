@@ -18,7 +18,7 @@ export interface CheckInStore {
     input: CheckInInput,
     context?: CheckIn["context"],
   ): Promise<Result<CheckIn, CheckInError>>;
-  /** Adds what was around (AAI-142); the rest of a check-in never changes. */
+  /** Adds what was around (AAI-152); the rest of a check-in never changes. */
   setAround(
     id: string,
     around: Pick<CheckIn, "exposures" | "exposures_noted">,

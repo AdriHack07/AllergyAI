@@ -42,7 +42,7 @@ function saved({ home, timezone, store }: HomeDaysRequest): DayRecord[] {
 
 /**
  * Pollen, weather and air quality at home for each of the last 90 days, up to yesterday
- * (AAI-141). Asks only for days it doesn't have yet, so usually one short request a day.
+ * (AAI-151). Asks only for days it doesn't have yet, so usually one short request a day.
  * Without an answer it returns what is already on the phone.
  */
 export async function loadHomeDays(

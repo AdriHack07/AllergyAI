@@ -9,7 +9,7 @@ import {
 } from "./schemas.js";
 
 /**
- * AAI-141 what the air was like over a whole day. The analysis compares days, because the
+ * AAI-151 what the air was like over a whole day. The analysis compares days, because the
  * hour of an entry misleads: mornings are colder and damper than the evenings on which
  * people tend to tap "Fine", whatever is behind their symptoms.
  */

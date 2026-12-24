@@ -1,5 +1,5 @@
 /**
- * AAI-140 how well a factor fits the entries, beyond counting. Used to hold bands back,
+ * AAI-150 how well a factor fits the entries, beyond counting. Used to hold bands back,
  * never shown as a number. Tuned and guarded with simulated diaries (scripts/trigger-sim).
  *
  * One observation is one day, because two entries on a day say little more than one.
@@ -22,7 +22,7 @@ export interface Candidate {
   weight: number;
 }
 
-export interface Verdict {
+export interface FitVerdict {
   /** Chance of a fit this good by coincidence, given how many factors were looked at. */
   chance: number;
   /** A factor that fits the same days better and leaves nothing for this one to add. */
@@ -166,7 +166,7 @@ export function addedZ(
 export function weighEvidence(
   days: readonly DayObservation[],
   candidates: readonly Candidate[],
-): Map<string, Verdict> {
+): Map<string, FitVerdict> {
   const testable = candidates.filter(({ triggerId }) => {
     const known = days.filter((d) => d.value(triggerId) !== null);
     const sick = known.filter((d) => d.sick).length;
@@ -215,7 +215,7 @@ export function weighEvidence(
 
   const convincing = judged.filter((j) => j.chance <= LOW_CHANCE);
   return new Map(
-    candidates.map(({ triggerId }): [string, Verdict] => {
+    candidates.map(({ triggerId }): [string, FitVerdict] => {
       const chance = judged.find((j) => j.triggerId === triggerId)?.chance ?? 1;
       let explainedBy: string | null = null;
       let shared = false;

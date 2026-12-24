@@ -16,7 +16,7 @@ export type ProviderError =
   | { kind: "server_error"; status: number }
   | { kind: "malformed_response" };
 
-/** Whole days at one place (AAI-141). */
+/** Whole days at one place (AAI-151). */
 export interface DaysRequest extends RoundedCoords {
   /** First and last calendar day ("YYYY-MM-DD"), at most about 90 days back. */
   from: string;

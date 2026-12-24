@@ -57,7 +57,7 @@ const entry = (over: object = {}) => ({
 const fill = (e: ReturnType<typeof entry>, date = "2026-04-10") =>
   withHomeDays([e], home, () => date)[0]?.context ?? null;
 
-describe("whole days (AAI-141)", () => {
+describe("whole days (AAI-151)", () => {
   it("judges the day, not a cold and damp morning", () => {
     expect(hadFactor(valuesOf(morning), "weather.cold")).toBe(true);
     expect(hadFactor(valuesOf(morning), "weather.humidity_high")).toBe(true);

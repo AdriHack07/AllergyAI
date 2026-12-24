@@ -94,7 +94,7 @@ const PollenGrains = z.object({
   ragweed: z.number().min(0),
 });
 
-/** A whole day at one place (AAI-141). Metric units; null where the source had a gap. */
+/** A whole day at one place (AAI-151). Metric units; null where the source had a gap. */
 export const DayValues = z.object({
   temperature_mean_c: z.number().nullable(),
   temperature_max_c: z.number().nullable(),
@@ -127,7 +127,7 @@ export const ContextSnapshot = z.discriminatedUnion("status", [
     european_aqi: z.number().min(0).nullable(),
     pm2_5_ugm3: z.number().min(0).nullable().optional(),
     pm10_ugm3: z.number().min(0).nullable().optional(),
-    /** The whole day around the entry; missing in entries from before AAI-141. */
+    /** The whole day around the entry; missing in entries from before AAI-151. */
     day: DayValues.optional(),
     source: z.string().min(1),
     attribution: z.string().min(1),

@@ -18,11 +18,7 @@ import {
 import { z } from "zod";
 import { cacheKey, type ContextCache } from "./cache.js";
 import { validateDaysRequest, validateRequest } from "./request.js";
-import type {
-  ContextRequest,
-  ProviderError,
-  WeatherProvider,
-} from "./types.js";
+import type { ProviderError, WeatherProvider } from "./types.js";
 
 export const OPEN_METEO_PROVIDER_VERSION = "open-meteo-1";
 export const OPEN_METEO_ATTRIBUTION =

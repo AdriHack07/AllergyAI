@@ -10,7 +10,7 @@ import {
 } from "core";
 
 /**
- * AAI-140 simulated diaries with known triggers, to measure the on-phone analysis.
+ * AAI-150 simulated diaries with known triggers, to measure the on-phone analysis.
  * Everything here is made up: a Vienna-like year, people whose triggers we choose, and how
  * unevenly they log. Seeded, so every run gives the same diaries. Not clinical data.
  */
