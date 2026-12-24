@@ -1,3 +1,4 @@
+import { roundLocation } from "core";
 import { createMockProvider } from "providers";
 import { memoryStore } from "../backend/mock";
 import { createMockCheckInStore, DEMO_CHECKINS_KEY } from "./store";
@@ -6,7 +7,10 @@ const input = {
   checked_at: "2026-05-01T08:00:00.000Z",
   timezone: "Europe/Vienna",
   exposures: [],
-  location: { lat: 48.21, lon: 16.37, source: "home" as const },
+  location: {
+    ...roundLocation({ lat: 48.21, lon: 16.37 }),
+    source: "home" as const,
+  },
 };
 
 describe("check-in store (AAI-044, demo)", () => {
@@ -41,6 +45,7 @@ describe("check-in store (AAI-044, demo)", () => {
     const store = createMockCheckInStore(kv);
     const bad = await store.create({
       ...input,
+      // @ts-expect-error raw values: the runtime check must still refuse them
       location: { lat: 48.2083, lon: 16.3731, source: "home" },
     });
     expect(bad).toEqual({ ok: false, error: "invalid_input" });

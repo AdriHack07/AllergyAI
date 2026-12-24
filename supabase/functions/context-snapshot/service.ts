@@ -4,7 +4,7 @@
  * Needs a service-role client: it writes public.context_snapshots, which users can only read.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { ContextSnapshot, err, ok, type Result } from "core";
+import { ContextSnapshot, Coords, err, ok, type Result } from "core";
 import {
   buildSnapshot,
   type ContextCache,
@@ -20,6 +20,16 @@ interface EpisodeRow {
   started_at: string;
   location_lat: number | string | null;
   location_lon: number | string | null;
+}
+
+/** The row's coordinates, or null when absent (the DB only holds 2 dp). */
+function storedCoords(row: EpisodeRow) {
+  if (row.location_lat === null || row.location_lon === null) return null;
+  const parsed = Coords.safeParse({
+    lat: Number(row.location_lat),
+    lon: Number(row.location_lon),
+  });
+  return parsed.success ? parsed.data : null;
 }
 
 /**
@@ -56,10 +66,7 @@ export async function snapshotEpisode(
   const record = await buildSnapshot(
     {
       started_at: new Date(e.started_at).toISOString(),
-      location:
-        e.location_lat !== null && e.location_lon !== null
-          ? { lat: Number(e.location_lat), lon: Number(e.location_lon) }
-          : null,
+      location: storedCoords(e),
     },
     provider,
     now,

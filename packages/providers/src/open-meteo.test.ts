@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { roundLocation } from "core";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { cacheKey, createMemoryCache } from "./cache.js";
 import {
@@ -70,8 +71,7 @@ const AT = "2026-04-14T08:30:00Z";
 const NOW_RECENT = Date.parse("2026-04-15T10:00:00Z"); // 1 day later → forecast
 const NOW_OLD = Date.parse("2026-05-14T10:00:00Z"); // 30 days later → archive
 const vienna = {
-  lat: 48.21,
-  lon: 16.37,
+  ...roundLocation({ lat: 48.21, lon: 16.37 }),
   at: AT,
   variables: ["weather", "pollen", "air_quality"] as const,
 };
@@ -122,13 +122,17 @@ describe("Open-Meteo adapter", () => {
   it("never sends coordinates with more than 2 decimals", async () => {
     const f = fakeFetch(okRoutes());
     const p = createOpenMeteoProvider({ fetch: f.fn, now: () => NOW_RECENT });
-    await p.getContext({ ...vienna, lat: 48.2, lon: 16.37 });
+    await p.getContext({
+      ...vienna,
+      ...roundLocation({ lat: 48.2, lon: 16.37 }),
+    });
     for (const url of f.calls) {
       const u = new URL(url);
       for (const k of ["latitude", "longitude"]) {
         expect(u.searchParams.get(k)).toMatch(/^-?\d+(\.\d{1,2})?$/);
       }
     }
+    // @ts-expect-error a raw value: the runtime guard must still refuse it
     const raw = await p.getContext({ ...vienna, lat: 48.208176 });
     expect(raw).toEqual({
       ok: false,
@@ -149,8 +153,7 @@ describe("Open-Meteo adapter", () => {
       now: () => NOW_RECENT,
     }).getContext({
       ...vienna,
-      lat: 40.71,
-      lon: -74.01,
+      ...roundLocation({ lat: 40.71, lon: -74.01 }),
     });
     expect(r.ok && r.value.status === "ok" && r.value.pollen_status).toBe(
       "out_of_coverage",

@@ -10,7 +10,12 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { Ajv2020 } from "ajv/dist/2020.js";
-import { EvidenceRecord, POLLEN_TYPES, type HypothesisReport } from "core";
+import {
+  Coords,
+  EvidenceRecord,
+  POLLEN_TYPES,
+  type HypothesisReport,
+} from "core";
 import { createMockLlmClient } from "llm";
 import { createMockProvider } from "providers";
 
@@ -63,10 +68,11 @@ async function pollenFor(
 ): Promise<Partial<Record<string, number | null>>> {
   if (ep.context?.status === "ok" && ep.context.pollen_grains_m3)
     return ep.context.pollen_grains_m3;
-  if (!ep.location) return {};
+  const location = Coords.safeParse(ep.location);
+  if (!location.success) return {};
   const provider = createMockProvider();
   const snapshot = await provider.getContext({
-    ...ep.location,
+    ...location.data,
     at: ep.started_at,
     variables: ["pollen"],
   });
