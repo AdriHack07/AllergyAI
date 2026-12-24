@@ -106,8 +106,7 @@
     "howLong": "How long?",
     "minutes": "{{count}} min",
     "durationTyped": "Or type the minutes",
-    "keepOne": "Keep at least one symptom. To remove the entry, delete it.",
-    "customStartShort": "Date and time, e.g. 2026-04-14 08:30"
+    "keepOne": "Keep at least one symptom. To remove the entry, delete it."
   },
   "common": {
     "close": "Close",

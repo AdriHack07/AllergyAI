@@ -1,4 +1,10 @@
-import { Animated, Pressable, StyleSheet, View } from "react-native";
+import {
+  Animated,
+  Pressable,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { useTranslation } from "react-i18next";
 import { focusRing } from "../theme/focusRing";
 import { haptics, usePressScale } from "../theme/motion";
@@ -7,6 +13,9 @@ import { useStyles } from "../theme/useStyles";
 import { useTheme } from "../theme/useTheme";
 import { Face, type Level } from "./Face";
 import { Text } from "./Text";
+
+/** Room a face and its word need (times the text size); else the row wraps. */
+const MIN_WIDTH = 72;
 
 function FaceButton({
   level,
@@ -25,6 +34,7 @@ function FaceButton({
   const { colors } = useTheme();
   const { t } = useTranslation();
   const { scale, onPressIn, onPressOut } = usePressScale();
+  const { fontScale } = useWindowDimensions();
   return (
     <Pressable
       role="radio"
@@ -39,6 +49,7 @@ function FaceButton({
       testID={`face-${String(level)}`}
       style={({ focused }: PressState) => [
         styles.button,
+        { minWidth: MIN_WIDTH * fontScale },
         focused && focusRing(colors.focus),
       ]}
     >
@@ -95,7 +106,7 @@ export function FacePicker({
 
 const makeStyles = ({ colors }: { colors: { text: string } }) =>
   StyleSheet.create({
-    row: { flexDirection: "row" },
+    row: { flexDirection: "row", flexWrap: "wrap" },
     button: {
       flex: 1,
       alignItems: "center",
