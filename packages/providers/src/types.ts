@@ -1,11 +1,9 @@
-import type { ContextSnapshot, Result } from "core";
+import type { ContextSnapshot, Result, RoundedCoords } from "core";
 
 export type ContextVariable = "weather" | "pollen" | "air_quality";
 
 /** Coordinates must already be rounded to 2 dp (AGENTS.md privacy rules). */
-export interface ContextRequest {
-  lat: number;
-  lon: number;
+export interface ContextRequest extends RoundedCoords {
   /** UTC ISO-8601 instant of the episode start. */
   at: string;
   variables: readonly ContextVariable[];

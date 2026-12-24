@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { roundLocation } from "core";
 import { describe, expect, it } from "vitest";
 import { createSupabaseBackend } from "../../apps/mobile/src/backend/supabase";
 import type { EpisodeInput } from "../../apps/mobile/src/backend/types";
@@ -15,7 +16,10 @@ const input: EpisodeInput = {
   symptoms: ["sneezing", "itchy_eyes"],
   exposures: [{ category: "outdoors", item: "park", free_text: "windy" }],
   notes: "",
-  location: { lat: 48.21, lon: 16.37, source: "gps_rounded" },
+  location: {
+    ...roundLocation({ lat: 48.21, lon: 16.37 }),
+    source: "gps_rounded",
+  },
   context: null,
   red_flag_rules: [],
 };

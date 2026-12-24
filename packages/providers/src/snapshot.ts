@@ -1,4 +1,4 @@
-import type { ContextSnapshot } from "core";
+import type { ContextSnapshot, RoundedCoords } from "core";
 import { cacheKey } from "./cache.js";
 import type {
   ContextRequest,
@@ -31,7 +31,7 @@ export interface SnapshotRecord {
 export interface SnapshotEpisode {
   started_at: string;
   /** Already rounded to 2 dp (DB check constraint), or null. */
-  location: { lat: number; lon: number } | null;
+  location: RoundedCoords | null;
 }
 
 /** Stable sha256 of what was asked for: same inputs, same hash (reproducibility). */

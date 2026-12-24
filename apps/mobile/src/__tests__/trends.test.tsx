@@ -5,7 +5,7 @@ import {
   screen,
   waitFor,
 } from "expo-router/testing-library";
-import type { ContextSnapshot } from "core";
+import { type ContextSnapshot, roundLocation } from "core";
 import { AppProviders } from "../AppProviders";
 import { createMockBackend, memoryStore } from "../backend/mock";
 import type { Backend, EpisodeInput } from "../backend";
@@ -66,7 +66,7 @@ const daysAgo = (d: number) =>
 
 const episode = (over: Partial<EpisodeInput>): EpisodeInput => ({
   location: over.context
-    ? { lat: 48.21, lon: 16.37, source: "manual_place" }
+    ? { ...roundLocation({ lat: 48.21, lon: 16.37 }), source: "manual_place" }
     : null,
   started_at: daysAgo(1),
   timezone: "Europe/Vienna",

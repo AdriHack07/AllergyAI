@@ -6,6 +6,7 @@
  * (see schemas.test.ts). Change both together.
  */
 import { z } from "zod";
+import { isRoundedDegree } from "./location.js";
 import { canonicalSymptomCode, isSymptomCode } from "./symptoms.js";
 
 /** UTC ISO-8601 instant, e.g. 2026-04-14T08:30:00Z. */
@@ -27,18 +28,18 @@ export const IanaTimezone = z
     { error: "invalid_timezone" },
   );
 
-/** True when `n` has at most 2 decimal places (~1 km for coordinates). */
-const hasAtMostTwoDecimals = (n: number): boolean =>
-  Math.abs(Math.round(n * 100) - n * 100) < 1e-6;
+const coordinate = (limit: number) =>
+  z
+    .number()
+    .min(-limit)
+    .max(limit)
+    .refine(isRoundedDegree, { error: "location_not_rounded" });
+
+/** Already rounded coordinates, e.g. from stored data or a server row. */
+export const Coords = z.object({ lat: coordinate(90), lon: coordinate(180) });
 
 /** Location rounded to 2 dp before it leaves the device. Raw GPS never validates. */
-export const RoundedLocation = z.object({
-  lat: z.number().min(-90).max(90).refine(hasAtMostTwoDecimals, {
-    error: "location_not_rounded",
-  }),
-  lon: z.number().min(-180).max(180).refine(hasAtMostTwoDecimals, {
-    error: "location_not_rounded",
-  }),
+export const RoundedLocation = Coords.extend({
   source: z.enum(["gps_rounded", "manual_place", "home"]),
 });
 export type RoundedLocation = z.infer<typeof RoundedLocation>;
