@@ -1,6 +1,12 @@
 import { detectRedFlags, roundLocation, SYMPTOMS } from "core";
 import { useState } from "react";
-import { Pressable, StyleSheet, TextInput, View } from "react-native";
+import {
+  Pressable,
+  StyleSheet,
+  TextInput,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { useTranslation } from "react-i18next";
 import {
   useBackend,
@@ -43,6 +49,8 @@ import {
 import { EpisodeSaver, type SaveState } from "./saver";
 import { quickSymptoms, symptomIcon } from "./symptoms";
 
+/** Narrower than this (times the text size) Location, Time and Note wrap. */
+const ADD_MIN_WIDTH = 88;
 const DURATIONS_MIN = [15, 30, 60, 120] as const;
 type Part = "other" | "location" | "time" | "note";
 
@@ -447,6 +455,7 @@ function AddButton({
 }) {
   const styles = useStyles(makeStyles);
   const { colors } = useTheme();
+  const { fontScale } = useWindowDimensions();
   return (
     <Pressable
       accessibilityRole="button"
@@ -455,6 +464,7 @@ function AddButton({
       testID={testID}
       style={({ focused }: PressState) => [
         styles.add,
+        { minWidth: ADD_MIN_WIDTH * fontScale },
         value !== null && styles.addSet,
         focused && focusRing(colors.focus),
       ]}
@@ -556,12 +566,14 @@ function TimeSheet({
           />
         ))}
       </View>
+      {/* Above the field: a placeholder is cut off at large text sizes. */}
+      <Text variant="subhead" style={styles.fieldLabel}>
+        {t("log.customStart")}
+      </Text>
       <TextInput
         accessibilityLabel={t("log.customStart")}
         value={start}
         onChangeText={setStart}
-        placeholder={t("log.customStartShort")}
-        placeholderTextColor={styles.hint.color}
         style={styles.input}
         testID="custom-start"
       />
@@ -589,12 +601,13 @@ function TimeSheet({
           />
         ))}
       </View>
+      <Text variant="subhead" style={styles.fieldLabel}>
+        {t("log.durationTyped")}
+      </Text>
       <TextInput
         accessibilityLabel={t("log.durationTyped")}
         value={duration}
         onChangeText={setDuration}
-        placeholder={t("log.durationTyped")}
-        placeholderTextColor={styles.hint.color}
         inputMode="numeric"
         style={styles.input}
         testID="duration"
@@ -645,9 +658,10 @@ function NoteSheet({
 const makeStyles = ({ colors }: Theme) =>
   StyleSheet.create({
     grid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-    adds: { flexDirection: "row", gap: 8 },
+    adds: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
     add: {
-      flex: 1,
+      flexGrow: 1,
+      flexBasis: 0,
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "center",
@@ -667,6 +681,7 @@ const makeStyles = ({ colors }: Theme) =>
     },
     status: { minHeight: 24, gap: 8 },
     hint: { color: colors.textSecondary, textAlign: "center" },
+    fieldLabel: { color: colors.textSecondary },
     error: { color: colors.danger },
     chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
     input: {

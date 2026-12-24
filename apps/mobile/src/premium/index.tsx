@@ -27,6 +27,8 @@ export type PremiumStatus = "loading" | "locked" | "unlocked";
 
 interface PremiumValue {
   status: PremiumStatus;
+  /** Single reports that are paid for but not created yet. */
+  reportCredits: number;
   store: PremiumStore;
   /** Asks the store again, e.g. after a purchase. */
   refresh: () => Promise<void>;
@@ -43,9 +45,14 @@ export function PremiumProvider({
 }) {
   const used = useMemo(() => store ?? createPremiumStore(), [store]);
   const [status, setStatus] = useState<PremiumStatus>("loading");
+  const [reportCredits, setReportCredits] = useState(0);
 
   const refresh = useCallback(async () => {
-    const active = await used.isActive();
+    const [active, credits] = await Promise.all([
+      used.isActive(),
+      used.reportCredits(),
+    ]);
+    if (credits.ok) setReportCredits(credits.value);
     setStatus((before) =>
       active.ok
         ? active.value
@@ -72,8 +79,8 @@ export function PremiumProvider({
   }, [used, refresh]);
 
   const value = useMemo(
-    () => ({ status, store: used, refresh }),
-    [status, used, refresh],
+    () => ({ status, reportCredits, store: used, refresh }),
+    [status, reportCredits, used, refresh],
   );
   return (
     <PremiumContext.Provider value={value}>{children}</PremiumContext.Provider>

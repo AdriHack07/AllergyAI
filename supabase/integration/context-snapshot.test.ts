@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { roundLocation } from "core";
 import { createMockProvider } from "providers";
 import { describe, expect, it } from "vitest";
 import { createSupabaseBackend } from "../../apps/mobile/src/backend/supabase";
@@ -20,7 +21,10 @@ const input = (lat: number | null): EpisodeInput => ({
   symptoms: ["sneezing"],
   exposures: [],
   notes: "",
-  location: lat === null ? null : { lat, lon: 16.37, source: "manual_place" },
+  location:
+    lat === null
+      ? null
+      : { ...roundLocation({ lat, lon: 16.37 }), source: "manual_place" },
   context: null,
   red_flag_rules: [],
 });

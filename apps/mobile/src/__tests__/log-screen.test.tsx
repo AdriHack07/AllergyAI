@@ -5,7 +5,7 @@ import {
   screen,
   waitFor,
 } from "expo-router/testing-library";
-import { err } from "core";
+import { err, roundLocation } from "core";
 import LogScreen, { greetingKey } from "../../app/(tabs)/log";
 import { AppProviders } from "../AppProviders";
 import { createMockAuth } from "../auth/mock";
@@ -29,7 +29,7 @@ async function renderLog(
       locale,
       units: "metric",
       timezone: "Europe/Vienna",
-      home: { lat: 48.21, lon: 16.37, placeName: home },
+      home: { ...roundLocation({ lat: 48.21, lon: 16.37 }), placeName: home },
     });
   await renderRouter(
     {
@@ -93,7 +93,10 @@ describe("Today", () => {
     expect(list[0]).toMatchObject({
       symptoms: ["sneezing"],
       severity: 2,
-      location: { lat: 48.21, lon: 16.37, source: "home" },
+      location: {
+        ...roundLocation({ lat: 48.21, lon: 16.37 }),
+        source: "home",
+      },
     });
   });
 

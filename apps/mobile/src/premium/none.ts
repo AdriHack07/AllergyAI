@@ -8,6 +8,8 @@ export function createNoPremiumStore(): PremiumStore {
     mode: "none",
     plans: unavailable,
     isActive: () => Promise.resolve(ok(false)),
+    reportCredits: () => Promise.resolve(ok(0)),
+    spendReportCredit: unavailable,
     buy: unavailable,
     restore: unavailable,
     manage: unavailable,

@@ -109,9 +109,19 @@ async function walk(colorScheme) {
   await page.goto("/trends");
   await id("factor-pollen.birch").waitFor();
   await shot("analysis-premium");
+  // The data-source line sits at the end of the page, below the fold.
+  const source = async (name) => {
+    await id("context-attribution").scrollIntoViewIfNeeded();
+    await shot(name);
+  };
+  await source("analysis-premium-source");
   await id("factor-pollen.birch").tap();
   await id("trigger-band").waitFor();
   await shot("trigger");
+  await source("trigger-source");
+  await page.goto("/report");
+  await id("report-create").tap();
+  await source("report-source");
 
   if (errors.length > 0) console.log("page errors:", errors);
   await context.close();

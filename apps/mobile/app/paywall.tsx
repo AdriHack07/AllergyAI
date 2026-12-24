@@ -15,9 +15,16 @@ import {
   type PlanId,
   type PremiumError,
 } from "../src/premium";
-import { DEFAULT_PLAN, PRIVACY_URL, TERMS_URL } from "../src/premium/config";
+import {
+  DEFAULT_PLAN,
+  MIN_EPISODES,
+  MIN_FINE_DAYS,
+  PRIVACY_URL,
+  TERMS_URL,
+} from "../src/premium/config";
 import { ExampleCard } from "../src/premium/ExampleCard";
 import { PlanOption } from "../src/premium/PlanOption";
+import { useEnoughEntries } from "../src/premium/useEnoughEntries";
 import { focusRing } from "../src/theme/focusRing";
 import {
   MIN_TOUCH_TARGET,
@@ -28,7 +35,10 @@ import { useStyles } from "../src/theme/useStyles";
 import { useTheme } from "../src/theme/useTheme";
 
 type Message = PremiumError | "pending" | "nothingToRestore";
-const BENEFITS = ["triggers", "counts", "report"] as const;
+const BENEFITS = {
+  subscription: ["unlimited", "live", "pollen"],
+  report: ["one", "counts", "kept"],
+} as const;
 
 /**
  * The paywall (DECISIONS D40). Price, period, renewal, what you get, restore and the
@@ -39,7 +49,8 @@ export default function Paywall() {
   const { colors } = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
-  const { status, store, refresh } = usePremium();
+  const { status, reportCredits, store, refresh } = usePremium();
+  const enough = useEnoughEntries();
   const [plans, setPlans] = useState<Plan[] | null>(null);
   const [chosen, setChosen] = useState<PlanId>(DEFAULT_PLAN);
   const [busy, setBusy] = useState(false);
@@ -71,10 +82,13 @@ export default function Paywall() {
   };
 
   const plan = plans?.find((p) => p.id === chosen) ?? plans?.[0];
+  const benefits = plan?.id === "report" ? "report" : "subscription";
   const buy = (p: Plan) =>
     act(async () => {
       const r = await store.buy(p.id);
       if (!r.ok) return r.error;
+      if (r.value === "purchased" && p.id === "report")
+        router.dismissTo("/report");
       return r.value === "pending" ? "pending" : null;
     });
   const restore = () =>
@@ -148,7 +162,7 @@ export default function Paywall() {
           <>
             <ExampleCard />
             <View style={styles.benefits}>
-              {BENEFITS.map((key) => (
+              {BENEFITS[benefits].map((key) => (
                 <View key={key} style={styles.benefit}>
                   <Icon name="check" size={20} color={colors.primary} />
                   <Text variant="callout" style={styles.benefitText}>
@@ -157,6 +171,16 @@ export default function Paywall() {
                 </View>
               ))}
             </View>
+            {reportCredits > 0 && (
+              <Button
+                label={t("premium.openPaid")}
+                variant="secondary"
+                onPress={() => {
+                  router.dismissTo("/report");
+                }}
+                testID="paywall-open-report"
+              />
+            )}
             {plans && plans.length > 0 && (
               <View
                 role="radiogroup"
@@ -168,7 +192,15 @@ export default function Paywall() {
                     key={p.id}
                     plan={p}
                     selected={p.id === plan?.id}
-                    disabled={busy}
+                    disabled={busy || (p.id === "report" && !enough)}
+                    note={
+                      p.id === "report" && !enough
+                        ? t("premium.plan.reportFrom", {
+                            needEpisodes: MIN_EPISODES,
+                            needFine: MIN_FINE_DAYS,
+                          })
+                        : undefined
+                    }
                     onPress={() => {
                       setChosen(p.id);
                     }}
@@ -207,7 +239,7 @@ export default function Paywall() {
               style={styles.muted}
               testID="paywall-terms"
             >
-              {plan.trialDays === null
+              {plan.trialDays === null || plan.id === "report"
                 ? t(`premium.terms.${plan.id}`, { price: plan.price })
                 : t(`premium.terms.${plan.id}Trial`, {
                     price: plan.price,

@@ -1,0 +1,61 @@
+name: ios-simulator
+
+# Compiles the real iOS app and opens it in an iPhone simulator, in the on-phone
+# mode the store release uses (DECISIONS D28). Ad hoc signed: no Apple account or secrets. Not a required check.
+# Start it from the Actions tab, or let it run when the native setup changes.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - apps/mobile/app.json
+      - apps/mobile/package.json
+      - .github/workflows/ios-simulator.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-simulator-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # Intel: GitHub's arm64 Macs were out of capacity on 2026-12-22.
+    runs-on: macos-26-intel
+    timeout-minutes: 90
+    env:
+      EXPO_NO_TELEMETRY: "1"
+      EXPO_PUBLIC_BACKEND: local
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Generate the Xcode project
+        working-directory: apps/mobile
+        run: pnpm exec expo prebuild --platform ios
+      - name: Compile
+        working-directory: apps/mobile/ios
+        run: |
+          set -o pipefail
+          xcodebuild -workspace AllergyAI.xcworkspace -scheme AllergyAI -configuration Release \
+            -sdk iphonesimulator -destination "generic/platform=iOS Simulator" \
+            -derivedDataPath build CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO ONLY_ACTIVE_ARCH=YES ARCHS="$(uname -m)" \
+            | tee "$RUNNER_TEMP/xcodebuild.log" | grep -E "error:|warning: .*(privacy|deployment)|BUILD" || { tail -80 "$RUNNER_TEMP/xcodebuild.log"; exit 1; }
+      - name: Open it in a simulator
+        run: |
+          device=$(xcrun simctl list devices available | grep -m1 -oE "iPhone [^(]*\(([0-9A-F-]{36})\)" | grep -oE "[0-9A-F-]{36}")
+          app=$(find apps/mobile/ios/build/Build/Products -name "*.app" -maxdepth 2 | head -1)
+          xcrun simctl boot "$device" && xcrun simctl bootstatus "$device" -b
+          xcrun simctl install "$device" "$app"
+          mkdir -p shots
+          xcrun simctl launch "$device" com.adrihack07.allergyai
+          sleep 25
+          xcrun simctl io "$device" screenshot shots/first-open.png
+          # Still running? A crash on start would have ended the process.
+          xcrun simctl spawn "$device" launchctl list | grep com.adrihack07.allergyai
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ios-simulator, path: shots, if-no-files-found: warn }
