@@ -178,9 +178,12 @@ describe("History", () => {
 
   it("goes back a week and no further than the first entry", async () => {
     const backend = createMockBackend(memoryStore());
+    // Seven calendar days, not 7×24 h: across a clock change that can be eight.
+    const lastWeek = new Date();
+    lastWeek.setDate(lastWeek.getDate() - 7);
     await create(backend, {
       symptoms: ["cough"],
-      started_at: new Date(Date.now() - 7 * 86_400_000).toISOString(),
+      started_at: lastWeek.toISOString(),
     });
     await renderApp(backend, "/timeline");
     expect(await screen.findByText("Nothing logged")).toBeTruthy();
@@ -201,10 +204,11 @@ describe("History", () => {
     });
     const east = await create(backend, {
       started_at: at,
-      timezone: "Pacific/Kiritimati",
+      timezone: "Pacific/Tongatapu",
       symptoms: ["cough"],
     });
-    expect(dayKeyIn(at, "Pacific/Kiritimati")).toBe(
+    // 24 h apart, so always exactly one day.
+    expect(dayKeyIn(at, "Pacific/Tongatapu")).toBe(
       addDays(dayKeyIn(at, "Pacific/Pago_Pago"), 1),
     );
     await renderApp(backend, `/timeline?episode=${west.id}`);
@@ -216,7 +220,7 @@ describe("History", () => {
     const backend = createMockBackend(memoryStore());
     await checkIns.create({
       checked_at: new Date().toISOString(),
-      timezone: "Europe/Vienna",
+      timezone: DEVICE_ZONE,
       exposures: [],
       location: null,
     });
