@@ -16,9 +16,13 @@ import { Card } from "../src/components/Card";
 import { Screen } from "../src/components/Screen";
 import { useConsent } from "../src/consent";
 import { ConsentGate } from "../src/consent/ConsentGate";
+import { Attribution } from "../src/features/context/Attribution";
 import { StateMessage } from "../src/components/StateMessage";
 import { formatDateTime } from "../src/features/episodes/format";
-import { buildDemoReport } from "../src/features/report/demoReport";
+import {
+  buildDemoReport,
+  namesContext,
+} from "../src/features/report/demoReport";
 import { ReportView } from "../src/features/report/ReportView";
 import {
   episodeBasis,
@@ -210,6 +214,9 @@ function Report() {
         router.push("/about-analysis");
       }}
     >
+      {namesContext(saved.report, t) && (
+        <Attribution entries={[...episodes, ...checkIns]} />
+      )}
       <Text style={styles.muted}>
         {t("report.createdAt", {
           date: formatDateTime(saved.created_at, locale),
