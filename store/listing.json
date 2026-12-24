@@ -1,0 +1,98 @@
+{
+  "$comment": "Store texts, the one source for App Store Connect (docs/APP-STORE.md). {name} becomes expo.name from apps/mobile/app.json. Drafts until Adrien approves them.",
+  "urls": { "support": null, "marketing": null },
+  "en": {
+    "subtitle": "Symptom diary with pollen data",
+    "promo": "Log how you feel in two taps and see the pollen, weather and air quality around you at that moment.",
+    "keywords": [
+      "hay fever",
+      "allergy",
+      "tracker",
+      "journal",
+      "log",
+      "air quality",
+      "weather",
+      "birch",
+      "grass",
+      "ragweed",
+      "sneezing",
+      "count",
+      "season"
+    ],
+    "description": [
+      "Sneezing again, and no idea why today? Log it in two taps. {name} adds the weather, pollen and air quality for that place and hour, so your diary holds more than you could remember.",
+      "LOG IN SECONDS\n• Pick a face, pick a symptom, saved\n• Add a place, a time or a note if you want to\n• Log fine days too, so there is something to compare with",
+      "LOOK BACK\n• Every day with its weather, pollen level and air quality\n• Pollen data for alder, birch, grass, mugwort, olive and ragweed (Europe, in season)",
+      "SEE POSSIBLE TRIGGERS (paid)\n• What was there more often on days with symptoms than on fine days\n• The number of entries behind every pattern, and what speaks against it\n• A clear answer when there is too little to go on\n• A full report, for example for your next doctor's appointment",
+      "PRIVATE BY DESIGN\n• No account. Your entries stay on your phone\n• Your location is rounded to about 1 km before it is used\n• Export or delete everything at any time\n• No ads, no tracking",
+      "WHAT IT COSTS\nLogging, history, export and deletion are free. You can buy a single report, or subscribe to Premium, monthly or yearly, for possible triggers, pollen types and unlimited reports. The price is shown before you buy. Payment is charged to your Apple Account. The subscription renews automatically unless you cancel it at least 24 hours before the period ends. You can manage and cancel it in your Apple Account settings.",
+      "{name} is a diary. It gives no diagnosis and does not replace medical advice. Please talk to a doctor before making medical decisions. In an emergency, call 112 or your local emergency number.",
+      "Weather data by Open-Meteo.com. Pollen and air quality: CAMS European air quality forecast (Copernicus).",
+      "Terms of use: {terms}\nPrivacy policy: {privacy}"
+    ]
+  },
+  "de": {
+    "subtitle": "Symptom-Tagebuch mit Pollen",
+    "promo": "Halte mit zwei Fingertipps fest, wie es dir geht, und sieh Pollen, Wetter und Luftqualität genau zu diesem Zeitpunkt.",
+    "keywords": [
+      "heuschnupfen",
+      "allergie",
+      "pollenflug",
+      "luftqualität",
+      "wetter",
+      "birke",
+      "gräser",
+      "ambrosia",
+      "niesen",
+      "beschwerden"
+    ],
+    "description": [
+      "Schon wieder Niesen, und du weißt nicht, warum gerade heute? Halte es mit zwei Fingertipps fest. {name} ergänzt Wetter, Pollen und Luftqualität für diesen Ort und diese Stunde. So steht in deinem Tagebuch mehr, als du dir merken könntest.",
+      "IN SEKUNDEN EINGETRAGEN\n• Gesicht wählen, Beschwerde wählen, gespeichert\n• Ort, Zeit oder Notiz ergänzen, wenn du magst\n• Auch gute Tage eintragen, damit es etwas zum Vergleichen gibt",
+      "ZURÜCKSCHAUEN\n• Jeder Tag mit Wetter, Pollenbelastung und Luftqualität\n• Pollendaten für Erle, Birke, Gräser, Beifuß, Olive und Ambrosia (Europa, in der Saison)",
+      "MÖGLICHE AUSLÖSER SEHEN (kostenpflichtig)\n• Was an Tagen mit Beschwerden öfter da war als an guten Tagen\n• Bei jedem Muster die Zahl der Einträge und was dagegen spricht\n• Eine klare Antwort, wenn es noch zu wenig Daten gibt\n• Ein voller Bericht, zum Beispiel für dein nächstes Arztgespräch",
+      "PRIVAT VON ANFANG AN\n• Kein Konto. Deine Einträge bleiben auf deinem Handy\n• Dein Ort wird auf etwa 1 km gerundet, bevor er verwendet wird\n• Alles jederzeit exportieren oder löschen\n• Keine Werbung, kein Tracking",
+      "WAS ES KOSTET\nEintragen, Verlauf, Export und Löschen sind gratis. Du kannst einen einzelnen Bericht kaufen oder Premium monatlich oder jährlich abonnieren: mit möglichen Auslösern, Pollenarten und unbegrenzten Berichten. Den Preis siehst du vor dem Kauf. Die Zahlung läuft über deinen Apple Account. Das Abo verlängert sich automatisch, wenn du es nicht mindestens 24 Stunden vor Ablauf kündigst. Verwalten und kündigen kannst du es in den Einstellungen deines Apple Accounts.",
+      "{name} ist ein Tagebuch. Es stellt keine Diagnose und ersetzt keinen ärztlichen Rat. Bitte sprich mit einer Ärztin oder einem Arzt, bevor du medizinische Entscheidungen triffst. Im Notfall wähle 112.",
+      "Wetterdaten von Open-Meteo.com. Pollen und Luftqualität: CAMS European air quality forecast (Copernicus).",
+      "Nutzungsbedingungen: {terms}\nDatenschutz: {privacy}"
+    ]
+  },
+  "products": {
+    "group": { "en": "Premium", "de": "Premium" },
+    "com.adrihack07.allergyai.premium.yearly": {
+      "priceEur": 30,
+      "en": {
+        "name": "Premium yearly",
+        "description": "Possible triggers and unlimited reports"
+      },
+      "de": {
+        "name": "Premium jährlich",
+        "description": "Mögliche Auslöser, unbegrenzt Berichte"
+      }
+    },
+    "com.adrihack07.allergyai.premium.monthly": {
+      "priceEur": 5,
+      "en": {
+        "name": "Premium monthly",
+        "description": "Possible triggers and unlimited reports"
+      },
+      "de": {
+        "name": "Premium monatlich",
+        "description": "Mögliche Auslöser, unbegrenzt Berichte"
+      }
+    },
+    "com.adrihack07.allergyai.report": {
+      "priceEur": 5,
+      "en": {
+        "name": "One report",
+        "description": "One full report with your entries so far"
+      },
+      "de": {
+        "name": "Ein Bericht",
+        "description": "Ein voller Bericht mit deinen Einträgen"
+      }
+    }
+  },
+  "review": "{name} is a personal symptom diary. It adds public weather, pollen and air-quality data to entries and counts what occurred together. It gives no diagnosis and no treatment or medication advice.\n\nThere is no account and no sign-in: all entries stay on the device. A location rounded to about 1 km is sent to fetch the weather data, and only if the user adds a location.\n\nHow to see the paid part: open Analysis and tap See Premium. The paywall offers a yearly and a monthly subscription and a single report, which is a consumable. Subscribers see Possible triggers and can create full reports.\n\nThe single report can be bought once there are three entries with symptoms and three fine check-ins. For an entry, tap a face and then a symptom on Today, then close the popup. For a fine check-in, tap Fine; close and reopen the app before the next one, because a second tap takes the first one back.\n\nThe method and its limits are described under About this analysis.\n\nChoosing trouble breathing or swelling of the throat shows a message to call the emergency number 112. That is a fixed text, not an assessment."
+}

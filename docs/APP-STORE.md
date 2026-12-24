@@ -21,71 +21,34 @@ Drafts and rules for the first iOS release, which runs on the phone without a se
 
 | # | Gap | Needed for |
 |---|---|---|
-| 1 | Privacy policy link inside the app, and a live page to point it at (PR 97) | Any release |
-| 2 | App name and final icon (`apps/mobile/assets/icon.png` is a draft) | Any release |
-| 3 | Store screenshots, after the Today / History / Analysis / Profile screens are merged | Any release |
+| 1 | Privacy policy link inside the app, and a live page to point it at (PR 175); a support page (`urls.support` in `store/listing.json`) | Any release |
+| 2 | App name and final icon (`apps/mobile/assets/icon.png` is a draft). The name is `expo.name` in `app.json`; the listing takes it from there | Any release |
+| 3 | Store screenshots: done (`pnpm store:screenshots`). Redraw when a screen changes, and compare them once with a real iPhone, because they are drawn from the web build | Any release |
 | 4 | A pass on a real iPhone: Dynamic Type, VoiceOver, offline, restart keeps entries | Any release |
 | 5 | Consent wording for the on-phone release: name Open-Meteo, drop the "Draft wording" line after legal review | Any release |
 | 6 | The iPhone's backup can include the entries database. Exclude it, or say so in the policy | Any release |
 | 7 | Hosted Supabase, edge function entry files, the app calling the report endpoint, email sender, server account deletion, a way in for App Review | AI release |
 | 8 | Premium: Paid Apps Agreement with bank and tax details; one subscription group with `com.adrihack07.allergyai.premium.yearly` (€30) and `.monthly` (€5), no trial, and the consumable `com.adrihack07.allergyai.report` (€5), sent to review with the first version and a paywall screenshot each; terms and privacy links in the description; `PRIVACY_URL` in `src/premium/config.ts`; "Delete everything" says it does not cancel the subscription | Any release with the paywall |
-| 9 | Usage counts (`EXPO_PUBLIC_USAGE_URL`; off and hidden without it): opt-in and off by default, daily counts without health data or ids, own Supabase project in Frankfurt, kept 24 months. Needs that project running and the policy text below | Any release with usage counts |
+| 9 | Usage counts (`EXPO_PUBLIC_USAGE_URL`; off and hidden without it): opt-in and off by default, daily counts without health data or ids, own Supabase project in Frankfurt, kept 24 months. Needs that project running and the policy text | Any release with usage counts |
 | 10 | Open-Meteo commercial plan, with its key kept on a small server and not in the app. Then the server, not Open-Meteo, receives the rounded coordinates | Any release with the paywall |
 | 11 | Paid Gemini tier and data processing agreements | AI release |
 
-## Listing draft
+## Listing
 
-`[App name]` is open (DECISIONS D10). Category: Health & Fitness. Price: free to download, no ads. The trigger analysis is paid (Adrien, 2026-12-23, DECISIONS D40; StoreKit 2, no purchase service): €5 for one report, or "Premium" with unlimited reports at €5 a month or €30 a year. Copy may sell "possible triggers", never a way to find out what someone is allergic to: that would promise a diagnosis.
+Free to download, no ads, category Health & Fitness. The analysis is paid (DECISIONS D40): €5 for one report, or Premium with unlimited reports at €5 a month or €30 a year. Copy may sell "possible triggers", never a way to find out what someone is allergic to: that would promise a diagnosis.
 
-### English
+| What | Where |
+|---|---|
+| Subtitle, promotional text, keywords, description (EN, DE) | `store/listing.json` |
+| Names, descriptions and prices of the three products | `store/listing.json`, `products`; typed into App Store Connect by hand |
+| Notes for App Review | `store/listing.json`, `review`; pasted by hand |
+| Screenshot headlines | `store/screenshots.json` |
+| Screenshots, 6 per language, 1320 x 2868 | `pnpm grind:build && pnpm store:screenshots`, saved in `apps/mobile/store-screenshots/` (git-ignored) |
+| What gets uploaded, with the age rating | `apps/mobile/store.config.js` |
 
-- **Subtitle:** Symptom diary with pollen data
-- **Promotional text:** Log how you feel in seconds and see the pollen, weather and air quality around you at that moment.
-- **Keywords:** pollen,hay fever,symptoms,diary,tracker,air quality,weather,birch,grass,sneezing,journal,log
-- **Description:**
+`store-listing.test.ts` checks Apple's length limits, the terms and privacy links, and that the products match the app. `pnpm check:phrases` scans the texts.
 
-> Sneezing again, and no idea why today? Log it in a few seconds. [App name] adds the weather, pollen and air quality for that place and hour, so your diary holds more than you could remember.
->
-> The optional paid analysis shows what tended to occur at the same time as your symptoms. Every pattern comes with the number of entries behind it, what speaks against it, and what is still missing.
->
-> • Log symptoms in a few taps, in English or German
-> • Pollen for alder, birch, grass, mugwort, olive and ragweed (Europe, in season)
-> • Weather and air quality added for you
-> • Calm patterns that say so when there is too little to go on
-> • Your location is rounded to about 1 km
-> • Export or delete everything at any time
-> • No ads, no tracking. You choose whether to share anonymous usage counts
->
-> You can buy a single report, or subscribe to Premium for the analysis and unlimited reports. The subscription renews automatically until you cancel it in your Apple Account settings. Logging, history, export and deletion are free.
->
-> [App name] is a diary. It gives no diagnosis and does not replace medical advice. Please talk to a doctor before making medical decisions. In an emergency, call 112.
->
-> Weather data by Open-Meteo.com. Pollen and air quality: CAMS European air quality forecast (Copernicus).
-
-### Deutsch
-
-- **Untertitel:** Tagebuch mit Pollendaten
-- **Werbetext:** Halte in Sekunden fest, wie es dir geht, und sieh Pollen, Wetter und Luftqualität genau zu diesem Zeitpunkt.
-- **Keywords:** pollen,heuschnupfen,symptome,tagebuch,pollenflug,luftqualität,wetter,birke,gräser,niesen
-- **Beschreibung:**
-
-> Schon wieder Niesen, und du weißt nicht, warum gerade heute? Halte es in wenigen Sekunden fest. [App-Name] ergänzt Wetter, Pollen und Luftqualität für diesen Ort und diese Stunde.
->
-> Die optionale kostenpflichtige Auswertung zeigt, was oft gleichzeitig mit deinen Beschwerden aufgetreten ist. Bei jedem Muster steht, auf wie vielen Einträgen es beruht, was dagegen spricht und was noch fehlt.
->
-> • Beschwerden mit wenigen Fingertipps erfassen, auf Deutsch oder Englisch
-> • Pollen von Erle, Birke, Gräsern, Beifuß, Olive und Ambrosia (Europa, in der Saison)
-> • Wetter und Luftqualität werden für dich ergänzt
-> • Ruhige Auswertungen, die offen sagen, wenn es noch zu wenig Daten gibt
-> • Dein Ort wird auf etwa 1 km gerundet
-> • Alles jederzeit exportieren oder löschen
-> • Keine Werbung, kein Tracking. Du entscheidest, ob du anonyme Nutzungszahlen teilst
->
-> Du kannst einen einzelnen Bericht kaufen oder Premium mit der Auswertung und unbegrenzten Berichten abonnieren. Das Abo verlängert sich automatisch, bis du es in den Einstellungen deines Apple Accounts kündigst. Erfassen, Verlauf, Export und Löschen sind kostenlos.
->
-> [App-Name] ist ein Tagebuch. Es stellt keine Diagnose und ersetzt keinen ärztlichen Rat. Bitte sprich mit einer Ärztin oder einem Arzt, bevor du medizinische Entscheidungen triffst. Im Notfall wähle 112.
->
-> Wetterdaten von Open-Meteo.com. Pollen und Luftqualität: CAMS European air quality forecast (Copernicus).
+The listing says "no tracking" and does not mention usage counts, because the release has none. Add a line when they ship (gap 9). The screenshots show made-up entries. The two paid screens say "With Premium" ([2.3.2](https://developer.apple.com/app-store/review/guidelines/)).
 
 ## Privacy label answers
 
@@ -103,25 +66,15 @@ Apple counts data as collected when it leaves the phone and is kept longer than 
 | Purchase history | Not collected: Apple handles purchases, and usage counts carry no identity | Same |
 | Tracking | No | No |
 
-Age rating questionnaire: "Medical or Treatment Information": infrequent. Everything else: none. Export compliance is answered in `app.json` (standard encryption only).
+## Notes for App Review
 
-## Notes for App Review (on-phone release)
+The text is `review` in `store/listing.json`. It must not claim "not a medical device" before the regulatory review supports it.
 
-> [App name] is a personal symptom diary. It adds public weather, pollen and air-quality data to entries and counts what occurred together. It gives no diagnosis and no treatment or medication advice, and it is not a medical device. There is no account and no sign-in: all entries stay on the device. Only a location rounded to about 1 km is sent to Open-Meteo to fetch the data, and only if the user adds a location. To see a pattern report, add three or more entries, open Analysis and subscribe to Premium (sandbox); it opens Possible triggers and the full report. A single report can be bought there instead, from three entries with symptoms and three fine days. If the reviewer agrees to share usage counts, daily counts of features used are sent without health data or any id. The method and its limits are described under "About this analysis".
+Age rating (in `store.config.js`): "Medical or Treatment Information" infrequent, health topics yes, everything else none. Export compliance is answered in `app.json` (standard encryption only).
 
-"It is not a medical device" stays only if the regulatory review supports it.
+## Privacy policy and terms
 
-## Privacy policy: what changes for the on-phone release
-
-PR 97 describes the version with accounts and AI. For an on-phone release these sections are replaced (the others stay):
-
-| Section | English | Deutsch |
-|---|---|---|
-| What we process | Your entries, notes, settings and reports are stored only on your phone. We have no account system and cannot see them. Your phone's own backup may include them, depending on your settings. | Deine Einträge, Notizen, Einstellungen und Berichte werden nur auf deinem Handy gespeichert. Es gibt kein Konto, und wir können sie nicht sehen. Je nach deinen Einstellungen kann das Backup deines Handys sie enthalten. |
-| Weather, pollen, air quality | If you add a location, its rounded coordinates (about 1 km) and the time are sent from your phone to Open-Meteo. When you search for a city, the text you type is sent. Open-Meteo also sees your IP address and deletes its server logs after 90 days. No symptoms or notes are sent. | Wenn du einen Ort hinzufügst, werden die gerundeten Koordinaten (etwa 1 km) und die Zeit von deinem Handy an Open-Meteo gesendet. Bei der Städtesuche wird der eingegebene Text gesendet. Open-Meteo sieht dabei auch deine IP-Adresse und löscht seine Server-Protokolle nach 90 Tagen. Beschwerden oder Notizen werden nicht gesendet. |
-| Usage counts | Only if you agree: daily counts of screens and features used, app version, language and platform. No health data, notes, places or identifiers. Stored in Frankfurt (Supabase) for 24 months. Supabase sees your IP address during sending; we do not store it with the counts. Counts already sent cannot be traced to you, so they cannot be deleted individually. | Nur wenn du zustimmst: tägliche Zählungen genutzter Ansichten und Funktionen, App-Version, Sprache und Plattform. Keine Gesundheitsdaten, Notizen, Orte oder Kennungen. Gespeichert in Frankfurt (Supabase) für 24 Monate. Supabase sieht beim Senden deine IP-Adresse; wir speichern sie nicht mit den Zählungen. Gesendete Zählungen lassen sich dir nicht zuordnen und daher nicht einzeln löschen. |
-| Reports | Reports are calculated on your phone with counting rules. No AI model is used and nothing is sent. | Berichte werden auf deinem Handy mit Zählregeln berechnet. Es wird kein KI-Modell verwendet und nichts gesendet. |
-| How long | Until you delete an entry, use "Delete everything" or remove the app. | Bis du einen Eintrag löschst, "Alles löschen" verwendest oder die App entfernst. |
+The texts live in `apps/web/src/content/legal/` (PR 175) and describe the on-phone release with the weather server. They stay offline until Adrien approves them. Then set `PRIVACY_URL` in `apps/mobile/src/premium/config.ts`; the listing takes the link from there. `TERMS_URL` stays Apple's standard agreement unless the lawyer decides otherwise.
 
 ## Building and sending
 
@@ -130,6 +83,7 @@ Needs the Expo and Apple accounts. Then, in `apps/mobile`:
 1. `npx eas-cli@latest login`, then `npx eas-cli@latest init` (writes the project id into `app.json`).
 2. `npx eas-cli@latest build --platform ios --profile production` (offers to create the signing certificate).
 3. `npx eas-cli@latest submit --platform ios --latest` sends it to TestFlight.
+4. `pnpm store:screenshots` in the repository root (after `pnpm grind:build`), then `npx eas-cli@latest metadata:push` here uploads the texts, age rating and screenshots. It stops while the privacy or support link is missing.
 
 The widget adds a second App ID and the app group `group.com.adrihack07.allergyai`; EAS creates both on the first signed build.
 
