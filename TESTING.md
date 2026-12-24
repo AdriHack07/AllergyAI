@@ -10,16 +10,18 @@ The agent works unattended, so CI is the only reviewer most nights. Every rule i
 | Component | jest-expo + React Native Testing Library | `apps/mobile` | every PR |
 | Database + RLS | pgTAP via `supabase test db` | `supabase/tests/` | every PR |
 | Edge-function integration | Vitest against local Supabase (`supabase start`), mock LLM, mock weather | `supabase/functions/**/__tests__` | every PR |
-| End-to-end | Playwright against the Expo **web** build + local Supabase + mocks | `e2e/` | every PR (from AAI-019) |
+| End-to-end | Playwright against the Expo **web** build + local Supabase + mailed sign-in codes (`supabase start`, then `pnpm e2e`; it builds the app itself) | `e2e/` | every PR (`e2e-a11y` job) |
 | End-to-end (mock) | Playwright against the mock-backend web build (`pnpm e2e:mock`), no network, no Supabase | `e2e-mock/` | `pnpm grind:test` (local / grinder); not a CI job yet |
 | Integration (local Supabase) | Vitest against `supabase start` + Mailpit (`pnpm test:integration`), e.g. email OTP sign-in | `supabase/integration/` | locally after `supabase start`; CI step proposed in a `needs-human` PR |
-| Accessibility | `@axe-core/playwright` on every route of the web build; Lighthouse CI for the landing page | `e2e/a11y.spec.ts` (Supabase, AAI-037), `e2e-mock/a11y.spec.ts` (demo build, in `pnpm grind:test`), `apps/web` | every PR |
+| Accessibility | `@axe-core/playwright` on every route of the web build; Lighthouse CI for the landing page | axe checks inside `e2e/journey.spec.ts` (Supabase), `e2e-mock/a11y.spec.ts` (demo build, in `pnpm grind:test`), `apps/web` | every PR |
 | Golden eval (mock) | `pnpm eval:golden --mock` with recorded model output | `fixtures/golden/` | every PR |
 | Golden eval (live) | `pnpm eval:golden --live`, real Gemini API, budget-capped | `eval-live` workflow | nightly + manual; required before a milestone closes |
 | Copy safety | `pnpm check:phrases`, `pnpm check:i18n` | repo-wide | every PR |
 | Secrets / deps | gitleaks, `pnpm audit --audit-level high` | repo-wide | every PR |
 
 No test calls a real network service except the `eval-live` workflow. Network is disabled in unit tests (msw `onUnhandledRequest: "error"`).
+
+`e2e/journey.spec.ts` walks signed-out guard → onboarding → sign-in → consent → three episodes (one red flag) → History → edit → delete (checked with the service role) → Analysis → report → export → sign out. Context snapshots, the AI report, the server export and account deletion are not reachable until the edge functions are deployed (DECISIONS D22); the spec checks what the screens do today and has to change when they arrive. A failed run uploads `playwright-report/` with traces and screenshots; `[stack]` lines in the log name failed calls to Supabase. No retries.
 
 ## Golden set
 

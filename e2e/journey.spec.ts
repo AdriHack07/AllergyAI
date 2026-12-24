@@ -1,0 +1,270 @@
+import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { createClient } from "@supabase/supabase-js";
+import { expect, test, type Page } from "@playwright/test";
+import {
+  byTestId,
+  expectNoSeriousA11yViolations,
+  openLog,
+  quickLog,
+} from "../e2e-mock/helpers.js";
+import {
+  localServiceRoleKey,
+  localSupabase,
+  otpFromMailpit,
+} from "../supabase/integration/local.js";
+
+// AAI-037: the whole journey on the Supabase build. Steps the build does not support yet
+// (context snapshots, AI report, server export, account deletion: DECISIONS D22) are
+// checked for what the screens honestly do today. Update them when the endpoints exist.
+
+// Failed calls to the local stack show up in the CI log next to the failing step.
+test.beforeEach(({ page }) => {
+  const { apiUrl } = localSupabase();
+  page.on("response", (r) => {
+    if (r.url().startsWith(apiUrl) && r.status() >= 400)
+      console.log(
+        `[stack] ${String(r.status())} ${r.request().method()} ${new URL(r.url()).pathname}`,
+      );
+  });
+  page.on("pageerror", (e) => {
+    console.log(`[page] ${e.message}`);
+  });
+});
+
+const heading = (page: Page, name: string) =>
+  page.getByRole("heading", { name });
+
+async function expectSignedOut(page: Page): Promise<void> {
+  for (const route of ["/log", "/timeline", "/report", "/settings"]) {
+    await page.goto(route);
+    await expect(heading(page, "Welcome"), route).toBeVisible();
+    await expect(byTestId(page, "face-0"), route).toHaveCount(0);
+  }
+}
+
+/** Signs in a fresh address with the emailed code and returns it. */
+async function signIn(page: Page): Promise<string> {
+  const { mailpitUrl } = localSupabase();
+  await expect(heading(page, "Sign in")).toBeVisible();
+  await expectNoSeriousA11yViolations(page);
+  // Right after `supabase start` the auth service may still send its default link-only
+  // email for a few seconds, so a new address is tried until a code arrives.
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const email = `e2e-${randomUUID()}@example.test`;
+    await byTestId(page, "auth-email").fill(email);
+    await byTestId(page, "auth-send").click();
+    await expect(
+      byTestId(page, "auth-code"),
+      "the app did not accept the address; see [stack] lines above",
+    ).toBeVisible();
+    const code = await otpFromMailpit(mailpitUrl, email, 5_000).catch(
+      () => null,
+    );
+    if (code) {
+      await expectNoSeriousA11yViolations(page);
+      await byTestId(page, "auth-code").fill(code);
+      await byTestId(page, "auth-verify").click();
+      return email;
+    }
+    await page.getByRole("button", { name: "Use a different email" }).click();
+  }
+  throw new Error("no sign-in code reached Mailpit for six addresses");
+}
+
+/** Reads the local database as the service role, past Row Level Security. */
+function database() {
+  const admin = createClient(localSupabase().apiUrl, localServiceRoleKey(), {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  return async (table: string, column: string, value: string) => {
+    const { data, error } = await admin
+      .from(table)
+      .select("*")
+      .eq(column, value)
+      .overrideTypes<Record<string, unknown>[], { merge: false }>();
+    if (error) throw new Error(`${table}: ${error.message}`);
+    return data;
+  };
+}
+
+test("signed out: health screens are closed", async ({ page }) => {
+  await expectSignedOut(page);
+  await expectNoSeriousA11yViolations(page);
+});
+
+test("onboarding, consent, three episodes, edit, delete, report, export, sign out", async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  const rows = database();
+  let userId = "";
+
+  await test.step("onboarding and email-code sign-in", async () => {
+    await page.goto("/");
+    await expect(heading(page, "Welcome")).toBeVisible();
+    await page.getByRole("button", { name: "Continue" }).click();
+    await signIn(page);
+  });
+
+  await test.step("consent: nothing pre-ticked, health and AI given", async () => {
+    await expect(heading(page, "Your consent")).toBeVisible();
+    await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(0);
+    await expectNoSeriousA11yViolations(page);
+    await byTestId(page, "consent-health_data").click();
+    await byTestId(page, "consent-ai_processing").click();
+    await byTestId(page, "consent-continue").click();
+    await expect(heading(page, "How are you feeling?")).toBeVisible();
+    await expectNoSeriousA11yViolations(page);
+    userId = await page.evaluate(() => {
+      const key = Object.keys(localStorage).find((k) =>
+        k.endsWith("-auth-token"),
+      );
+      const session = JSON.parse(localStorage.getItem(key ?? "") ?? "null") as {
+        user: { id: string };
+      } | null;
+      return session?.user.id ?? "";
+    });
+    expect(userId, "no session in localStorage").not.toBe("");
+    const consents = await rows("consents", "user_id", userId);
+    expect(consents.map((c) => c.consent_type).sort()).toEqual([
+      "ai_processing",
+      "health_data",
+    ]);
+  });
+
+  await test.step("log three episodes, one with a red flag", async () => {
+    // Face, then symptom: saved in two taps (AAI-017, at most five).
+    await openLog(page, "sneezing", 1);
+    await expectNoSeriousA11yViolations(page);
+    await byTestId(page, "add-location").click();
+    await byTestId(page, "exposure-animals").click();
+    await byTestId(page, "part-done").click();
+    await expect
+      .poll(async () => {
+        const [e] = await rows("episodes", "user_id", userId);
+        return e
+          ? (await rows("episode_exposures", "episode_id", String(e.id))).length
+          : 0;
+      })
+      .toBe(1);
+    await byTestId(page, "sheet-close").click();
+
+    await quickLog(page, "itchy_eyes", 2);
+
+    await openLog(page, "throat_swelling", 2);
+    const banner = byTestId(page, "emergency-banner");
+    await expect(banner).toContainText("call 112");
+    await expect(byTestId(page, "emergency-call")).toHaveAttribute(
+      "href",
+      "tel:112",
+    );
+    await expectNoSeriousA11yViolations(page);
+    await byTestId(page, "sheet-close").click();
+
+    await expect
+      .poll(async () => (await rows("episodes", "user_id", userId)).length)
+      .toBe(3);
+    const flagged = (await rows("episodes", "user_id", userId)).filter(
+      (e) => e.red_flag === true,
+    );
+    expect(flagged).toHaveLength(1);
+  });
+
+  const idOf = async (symptom: string) => {
+    for (const e of await rows("episodes", "user_id", userId)) {
+      const found = await rows("episode_symptoms", "episode_id", String(e.id));
+      if (found.some((s) => s.symptom_code === symptom)) return String(e.id);
+    }
+    throw new Error(`no episode with ${symptom} in the database`);
+  };
+  const options = (name: string) =>
+    page.getByRole("button", { name: `Options for ${name}` });
+
+  await test.step("History lists them; no weather context yet", async () => {
+    await page.goto("/timeline");
+    await expect(byTestId(page, "history-day")).toHaveText("Today");
+    for (const name of ["Sneezing", "Itchy eyes", "Swelling of the throat"])
+      await expect(options(name)).toBeVisible();
+    await expect(page.getByText("⚠ Emergency message shown")).toBeVisible();
+    // No place was given, and the context-snapshot function is not deployed.
+    await expect(
+      page.getByText(/no weather, pollen or air-quality data/),
+    ).toHaveCount(3);
+    await expect(byTestId(page, "context-attribution")).toHaveCount(0);
+    await expectNoSeriousA11yViolations(page);
+  });
+
+  await test.step("edit the severity of one", async () => {
+    const id = await idOf("itchy_eyes");
+    await options("Itchy eyes").click();
+    await byTestId(page, "episode-edit").click();
+    await byTestId(page, "face-3").click();
+    await byTestId(page, "sheet-close").click();
+    await expect
+      .poll(async () => (await rows("episodes", "id", id))[0]?.severity)
+      .toBe(3);
+    await page.reload();
+    await expect(page.getByText(/^Awful, \d/)).toBeVisible();
+  });
+
+  await test.step("delete one: no row remains", async () => {
+    const id = await idOf("sneezing");
+    const children = ["episode_symptoms", "episode_exposures"];
+    for (const table of children)
+      expect(await rows(table, "episode_id", id), table).toHaveLength(1);
+    await options("Sneezing").click();
+    await byTestId(page, "episode-delete").click();
+    await expectNoSeriousA11yViolations(page);
+    await byTestId(page, "delete-confirm").click();
+    await expect(options("Sneezing")).toHaveCount(0);
+    await expect.poll(() => rows("episodes", "id", id)).toEqual([]);
+    for (const table of [...children, "context_snapshots"])
+      expect(await rows(table, "episode_id", id), table).toEqual([]);
+    await page.reload();
+    await expect(options("Itchy eyes")).toBeVisible();
+    await expect(options("Sneezing")).toHaveCount(0);
+  });
+
+  await test.step("Analysis counts them; the report says it isn't available", async () => {
+    await page.goto("/trends");
+    await expect(byTestId(page, "week-total")).toContainText("2");
+    await expectNoSeriousA11yViolations(page);
+    await page.goto("/report");
+    await expect(byTestId(page, "state-reportUnavailable")).toBeVisible();
+    await expect(byTestId(page, "report-create")).toHaveCount(0);
+    await expectNoSeriousA11yViolations(page);
+  });
+
+  await test.step("export: a file built in the app from the database rows", async () => {
+    await page.goto("/settings");
+    await expectNoSeriousA11yViolations(page);
+    await byTestId(page, "open-data").click();
+    const [json] = await Promise.all([
+      page.waitForEvent("download"),
+      byTestId(page, "export-json").click(),
+    ]);
+    const bundle = JSON.parse(await readFile(await json.path(), "utf8")) as {
+      source: string;
+      episodes: { symptoms: string[] }[];
+    };
+    expect(bundle.source).toBe("server");
+    expect(bundle.episodes.flatMap((e) => e.symptoms).sort()).toEqual([
+      "itchy_eyes",
+      "throat_swelling",
+    ]);
+    await expect(byTestId(page, "export-result")).toHaveText(
+      "Your file is ready. Check your downloads.",
+    );
+    await expectNoSeriousA11yViolations(page);
+  });
+
+  await test.step("no account deletion yet; sign out closes the app", async () => {
+    // The delete-account function is not deployed, so the app offers no button.
+    await expect(byTestId(page, "wipe")).toHaveCount(0);
+    await page.goto("/settings");
+    await byTestId(page, "sign-out").click();
+    await expect(heading(page, "Welcome")).toBeVisible();
+    await expectSignedOut(page);
+  });
+});
