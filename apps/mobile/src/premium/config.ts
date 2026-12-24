@@ -15,9 +15,13 @@ export const PRODUCT_IDS: Record<PlanId, string> = {
 export const PLAN_ORDER: readonly PlanId[] = ["yearly", "monthly", "report"];
 export const DEFAULT_PLAN: PlanId = "yearly";
 
-/** Below this many of each, the comparison can't say anything (FLOW-V2.md §6). */
-export const MIN_EPISODES = 3;
-export const MIN_FINE_DAYS = 3;
+/**
+ * Below this many of each, a report almost never has anything to say: in simulated diaries
+ * 3 and 3 named a real trigger in 0 to 2 % of cases, 8 and 5 in about a quarter
+ * (scripts/trigger-sim).
+ */
+export const MIN_EPISODES = 8;
+export const MIN_FINE_DAYS = 5;
 
 /** Apple's standard licence agreement; must be linked wherever a subscription is sold. */
 export const TERMS_URL =

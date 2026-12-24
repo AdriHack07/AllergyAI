@@ -256,7 +256,7 @@ describe("Analysis (AAI-074)", () => {
     expect(screen.getByText("0 of 4 fine days")).toBeTruthy();
     expect(screen.getByText("Moderate confidence")).toBeTruthy();
     // Fine days never say what was around, so this one can't be judged.
-    expect(screen.getByText("3 of 8 episodes")).toBeTruthy();
+    expect(screen.getByText("3 of 3 episodes")).toBeTruthy();
     expect(screen.getByText("no fine days yet")).toBeTruthy();
     expect(screen.getByText("Not enough evidence")).toBeTruthy();
     expect(screen.getByText(/^This is not a diagnosis\./)).toBeTruthy();
@@ -295,7 +295,7 @@ describe("Analysis (AAI-074)", () => {
     expect(screen.getByText(/Outdoors \(3 of the same 7\)/)).toBeTruthy();
     expect(
       screen.getByText(
-        /^.+ to .+\. Based on 8 episodes and 4 fine days\. Counted from 100 grains\/m³\. This may be associated/,
+        /^.+ to .+\. Based on 8 episodes and 4 fine days\. Counted from a daily average of 100 grains\/m³\. This may be associated/,
       ),
     ).toBeTruthy();
     expect(screen.getByText(/^This is not a diagnosis\./)).toBeTruthy();

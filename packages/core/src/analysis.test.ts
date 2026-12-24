@@ -5,7 +5,9 @@ import {
   factorThreshold,
   factorVariable,
   mainPollen,
+  settleBand,
 } from "./analysis.js";
+import { valuesOf } from "./days.js";
 import { demoCheckIns, demoEpisodes } from "./demo.js";
 import type { CheckIn, ContextSnapshot, Episode } from "./schemas.js";
 import { weeklyAverage, weeklyCounts } from "./trends.js";
@@ -104,7 +106,7 @@ describe("analyse", () => {
     expect(a.fineDays).toBe(5);
     expect(birch(a)).toMatchObject({
       episodes: { with: 6, known: 8 },
-      fineDays: { with: 1, known: 5 },
+      otherDays: { with: 1, known: 5 },
       band: "moderate",
     });
   });
@@ -120,7 +122,7 @@ describe("analyse", () => {
     );
     expect(birch(a)).toMatchObject({
       episodes: { with: 3, known: 3 },
-      fineDays: { with: 0, known: 1 },
+      otherDays: { with: 0, known: 1 },
       band: "insufficient",
     });
     expect(
@@ -165,16 +167,112 @@ describe("analyse", () => {
     expect(silent).toMatchObject({
       triggerId: "activity.outdoors",
       episodes: { with: 7, known: 7 },
-      fineDays: { with: 0, known: 0 },
+      otherDays: { with: 0, known: 0 },
       band: "insufficient",
     });
     const told = range(4, 2, 2).map((d) =>
       fine(d, { exposures: [{ category: "animal", item: "cat" }] }),
     );
     expect(run(episodes, told).factors[0]).toMatchObject({
-      fineDays: { with: 0, known: 4 },
+      otherDays: { with: 0, known: 4 },
       band: "moderate",
     });
+  });
+
+  it("holds back what could be coincidence, and says so", () => {
+    // 3 of 5 against 1 of 4: the counts alone would allow "low".
+    const a = run(
+      [
+        ...range(3, 1, 2).map((d) => episode(d)),
+        episode(7, { context: ctx(0) }),
+        episode(9, { context: ctx(0) }),
+      ],
+      [...range(3, 2, 2).map((d) => fine(d)), fine(8, { context: ctx(200) })],
+    );
+    expect(factorBand({ with: 3, known: 5 }, { with: 1, known: 4 })).toBe(
+      "low",
+    );
+    expect(birch(a)).toMatchObject({
+      band: "insufficient",
+      heldBack: { by: "chance" },
+    });
+  });
+
+  it("counts several entries on one day once", () => {
+    const sameDay = range(9).map((i) =>
+      episode(1, { started_at: `2026-05-14T0${String(i)}:00:00Z` }),
+    );
+    const a = run(
+      sameDay,
+      range(9, 2).map((d) => fine(d)),
+    );
+    expect(birch(a)).toMatchObject({
+      episodes: { with: 9, known: 9 },
+      band: "insufficient",
+    });
+  });
+
+  it("settles a band from the verdict", () => {
+    const v = { chance: 0.001, explainedBy: null, shared: false };
+    expect(settleBand("moderate", v)).toEqual({
+      band: "moderate",
+      heldBack: null,
+    });
+    expect(settleBand("moderate", { ...v, shared: true }).band).toBe("low");
+    expect(settleBand("moderate", { ...v, chance: 0.05 }).band).toBe("low");
+    expect(settleBand("low", { ...v, explainedBy: "x.y" })).toEqual({
+      band: "insufficient",
+      heldBack: { by: "factor", triggerId: "x.y" },
+    });
+    // The counts stay an upper limit: a good fit never lifts a band.
+    expect(settleBand("insufficient", v).band).toBe("insufficient");
+  });
+
+  it("takes 'none of these' as an answer", () => {
+    const outdoors = [{ category: "outdoors" as const, item: "outdoors" }];
+    const a = run(
+      range(7, 1, 2).map((d) =>
+        episode(d, { exposures: outdoors, context: null }),
+      ),
+      range(7, 2, 2).map((d) =>
+        fine(d, { context: null, exposures_noted: true }),
+      ),
+    );
+    expect(a.factors[0]).toMatchObject({
+      otherDays: { with: 0, known: 7 },
+      band: "moderate",
+    });
+  });
+
+  it("compares with unlogged days between entries while fine days are few", () => {
+    const homeDays = range(60).map((d) => ({
+      date: dayOf(at(d)),
+      values: valuesOf(ctx(0)),
+    }));
+    const episodes = range(8, 2, 4).map((d) => episode(d));
+    const few = analyse({
+      episodes,
+      checkIns: [],
+      homeDays,
+      now,
+      weeks: 8,
+      dayOf,
+    });
+    // Day 2 to day 30, without the eight days that have an episode.
+    expect(few.unloggedDays).toBe(21);
+    expect(birch(few)).toMatchObject({
+      otherDays: { with: 0, known: 21 },
+      band: "moderate",
+    });
+    const enough = analyse({
+      episodes,
+      checkIns: range(8, 3, 4).map((d) => fine(d)),
+      homeDays,
+      now,
+      weeks: 8,
+      dayOf,
+    });
+    expect(enough.unloggedDays).toBe(0);
   });
 
   it("lists what a factor is hard to separate from, and sorts by band", () => {

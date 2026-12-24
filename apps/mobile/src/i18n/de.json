@@ -391,9 +391,7 @@
       "association": "Was gleichzeitig passiert, hängt nicht unbedingt zusammen.",
       "window": "Nur Episoden der letzten {{days}} Tage sind berücksichtigt.",
       "local": "Dieser Bericht wurde mit einfachen Zählregeln auf diesem Gerät erstellt. Es wurde keine KI verwendet."
-    },
-    "counterFine_one": "{{label}} kam auch bei {{count}} deiner Check-ins ohne Beschwerden vor.",
-    "counterFine_other": "{{label}} kam auch bei {{count}} deiner Check-ins ohne Beschwerden vor."
+    }
   },
   "about": {
     "title": "Über diese Auswertung",
@@ -411,7 +409,7 @@
       },
       "sampleSize": {
         "title": "Wie viele Episoden es braucht",
-        "body": "Mit weniger als 3 Episoden sagt ein Bericht, dass es zu wenige Hinweise gibt. Mit 3 bis 5 höchstens \"niedrig\", mit 6 oder mehr höchstens \"mittel\". Eine höhere Stufe gibt es nicht. Tage ohne Beschwerden werden noch nicht erfasst, daher lässt sich nicht sagen, wie oft etwas ohne Beschwerden vorkommt."
+        "body": "Mit weniger als 3 Episoden sagt ein Bericht, dass es zu wenige Hinweise gibt. Mit 3 bis 5 höchstens \"niedrig\", mit 6 oder mehr höchstens \"mittel\". Eine höhere Stufe gibt es nicht. Die App vergleicht auch mit Tagen ohne Beschwerden: Was dann genauso oft vorkommt oder leicht Zufall sein kann, bleibt bei \"zu wenige Hinweise\". Dafür braucht es oft mehrere Wochen mit Einträgen, auch an guten Tagen."
       },
       "pollen": {
         "title": "Pollendaten: nur Europa, je nach Saison",
@@ -516,7 +514,9 @@
     "over": "Schön, dass es vorbei ist",
     "since": "seit {{time}}",
     "end": "Vorbei",
-    "failed": "Das wurde nicht gespeichert. Bitte versuch es noch einmal."
+    "failed": "Das wurde nicht gespeichert. Bitte versuch es noch einmal.",
+    "around": "Was war heute um dich herum?",
+    "aroundNone": "Nichts davon"
   },
   "history": {
     "none": "Nichts eingetragen",
@@ -559,6 +559,8 @@
     "ofEpisodes_other": "{{with}} von {{count}} Episoden",
     "ofFineDays_one": "{{with}} von {{count}} gutem Tag",
     "ofFineDays_other": "{{with}} von {{count}} guten Tagen",
+    "ofOtherDays_one": "{{with}} von {{count}} anderem Tag",
+    "ofOtherDays_other": "{{with}} von {{count}} anderen Tagen",
     "noFineDays": "noch keine guten Tage",
     "fineDays_one": "{{count}} guter Tag",
     "fineDays_other": "{{count}} gute Tage",
@@ -575,13 +577,19 @@
     "againstFine_other": "{{name}}: auch an {{with}} von {{count}} guten Tagen.",
     "againstMissing_one": "In {{missing}} von {{count}} Episode kam es nicht vor.",
     "againstMissing_other": "In {{missing}} von {{count}} Episoden kam es nicht vor.",
+    "againstOther_one": "{{name}}: auch an {{with}} von {{count}} Tag ohne Episode.",
+    "againstOther_other": "{{name}}: auch an {{with}} von {{count}} Tagen ohne Episode.",
+    "heldByChance": "Der Unterschied ist noch so klein, dass er Zufall sein kann. Mehr Einträge können das klären.",
+    "heldByFactor": "{{other}} passt besser zu denselben Tagen. Berücksichtigt man das, trägt {{name}} nichts Klares mehr bei.",
+    "unlogged_one": "Es gibt noch wenige gute Tage, deshalb wurde auch {{count}} Tag ohne Eintrag verglichen. Er war vielleicht kein guter Tag.",
+    "unlogged_other": "Es gibt noch wenige gute Tage, deshalb wurden auch {{count}} Tage ohne Eintrag verglichen. Manche davon waren vielleicht keine guten Tage.",
     "overlaps": "Schwer zu trennen von",
     "overlap": "{{name}} ({{with}} derselben {{count}})",
     "noOverlaps": "In denselben Episoden ist sonst nichts aufgefallen.",
     "limits": "Grenzen",
     "basis": "Grundlage: {{episodes}} und {{fineDays}}.",
-    "fromPollen": "Gezählt ab {{value}} Pollen/m³.",
-    "fromAqi": "Gezählt ab {{value}} im Europäischen Luftqualitätsindex.",
+    "fromPollen": "Gezählt ab {{value}} Pollen/m³ im Tagesschnitt.",
+    "fromAqi": "Gezählt, wenn der Tag {{value}} im Europäischen Luftqualitätsindex erreicht hat.",
     "coincidence": "Das kann mit deinen Beschwerden zusammenhängen oder Zufall sein.",
     "disclaimer": "Das ist keine Diagnose. Diese Muster können falsch sein. Wenn du dir Sorgen machst, sprich mit einer Ärztin oder einem Arzt.",
     "goneTitle": "Nichts zu zeigen",

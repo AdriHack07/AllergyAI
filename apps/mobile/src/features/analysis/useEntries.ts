@@ -1,4 +1,4 @@
-import type { CheckIn } from "core";
+import { roundLocation, type CheckIn, type HomeDays } from "core";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import {
@@ -7,12 +7,44 @@ import {
   type BackendError,
   type StoredEpisode,
 } from "../../backend";
+import { browserStore } from "../../backend/mock";
+import { contextProvider } from "../../backend/provider";
 import { checkInStore } from "../../checkins/store";
+import { usePremium } from "../../premium";
+import { usePreferences } from "../../profile";
+import { deviceTimezone } from "../log/form";
+import { loadHomeDays } from "./homeDays";
+import { entriesWithDays } from "./withDays";
 
 export type EntriesState =
   | { kind: "loading" }
   | { kind: "error"; error: BackendError }
-  | { kind: "ready"; episodes: StoredEpisode[]; checkIns: CheckIn[] };
+  | {
+      kind: "ready";
+      episodes: StoredEpisode[];
+      checkIns: CheckIn[];
+      /** The air at home on each day, once known (AAI-141). */
+      homeDays: HomeDays | null;
+    };
+
+/** Looks up the air at home; null without a home, a source or an answer. */
+export function useHomeDays(): () => Promise<HomeDays | null> {
+  const { profile } = usePreferences();
+  const { home } = profile;
+  return useCallback(
+    () =>
+      home
+        ? loadHomeDays({
+            home: roundLocation(home),
+            timezone: deviceTimezone(),
+            now: new Date(),
+            provider: contextProvider(),
+            store: browserStore(),
+          })
+        : Promise.resolve(null),
+    [home],
+  );
+}
 
 /** Episodes and check-ins, read again each time the screen comes into view. */
 export function useEntries(): {
@@ -21,22 +53,26 @@ export function useEntries(): {
 } {
   const backend = useBackend();
   const [state, setState] = useState<EntriesState>({ kind: "loading" });
+  // Only the paid analysis looks at the air, so nothing is asked for without it.
+  const paid = usePremium().status === "unlocked";
+  const homeDays = useHomeDays();
   const reload = useCallback(async () => {
     const [episodes, checkIns] = await Promise.all([
       backend.listEpisodes(),
       // Check-ins exist in the demo build only until the table does (AAI-044).
       isOnDevice(backend.mode) ? checkInStore().list() : null,
     ]);
-    setState(
-      episodes.ok
-        ? {
-            kind: "ready",
-            episodes: episodes.value,
-            checkIns: checkIns?.ok ? checkIns.value : [],
-          }
-        : { kind: "error", error: episodes.error },
-    );
-  }, [backend]);
+    if (!episodes.ok) {
+      setState({ kind: "error", error: episodes.error });
+      return;
+    }
+    const entries = {
+      episodes: episodes.value,
+      checkIns: checkIns?.ok ? checkIns.value : [],
+    };
+    const known = paid && episodes.value.length > 0 ? await homeDays() : null;
+    setState({ kind: "ready", ...entriesWithDays(entries, known) });
+  }, [backend, paid, homeDays]);
   useFocusEffect(
     useCallback(() => {
       void reload();

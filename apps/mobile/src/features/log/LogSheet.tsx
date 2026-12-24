@@ -59,17 +59,22 @@ function withStored(input: EpisodeInput, stored: StoredEpisode): EpisodeInput {
   const sameSpot =
     input.location?.lat === stored.location?.lat &&
     input.location?.lon === stored.location?.lon;
+  const exposures = [
+    ...input.exposures,
+    ...stored.exposures.filter(
+      (e) => !EXPOSURE_CHIPS.some((c) => c.key === e.item),
+    ),
+  ];
   return {
     ...input,
     timezone: stored.timezone,
     onset_to_peak_minutes: stored.onset_to_peak_minutes,
     location: sameSpot ? stored.location : input.location,
-    exposures: [
-      ...input.exposures,
-      ...stored.exposures.filter(
-        (e) => !EXPOSURE_CHIPS.some((c) => c.key === e.item),
-      ),
-    ],
+    exposures,
+    // "None of these" stays answered unless something was added or taken away here.
+    exposures_noted:
+      exposures.length > 0 ||
+      (stored.exposures.length === 0 && stored.exposures_noted === true),
   };
 }
 

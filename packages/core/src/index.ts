@@ -11,6 +11,8 @@ export * from "./hash.js";
 export * from "./features.js";
 export * from "./safety.js";
 export * from "./trends.js";
+export * from "./days.js";
+export * from "./evidence.js";
 export * from "./analysis.js";
 export * from "./demo.js";
 export * from "./export.js";

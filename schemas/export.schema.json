@@ -172,6 +172,9 @@
               ]
             }
           },
+          "exposures_noted": {
+            "type": "boolean"
+          },
           "notes": {
             "type": "string",
             "maxLength": 2000
@@ -358,6 +361,121 @@
                           }
                         ]
                       },
+                      "day": {
+                        "type": "object",
+                        "properties": {
+                          "temperature_mean_c": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "temperature_max_c": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "humidity_mean_pct": {
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 100
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "wind_max_kmh": {
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "precipitation_sum_mm": {
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "european_aqi_max": {
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "pollen_mean_grains_m3": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "alder": {
+                                    "type": "number",
+                                    "minimum": 0
+                                  },
+                                  "birch": {
+                                    "type": "number",
+                                    "minimum": 0
+                                  },
+                                  "grass": {
+                                    "type": "number",
+                                    "minimum": 0
+                                  },
+                                  "mugwort": {
+                                    "type": "number",
+                                    "minimum": 0
+                                  },
+                                  "olive": {
+                                    "type": "number",
+                                    "minimum": 0
+                                  },
+                                  "ragweed": {
+                                    "type": "number",
+                                    "minimum": 0
+                                  }
+                                },
+                                "required": [
+                                  "alder",
+                                  "birch",
+                                  "grass",
+                                  "mugwort",
+                                  "olive",
+                                  "ragweed"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "temperature_mean_c",
+                          "temperature_max_c",
+                          "humidity_mean_pct",
+                          "wind_max_kmh",
+                          "precipitation_sum_mm",
+                          "european_aqi_max",
+                          "pollen_mean_grains_m3"
+                        ]
+                      },
                       "source": {
                         "type": "string",
                         "minLength": 1
@@ -506,6 +624,9 @@
                 "item"
               ]
             }
+          },
+          "exposures_noted": {
+            "type": "boolean"
           },
           "location": {
             "anyOf": [
@@ -687,6 +808,121 @@
                           {
                             "type": "null"
                           }
+                        ]
+                      },
+                      "day": {
+                        "type": "object",
+                        "properties": {
+                          "temperature_mean_c": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "temperature_max_c": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "humidity_mean_pct": {
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 100
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "wind_max_kmh": {
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "precipitation_sum_mm": {
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "european_aqi_max": {
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "pollen_mean_grains_m3": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "alder": {
+                                    "type": "number",
+                                    "minimum": 0
+                                  },
+                                  "birch": {
+                                    "type": "number",
+                                    "minimum": 0
+                                  },
+                                  "grass": {
+                                    "type": "number",
+                                    "minimum": 0
+                                  },
+                                  "mugwort": {
+                                    "type": "number",
+                                    "minimum": 0
+                                  },
+                                  "olive": {
+                                    "type": "number",
+                                    "minimum": 0
+                                  },
+                                  "ragweed": {
+                                    "type": "number",
+                                    "minimum": 0
+                                  }
+                                },
+                                "required": [
+                                  "alder",
+                                  "birch",
+                                  "grass",
+                                  "mugwort",
+                                  "olive",
+                                  "ragweed"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "temperature_mean_c",
+                          "temperature_max_c",
+                          "humidity_mean_pct",
+                          "wind_max_kmh",
+                          "precipitation_sum_mm",
+                          "european_aqi_max",
+                          "pollen_mean_grains_m3"
                         ]
                       },
                       "source": {

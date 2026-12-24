@@ -17,7 +17,7 @@ import { useStyles } from "../../theme/useStyles";
 import { useTheme } from "../../theme/useTheme";
 import { triggerLabel } from "../report/demoReport";
 import { ShareBar } from "./ShareBar";
-import { episodesText, fineDaysText, type Weeks } from "./texts";
+import { episodesText, otherDaysText, type Weeks } from "./texts";
 
 /** Factors shown before "Show all". */
 const FIRST_FACTORS = 3;
@@ -25,11 +25,14 @@ const FIRST_FACTORS = 3;
 /** Possible triggers with both counts and the band (FLOW-V2.md §6). Paid: keep it inside PremiumGate. */
 export function FactorList({
   factors,
+  withUnlogged,
   episodes,
   weeks,
   symptom,
 }: {
   factors: readonly Factor[];
+  /** Days without an entry were compared with too. */
+  withUnlogged: boolean;
   episodes: readonly StoredEpisode[];
   weeks: Weeks;
   symptom: string | null;
@@ -85,8 +88,8 @@ export function FactorList({
               tone="episodes"
             />
             <ShareBar
-              share={f.fineDays}
-              text={fineDaysText(f.fineDays, t)}
+              share={f.otherDays}
+              text={otherDaysText(f, withUnlogged, t)}
               tone="fine"
             />
           </View>

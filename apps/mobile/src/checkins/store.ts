@@ -18,6 +18,11 @@ export interface CheckInStore {
     input: CheckInInput,
     context?: CheckIn["context"],
   ): Promise<Result<CheckIn, CheckInError>>;
+  /** Adds what was around (AAI-142); the rest of a check-in never changes. */
+  setAround(
+    id: string,
+    around: Pick<CheckIn, "exposures" | "exposures_noted">,
+  ): Promise<Result<CheckIn, CheckInError>>;
   /** Deleting an id that is already gone succeeds (idempotent). */
   remove(id: string): Promise<Result<null, CheckInError>>;
 }
@@ -89,6 +94,23 @@ export function createMockCheckInStore(
         return err("storage_unavailable");
       }
       return ok(parsed.data);
+    },
+    setAround(id, { exposures, exposures_noted }) {
+      const r = read();
+      if (!r.ok) return Promise.resolve(r);
+      const old = r.value.find((c) => c.id === id);
+      const parsed = CheckIn.safeParse({ ...old, exposures, exposures_noted });
+      if (!parsed.success)
+        return Promise.resolve(err("invalid_input" as const));
+      try {
+        store.setItem(
+          DEMO_CHECKINS_KEY,
+          JSON.stringify(r.value.map((c) => (c.id === id ? parsed.data : c))),
+        );
+      } catch {
+        return Promise.resolve(err("storage_unavailable" as const));
+      }
+      return Promise.resolve(ok(parsed.data));
     },
     remove(id) {
       const r = read();
