@@ -231,3 +231,11 @@ Adrien saw only "Close pull request" on #50: main had moved on and branch protec
 - AAI-038: store texts, product names and review notes in `store/`, uploaded with `eas metadata:push` from `apps/mobile/store.config.js`; screenshots with `pnpm store:screenshots`.
 
 **Needs Adrien**: approve the store texts and screenshots; the steps in `docs/APP-STORE.md`.
+
+## 2026-12-24 (day): bug hunt on the on-phone version
+
+**PR 178 (AAI-090), merge waits for Adrien's yes**
+- Entries are stored first and the weather is looked up after, so a slow or missing connection loses nothing.
+- "Fine" on a new day no longer replaces yesterday's check-in; edits keep the exact time and the weather; export and delete stay reachable after consent is withdrawn.
+- Apple's date picker, durations in hours, dates and clock as the phone is set, popups that slide out, a city search that says when it is offline, room for very large text.
+- Compiled and opened in the iPhone simulator (`ios-simulator` workflow). Not yet tried on a real iPhone: keyboard in popups, haptics, real text sizes.
