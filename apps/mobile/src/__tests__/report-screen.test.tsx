@@ -87,6 +87,24 @@ describe("Report tab (AAI-029, demo backend)", () => {
     ).toBeTruthy();
   });
 
+  it("credits the data source under measured triggers (AAI-024)", async () => {
+    await open(await seeded(8));
+    await fireEvent.press(await screen.findByTestId("report-create"));
+    expect(await screen.findByTestId("context-attribution")).toHaveTextContent(
+      /^Source: .*Open-Meteo\.com/,
+    );
+  });
+
+  it("credits nothing when the report shows no measured trigger", async () => {
+    const backend = createMockBackend(memoryStore());
+    for (const e of demoEpisodes(new Date(), 4))
+      await backend.createEpisode({ ...toInput(e), context: null });
+    await open(backend);
+    await fireEvent.press(await screen.findByTestId("report-create"));
+    expect(await screen.findByTestId("report-status")).toBeTruthy();
+    expect(screen.queryByTestId("context-attribution")).toBeNull();
+  });
+
   it("keeps the last report when the tab is opened again", async () => {
     const backend = await seeded(5);
     await open(backend);
