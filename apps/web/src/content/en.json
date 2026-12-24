@@ -53,7 +53,20 @@
   "notify": {
     "heading": "Be there when it <em>blooms</em>.",
     "body": "A sign-up for launch news is on its way. Until then, there is nothing to sign up for and nothing is collected on this page.",
-    "soon": "Sign-up coming soon"
+    "soon": "Sign-up coming soon",
+    "form": {
+      "body": "One email when {{name}} opens, and a few on the way there.",
+      "email": "Your email address",
+      "placeholder": "you@example.com",
+      "button": "Sign me up",
+      "consent": "Yes, send me news about the launch of {{name}} by email. I can unsubscribe any time.",
+      "privacyLink": "Privacy policy",
+      "sent": "Almost there. Check your inbox and confirm your address.",
+      "invalid": "Please check your email address and tick the box.",
+      "busy": "That was a lot of tries. Please wait a few minutes.",
+      "later": "That didn't work. Please try again later.",
+      "noScript": "The sign-up needs JavaScript."
+    }
   },
   "safety": {
     "heading": "Safety first",

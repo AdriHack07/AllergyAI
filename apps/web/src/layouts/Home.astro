@@ -5,6 +5,7 @@ import GuideGrain from "../components/GuideGrain.astro";
 import Icon from "../components/Icon.astro";
 import PollenYear from "../components/PollenYear.astro";
 import ShakeBirch from "../components/ShakeBirch.astro";
+import SignUp from "../components/SignUp.astro";
 import Story from "../components/Story.astro";
 import DataCard from "../components/visuals/DataCard.astro";
 import EvidenceCard from "../components/visuals/EvidenceCard.astro";
@@ -15,6 +16,7 @@ import Phone from "../components/visuals/Phone.astro";
 import PollenGrain from "../components/world/PollenGrain.astro";
 import World from "../components/world/World.astro";
 import { content, withBase } from "../content.js";
+import { signUp } from "../signup.js";
 import { FAQ, type Lang } from "../pages-list.js";
 
 interface Props {
@@ -23,6 +25,12 @@ interface Props {
 const { lang } = Astro.props;
 const t = content(lang);
 const v = t.visual;
+const env = import.meta.env as Record<string, string | undefined>;
+const form = signUp(
+  { waitlistUrl: env.PUBLIC_WAITLIST_URL, privacyPath: env.PUBLIC_PRIVACY_PATH },
+  lang,
+  import.meta.env.BASE_URL,
+);
 // The hero's keyword gets a hand-drawn underline.
 const underline =
   '<svg aria-hidden="true" viewBox="0 0 300 20" preserveAspectRatio="none"><path d="M4 14C60 4 120 4 170 10S260 16 296 6" fill="none" stroke="#5fae86" stroke-width="6" stroke-linecap="round"/></svg>';
@@ -109,8 +117,8 @@ const heroHeading = t.hero.heading.replace(/<em>(.*?)<\/em>(\S*)/, `<span class=
     <section id="notify" data-sky="dawn" class="wrap notify" aria-labelledby="notify-heading">
       <div class="closing">
         <h2 id="notify-heading" set:html={t.notify.heading} />
-        <p>{t.notify.body}</p>
-        <span class="soon">{t.notify.soon}</span>
+        <p>{form ? t.notify.form.body : t.notify.body}</p>
+        {form ? <SignUp t={t.notify.form} {...form} /> : <span class="soon">{t.notify.soon}</span>}
         <svg aria-hidden="true" viewBox="0 0 1160 200" preserveAspectRatio="none"><path d="M0 120C300 70 600 150 1160 90V200H0Z" fill="#2b8a61" /><path d="M0 160C400 120 800 190 1160 140V200H0Z" fill="#3a9a70" /></svg>
       </div>
     </section>
@@ -228,7 +236,7 @@ const heroHeading = t.hero.heading.replace(/<em>(.*?)<\/em>(\S*)/, `<span class=
   .closing h2 :global(em) {
     color: var(--leaf-1);
   }
-  .closing p {
+  .closing > p {
     max-width: 36ch;
     margin: 0;
     font-size: 20px;
