@@ -1,13 +1,10 @@
 import listing from "../../../../store/listing.json";
 import captions from "../../../../store/screenshots.json";
 import { buildStoreConfig } from "../../store.config";
+import { legalUrl } from "../legal";
 import { PRODUCT_IDS, TERMS_URL } from "../premium/config";
 
-const PRIVACY = "https://example.test/privacy";
-const ready = {
-  privacy: PRIVACY,
-  urls: { support: "https://example.test/support", marketing: null },
-};
+const ready = { site: "https://example.test/app/" };
 const LANGS = ["en", "de"] as const;
 
 /** Apple's limits, so nothing is cut or refused on upload (docs/APP-STORE.md). */
@@ -21,11 +18,15 @@ describe("store listing", () => {
     expect(info.description.length).toBeLessThanOrEqual(4000);
   });
 
-  it("links the terms and the privacy policy, which subscriptions need", () => {
-    for (const info of Object.values(buildStoreConfig(ready).apple.info)) {
+  it("links the terms and the policy in the same language", () => {
+    for (const lang of LANGS) {
+      const info =
+        buildStoreConfig(ready).apple.info[lang === "de" ? "de-DE" : "en-US"];
+      const privacy = legalUrl("privacy", lang, ready.site);
+      expect(info.privacyPolicyUrl).toBe(privacy);
+      expect(info.description).toContain(privacy);
       expect(info.description).toContain(TERMS_URL);
-      expect(info.description).toContain(PRIVACY);
-      expect(info.privacyPolicyUrl).toBe(PRIVACY);
+      expect(info.supportUrl).toBe(legalUrl("imprint", lang, ready.site));
     }
   });
 
@@ -36,13 +37,8 @@ describe("store listing", () => {
     expect(text).not.toMatch(/\{\w+\}/);
   });
 
-  it("refuses to run without a privacy policy or support page", () => {
-    expect(() =>
-      buildStoreConfig({
-        privacy: null,
-        urls: { support: null, marketing: null },
-      }),
-    ).toThrow(/PRIVACY_URL.*urls\.support/);
+  it("refuses to run before the legal pages are online", () => {
+    expect(() => buildStoreConfig({ site: null })).toThrow(/site\.json/);
   });
 
   it("describes exactly the products the app sells", () => {

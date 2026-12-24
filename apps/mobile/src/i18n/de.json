@@ -228,6 +228,8 @@
     "wipeHint": "Löscht alle deine Einträge, Berichte und Einstellungen von diesem Gerät. Lade deine Daten vorher herunter, wenn du eine Kopie behalten möchtest.",
     "wipe": "Alles löschen",
     "wipeConfirm": "Alle deine Einträge, Berichte und Einstellungen von diesem Gerät löschen? Das kann nicht rückgängig gemacht werden.",
+    "wipeSubscription": "Dein Premium-Abo wird dadurch nicht gekündigt. Kündigen kannst du es in deinen Apple-Kontoeinstellungen.",
+    "legal": { "privacy": "Datenschutzerklärung", "imprint": "Impressum" },
     "wipeYes": "Ja, alles löschen",
     "wipeFailed": "Deine Daten konnten nicht gelöscht werden. Bitte versuche es erneut.",
     "wipeDone": "Alles wurde von diesem Gerät gelöscht.",

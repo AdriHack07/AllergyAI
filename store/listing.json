@@ -1,6 +1,5 @@
 {
   "$comment": "Store texts, the one source for App Store Connect (docs/APP-STORE.md). {name} becomes expo.name from apps/mobile/app.json. Drafts until Adrien approves them.",
-  "urls": { "support": null, "marketing": null },
   "en": {
     "subtitle": "Symptom diary with pollen data",
     "promo": "Log how you feel in two taps and see the pollen, weather and air quality around you at that moment.",

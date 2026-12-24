@@ -21,14 +21,14 @@ Drafts and rules for the first iOS release, which runs on the phone without a se
 
 | # | Gap | Needed for |
 |---|---|---|
-| 1 | Privacy policy link inside the app, and a live page to point it at (PR 175); a support page (`urls.support` in `store/listing.json`) | Any release |
+| 1 | The legal pages online (PR 175), then their address in `apps/mobile/src/legal/site.json`. That one line switches on the links in Profile and the paywall and the ones in the listing | Any release |
 | 2 | App name and final icon (`apps/mobile/assets/icon.png` is a draft). The name is `expo.name` in `app.json`; the listing takes it from there | Any release |
 | 3 | Store screenshots: done (`pnpm store:screenshots`). Redraw when a screen changes, and compare them once with a real iPhone, because they are drawn from the web build | Any release |
 | 4 | A pass on a real iPhone: Dynamic Type, VoiceOver, offline, restart keeps entries | Any release |
 | 5 | Consent wording for the on-phone release: name Open-Meteo, drop the "Draft wording" line after legal review | Any release |
-| 6 | The iPhone's backup can include the entries database. Exclude it, or say so in the policy | Any release |
+| 6 | Decided: the iPhone's own backup keeps the entries, because without an account it is the only way to a new phone. The policy says so (PR 175). The app itself puts nothing in iCloud | Done |
 | 7 | Hosted Supabase, edge function entry files, the app calling the report endpoint, email sender, server account deletion, a way in for App Review | AI release |
-| 8 | Premium: Paid Apps Agreement with bank and tax details; one subscription group with `com.adrihack07.allergyai.premium.yearly` (€30) and `.monthly` (€5), no trial, and the consumable `com.adrihack07.allergyai.report` (€5), sent to review with the first version and a paywall screenshot each; terms and privacy links in the description; `PRIVACY_URL` in `src/premium/config.ts`; "Delete everything" says it does not cancel the subscription | Any release with the paywall |
+| 8 | Premium: Paid Apps Agreement with bank and tax details; one subscription group with `com.adrihack07.allergyai.premium.yearly` (€30) and `.monthly` (€5), no trial, and the consumable `com.adrihack07.allergyai.report` (€5), sent to review with the first version and a paywall screenshot each; terms and privacy links in the description | Any release with the paywall |
 | 9 | Usage counts (`EXPO_PUBLIC_USAGE_URL`; off and hidden without it): opt-in and off by default, daily counts without health data or ids, own Supabase project in Frankfurt, kept 24 months. Needs that project running and the policy text | Any release with usage counts |
 | 10 | Open-Meteo commercial plan, with its key kept on a small server and not in the app. Then the server, not Open-Meteo, receives the rounded coordinates | Any release with the paywall |
 | 11 | Paid Gemini tier and data processing agreements | AI release |
@@ -74,7 +74,7 @@ Age rating (in `store.config.js`): "Medical or Treatment Information" infrequent
 
 ## Privacy policy and terms
 
-The texts live in `apps/web/src/content/legal/` (PR 175) and describe the on-phone release with the weather server. They stay offline until Adrien approves them. Then set `PRIVACY_URL` in `apps/mobile/src/premium/config.ts`; the listing takes the link from there. `TERMS_URL` stays Apple's standard agreement unless the lawyer decides otherwise.
+The texts live in `apps/web/src/content/legal/` (PR 175) and describe the on-phone release with the weather server. They stay offline until Adrien approves them. Then put the website's address in `apps/mobile/src/legal/site.json`, for example `https://example.com`. The Impressum doubles as the support page Apple asks for. `TERMS_URL` stays Apple's standard agreement unless the lawyer decides otherwise.
 
 ## Building and sending
 
