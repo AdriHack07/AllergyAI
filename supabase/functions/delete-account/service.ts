@@ -1,9 +1,11 @@
 /**
  * AAI-033 account deletion. Removing the auth user cascades to every user-owned table and
- * clears inference_audit.user_id. Photos (AAI-021) must also remove their storage objects here.
+ * clears inference_audit.user_id. Storage objects don't cascade, so the user's photos
+ * (AAI-021) are removed first; if that fails, the account stays and the request can be repeated.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { err, ok, type Result } from "core";
+import { removeFolder } from "providers";
 import { z } from "zod";
 import { bearerToken, json } from "../_shared/http";
 
@@ -11,6 +13,11 @@ export async function deleteAccount(
   admin: SupabaseClient,
   userId: string,
 ): Promise<Result<null, "storage_unavailable">> {
+  const photos = await removeFolder(
+    admin.storage.from("episode-photos"),
+    userId,
+  );
+  if (!photos.ok) return err("storage_unavailable");
   const { error } = await admin.auth.admin.deleteUser(userId);
   // Already gone counts as done, so a repeated request is harmless.
   if (error && error.status !== 404) return err("storage_unavailable");

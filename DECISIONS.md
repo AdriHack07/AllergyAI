@@ -233,6 +233,14 @@ Adrien chose the on-phone version for the first App Store release. The AI versio
 - **Before release:** set `PRIVACY_URL`; a commercial Open-Meteo plan, because its free tier excludes apps with subscriptions; test a purchase on a real iPhone in Apple's sandbox.
 - Android has no purchases yet: it shows the locked state without a way to buy.
 
+## D41. Episode photos: storage and metadata — Proposed (agent, 2026-12-24)
+
+AAI-021 without a screen: the first release has no photos (D28) and FLOW-V2 has no place for one; where the button goes is Adrien's design call.
+
+- Metadata is removed by an allow-list of JPEG segments in `packages/core`, not by re-encoding, so no native module is needed. ICC colour profiles go too.
+- Rotation lives in EXIF, so the orientation is kept in the object name and the screen that shows a photo rotates it.
+- Uploading needs the `health_data` and `photo_storage` consents. Reading and deleting don't.
+
 ## What only Adrien supplies
 
 The agent can build everything up to these items and will label dependent issues `blocked` until they exist.
