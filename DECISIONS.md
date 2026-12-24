@@ -241,6 +241,10 @@ AAI-021 without a screen: the first release has no photos (D28) and FLOW-V2 has 
 - Rotation lives in EXIF, so the orientation is kept in the object name and the screen that shows a photo rotates it.
 - Uploading needs the `health_data` and `photo_storage` consents. Reading and deleting don't.
 
+## D51. The web export holds no screen content — Proposed (agent, 2026-12-24)
+
+The pre-rendered pages are English and know nothing about what is stored, so German readers saw English first and React threw hydration error #418. The export and the browser's first render are now empty, and the app renders right after, which it needs JavaScript for anyway. Profile pages get their own exported files. iOS and Android are unaffected.
+
 ## What only Adrien supplies
 
 The agent can build everything up to these items and will label dependent issues `blocked` until they exist.
