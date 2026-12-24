@@ -15,7 +15,9 @@ test("C13 empty state opens Log", async ({ page }) => {
 });
 
 test("C13–C15 days, edit and delete survive reloads", async ({ page }) => {
-  const yesterday = new Date(Date.now() - 86_400_000);
+  // Calendar days, not multiples of 24 h: those slip a day across a clock change.
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
   yesterday.setHours(9, 15, 0, 0);
   const dayKey = localDateTime(yesterday).slice(0, 10);
   await quickLog(page, "sneezing", 1);
@@ -66,7 +68,8 @@ test("C13–C15 days, edit and delete survive reloads", async ({ page }) => {
 });
 
 test("swiping turns the week", async ({ page }) => {
-  const lastWeek = new Date(Date.now() - 7 * 86_400_000);
+  const lastWeek = new Date();
+  lastWeek.setDate(lastWeek.getDate() - 7);
   await quickLog(page, "cough", 1, localDateTime(lastWeek));
   await page.goto("/timeline");
   await expect(page.getByText("Nothing logged")).toBeVisible();

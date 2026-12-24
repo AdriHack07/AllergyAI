@@ -5,6 +5,11 @@ import { defineConfig, devices } from "@playwright/test";
 const PORT = Number(process.env.E2E_MOCK_PORT ?? "4175");
 const BASE_URL = `http://127.0.0.1:${String(PORT)}`;
 
+// Specs build dates in Node and type them into the browser (`localDateTime`), so both
+// must be in the same zone. Otherwise "yesterday" is another day for some hours a night.
+const TIMEZONE = "Europe/Vienna";
+process.env.TZ = TIMEZONE;
+
 /**
  * The demo user has already given health and AI consent (AAI-013), so specs can open
  * any screen directly. consent.spec.ts starts from an empty browser instead.
@@ -43,7 +48,7 @@ export default defineConfig({
     baseURL: BASE_URL,
     storageState: CONSENTED_STATE,
     trace: "off",
-    timezoneId: "Europe/Vienna",
+    timezoneId: TIMEZONE,
     locale: "en-GB",
   },
   projects: [{ name: "phone", use: { ...devices["Pixel 7"] } }],

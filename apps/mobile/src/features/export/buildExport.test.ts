@@ -1,5 +1,5 @@
 import { createMockCheckInStore, setCheckInStore } from "../../checkins/store";
-import { demoEpisodes, ExportBundle } from "core";
+import { demoEpisodes, ExportBundle, roundLocation } from "core";
 import type { EpisodeInput } from "../../backend";
 import { createMockBackend, memoryStore } from "../../backend/mock";
 import { createI18n } from "../../i18n";
@@ -16,7 +16,7 @@ const profile = {
   locale: "en" as const,
   units: "metric" as const,
   timezone: "Europe/Vienna",
-  home: { lat: 48.21, lon: 16.37, placeName: "Vienna" },
+  home: { ...roundLocation({ lat: 48.21, lon: 16.37 }), placeName: "Vienna" },
 };
 
 async function seeded(count: number) {

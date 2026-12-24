@@ -1,6 +1,6 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { isOnDevice, useBackend, type StoredEpisode } from "../../src/backend";
 import { checkInStore } from "../../src/checkins/store";
@@ -45,6 +45,7 @@ export default function TodayScreen() {
   const locale = isLocale(i18n.language) ? i18n.language : "en";
   const backend = useBackend();
   const { profile } = usePreferences();
+  const { fontScale } = useWindowDimensions();
   const [episodes, setEpisodes] = useState<StoredEpisode[]>([]);
   const [outcome, setOutcome] = useState<Outcome>({ kind: "none" });
   const [logging, setLogging] = useState<{
@@ -185,10 +186,10 @@ export default function TodayScreen() {
                 existing: ongoing,
               });
             }}
-            style={styles.cardText}
+            style={[styles.cardText, { minWidth: 120 * fontScale }]}
             testID="ongoing-open"
           >
-            <Text variant="headline" numberOfLines={1}>
+            <Text variant="headline" numberOfLines={3}>
               {ongoing.symptoms.map((s) => symptomLabel(s, locale)).join(", ")}
             </Text>
             <Text variant="subhead" style={styles.muted}>
@@ -220,13 +221,20 @@ const makeStyles = ({ colors }: Theme) =>
   StyleSheet.create({
     card: {
       flexDirection: "row",
+      flexWrap: "wrap",
       alignItems: "center",
       gap: 12,
       padding: 12,
       borderRadius: radii.group,
       backgroundColor: colors.surface,
     },
-    cardText: { flex: 1, minHeight: 44, justifyContent: "center" },
+    // Too narrow beside the face and the button, it moves to its own line.
+    cardText: {
+      flexGrow: 1,
+      flexBasis: 0,
+      minHeight: 44,
+      justifyContent: "center",
+    },
     muted: { color: colors.textSecondary },
     error: { color: colors.danger },
   });

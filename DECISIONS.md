@@ -221,13 +221,14 @@ Adrien chose the on-phone version for the first App Store release. The AI versio
 - Reports use the counting rules of D16 and the same safety engine, and say that no AI was used. Only the `health_data` consent is asked for.
 - Later the same day Adrien decided that the trigger analysis is sold behind a paywall, and asked for iOS widgets and usage data with A/B testing in the first release. Those are specified in their own entries. Selling anything ends the use of Open-Meteo's free tier (D5): the commercial plan and a way to keep its key out of the app are needed before launch.
 
-## D40. Paywall — Decided (Adrien), 2026-12-22; prices, period and trial open
+## D40. Paywall — Decided (Adrien), 2026-12-22; prices decided 2026-12-23
 
 - **Adrien:** the analysis is paid, the free app must not give the answer away, and the paywall is built now.
 - **Paid ("Premium"):** Possible triggers and their detail page, pollen against episodes, the pollen type on entries, the full report. **Always free:** logging, history, weekly episode counts, the emergency message, consent, export (complete, pollen types included) and deletion.
 - **Wording:** Premium sells "possible triggers", never the answer to what someone is allergic to. The paywall says that the result can be "not enough evidence", and the locked card says when there are too few entries to compare.
-- **How (agent):** App Store subscription through StoreKit 2 with `expo-iap`, no server and no purchase service. Apple's signed record on the phone is the only source; the app stores nothing about it. Code: `apps/mobile/src/premium/`. Product ids and the preselected plan are in `config.ts`; prices and the trial are set in App Store Connect and read from there.
-- **Proposed offer:** EUR 29.99 a year with 7 days free, or EUR 4.99 a month. Waiting for Adrien. The demo build shows these as example prices.
+- **How (agent):** App Store subscription through StoreKit 2 with `expo-iap`, no server and no purchase service. Apple's signed record on the phone is the only source for subscriptions and unused reports; the app stores neither. Code: `apps/mobile/src/premium/`. Product ids and the preselected plan are in `config.ts`; prices and the trial are set in App Store Connect and read from there.
+- **Prices (Adrien, 2026-12-23):** EUR 5 for one report, or a subscription with unlimited reports and all of Premium at EUR 5 a month or EUR 30 a year. No free trial. The demo shows the same prices.
+- **Single report (agent):** covers all entries so far, is saved on the phone and stays readable without a subscription; a report with newer entries is a new purchase and replaces it. It is a consumable, so Apple can't restore it on another phone, and the paywall says so. It is sold only from 3 entries with symptoms and 3 fine days, because before that it could only say "not enough evidence". The purchase is finished in StoreKit only after the report is saved, so a crash or "Delete everything" in between doesn't lose it.
 - **Apple's rules built in:** the billed amount is the most prominent price and is in the button, no trial switch, renewal terms, restore and terms link on the same screen (guidelines 3.1.1, 3.1.2).
 - **Before release:** set `PRIVACY_URL`; a commercial Open-Meteo plan, because its free tier excludes apps with subscriptions; test a purchase on a real iPhone in Apple's sandbox.
 - Android has no purchases yet: it shows the locked state without a way to buy.
@@ -240,6 +241,23 @@ Adrien chose the on-phone version for the first App Store release. The AI versio
 - Built with `expo-widgets`. The app stores what was tapped when it is next opened or brought to the front, with the time of the tap. Before consent the widget only opens the app; what waits there is dropped when consent is withdrawn.
 - Logging inside the widget needs iOS 17. On iOS 16 a tap opens the app.
 - Android and the web have no widget.
+
+## D52. 200% text: the emergency message scrolls with the popup on short screens (AAI-035) — Proposed (agent, 2026-12-24)
+
+- A pinned emergency message filled the whole logging popup at 200% text: the 112 button and the close button could not be reached. When the window height divided by the text size is under 600, the message, the title and the content now scroll as one, message first and on screen. Otherwise it stays pinned as before.
+- On web, 200% browser zoom stands in for 200% text size. Dynamic Type on a real iPhone is still untested.
+
+## D50. Episode photos: storage and metadata — Proposed (agent, 2026-12-24)
+
+AAI-021 without a screen: the first release has no photos (D28) and FLOW-V2 has no place for one; where the button goes is Adrien's design call.
+
+- Metadata is removed by an allow-list of JPEG segments in `packages/core`, not by re-encoding, so no native module is needed. ICC colour profiles go too.
+- Rotation lives in EXIF, so the orientation is kept in the object name and the screen that shows a photo rotates it.
+- Uploading needs the `health_data` and `photo_storage` consents. Reading and deleting don't.
+
+## D51. The web export holds no screen content — Proposed (agent, 2026-12-24)
+
+The pre-rendered pages are English and know nothing about what is stored, so German readers saw English first and React threw hydration error #418. The export and the browser's first render are now empty, and the app renders right after, which it needs JavaScript for anyway. Profile pages get their own exported files. iOS and Android are unaffected.
 
 ## What only Adrien supplies
 

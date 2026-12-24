@@ -1,4 +1,10 @@
-import { Animated, Pressable, StyleSheet, View } from "react-native";
+import {
+  Animated,
+  Pressable,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { focusRing } from "../theme/focusRing";
 import { haptics, usePop, usePressScale } from "../theme/motion";
 import type { PressState, Theme } from "../theme/tokens";
@@ -6,6 +12,9 @@ import { useStyles } from "../theme/useStyles";
 import { useTheme } from "../theme/useTheme";
 import { Icon, type IconName } from "./Icon";
 import { Text } from "./Text";
+
+/** Narrower than this (times the text size) the pills stack in one column. */
+const MIN_WIDTH = 140;
 
 /** Compact symptom button. Chosen: filled, and its icon turns into a check. */
 export function SymptomPill({
@@ -28,8 +37,14 @@ export function SymptomPill({
   const { colors } = useTheme();
   const { scale, onPressIn, onPressOut } = usePressScale();
   const pop = usePop(selected);
+  const { fontScale } = useWindowDimensions();
   return (
-    <Animated.View style={[styles.slot, { transform: [{ scale }] }]}>
+    <Animated.View
+      style={[
+        styles.slot,
+        { minWidth: MIN_WIDTH * fontScale, transform: [{ scale }] },
+      ]}
+    >
       <Pressable
         role={role}
         aria-checked={role === "checkbox" ? selected : undefined}

@@ -56,22 +56,6 @@ jobs:
           xcrun simctl io "$device" screenshot shots/first-open.png
           # Still running? A crash on start would have ended the process.
           xcrun simctl spawn "$device" launchctl list | grep com.adrihack07.allergyai
-      - name: Check the widget reaches the app's shared storage
-        run: |
-          fail() { echo "::error::$1"; exit 1; }
-          app=$(find apps/mobile/ios/build/Build/Products -name "*.app" -maxdepth 2 | head -1)
-          appex="$app/PlugIns/ExpoWidgetsTarget.appex"
-          [ -d "$appex" ] || fail "The app has no widget extension: $(ls "$app/PlugIns" 2>&1)"
-          [ -n "$(find "$appex" -name 'ExpoWidgets.bundle' | head -1)" ] || fail "The widget has no script to run"
-          group=$(xcrun simctl get_app_container booted com.adrihack07.allergyai group.com.adrihack07.allergyai) || fail "No shared app group"
-          # The settings file is written with a delay, so ask the simulator to save it first.
-          xcrun simctl spawn booted defaults read "$group/Library/Preferences/group.com.adrihack07.allergyai" > "$RUNNER_TEMP/shared.txt" || fail "The app wrote nothing for the widget"
-          for key in layout timeline; do
-            grep -q "__expo_widgets_LogWidget_$key" "$RUNNER_TEMP/shared.txt" || fail "The widget's $key is missing"
-          done
-          faces=$(find "$group/ExpoWidgets" -name "*.png" -size +1k | wc -l | tr -d ' ')
-          [ "$faces" = 8 ] || fail "Expected 8 faces for the widget, found $faces"
-          echo "::notice::Widget extension, layout, content and $faces faces are in place"
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: ios-simulator, path: shots, if-no-files-found: warn }

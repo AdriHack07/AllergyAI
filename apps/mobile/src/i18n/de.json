@@ -106,8 +106,7 @@
     "howLong": "Wie lange?",
     "minutes": "{{count}} Min.",
     "durationTyped": "Oder Minuten eintippen",
-    "keepOne": "Mindestens ein Symptom muss bleiben. Zum Entfernen den Eintrag löschen.",
-    "customStartShort": "Datum, Zeit, z. B. 2026-04-14 08:30"
+    "keepOne": "Mindestens ein Symptom muss bleiben. Zum Entfernen den Eintrag löschen."
   },
   "common": {
     "close": "Schließen",
@@ -456,23 +455,32 @@
       "of": "{{n}} von {{total}}"
     },
     "benefit": {
-      "triggers": "Was an schlechten Tagen öfter da war",
-      "counts": "Die Zahlen dahinter, und was dagegen spricht",
-      "report": "Ein voller Bericht für dein Arztgespräch"
+      "unlimited": "Unbegrenzt volle Berichte, zum Beispiel für dein Arztgespräch",
+      "live": "Mögliche Auslöser, aktuell mit jedem Eintrag",
+      "pollen": "Pollenarten neben deinen Beschwerden",
+      "one": "Ein voller Bericht mit allen Einträgen bis jetzt",
+      "counts": "Mögliche Auslöser, und was dagegen spricht",
+      "kept": "Bleibt ohne Abo auf diesem Handy"
     },
     "plan": {
       "label": "Abo",
       "yearly": "Jährlich",
       "monthly": "Monatlich",
-      "perYear": "{{price}} im Jahr",
-      "perMonth": "{{price}} im Monat",
       "equals": "{{price}} pro Monat",
       "trial_one": "Erster Tag gratis",
-      "trial_other": "Erste {{count}} Tage gratis"
+      "trial_other": "Erste {{count}} Tage gratis",
+      "report": "Ein Bericht",
+      "billed": {
+        "yearly": "{{price}} im Jahr",
+        "monthly": "{{price}} im Monat",
+        "report": "{{price}} einmalig"
+      },
+      "reportFrom": "Ab {{needEpisodes}} Einträgen mit Beschwerden und {{needFine}} guten Tagen"
     },
     "buy": {
       "yearly": "Für {{price}} im Jahr abonnieren",
-      "monthly": "Für {{price}} im Monat abonnieren"
+      "monthly": "Für {{price}} im Monat abonnieren",
+      "report": "Einen Bericht für {{price}} kaufen"
     },
     "terms": {
       "yearly": "{{price}} im Jahr, verlängert sich, bis du in deinen Apple-Kontoeinstellungen kündigst.",
@@ -480,10 +488,11 @@
       "yearlyTrial_one": "{{count}} Tag gratis, danach {{price}} im Jahr. Verlängert sich, bis du in deinen Apple-Kontoeinstellungen kündigst, spätestens einen Tag vor der nächsten Abbuchung.",
       "yearlyTrial_other": "{{count}} Tage gratis, danach {{price}} im Jahr. Verlängert sich, bis du in deinen Apple-Kontoeinstellungen kündigst, spätestens einen Tag vor der nächsten Abbuchung.",
       "monthlyTrial_one": "{{count}} Tag gratis, danach {{price}} im Monat. Verlängert sich, bis du in deinen Apple-Kontoeinstellungen kündigst, spätestens einen Tag vor der nächsten Abbuchung.",
-      "monthlyTrial_other": "{{count}} Tage gratis, danach {{price}} im Monat. Verlängert sich, bis du in deinen Apple-Kontoeinstellungen kündigst, spätestens einen Tag vor der nächsten Abbuchung."
+      "monthlyTrial_other": "{{count}} Tage gratis, danach {{price}} im Monat. Verlängert sich, bis du in deinen Apple-Kontoeinstellungen kündigst, spätestens einen Tag vor der nächsten Abbuchung.",
+      "report": "{{price}} einmalig, kein Abo. Der Bericht wird nur auf diesem Handy gespeichert und kann auf keinem anderen wiederhergestellt werden."
     },
     "limits": "Das ist keine Diagnose. Das Ergebnis kann auch sein, dass es zu wenig Hinweise gibt. Eintragen, Verlauf und Export bleiben gratis.",
-    "demoNote": "Demo: Beispielpreise, es wird nichts abgebucht.",
+    "demoNote": "Demo: es wird nichts abgebucht.",
     "restore": "Kauf wiederherstellen",
     "termsLink": "Nutzungsbedingungen",
     "privacyLink": "Datenschutz",
@@ -492,12 +501,14 @@
     "activeTitle": "Premium ist aktiv",
     "activeBody": "Mögliche Auslöser und der volle Bericht sind in der Analyse offen.",
     "message": {
-      "pending": "Dein Kauf wartet auf eine Freigabe. Premium öffnet sich, sobald er freigegeben ist.",
+      "pending": "Dein Kauf wartet auf eine Freigabe. Er öffnet sich, sobald er freigegeben ist.",
       "nothingToRestore": "Für dieses Apple-Konto wurde kein aktives Abo gefunden.",
       "unavailable": "Premium kann hier gerade nicht gekauft werden.",
       "network": "Der App Store ist nicht erreichbar. Bitte prüf deine Verbindung und versuch es noch einmal.",
       "failed": "Das hat nicht geklappt. Bitte versuch es noch einmal."
-    }
+    },
+    "newReport": "Neuen Bericht holen",
+    "openPaid": "Bezahlten Bericht erstellen"
   },
   "widget": {
     "again": "Noch etwas",

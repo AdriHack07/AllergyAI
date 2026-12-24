@@ -5,7 +5,7 @@ import {
   screen,
   waitFor,
 } from "expo-router/testing-library";
-import { err, type ContextSnapshot } from "core";
+import { err, type ContextSnapshot, roundLocation } from "core";
 import { AppProviders } from "../AppProviders";
 import { createMockAuth } from "../auth/mock";
 import { createOutboxBackend } from "../backend/outbox";
@@ -76,6 +76,9 @@ beforeEach(() => {
   checkIns = createMockCheckInStore(memoryStore());
   setCheckInStore(checkIns);
 });
+afterEach(() => {
+  jest.useRealTimers();
+});
 
 async function renderApp(
   backend: Backend,
@@ -135,7 +138,10 @@ describe("History", () => {
       symptoms: ["sneezing", "itchy_eyes"],
       exposures: [{ category: "outdoors", item: "outdoors" }],
       notes: "Long walk",
-      location: { lat: 48.21, lon: 16.37, source: "home" },
+      location: {
+        ...roundLocation({ lat: 48.21, lon: 16.37 }),
+        source: "home",
+      },
       context: ok,
       red_flag_rules: ["breathing"],
     });
@@ -178,9 +184,12 @@ describe("History", () => {
 
   it("goes back a week and no further than the first entry", async () => {
     const backend = createMockBackend(memoryStore());
+    // Seven calendar days, not 7×24 h: across a clock change that can be eight.
+    const lastWeek = new Date();
+    lastWeek.setDate(lastWeek.getDate() - 7);
     await create(backend, {
       symptoms: ["cough"],
-      started_at: new Date(Date.now() - 7 * 86_400_000).toISOString(),
+      started_at: lastWeek.toISOString(),
     });
     await renderApp(backend, "/timeline");
     expect(await screen.findByText("Nothing logged")).toBeTruthy();
@@ -201,10 +210,11 @@ describe("History", () => {
     });
     const east = await create(backend, {
       started_at: at,
-      timezone: "Pacific/Kiritimati",
+      timezone: "Pacific/Tongatapu",
       symptoms: ["cough"],
     });
-    expect(dayKeyIn(at, "Pacific/Kiritimati")).toBe(
+    // 24 h apart, so always exactly one day.
+    expect(dayKeyIn(at, "Pacific/Tongatapu")).toBe(
       addDays(dayKeyIn(at, "Pacific/Pago_Pago"), 1),
     );
     await renderApp(backend, `/timeline?episode=${west.id}`);
@@ -212,11 +222,39 @@ describe("History", () => {
     expect(screen.queryByTestId(`timeline-item-${east.id}`)).toBeNull();
   });
 
+  it("keeps an entry from further east reachable after travelling west", async () => {
+    // Sunday evening here, 31 May; where it was logged it is already Monday, 1 June.
+    const now = new Date(2026, 4, 31, 19, 0);
+    jest.useFakeTimers({ now });
+    const at = new Date(now.getTime() - 30 * 60_000).toISOString();
+    expect(dayKeyIn(at, "Pacific/Kiritimati")).toBe("2026-06-01");
+    const backend = createMockBackend(memoryStore());
+    await create(backend, { started_at: at, timezone: "Pacific/Kiritimati" });
+    await renderApp(backend, "/timeline");
+    // Still today's page, and the next week can be turned to.
+    expect(await screen.findByTestId("history-day")).toHaveTextContent("Today");
+    await fireEvent.press(screen.getByTestId("history-next"));
+    expect(await screen.findByText("Sneezing")).toBeTruthy();
+    expect(screen.getByTestId("history-day")).toHaveTextContent(
+      "Monday, June 1, 2026",
+    );
+    expect(screen.getByTestId("day-2026-06-01")).toBeEnabled();
+    expect(screen.getByTestId("day-2026-06-02")).toBeDisabled();
+    expect(screen.getByTestId("history-next")).toBeDisabled();
+    // The month calendar reaches it too, from May.
+    await fireEvent.press(screen.getByTestId("history-previous"));
+    await fireEvent.press(screen.getByTestId("history-title"));
+    await fireEvent.press(await screen.findByTestId("history-next"));
+    expect(screen.getByTestId("day-2026-06-02")).toBeDisabled();
+    await fireEvent.press(screen.getByTestId("day-2026-06-01"));
+    expect(await screen.findByText("Sneezing")).toBeTruthy();
+  });
+
   it("shows a check-in as a fine day and can delete it", async () => {
     const backend = createMockBackend(memoryStore());
     await checkIns.create({
       checked_at: new Date().toISOString(),
-      timezone: "Europe/Vienna",
+      timezone: DEVICE_ZONE,
       exposures: [],
       location: null,
     });
@@ -332,8 +370,7 @@ describe("Conditions around an entry (AAI-024)", () => {
   const show = async (
     context: ContextSnapshot | null,
     location: EpisodeInput["location"] = {
-      lat: 48.21,
-      lon: 16.37,
+      ...roundLocation({ lat: 48.21, lon: 16.37 }),
       source: "manual_place",
     },
     locale: "en" | "de" = "en",

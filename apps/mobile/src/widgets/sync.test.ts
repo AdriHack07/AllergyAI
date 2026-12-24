@@ -1,3 +1,4 @@
+import { roundLocation } from "core";
 import { createMockBackend, memoryStore } from "../backend/mock";
 import { createMockCheckInStore } from "../checkins/store";
 import { syncWidget, type SyncDeps } from "./sync";
@@ -28,7 +29,10 @@ function setup(pending: unknown[], change: Partial<SyncDeps> = {}) {
     allowed: true,
     labels: { title: "How are you feeling?" } as WidgetLabels,
     profile: {
-      home: { lat: 48.21, lon: 16.37, placeName: "Vienna" },
+      home: {
+        ...roundLocation({ lat: 48.2083, lon: 16.3731 }),
+        placeName: "Vienna",
+      },
       locale: "en",
     },
     ...change,

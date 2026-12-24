@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   Animated,
   KeyboardAvoidingView,
@@ -7,6 +7,7 @@ import {
   Platform,
   Pressable,
   ScrollView,
+  type ScrollViewInstance,
   StyleSheet,
   useWindowDimensions,
   View,
@@ -19,11 +20,18 @@ import { MIN_TOUCH_TARGET, type PressState, type Theme } from "../theme/tokens";
 import { useStyles } from "../theme/useStyles";
 import { useTheme } from "../theme/useTheme";
 import { Icon } from "./Icon";
+import { fitTitleSize } from "./LargeTitle";
 import { Text } from "./Text";
 
 /** Dragging the sheet down this far, or flicking it, closes it. */
 export const DRAG_CLOSE = 90;
 const nativeDriver = Platform.OS !== "web";
+/**
+ * Below this window height, counted in text lines' worth (height / text size), a
+ * pinned emergency message would push the rest of the sheet off the screen.
+ */
+export const MIN_HEIGHT_FOR_PINNED_BANNER = 600;
+const TITLE_SIZE = 24;
 
 interface SheetProps {
   open: boolean;
@@ -63,7 +71,7 @@ function OpenSheet({
   const styles = useStyles(makeStyles);
   const { colors } = useTheme();
   const { t } = useTranslation();
-  const { height } = useWindowDimensions();
+  const { width, height, fontScale } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const reduced = useReducedMotion();
   const [offset] = useState(() => new Animated.Value(reduced ? 0 : height));
@@ -99,6 +107,60 @@ function OpenSheet({
       onPanResponderTerminate: settle,
     });
   }, [offset, onClose]);
+
+  const hasBanner = banner !== undefined && banner !== null;
+  // Then the message, the title and the content scroll as one, message first.
+  const bannerScrolls =
+    hasBanner && height / fontScale < MIN_HEIGHT_FOR_PINNED_BANNER;
+  const scroll = useRef<ScrollViewInstance>(null);
+  useEffect(() => {
+    // A message that has just appeared must be what is on screen.
+    if (hasBanner) scroll.current?.scrollTo({ y: 0, animated: false });
+  }, [hasBanner]);
+  // Long words shrink instead of running under the close button.
+  const titleSize = Math.min(
+    TITLE_SIZE,
+    fitTitleSize(title, width - 36, Math.min(fontScale, 1.6)),
+  );
+  const bannerView = hasBanner ? (
+    <View style={styles.banner}>{banner}</View>
+  ) : null;
+  const header = (
+    <View {...drag.panHandlers} testID="sheet-grab">
+      <View style={styles.grabber} />
+      <View style={styles.header}>
+        <View style={styles.titleRow}>
+          {titleIcon}
+          <Text
+            variant="largeTitle"
+            role="heading"
+            aria-level={2}
+            style={[
+              styles.title,
+              { fontSize: titleSize, lineHeight: titleSize + 6 },
+            ]}
+            maxFontSizeMultiplier={1.6}
+          >
+            {title}
+          </Text>
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t("common.close")}
+          onPress={onClose}
+          testID="sheet-close"
+          style={({ focused }: PressState) => [
+            styles.close,
+            focused && focusRing(colors.focus),
+          ]}
+        >
+          <View style={styles.closeDot}>
+            <Icon name="close" size={16} />
+          </View>
+        </Pressable>
+      </View>
+    </View>
+  );
 
   return (
     <Modal
@@ -145,49 +207,19 @@ function OpenSheet({
             { maxHeight: height * 0.94, transform: [{ translateY: offset }] },
           ]}
         >
-          {banner !== undefined && banner !== null && (
-            <View style={styles.banner}>{banner}</View>
-          )}
-          <View {...drag.panHandlers} testID="sheet-grab">
-            <View style={styles.grabber} />
-            <View style={styles.header}>
-              <View style={styles.titleRow}>
-                {titleIcon}
-                <Text
-                  variant="largeTitle"
-                  role="heading"
-                  aria-level={2}
-                  style={styles.title}
-                  maxFontSizeMultiplier={1.6}
-                >
-                  {title}
-                </Text>
-              </View>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t("common.close")}
-                onPress={onClose}
-                testID="sheet-close"
-                style={({ focused }: PressState) => [
-                  styles.close,
-                  focused && focusRing(colors.focus),
-                ]}
-              >
-                <View style={styles.closeDot}>
-                  <Icon name="close" size={16} />
-                </View>
-              </Pressable>
-            </View>
-          </View>
+          {!bannerScrolls && bannerView}
+          {!bannerScrolls && header}
           <ScrollView
+            ref={scroll}
             style={styles.scroll}
-            contentContainerStyle={[
-              styles.content,
-              { paddingBottom: Math.max(20, insets.bottom) },
-            ]}
+            contentContainerStyle={{
+              paddingBottom: Math.max(20, insets.bottom),
+            }}
             keyboardShouldPersistTaps="handled"
           >
-            {children}
+            {bannerScrolls && bannerView}
+            {bannerScrolls && header}
+            <View style={styles.content}>{children}</View>
           </ScrollView>
         </Animated.View>
       </KeyboardAvoidingView>
@@ -227,9 +259,15 @@ const makeStyles = ({ colors }: Theme) =>
       paddingRight: 12,
       paddingTop: 4,
     },
-    titleRow: { flex: 1, flexDirection: "row", alignItems: "center", gap: 8 },
+    titleRow: {
+      flex: 1,
+      flexDirection: "row",
+      flexWrap: "wrap",
+      alignItems: "center",
+      gap: 8,
+    },
     // Selecting the title with a mouse would cancel the drag on web.
-    title: { fontSize: 24, lineHeight: 30, flexShrink: 1, userSelect: "none" },
+    title: { flexShrink: 1, userSelect: "none" },
     close: {
       width: MIN_TOUCH_TARGET,
       height: MIN_TOUCH_TARGET,

@@ -94,6 +94,36 @@ Append one dated entry per run. Newest at the bottom.
 4. Skim the landing page draft copy (AAI-040, screenshots in #80) when convenient; tone and branding are yours to change. A domain (for the landing URL and email) is needed before it goes live.
 5. Still open from before: `ANTHROPIC_API_KEY` secret + $50/month Console cap (for live eval), and the app name.
 
+## 2026-12-16 — nightly run (Claude, 01:30–06:30 Berlin)
+
+**Merged** (all on the demo build, i.e. the mock backend)
+- #84 report view component and #85 **Report tab**: "Create report" builds a cautious report from the logged entries with the real safety engine (rule-based stand-in for the LLM until AAI-027, DECISIONS D16); evidence links open the episodes; "Generate again" when entries change. Part of AAI-029.
+- #86 AAI-036 **About this analysis** screen + `docs/KNOWN-LIMITATIONS.md` (now required by `check:docs`).
+- #87 tab icons; #88 AAI-035 axe on every route + 200% zoom check on Log and Report (found and fixed cut-off tab labels).
+- #89 AAI-032 **download your data** as JSON (`schemas/export.schema.json`) or CSV, in Settings. #90 AAI-033 **Delete everything** on the demo, with confirmation.
+- #93/#94/#95/#96 AAI-044 (new, V2) **"I feel fine today" check-ins**: core features count symptom-free days (DECISIONS D17), Log screen card with a show/delete list, `check_ins` table with owner-only RLS + pgTAP.
+
+**Waiting for Adrien (needs-human PRs)**
+- #50 Pages demo preview: merge, then Settings → Pages → Source "GitHub Actions".
+- #61 CI pins the Supabase CLI (the `db` job hit "rate limit exceeded" again tonight; a re-run fixed it).
+- #70 AAI-013 consent (unblocks AAI-021, AAI-027 and the server halves of 029/032/033).
+- #91 CI runs the demo-build E2E + axe suite (`pnpm e2e:mock`); today it only runs locally.
+- #97 AAI-042 legal page drafts (EN/DE privacy, terms, imprint, cookies) behind a DRAFT banner + noindex; `LEGAL_APPROVED` can only flip with the `legal-approved` label.
+
+**Blocked**
+- AAI-041 waitlist: needs Docker/Mailpit for its tests (#61 adds the integration step) and an email sender + domain for real sending.
+- AAI-027 inference endpoint waits on #70; then AAI-028/030 and the server halves of 029/032/033/037.
+- AAI-038 pilot builds: Expo account.
+
+**Proposed DECISIONS changes**
+- D16 demo reports via a rule-based stand-in; D17 symptom-free check-ins (both merged, status Proposed).
+
+**Needs Adrien**
+1. Merge #50 and set the Pages source to GitHub Actions.
+2. Merge #61, #91 and the consent PR #70.
+3. Legal pages (#97): have them reviewed and supply the operator details for the Impressum (name, address, contact).
+4. Still open: app name, domain + email sender, `ANTHROPIC_API_KEY` + $50/month cap.
+
 ## 2026-12-17 — token budget rules (Claude, planner)
 
 - Added the "Token budget" section to `AGENTS.md` and recorded it as DECISIONS D18 (Adrien's call): one session per issue/PR, push then end without waiting on CI, read only the files needed, small models for routine coding, Opus only for planning and review.
@@ -152,7 +182,7 @@ Adrien saw only "Close pull request" on #50: main had moved on and branch protec
 
 ## 2026-12-22 — iPhone widget, AAI-120 (Claude)
 
-- Checked with the widget package's own runtime on Linux; not compiled for iOS yet. That needs the GitHub Mac workflow, which had no free Mac on 22 Dec.
+- Compiled on a GitHub Mac on 22 Dec: the extension is in the app, and the app hands it its content and faces. Nobody has seen or tapped it on a Home Screen yet; that needs a real iPhone.
 - Known: the widget gallery shows its name and description in English only.
 
 ## 2026-12-22 — Flow v2, AAI-070 to AAI-074 (Claude)
@@ -161,3 +191,31 @@ Adrien saw only "Close pull request" on #50: main had moved on and branch protec
 - Screenshots: `docs/screenshots/flow-v2/`, regenerate with `node scripts/screenshot-flow.mjs` (also runs axe on each state).
 - Fine days say nothing about exposures yet, so logged exposures (outdoors, pets) stay at "Not enough evidence". Asking for them after "Fine" would fix that, at the cost of a slower tap.
 - Open, needs Adrien: grinder checks C07, C24 and C25 still describe the old screens; the "Trouble breathing or swelling?" button in the popup is red-flag copy. Both come in one `needs-human` PR.
+
+## 2026-12-24 — weekly run, 00:23 Vienna (Claude)
+
+**Merged**
+- #163 AAI-024: Analysis, the trigger page and the report credit the weather and pollen source (it was only in History).
+- #164 AAI-015: unrounded coordinates are now a type error for providers and storage. A saved home at some rounded values (such as 0.07) was refused; fixed.
+- #168 AAI-073: an entry logged in a zone ahead of the phone's can be opened in History again.
+- #166 AAI-037 (part): `pnpm e2e` walks the account version against a real local Supabase in CI.
+- #170 AAI-018 (also completes AAI-017 and AAI-019): the emergency banner shows only the locked text; edit and delete proven down to the database rows.
+- #171 AAI-090: `pnpm e2e` also walks the on-phone release build, with Open-Meteo answered from fixtures. Alone: `pnpm e2e:local`.
+- #167 AAI-021 (part): photo metadata removal, private bucket, deletion with the entry and the account. No screen.
+- #165 AAI-044: check-ins proven in the export and in account deletion. #162: History tests no longer fail around midnight.
+- #173 AAI-090: the web app no longer throws a page error when it opens in German or on a Profile page.
+- Audited as complete, closed with this entry: AAI-020, AAI-030.
+
+**Waiting for Adrien**
+- #169 AAI-035: at double text size the emergency message covered the 112 and close buttons in the logging popup. Fixed there; `needs-human` because it changes how that message scrolls.
+- Older `needs-human` PRs: #91, #97, #145, #151, #154, #159, #160. #149 is unlabelled, but its thread asked Adrien first, so this run left it alone.
+
+**Blocked**
+- AAI-023, AAI-029, AAI-033 and AAI-037 (rest): the endpoints' Deno entry files and the app calling them need the hosted Supabase project in Frankfurt.
+- AAI-021 (rest): Flow v2 has no place for a photo, and the first release has none (D28). Add photos to the export before any screen offers them.
+- AAI-041, AAI-064: sign-up form (#154), domain and email sender.
+
+**Open**
+- Dynamic Type, purchases and native storage are still untested on a real iPhone.
+
+**Needs Adrien** (new): a look at #169.

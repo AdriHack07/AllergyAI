@@ -1,3 +1,4 @@
+import { roundLocation } from "core";
 import { createMockProvider } from "providers";
 import { DEMO_STORAGE_KEY, createMockBackend, memoryStore } from "./mock";
 import type { EpisodeInput } from "./types";
@@ -86,7 +87,10 @@ describe("mock backend context (simulated server snapshot)", () => {
     const b = createMockBackend(memoryStore(), undefined, createMockProvider());
     const r = await b.createEpisode({
       ...input,
-      location: { lat: 48.21, lon: 16.37, source: "manual_place" },
+      location: {
+        ...roundLocation({ lat: 48.21, lon: 16.37 }),
+        source: "manual_place",
+      },
     });
     expect(r.ok && r.value.context?.status).toBe("ok");
   });
@@ -99,7 +103,10 @@ describe("mock backend context (simulated server snapshot)", () => {
     );
     const r = await b.createEpisode({
       ...input,
-      location: { lat: 48.21, lon: 16.37, source: "manual_place" },
+      location: {
+        ...roundLocation({ lat: 48.21, lon: 16.37 }),
+        source: "manual_place",
+      },
     });
     expect(r.ok && r.value.context).toEqual({
       status: "unavailable",

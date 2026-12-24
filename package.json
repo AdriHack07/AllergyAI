@@ -8,7 +8,7 @@
   },
   "scripts": {
     "lint": "eslint .",
-    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p supabase/integration --noEmit && tsc -p supabase/functions --noEmit && pnpm --filter mobile typecheck",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p supabase/integration --noEmit && tsc -p supabase/functions --noEmit && tsc -p e2e --noEmit && pnpm --filter mobile typecheck",
     "test": "vitest run --coverage && pnpm --filter mobile test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -21,6 +21,8 @@
     "grind:test": "node scripts/grind/test.mjs",
     "grind:build": "EXPO_PUBLIC_BACKEND=mock EXPO_PUBLIC_PROVIDERS=mock pnpm --filter mobile build:web",
     "grind:start": "node scripts/grind/serve-static.mjs apps/mobile/dist",
+    "e2e": "pnpm e2e:local && playwright test -c e2e/playwright.config.ts",
+    "e2e:local": "playwright test -c e2e/local.config.ts",
     "e2e:mock": "playwright test -c e2e-mock/playwright.config.ts",
     "test:integration": "vitest run -c supabase/integration/vitest.config.ts",
     "spike:e2e": "tsx scripts/spike-e2e.ts",
