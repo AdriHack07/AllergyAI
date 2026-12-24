@@ -18,6 +18,10 @@ major_version = 17
 enabled = true
 sql_paths = ["./seed.sql"]
 
+# Private episode photos (AAI-021).
+[storage]
+enabled = true
+
 [auth]
 enabled = true
 site_url = "http://127.0.0.1:8081"
