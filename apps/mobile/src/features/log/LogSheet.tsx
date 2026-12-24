@@ -1,6 +1,12 @@
 import { detectRedFlags, roundLocation, SYMPTOMS } from "core";
 import { useState } from "react";
-import { Pressable, StyleSheet, TextInput, View } from "react-native";
+import {
+  Pressable,
+  StyleSheet,
+  TextInput,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { useTranslation } from "react-i18next";
 import {
   useBackend,
@@ -43,6 +49,8 @@ import {
 import { EpisodeSaver, type SaveState } from "./saver";
 import { quickSymptoms, symptomIcon } from "./symptoms";
 
+/** Narrower than this (times the text size) Location, Time and Note wrap. */
+const ADD_MIN_WIDTH = 88;
 const DURATIONS_MIN = [15, 30, 60, 120] as const;
 type Part = "other" | "location" | "time" | "note";
 
@@ -108,6 +116,8 @@ export function LogSheet({
   );
   const [quick] = useState(() => quickSymptoms(history, existing?.symptoms));
   const [part, setPart] = useState<Part | null>(null);
+  // "Trouble breathing or swelling?" was tapped: show the message, store nothing.
+  const [askedForHelp, setAskedForHelp] = useState(false);
   const [keepOne, setKeepOne] = useState(false);
   const [save, setSave] = useState<SaveState>(
     existing ? { kind: "saved", episode: existing } : { kind: "empty" },
@@ -156,12 +166,14 @@ export function LogSheet({
   };
 
   // Checked on what is on screen, so the message never waits for a save.
-  const flagged = detectRedFlags({
-    symptoms: form.symptoms,
-    severity: form.severity ?? 0,
-    onset_to_peak_minutes: existing?.onset_to_peak_minutes ?? null,
-    notes: form.notes,
-  }).red_flag;
+  const flagged =
+    askedForHelp ||
+    detectRedFlags({
+      symptoms: form.symptoms,
+      severity: form.severity ?? 0,
+      onset_to_peak_minutes: existing?.onset_to_peak_minutes ?? null,
+      notes: form.notes,
+    }).red_flag;
 
   const others = form.symptoms.filter((s) => !quick.includes(s));
   const otherLabel =
@@ -307,6 +319,15 @@ export function LogSheet({
           <Text variant="subhead" style={styles.hint} testID="save-pending">
             {t("log.savedOffline")}
           </Text>
+        ) : form.severity === 3 && !flagged ? (
+          <Button
+            label={t("log.troubleBreathing")}
+            variant="danger"
+            onPress={() => {
+              setAskedForHelp(true);
+            }}
+            testID="ask-help"
+          />
         ) : inBook ? (
           <Text variant="subhead" style={styles.hint} testID="save-state">
             {save.kind === "saving" ? t("log.saving") : " "}
@@ -434,6 +455,7 @@ function AddButton({
 }) {
   const styles = useStyles(makeStyles);
   const { colors } = useTheme();
+  const { fontScale } = useWindowDimensions();
   return (
     <Pressable
       accessibilityRole="button"
@@ -442,6 +464,7 @@ function AddButton({
       testID={testID}
       style={({ focused }: PressState) => [
         styles.add,
+        { minWidth: ADD_MIN_WIDTH * fontScale },
         value !== null && styles.addSet,
         focused && focusRing(colors.focus),
       ]}
@@ -543,12 +566,14 @@ function TimeSheet({
           />
         ))}
       </View>
+      {/* Above the field: a placeholder is cut off at large text sizes. */}
+      <Text variant="subhead" style={styles.fieldLabel}>
+        {t("log.customStart")}
+      </Text>
       <TextInput
         accessibilityLabel={t("log.customStart")}
         value={start}
         onChangeText={setStart}
-        placeholder={t("log.customStartShort")}
-        placeholderTextColor={styles.hint.color}
         style={styles.input}
         testID="custom-start"
       />
@@ -576,12 +601,13 @@ function TimeSheet({
           />
         ))}
       </View>
+      <Text variant="subhead" style={styles.fieldLabel}>
+        {t("log.durationTyped")}
+      </Text>
       <TextInput
         accessibilityLabel={t("log.durationTyped")}
         value={duration}
         onChangeText={setDuration}
-        placeholder={t("log.durationTyped")}
-        placeholderTextColor={styles.hint.color}
         inputMode="numeric"
         style={styles.input}
         testID="duration"
@@ -632,9 +658,10 @@ function NoteSheet({
 const makeStyles = ({ colors }: Theme) =>
   StyleSheet.create({
     grid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-    adds: { flexDirection: "row", gap: 8 },
+    adds: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
     add: {
-      flex: 1,
+      flexGrow: 1,
+      flexBasis: 0,
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "center",
@@ -654,6 +681,7 @@ const makeStyles = ({ colors }: Theme) =>
     },
     status: { minHeight: 24, gap: 8 },
     hint: { color: colors.textSecondary, textAlign: "center" },
+    fieldLabel: { color: colors.textSecondary },
     error: { color: colors.danger },
     chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
     input: {

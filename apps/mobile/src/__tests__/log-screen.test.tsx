@@ -5,7 +5,7 @@ import {
   screen,
   waitFor,
 } from "expo-router/testing-library";
-import { err } from "core";
+import { err, roundLocation } from "core";
 import LogScreen, { greetingKey } from "../../app/(tabs)/log";
 import { AppProviders } from "../AppProviders";
 import { createMockAuth } from "../auth/mock";
@@ -29,7 +29,7 @@ async function renderLog(
       locale,
       units: "metric",
       timezone: "Europe/Vienna",
-      home: { lat: 48.21, lon: 16.37, placeName: home },
+      home: { ...roundLocation({ lat: 48.21, lon: 16.37 }), placeName: home },
     });
   await renderRouter(
     {
@@ -93,7 +93,10 @@ describe("Today", () => {
     expect(list[0]).toMatchObject({
       symptoms: ["sneezing"],
       severity: 2,
-      location: { lat: 48.21, lon: 16.37, source: "home" },
+      location: {
+        ...roundLocation({ lat: 48.21, lon: 16.37 }),
+        source: "home",
+      },
     });
   });
 
@@ -149,6 +152,28 @@ describe("Today", () => {
       expect(sheet).toBeGreaterThan(-1);
       expect(banner).toBeGreaterThan(sheet);
       expect(banner).toBeLessThan(tree.indexOf('"heading"', sheet));
+    },
+  );
+
+  it.each([
+    ["en", "Trouble breathing or swelling?"],
+    ["de", "Atemnot oder Schwellung?"],
+  ] as const)(
+    "offers the emergency message at Awful only, without storing anything (%s)",
+    async (locale, label) => {
+      const backend = createMockBackend(memoryStore());
+      await renderLog(backend, locale);
+      await press("face-2");
+      expect(screen.queryByTestId("ask-help")).toBeNull();
+      // The popup's own Awful face; Today's is behind it.
+      const awful = screen.getAllByTestId("face-3").at(-1);
+      if (!awful) throw new Error("no Awful face in the popup");
+      await fireEvent.press(awful);
+      expect(await screen.findByText(label)).toBeTruthy();
+      await press("ask-help");
+      expect(screen.getByTestId("emergency-banner")).toBeTruthy();
+      expect(screen.queryByTestId("ask-help")).toBeNull();
+      expect(await stored(backend)).toEqual([]);
     },
   );
 

@@ -27,8 +27,13 @@ import {
 } from "../../src/features/analysis/texts";
 import { useEntries } from "../../src/features/analysis/useEntries";
 import { WeekChart } from "../../src/features/analysis/WeekChart";
+import {
+  Attribution,
+  fromContext,
+} from "../../src/features/context/Attribution";
 import { symptomLabel } from "../../src/features/episodes/format";
 import { dayKeyIn } from "../../src/features/history/calendar";
+import { hasBoughtReport } from "../../src/features/report/store";
 import { isLocale } from "../../src/i18n";
 import { usePremium } from "../../src/premium";
 import { PremiumGate } from "../../src/premium/PremiumGate";
@@ -126,7 +131,8 @@ function Analysis({
     ...checkIns.map((c) => ({ at: c.checked_at, context: c.context })),
   ];
   // Free shows episodes only: pollen under them would give the paid analysis away.
-  const paid = usePremium().status === "unlocked";
+  const { status, reportCredits } = usePremium();
+  const paid = status === "unlocked";
   const pollen = mainPollen(inWindow);
   const pollenName = t(`demoReport.trigger.pollen.${pollen}`);
   const averages = weeklyAverage(
@@ -161,10 +167,28 @@ function Analysis({
       spoken: `${name}: ${t("trends.episodes", { count: w.count })}${paid ? `, ${pollenText}` : ""}`,
     };
   });
+  // Pollen averages and triggers counted from the data are paid; so is their credit.
+  const showsContext =
+    paid &&
+    (averages.some((a) => a !== null) ||
+      result.factors.some((f) => fromContext(f.triggerId)));
   const total = chart.reduce((sum, w) => sum + w.episodes, 0);
   const picked = week === null ? null : chart[week];
   const subject =
     symptom === null ? t("trends.allSymptoms") : symptomLabel(symptom, locale);
+
+  const fullReport = (
+    <ListGroup>
+      <ListRow
+        icon="report"
+        label={t("trends.fullReport")}
+        onPress={() => {
+          router.push("/report");
+        }}
+        testID="open-report"
+      />
+    </ListGroup>
+  );
 
   return (
     <Screen
@@ -296,17 +320,12 @@ function Analysis({
           weeks={weeks}
           symptom={symptom}
         />
-        <ListGroup>
-          <ListRow
-            icon="report"
-            label={t("trends.fullReport")}
-            onPress={() => {
-              router.push("/report");
-            }}
-            testID="open-report"
-          />
-        </ListGroup>
+        {fullReport}
       </PremiumGate>
+      {status === "locked" &&
+        (reportCredits > 0 || hasBoughtReport()) &&
+        fullReport}
+      {showsContext && <Attribution entries={[...episodes, ...checkIns]} />}
       <Text variant="footnote" style={styles.disclaimer}>
         {t("analysis.disclaimer")}
       </Text>

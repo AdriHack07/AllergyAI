@@ -6,6 +6,7 @@ import { ConsentGate } from "../../src/consent/ConsentGate";
 import { DataPage } from "../../src/features/settings/DataPage";
 import {
   isProfilePage,
+  PROFILE_PAGES,
   type ProfilePage,
 } from "../../src/features/settings/pages";
 import {
@@ -22,6 +23,11 @@ const PAGES: Record<ProfilePage, { title: string; Body: ComponentType }> = {
   privacy: { title: "settings.privacy", Body: PrivacyPage },
   data: { title: "settings.yourData", Body: DataPage },
 };
+
+/** Gives each page its own file in the web export, so a reload there finds it. */
+export function generateStaticParams(): { page: ProfilePage }[] {
+  return PROFILE_PAGES.map((page) => ({ page }));
+}
 
 /** One page of Profile, pushed over the tabs (FLOW-V2.md §7). Gated like the tabs, so withdrawing health consent leaves it. */
 export default function ProfilePageScreen() {

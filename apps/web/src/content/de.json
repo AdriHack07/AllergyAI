@@ -53,7 +53,20 @@
   "notify": {
     "heading": "Sei dabei, wenn es <em>blüht</em>.",
     "body": "Eine Anmeldung für Neuigkeiten zum Start ist in Arbeit. Bis dahin gibt es nichts anzumelden, und auf dieser Seite wird nichts erfasst.",
-    "soon": "Anmeldung kommt bald"
+    "soon": "Anmeldung kommt bald",
+    "form": {
+      "body": "Eine E-Mail, wenn {{name}} startet, und ein paar auf dem Weg dorthin.",
+      "email": "Deine E-Mail-Adresse",
+      "placeholder": "du@beispiel.at",
+      "button": "Anmelden",
+      "consent": "Ja, schickt mir Neuigkeiten zum Start von {{name}} per E-Mail. Ich kann mich jederzeit abmelden.",
+      "privacyLink": "Datenschutzerklärung",
+      "sent": "Fast geschafft. Schau in dein Postfach und bestätige deine Adresse.",
+      "invalid": "Bitte prüf deine E-Mail-Adresse und setz das Häkchen.",
+      "busy": "Das waren viele Versuche. Bitte warte ein paar Minuten.",
+      "later": "Das hat nicht geklappt. Bitte versuch es später noch einmal.",
+      "noScript": "Für die Anmeldung braucht es JavaScript."
+    }
   },
   "safety": {
     "heading": "Sicherheit zuerst",

@@ -2,6 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
 import { createSupabaseBackend } from "../../apps/mobile/src/backend/supabase";
 import { createSupabaseConsentStore } from "../../apps/mobile/src/consent/supabase";
+import { createSupabaseProfileStore } from "../../apps/mobile/src/profile/supabase";
 import {
   createDeleteHandler,
   deleteAccount,
@@ -19,6 +20,8 @@ const USER_TABLES = [
   "reports",
   "inference_audit",
 ] as const;
+// No user_id column: these rows belong to the user through their episode.
+const EPISODE_TABLES = ["episode_symptoms", "episode_exposures"] as const;
 
 describe("delete-account on local Supabase", () => {
   it(
@@ -44,7 +47,31 @@ describe("delete-account on local Supabase", () => {
         context: null,
         red_flag_rules: [],
       });
-      expect(created.ok).toBe(true);
+      if (!created.ok) throw new Error(`setup: ${created.error}`);
+      const episodeId = created.value.id;
+      const profile = await createSupabaseProfileStore(user).save({
+        locale: "en",
+        units: "metric",
+        timezone: "Europe/Vienna",
+        home: null,
+      });
+      expect(profile.ok).toBe(true);
+      const checkIn = await user.from("check_ins").insert({
+        checked_at: "2026-04-14T18:00:00.000Z",
+        timezone: "Europe/Vienna",
+        exposures: [{ category: "animal", item: "cat" }],
+      });
+      expect(checkIn.error).toBeNull();
+      const snapshot = await admin.from("context_snapshots").insert({
+        episode_id: episodeId,
+        user_id: id,
+        status: "unavailable",
+        variables: { status: "unavailable", reason: "no_location" },
+        fetched_at: "2026-04-14T07:30:00.000Z",
+        provider_version: "test",
+        request_hash: "test",
+      });
+      expect(snapshot.error).toBeNull();
       await admin.from("reports").insert({ user_id: id, report: {} });
       const audit = await admin
         .from("inference_audit")
@@ -61,11 +88,38 @@ describe("delete-account on local Supabase", () => {
             body: JSON.stringify(body),
           }),
         );
+      // Every table has a row first, so "empty afterwards" means something.
+      for (const table of USER_TABLES) {
+        const rows = await admin.from(table).select("*").eq("user_id", id);
+        expect([table, rows.error, rows.data?.length]).toEqual([
+          table,
+          null,
+          1,
+        ]);
+      }
+      for (const table of EPISODE_TABLES) {
+        const rows = await admin
+          .from(table)
+          .select("*")
+          .eq("episode_id", episodeId);
+        expect([table, rows.error, rows.data?.length]).toEqual([
+          table,
+          null,
+          1,
+        ]);
+      }
       expect((await post({})).status).toBe(400);
       expect((await post({ confirm: "delete" })).status).toBe(200);
 
       for (const table of USER_TABLES) {
         const rows = await admin.from(table).select("*").eq("user_id", id);
+        expect([table, rows.error, rows.data]).toEqual([table, null, []]);
+      }
+      for (const table of EPISODE_TABLES) {
+        const rows = await admin
+          .from(table)
+          .select("*")
+          .eq("episode_id", episodeId);
         expect([table, rows.error, rows.data]).toEqual([table, null, []]);
       }
       const kept = await admin

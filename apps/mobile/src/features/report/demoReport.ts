@@ -3,7 +3,9 @@ import {
   type CheckIn,
   extractFeatures,
   MissingInformationKey,
+  POLLEN_TYPES,
   slug,
+  WEATHER_RULES,
   type ConfidenceBand,
   type EvidenceRecord,
   type HypothesisReport,
@@ -11,6 +13,7 @@ import {
 import type { TFunction } from "i18next";
 import type { BackendMode, StoredEpisode } from "../../backend";
 import type { Locale } from "../../i18n";
+import { fromContext } from "../context/Attribution";
 
 /** Hypotheses shown in a demo report (the schema allows up to 5). */
 const MAX_HYPOTHESES = 3;
@@ -35,6 +38,18 @@ export function triggerLabel(
         return text.charAt(0).toLocaleUpperCase() + text.slice(1);
       }
   return rest.replace(/_/g, " ");
+}
+
+/** True when the report shows a measured trigger, as a hypothesis or a confounder. */
+export function namesContext(report: HypothesisReport, t: TFunction): boolean {
+  if (report.hypotheses.some((h) => fromContext(h.trigger_id))) return true;
+  const measured = [
+    ...POLLEN_TYPES.map((p) => `pollen.${p}`),
+    "air_quality.aqi_poor",
+    ...Object.keys(WEATHER_RULES).map((w) => `weather.${w}`),
+  ].map((id) => triggerLabel(id, [], t));
+  const confounders = report.hypotheses.flatMap((h) => h.confounders);
+  return confounders.some((c) => measured.some((name) => c.includes(name)));
 }
 
 /** The stand-in for the model on the demo build: picks a band from simple counts. */
