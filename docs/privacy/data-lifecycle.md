@@ -11,7 +11,7 @@ This is what the privacy policy (`apps/web/src/content/legal/`) describes. The t
 | Data | Where | Leaves the phone? | Kept |
 |---|---|---|---|
 | Entries, check-ins, notes, home location, latest report, settings, consents | SQLite file on the phone; can be in the iPhone's own backup | No | Until deleted in the app or the app is removed |
-| Rounded coordinates and time, or the typed place name | Our weather function (Supabase, Frankfurt), then OpenMeteo GmbH (Switzerland), which doesn't see the phone's IP address | Yes, only with a location | Fetched values by place and hour, no link to a person; Open-Meteo's logs 90 days |
+| Rounded coordinates, date and full hour, or the typed place name | Our weather function (Supabase, Frankfurt), then OpenMeteo GmbH (Switzerland), which doesn't see the phone's IP address | Yes, only with a location | Fetched values by rounded place and hour, and an hourly-changing keyed hash of the network address: about 2 hours at most (D60). Supabase's request logs with the address, without the request body: 1 day on the free plan, 7 on Pro. Open-Meteo's logs 90 days |
 | Usage counts (D32) | Supabase, Frankfurt | Only after a yes | Counts 24 months, batch ids 7 days |
 | Purchases | Apple; the app reads Apple's signed record on the phone | Not to us | Tax records 7 years |
 | Sign-up list (website) | Supabase, Frankfurt; Resend (USA) sends | Not part of the app | Until unsubscribed, at most launch + 12 months; unconfirmed 7 days; Resend 30 days |
