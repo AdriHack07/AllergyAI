@@ -1,7 +1,7 @@
 name: marketing-weekly
 
 # Opens the next ready-to-paste post as an issue (docs/marketing/README.md).
-# Does nothing until the repo variables MARKETING_NAME and MARKETING_LINK are set.
+# Does nothing until the repo variable MARKETING_LINK is set.
 
 on:
   schedule:
@@ -25,5 +25,4 @@ jobs:
       - run: node scripts/marketing/weekly.mjs --open
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          MARKETING_NAME: ${{ vars.MARKETING_NAME }}
           MARKETING_LINK: ${{ vars.MARKETING_LINK }}

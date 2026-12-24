@@ -172,7 +172,7 @@ Adrien saw only "Close pull request" on #50: main had moved on and branch protec
 - Added the sign-up list (AAI-041: table, service, emails, confirm and unsubscribe pages; not deployed) and two articles as website pages. The posts and emails match the first release: iPhone, entries on the phone, no AI report, paid analysis, two-tap logging.
 - Not checked: the live pollen request from the workflow (Open-Meteo is unreachable from Claude's container; tests use a stand-in response).
 
-**Needs Adrien:** review the copy and merge the PR. The engine stays off until `MARKETING_NAME` and `MARKETING_LINK` are set, after the sign-up list and legal notice are live.
+**Needs Adrien:** review the copy and merge the PR. The engine stays off until `MARKETING_LINK` is set, after the trademark check, the sign-up list and legal notice are live.
 
 ## 2026-12-22 — App Store groundwork (Claude)
 

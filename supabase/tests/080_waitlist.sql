@@ -1,6 +1,6 @@
 -- 080_waitlist.sql (AAI-041): nobody but the service role can reach the sign-up list.
 begin;
-select plan(8);
+select plan(9);
 
 select has_table('public', 'waitlist', 'waitlist table exists');
 select ok((select relrowsecurity from pg_class where oid = 'public.waitlist'::regclass), 'RLS is on');
@@ -26,5 +26,6 @@ set local role authenticated;
 select throws_ok('select email from public.waitlist', '42501', null, 'signed-in users cannot read');
 
 reset role;
+select is((select count(*)::int from cron.job where jobname = 'purge-waitlist'), 1, 'unconfirmed addresses are removed every hour');
 select * from finish();
 rollback;

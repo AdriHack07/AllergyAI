@@ -115,12 +115,15 @@ async function github(path, init = {}) {
 
 async function main() {
   const open = process.argv.includes("--open");
-  const name = process.env.MARKETING_NAME;
+  const { name } = JSON.parse(
+    readFileSync(
+      new URL("../../apps/web/src/site.json", import.meta.url),
+      "utf8",
+    ),
+  );
   const link = process.env.MARKETING_LINK;
-  if (open && !(name && link)) {
-    console.log(
-      "Off: set the repo variables MARKETING_NAME and MARKETING_LINK.",
-    );
+  if (open && !link) {
+    console.log("Off: set the repo variable MARKETING_LINK.");
     return;
   }
   const repo = process.env.GITHUB_REPOSITORY ?? "AdriHack07/AllergyAI";
@@ -140,7 +143,7 @@ async function main() {
     console.log("Nothing is due this week.");
     return;
   }
-  const settings = { name: name ?? "{{name}}", link: link ?? "{{link}}" };
+  const settings = { name, link: link ?? "{{link}}" };
   const issue = {
     title: issueTitle(post, date.slice(0, 4)),
     body: issueBody(post, settings, repo),

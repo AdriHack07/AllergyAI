@@ -10,13 +10,13 @@ A small routine that brings people to the sign-up list, timed by the pollen seas
 
 Each post goes out once per year. If the forecast can't be reached, pollen posts wait; the script never guesses.
 
-**On switch:** the workflow does nothing until two repository variables exist: `MARKETING_NAME` (the app's name) and `MARKETING_LINK` (the page where people can sign up). Turn it on only when AAI-041 (sign-up list) and the legal notice are live, because until then a visitor has nothing to sign up for. **Off switch:** delete either variable.
+**On switch:** the workflow does nothing until the repository variable `MARKETING_LINK` (the page where people can sign up) exists. The app's name comes from `apps/web/src/site.json`, the same place the website reads it. Turn it on only when the name's trademark check is done and AAI-041 (sign-up list) and the legal notice are live, because until then a visitor has nothing to sign up for. **Off switch:** delete the variable.
 
 `pnpm marketing:next` prints the post that is due without opening anything.
 
 ## Sign-up list
 
-The code is in `supabase/functions/waitlist` (service, database, email texts) and is tested, but it is not deployed. Going live needs a hosted Supabase project (EU), an email sender with a verified domain (Resend), the legal notice, and the Deno entry file that wires them together. The website then gets `PUBLIC_WAITLIST_URL`, and the form appears.
+The code is in `supabase/functions/waitlist` (service, database, email texts) and is tested, but it is not deployed. The hosted database (EU) has the table and deletes unconfirmed addresses after 7 days. Going live still needs an email sender with a verified domain (Resend), the legal notice, and the entry file `main.ts`, which follows once the shared runtime from PR 179 is on `main`. The website then gets `PUBLIC_WAITLIST_URL`, and the form appears.
 
 ## Channels
 
