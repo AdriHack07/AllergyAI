@@ -22,7 +22,7 @@ Drafts and rules for the first iOS release, which runs on the phone without a se
 | # | Gap | Needed for |
 |---|---|---|
 | 1 | The legal pages online (PR 175), then their address in `apps/mobile/src/legal/site.json`. That one line switches on the links in Profile and the paywall and the ones in the listing | Any release |
-| 2 | App name and final icon (`apps/mobile/assets/icon.png` is a draft). The name is `expo.name` in `app.json`; the listing takes it from there | Any release |
+| 2 | App name and final icon (`apps/mobile/assets/icon.png` is a draft). Adrien picked Anther (PR 181); check in App Store Connect that it is free. The name is `expo.name` in `app.json`; the listing takes it from there and adds "Allergy diary" or "Allergietagebuch" | Any release |
 | 3 | Store screenshots: done (`pnpm store:screenshots`). Redraw when a screen changes, and compare them once with a real iPhone, because they are drawn from the web build | Any release |
 | 4 | A pass on a real iPhone: Dynamic Type, VoiceOver, offline, restart keeps entries | Any release |
 | 5 | Consent wording for the on-phone release: name the weather server and Open-Meteo, drop the "Draft wording" line after legal review | Any release |
@@ -39,7 +39,7 @@ Free to download, no ads, category Health & Fitness. The analysis is paid (DECIS
 
 | What | Where |
 |---|---|
-| Subtitle, promotional text, keywords, description (EN, DE) | `store/listing.json` |
+| Title, subtitle, promotional text, keywords, description (EN, DE) | `store/listing.json` |
 | Names, descriptions and prices of the three products | `store/listing.json`, `products`; typed into App Store Connect by hand |
 | Notes for App Review | `store/listing.json`, `review`; pasted by hand |
 | Screenshot headlines | `store/screenshots.json` |

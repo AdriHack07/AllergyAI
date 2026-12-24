@@ -1,16 +1,16 @@
 {
   "$comment": "Store texts, the one source for App Store Connect (docs/APP-STORE.md). {name} becomes expo.name from apps/mobile/app.json. Drafts until Adrien approves them.",
   "en": {
-    "subtitle": "Symptom diary with pollen data",
+    "title": "{name}: Allergy diary",
+    "subtitle": "Symptoms, pollen and weather",
     "promo": "Log how you feel in two taps and see the pollen, weather and air quality around you at that moment.",
     "keywords": [
       "hay fever",
-      "allergy",
       "tracker",
       "journal",
       "log",
       "air quality",
-      "weather",
+      "itchy eyes",
       "birch",
       "grass",
       "ragweed",
@@ -31,14 +31,15 @@
     ]
   },
   "de": {
-    "subtitle": "Symptom-Tagebuch mit Pollen",
+    "title": "{name}: Allergietagebuch",
+    "subtitle": "Symptome, Pollen und Wetter",
     "promo": "Halte mit zwei Fingertipps fest, wie es dir geht, und sieh Pollen, Wetter und Luftqualität genau zu diesem Zeitpunkt.",
     "keywords": [
       "heuschnupfen",
       "allergie",
       "pollenflug",
       "luftqualität",
-      "wetter",
+      "tagebuch",
       "birke",
       "gräser",
       "ambrosia",

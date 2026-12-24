@@ -35,7 +35,7 @@ function buildStoreConfig({
       (s, i) => `store-screenshots/${lang}/${String(i + 1)}-${s}.png`,
     ).filter((path) => existsSync(join(__dirname, path)));
     info[locale] = {
-      title: name,
+      title: fill(t.title),
       subtitle: t.subtitle,
       promoText: t.promo,
       description: fill(t.description.join("\n\n")),
