@@ -196,8 +196,8 @@ test("onboarding, consent, three episodes, edit, delete, report, export, sign ou
   });
 
   await test.step("edit the severity of one", async () => {
-    const id = await idOf("itchy_eyes");
-    await options("Itchy eyes").click();
+    const id = await idOf("sneezing");
+    await options("Sneezing").click();
     await byTestId(page, "episode-edit").click();
     await byTestId(page, "face-3").click();
     await byTestId(page, "sheet-close").click();

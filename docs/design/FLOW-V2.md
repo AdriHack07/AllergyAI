@@ -65,6 +65,7 @@ Behaviour:
 - Header: month name and arrows. Below it one week as faces with weekday and date; swipe or use the arrows. Tapping the month name opens the month calendar in place of the week; picking a day closes it.
 - The chosen day's entries sit below in full: face, symptoms, strength, time, duration, the overall pollen level (none, low or high), air quality, temperature and humidity, "At home" (other places are stored without a name), exposures, note, sync and red-flag markers. No detail popup. The pollen type is left out on purpose (§6).
 - "…" on an entry opens Edit and Delete inside the entry (Delete asks first, existing wording).
+- An entry stays on the day it was where it was logged. After travelling west that day can be after today here; the calendar then reaches it, and only later days are off.
 - A day without entries says "You felt fine" (check-in) or "Nothing logged".
 
 ## 6. Analysis
