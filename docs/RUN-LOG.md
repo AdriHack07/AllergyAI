@@ -229,3 +229,10 @@ Adrien saw only "Close pull request" on #50: main had moved on and branch protec
 - Dynamic Type, purchases and native storage are still untested on a real iPhone.
 
 **Needs Adrien** (new): a look at #169.
+
+## 2026-12-24 (daytime) — App Store material
+
+- #151 AAI-038: GitHub compiles the iOS app and opens it in a simulator when the native setup changes (merged after Adrien's yes).
+- AAI-038: store texts, product names and review notes in `store/`, uploaded with `eas metadata:push` from `apps/mobile/store.config.js`; screenshots with `pnpm store:screenshots`.
+
+**Needs Adrien**: approve the store texts and screenshots; the steps in `docs/APP-STORE.md`.
