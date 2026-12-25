@@ -48,6 +48,7 @@ import {
 } from "../../src/theme/tokens";
 import { useStyles } from "../../src/theme/useStyles";
 import { useTheme } from "../../src/theme/useTheme";
+import { track } from "../../src/usage";
 
 /** Analysis (FLOW-V2.md §6): counts from code, no AI. Descriptive, never causal. */
 export default function AnalysisScreen() {
@@ -261,6 +262,7 @@ function Analysis({
         }))}
         value={weeks}
         onChange={(w) => {
+          track("feature_used", { feature: "analysis_filter" });
           setWeeks(w);
           setWeek(null);
         }}
