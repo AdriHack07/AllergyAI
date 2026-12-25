@@ -70,6 +70,12 @@
                   "type": "null"
                 }
               ]
+            },
+            "known_allergies": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
             }
           },
           "required": [

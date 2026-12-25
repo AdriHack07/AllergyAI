@@ -338,6 +338,18 @@ describe("Today", () => {
     expect((await only())?.exposures_noted).toBe(false);
   });
 
+  it("keeps a cold and medicine with the entry (AAI-170)", async () => {
+    await renderLog(createMockBackend(memoryStore()));
+    await press("face-0");
+    await press("around-cold_or_flu");
+    await press("around-allergy_medicine");
+    const list = await checkIns.list();
+    expect(list.ok && list.value[0]?.exposures).toEqual([
+      { category: "other", item: "cold_or_flu" },
+      { category: "other", item: "allergy_medicine" },
+    ]);
+  });
+
   it("asks the same after symptoms, and keeps quick taps", async () => {
     const backend = createMockBackend(memoryStore());
     await renderLog(backend);

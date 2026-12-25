@@ -28,6 +28,10 @@ export type EntriesState =
       homeDays: HomeDays | null;
     };
 
+/** What the person says they react to, for `analyse` (AAI-170). */
+export const useKnownAllergies = (): readonly string[] =>
+  usePreferences().profile.knownAllergies ?? [];
+
 /** Looks up the air at home; null without a home, a source or an answer. */
 export function useHomeDays(): () => Promise<HomeDays | null> {
   const { profile } = usePreferences();

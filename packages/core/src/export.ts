@@ -38,6 +38,8 @@ export const ExportBundle = z.strictObject({
           place_name: z.string().nullable(),
         })
         .nullable(),
+      /** Trigger ids the person says they react to (AAI-170). */
+      known_allergies: z.array(z.string()).optional(),
     })
     .nullable(),
   episodes: z.array(ExportEpisode),
