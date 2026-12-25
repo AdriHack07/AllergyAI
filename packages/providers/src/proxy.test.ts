@@ -50,6 +50,28 @@ describe("createProxyProvider", () => {
     expect(await provider.getContext(request)).toEqual({ ok: false, error });
   });
 
+  it("asks for whole days (AAI-153)", async () => {
+    const span = {
+      lat: request.lat,
+      lon: request.lon,
+      from: "2026-04-13",
+      to: "2026-04-14",
+      timezone: "Europe/Vienna",
+    };
+    const { sent, fetch } = fake(200, { days: [] });
+    const provider = createProxyProvider({ url, fetch });
+    expect(await provider.getDays?.(span)).toEqual({ ok: true, value: [] });
+    expect(sent).toEqual([{ url, body: { kind: "days", ...span } }]);
+    const backwards = { ...span, from: "2026-04-15" };
+    expect((await provider.getDays?.(backwards))?.ok).toBe(false);
+    expect(sent).toHaveLength(1);
+    const broken = createProxyProvider({ url, ...fake(200, {}) });
+    expect(await broken.getDays?.(span)).toEqual({
+      ok: false,
+      error: { kind: "malformed_response" },
+    });
+  });
+
   it("refuses unrounded coordinates and gives up after the timeout", async () => {
     const provider = createProxyProvider({
       url,

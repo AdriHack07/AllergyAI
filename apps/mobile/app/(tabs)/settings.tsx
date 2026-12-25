@@ -88,7 +88,7 @@ export default function ProfileScreen() {
         {backend.mode !== "supabase" &&
           row(
             "allergies",
-            "flower",
+            "leaf",
             t("settings.allergies"),
             profile.knownAllergies?.length
               ? String(profile.knownAllergies.length)
