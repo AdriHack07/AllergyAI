@@ -685,3 +685,28 @@ Deps: 130
 AC:
 - [ ] A single report is sold only when there is enough to compare, is used up once it is saved, and stays readable without a subscription.
 - [ ] The terms say that it is no subscription and can't be restored on another phone.
+
+## Milestone Analysis — Trustworthy triggers
+
+Milestone check: `pnpm sim:triggers` meets the limits in `scripts/__tests__/trigger-sim.test.ts`, and the numbers in `scripts/trigger-sim/README.md` are current.
+
+### AAI-150 Measure the analysis and stop false alarms
+Deps: 074
+- DECISIONS D61. Simulated diaries with known triggers; bands held back for coincidence and overlap; the on-phone report uses the same judgement.
+AC:
+- [x] `trigger-sim.test.ts` fails when wrong triggers become common or birch is no longer found.
+- [x] The detail page says why a band is held back.
+
+### AAI-151 Whole days and the air at home
+Deps: 150
+- DECISIONS D61. Day values in each entry's context, 90 days at home for the paid analysis, days without an entry compared while fine days are few.
+AC:
+- [x] Only new days are asked for; without a connection the stored ones are used; deleting everything removes them.
+- [x] The page says when days without an entry were compared.
+
+### AAI-152 Around you, after saving
+Deps: 071
+- FLOW-V2.md §4. The same optional question after "Fine" and after symptoms.
+AC:
+- [x] "Fine" is still stored by one tap, before any answer.
+- [x] "None of these" is stored as an answer and differs from no answer.
