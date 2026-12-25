@@ -1,5 +1,6 @@
+import type { CheckIn } from "core";
 import { useFocusEffect } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { isOnDevice, useBackend, type StoredEpisode } from "../../src/backend";
@@ -13,6 +14,7 @@ import { Screen } from "../../src/components/Screen";
 import { Text } from "../../src/components/Text";
 import { startText, symptomLabel } from "../../src/features/episodes/format";
 import { episodeInputOf } from "../../src/features/episodes/input";
+import { AroundYou, type Around } from "../../src/features/log/AroundYou";
 import { deviceTimezone } from "../../src/features/log/form";
 import { LogSheet } from "../../src/features/log/LogSheet";
 import { findOngoing } from "../../src/features/log/ongoing";
@@ -37,8 +39,8 @@ const OUTCOME_MS = 10 * 60_000;
 type Outcome = { at: number } & Result;
 type Result =
   | { kind: "none" }
-  | { kind: "fine"; checkInId: string | null }
-  | { kind: "logged" }
+  | { kind: "fine"; checkIn: CheckIn | null }
+  | { kind: "logged"; episode: StoredEpisode }
   | { kind: "over" }
   | { kind: "failed" };
 
@@ -59,6 +61,8 @@ export default function TodayScreen() {
     level: Level;
     existing?: StoredEpisode;
   } | null>(null);
+
+  const saving = useRef<Promise<unknown>>(Promise.resolve());
 
   const load = useCallback(async () => {
     const r = await backend.listEpisodes();
@@ -81,8 +85,8 @@ export default function TodayScreen() {
   const ongoing = findOngoing(episodes, new Date());
 
   const removeCheckIn = async () => {
-    if (outcome.kind === "fine" && outcome.checkInId !== null)
-      await checkInStore().remove(outcome.checkInId);
+    if (outcome.kind === "fine" && outcome.checkIn !== null)
+      await checkInStore().remove(outcome.checkIn.id);
   };
 
   const pick = async (level: Level) => {
@@ -97,7 +101,7 @@ export default function TodayScreen() {
     }
     // Check-ins are stored on the device only until the table exists (AAI-044).
     if (!isOnDevice(backend.mode)) {
-      setOutcome({ kind: "fine", checkInId: null });
+      setOutcome({ kind: "fine", checkIn: null });
       return;
     }
     const r = await checkInStore().create({
@@ -109,9 +113,7 @@ export default function TodayScreen() {
         : null,
     });
     if (r.ok) haptics.success();
-    setOutcome(
-      r.ok ? { kind: "fine", checkInId: r.value.id } : { kind: "failed" },
-    );
+    setOutcome(r.ok ? { kind: "fine", checkIn: r.value } : { kind: "failed" });
   };
 
   const closed = async (result: Promise<SaveState>) => {
@@ -122,10 +124,40 @@ export default function TodayScreen() {
     else if (state.kind === "saved" && !edited) {
       // A symptom right after "Fine" corrects that tap.
       if (!isOld()) await removeCheckIn();
-      setOutcome({ kind: "logged" });
+      setOutcome({ kind: "logged", episode: state.episode });
     }
     await load();
   };
+
+  /** What was around; only entries that were just saved ask for it. */
+  const setAround = async (around: Around) => {
+    if (outcome.kind === "fine" && outcome.checkIn) {
+      const { checkIn } = outcome;
+      setOutcome({ kind: "fine", checkIn: { ...checkIn, ...around } });
+      const r = await checkInStore().setAround(checkIn.id, around);
+      if (!r.ok) setOutcome({ kind: "failed" });
+    } else if (outcome.kind === "logged") {
+      const { episode } = outcome;
+      setOutcome({ kind: "logged", episode: { ...episode, ...around } });
+      // One after the other, so a slow save can't undo a later tap.
+      const save = saving.current.then(() =>
+        backend.updateEpisode(episode.id, {
+          ...episodeInputOf(episode),
+          ...around,
+        }),
+      );
+      saving.current = save;
+      const r = await save;
+      if (!r.ok) setOutcome({ kind: "failed" });
+      await load();
+    }
+  };
+  const asks =
+    outcome.kind === "fine"
+      ? outcome.checkIn
+      : outcome.kind === "logged"
+        ? outcome.episode
+        : null;
 
   const endOngoing = async (episode: StoredEpisode) => {
     const minutes = Math.max(
@@ -146,7 +178,7 @@ export default function TodayScreen() {
   const [eyebrow, heading] =
     outcome.kind === "fine"
       ? [
-          outcome.checkInId === null ? "" : t("log.savedTitle"),
+          outcome.checkIn === null ? "" : t("log.savedTitle"),
           t("today.fineTitle"),
         ]
       : outcome.kind === "logged"
@@ -171,7 +203,10 @@ export default function TodayScreen() {
           {`⚠ ${t("today.failed")}`}
         </Text>
       )}
-      <Flower level={shown} />
+      {/* With the card and the question, the flower would push the page into scrolling. */}
+      {!(asks && ongoing && outcome.kind === "logged") && (
+        <Flower level={shown} />
+      )}
       <FacePicker
         label={t("log.title")}
         value={outcome.kind === "fine" ? 0 : null}
@@ -211,6 +246,7 @@ export default function TodayScreen() {
           />
         </View>
       )}
+      {asks && <AroundYou value={asks} onChange={(a) => void setAround(a)} />}
       {logging && (
         <LogSheet
           level={logging.level}

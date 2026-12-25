@@ -6,6 +6,7 @@ import { cacheKey, createMemoryCache } from "./cache.js";
 import {
   createOpenMeteoProvider,
   OPEN_METEO_ATTRIBUTION,
+  summariseDay,
 } from "./open-meteo.js";
 
 const fixture = (name: string): unknown =>
@@ -117,6 +118,76 @@ describe("Open-Meteo adapter", () => {
     expect(f.calls.some((u) => u.includes("archive-api.open-meteo.com"))).toBe(
       true,
     );
+  });
+
+  it("sums up the whole day next to the hour (AAI-151)", async () => {
+    const f = fakeFetch(okRoutes());
+    const r = await createOpenMeteoProvider({
+      fetch: f.fn,
+      now: () => NOW_RECENT,
+    }).getContext(vienna);
+    if (!r.ok || r.value.status !== "ok") throw new Error("no context");
+    const { day } = r.value;
+    expect(day?.temperature_max_c).toBeGreaterThan(
+      day?.temperature_mean_c ?? Infinity,
+    );
+    expect(day?.pollen_mean_grains_m3?.birch).toBeGreaterThan(0);
+  });
+
+  it("fetches a run of days with one request to each API", async () => {
+    const f = fakeFetch(okRoutes());
+    const p = createOpenMeteoProvider({ fetch: f.fn, now: () => NOW_OLD });
+    const request = {
+      lat: vienna.lat,
+      lon: vienna.lon,
+      from: "2026-04-14",
+      to: "2026-04-14",
+      timezone: "Europe/Vienna",
+    };
+    const r = await p.getDays?.(request);
+    expect(r?.ok && r.value.map((d) => d.date)).toEqual(["2026-04-14"]);
+    expect(f.calls).toHaveLength(2);
+    for (const url of f.calls) {
+      const q = new URL(url).searchParams;
+      expect(q.get("timezone")).toBe("Europe/Vienna");
+      expect(q.get("start_date")).toBe("2026-04-14");
+    }
+    // Refused before anything is sent.
+    // @ts-expect-error a raw value: the runtime guard must still refuse it
+    const raw = await p.getDays?.({ ...request, lat: 48.208176 });
+    expect(raw?.ok).toBe(false);
+    const backwards = await p.getDays?.({ ...request, from: "2026-04-15" });
+    expect(backwards?.ok).toBe(false);
+    expect(f.calls).toHaveLength(2);
+  });
+
+  it("asks again later rather than keeping half a day", async () => {
+    const f = fakeFetch({
+      ...okRoutes(),
+      "air-quality-api.open-meteo.com": { status: 500 },
+    });
+    const r = await createOpenMeteoProvider({
+      fetch: f.fn,
+      sleep: noSleep,
+    }).getDays?.({
+      ...vienna,
+      from: "2026-04-14",
+      to: "2026-04-14",
+      timezone: "GMT",
+    });
+    expect(r?.ok).toBe(false);
+    const short = {
+      time: ["2026-04-14T00:00"],
+      temperature_2m: [5],
+      relative_humidity_2m: [5],
+      wind_speed_10m: [5],
+      precipitation: [0],
+      surface_pressure: [1000],
+    };
+    expect(summariseDay("2026-04-14", short, null)).toMatchObject({
+      temperature_mean_c: null,
+      pollen_mean_grains_m3: null,
+    });
   });
 
   it("never sends coordinates with more than 2 decimals", async () => {

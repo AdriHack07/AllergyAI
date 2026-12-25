@@ -321,6 +321,55 @@ describe("Today", () => {
     expect(list.ok && list.value).toHaveLength(2);
   });
 
+  it("asks what was around only after saving, and stores the answer (AAI-152)", async () => {
+    await renderLog(createMockBackend(memoryStore()));
+    await screen.findByTestId("face-0");
+    expect(screen.queryByTestId("around")).toBeNull();
+    await press("face-0");
+    const only = async () => {
+      const list = await checkIns.list();
+      return list.ok ? list.value[0] : undefined;
+    };
+    await screen.findByTestId("around");
+    // One tap is enough: the check-in is there before any answer.
+    expect(await only()).toMatchObject({ exposures: [] });
+    expect((await only())?.exposures_noted).toBeUndefined();
+    await press("around-animals");
+    await press("around-outdoors");
+    expect(await only()).toMatchObject({
+      exposures: [
+        { category: "animal", item: "animals" },
+        { category: "outdoors", item: "outdoors" },
+      ],
+      exposures_noted: true,
+    });
+    await press("around-none");
+    expect(await only()).toMatchObject({
+      exposures: [],
+      exposures_noted: true,
+    });
+    await press("around-none");
+    expect((await only())?.exposures_noted).toBe(false);
+  });
+
+  it("asks the same after symptoms, and keeps quick taps", async () => {
+    const backend = createMockBackend(memoryStore());
+    await renderLog(backend);
+    await press("face-2");
+    await press("symptom-sneezing");
+    await press("sheet-close");
+    await press("around-food");
+    await press("around-animals");
+    expect((await stored(backend))[0]).toMatchObject({
+      symptoms: ["sneezing"],
+      exposures: [
+        { category: "food", item: "food" },
+        { category: "animal", item: "animals" },
+      ],
+      exposures_noted: true,
+    });
+  });
+
   it("greets by local hour", () => {
     expect(
       [4, 5, 11, 12, 17, 18].map((h) => greetingKey(h).split(".").pop()),

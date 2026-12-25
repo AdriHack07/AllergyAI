@@ -49,6 +49,21 @@ describe("check-in store (AAI-044, demo)", () => {
     expect(after.ok && after.value[0]?.context?.status).toBe("ok");
   });
 
+  it("keeps what was around when the weather arrives after the answer", async () => {
+    const store = createMockCheckInStore(memoryStore(), createMockProvider());
+    const a = await store.create(input);
+    if (!a.ok) throw new Error("create failed");
+    const exposures = [{ category: "animal" as const, item: "animals" }];
+    await store.setAround(a.value.id, { exposures, exposures_noted: true });
+    await store.contextSettled?.();
+    const list = await store.list();
+    expect(list.ok && list.value[0]).toMatchObject({
+      exposures,
+      exposures_noted: true,
+      context: { status: "ok" },
+    });
+  });
+
   it("deletes a check-in, and deleting it again still succeeds", async () => {
     const store = createMockCheckInStore(memoryStore());
     const a = await store.create({ ...input, location: null });

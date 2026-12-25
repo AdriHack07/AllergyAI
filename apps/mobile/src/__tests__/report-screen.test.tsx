@@ -174,8 +174,8 @@ describe("Report tab (AAI-029, demo backend)", () => {
     });
 
     it("is bought once, created once, and stays readable", async () => {
-      await fineDays(3);
-      const backend = await seeded(5);
+      await fineDays(8);
+      const backend = await seeded(10);
       await open(backend);
       await fireEvent.press(await screen.findByTestId("premium-open"));
       await waitFor(() => {

@@ -90,6 +90,7 @@ export function createOutboxBackend(
     onset_to_peak_minutes: e.onset_to_peak_minutes,
     symptoms: e.symptoms,
     exposures: e.exposures,
+    exposures_noted: e.exposures_noted,
     notes: e.notes,
     location: e.location,
     context: e.context,

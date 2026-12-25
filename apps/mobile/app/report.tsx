@@ -16,6 +16,7 @@ import { Card } from "../src/components/Card";
 import { Screen } from "../src/components/Screen";
 import { useConsent } from "../src/consent";
 import { ConsentGate } from "../src/consent/ConsentGate";
+import { useHomeDays } from "../src/features/analysis/useEntries";
 import { Attribution } from "../src/features/context/Attribution";
 import { StateMessage } from "../src/components/StateMessage";
 import { formatDateTime } from "../src/features/episodes/format";
@@ -69,6 +70,8 @@ function Report() {
   const backend = useBackend();
   const router = useRouter();
   const [state, setState] = useState<State>({ kind: "loading" });
+  const [busy, setBusy] = useState(false);
+  const homeDays = useHomeDays();
 
   const load = useCallback(() => {
     if (!isOnDevice(backend.mode)) return;
@@ -144,7 +147,9 @@ function Report() {
       </Screen>
     );
   const basis = episodeBasis(episodes, checkIns.length);
-  const generate = () => {
+  const generate = async () => {
+    setBusy(true);
+    const known = await homeDays();
     const next: SavedReport = {
       report: buildDemoReport(
         episodes,
@@ -153,6 +158,7 @@ function Report() {
         t,
         checkIns,
         backend.mode,
+        known,
       ),
       basis,
       created_at: new Date().toISOString(),
@@ -163,6 +169,7 @@ function Report() {
     if (saveReport(reportStore(), next) && !subscribed)
       void store.spendReportCredit().then(refresh);
     setState({ kind: "ready", episodes, checkIns, saved: next });
+    setBusy(false);
   };
 
   if (!saved) {
@@ -187,7 +194,8 @@ function Report() {
         </Card>
         <Button
           label={t("report.create")}
-          onPress={generate}
+          onPress={() => void generate()}
+          disabled={busy}
           testID="report-create"
         />
       </Screen>
@@ -227,12 +235,12 @@ function Report() {
         label={t(canCreate ? "report.generateAgain" : "premium.newReport")}
         onPress={
           canCreate
-            ? generate
+            ? () => void generate()
             : () => {
                 router.push("/paywall");
               }
         }
-        disabled={upToDate}
+        disabled={upToDate || busy}
         variant="secondary"
         testID="report-generate-again"
       />

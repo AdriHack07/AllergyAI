@@ -98,6 +98,25 @@ const PollenGrains = z.object({
   ragweed: z.number().min(0),
 });
 
+/** A whole day at one place (AAI-151). Metric units; null where the source had a gap. */
+export const DayValues = z.object({
+  temperature_mean_c: z.number().nullable(),
+  temperature_max_c: z.number().nullable(),
+  humidity_mean_pct: z.number().min(0).max(100).nullable(),
+  wind_max_kmh: z.number().min(0).nullable(),
+  precipitation_sum_mm: z.number().min(0).nullable(),
+  european_aqi_max: z.number().min(0).nullable(),
+  pollen_mean_grains_m3: PollenGrains.nullable(),
+});
+export type DayValues = z.infer<typeof DayValues>;
+
+/** One calendar day where the person lives. */
+export const DayRecord = z.object({
+  date: z.iso.date(),
+  values: DayValues,
+});
+export type DayRecord = z.infer<typeof DayRecord>;
+
 /** Environmental context for one episode. Metric units. */
 export const ContextSnapshot = z.discriminatedUnion("status", [
   z.object({
@@ -112,6 +131,8 @@ export const ContextSnapshot = z.discriminatedUnion("status", [
     european_aqi: z.number().min(0).nullable(),
     pm2_5_ugm3: z.number().min(0).nullable().optional(),
     pm10_ugm3: z.number().min(0).nullable().optional(),
+    /** The whole day around the entry; missing in entries from before AAI-151. */
+    day: DayValues.optional(),
     source: z.string().min(1),
     attribution: z.string().min(1),
     fetched_at: IsoDateTime.optional(),
@@ -143,6 +164,8 @@ export const Episode = z.object({
   onset_to_peak_minutes: z.number().int().min(0).nullable(),
   symptoms: z.array(SymptomCode).min(1),
   exposures: z.array(Exposure),
+  /** The person answered "Around you", so an empty list means none of them. */
+  exposures_noted: z.boolean().optional(),
   notes: z.string().max(2000),
   location: RoundedLocation.nullable(),
   context: ContextSnapshot.nullable(),
@@ -158,6 +181,8 @@ export const CheckIn = z.object({
   checked_at: IsoDateTime,
   timezone: IanaTimezone,
   exposures: z.array(Exposure),
+  /** The person answered "Around you", so an empty list means none of them. */
+  exposures_noted: z.boolean().optional(),
   location: RoundedLocation.nullable(),
   context: ContextSnapshot.nullable(),
 });

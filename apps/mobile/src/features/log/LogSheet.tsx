@@ -71,18 +71,23 @@ function withStored(input: EpisodeInput, stored: StoredEpisode): EpisodeInput {
   // count as a new time and drop the weather already stored.
   const minute = (iso: string) => formatLocalDateTime(new Date(iso));
   const sameTime = minute(input.started_at) === minute(stored.started_at);
+  const exposures = [
+    ...input.exposures,
+    ...stored.exposures.filter(
+      (e) => !EXPOSURE_CHIPS.some((c) => c.key === e.item),
+    ),
+  ];
   return {
     ...input,
     started_at: sameTime ? stored.started_at : input.started_at,
     timezone: stored.timezone,
     onset_to_peak_minutes: stored.onset_to_peak_minutes,
     location: sameSpot ? stored.location : input.location,
-    exposures: [
-      ...input.exposures,
-      ...stored.exposures.filter(
-        (e) => !EXPOSURE_CHIPS.some((c) => c.key === e.item),
-      ),
-    ],
+    exposures,
+    // "None of these" stays answered unless something was added or taken away here.
+    exposures_noted:
+      exposures.length > 0 ||
+      (stored.exposures.length === 0 && stored.exposures_noted === true),
   };
 }
 
