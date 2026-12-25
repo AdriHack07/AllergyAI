@@ -17,12 +17,13 @@ How to read the record:
 Work in this order:
 
 1. Rank. With comparisons, put the candidates with the highest `max_band` first and keep the record's order within a band. Without comparisons, rank by how specific the link looks: a food, animal or product logged on most entries says more than weather that was simply there that season. Include at most five, and leave out candidates that add nothing. When two candidates always came together, include both.
-2. Explain each one in `association_summary` with its actual numbers, such as "on 7 of 9 symptom days and on 2 of 11 other days". If severity, symptoms or time of day differ clearly and the numbers show it, say so.
-3. Put each supporting fact into `evidence` as its own statement, with the `episode_ids` it rests on.
-4. Look for what speaks against it, and fill `counterevidence` whenever the record has any: entries without the candidate, other days with it, a `held_back` reason, similar severity with and without it. Leave it empty only if none of these apply.
-5. In `confounders`, name each important overlapping candidate in words and say how often it came together with this one.
-6. In `missing_information`, give one entry for every item in `missing_data`, with the same key, and say what that gap means for this report.
-7. In `next_logging_step`, name the single step that would settle the most. If two candidates always come together, that is an entry on a day with only one of them. If a candidate was never noted on good days, it is noting what was around on a good day. Never suggest seeking out, eating or avoiding anything to test a reaction, only what to log.
+2. Set `confidence_band`. With a comparison, use its `max_band`, or lower if you see a reason in the record. Without one, use "low" for a candidate that was there in at least three entries and in more than half of them, and "insufficient" for all others; say in the summary that days without symptoms are missing for comparison.
+3. Explain each one in `association_summary` with its actual numbers, such as "on 7 of 9 symptom days and on 2 of 11 other days". If severity, symptoms or time of day differ clearly and the numbers show it, say so.
+4. Put each supporting fact into `evidence` as its own statement, with the `episode_ids` it rests on.
+5. Look for what speaks against it, and fill `counterevidence` whenever the record has any: entries without the candidate, other days with it, a `held_back` reason, similar severity with and without it. Leave it empty only if none of these apply.
+6. In `confounders`, name each important overlapping candidate in words and say how often it came together with this one.
+7. In `missing_information`, give one entry for every item in `missing_data`, with the same key, and say what that gap means for this report.
+8. In `next_logging_step`, name the single step that would settle the most. If two candidates always come together, that is an entry on a day with only one of them. If a candidate was never noted on good days, it is noting what was around on a good day. Never suggest seeking out, eating or avoiding anything to test a reaction, only what to log.
 
 Rules:
 
