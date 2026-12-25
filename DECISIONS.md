@@ -241,7 +241,7 @@ Adrien asked for as much usage data as privacy allows, A/B tests of flows, layou
 - **Prices (Adrien, 2026-12-23):** EUR 5 for one report, or a subscription with unlimited reports and all of Premium at EUR 5 a month or EUR 30 a year. No free trial. The demo shows the same prices.
 - **Single report (agent):** covers all entries so far, is saved on the phone and stays readable without a subscription; a report with newer entries is a new purchase and replaces it. It is a consumable, so Apple can't restore it on another phone, and the paywall says so. It is sold only from 3 entries with symptoms and 3 fine days, because before that it could only say "not enough evidence". The purchase is finished in StoreKit only after the report is saved, so a crash or "Delete everything" in between doesn't lose it.
 - **Apple's rules built in:** the billed amount is the most prominent price and is in the button, no trial switch, renewal terms, restore and terms link on the same screen (guidelines 3.1.1, 3.1.2).
-- **Before release:** set `PRIVACY_URL`; a commercial Open-Meteo plan, because its free tier excludes apps with subscriptions; test a purchase on a real iPhone in Apple's sandbox.
+- **Before release:** set the website in `apps/mobile/src/legal/site.json` (privacy policy link); a commercial Open-Meteo plan, because its free tier excludes apps with subscriptions; test a purchase on a real iPhone in Apple's sandbox.
 - Android has no purchases yet: it shows the locked state without a way to buy.
 
 ## D52. 200% text: the emergency message scrolls with the popup on short screens (AAI-035) — Proposed (agent, 2026-12-24)
@@ -261,7 +261,20 @@ AAI-021 without a screen: the first release has no photos (D28) and FLOW-V2 has 
 
 The pre-rendered pages are English and know nothing about what is stored, so German readers saw English first and React threw hydration error #418. The export and the browser's first render are now empty, and the app renders right after, which it needs JavaScript for anyway. Profile pages get their own exported files. iOS and Android are unaffected.
 
-## D62. First run and daily reminder — Proposed (agent, 2026-12-24)
+## D61. How the on-phone analysis judges a possible trigger (AAI-150 to AAI-152) — Proposed (agent, 2026-12-24)
+
+Measured with simulated diaries (`pnpm sim:triggers`, `scripts/trigger-sim/README.md`), the counting rules of FLOW-V2.md §6 named at least one wrong trigger in about three of four diaries after twelve weeks, and in about nine of ten when nothing the app can see was behind the symptoms.
+
+- **The counting rules stay as an upper limit.** A second step can only lower a band: `low` needs a chance of coincidence of at most 10 %, `moderate` at most 1 %, both corrected for the number of factors looked at. These limits are engineering choices, not clinical ones.
+- **Overlap:** a factor that adds nothing once another one is held fixed is not named. Two that can't be told apart stay at `low`.
+- **Pollen counts as a level,** not only above or below "high". Neighbouring days count for less, because a season and a bad week both last.
+- **Days, not hours.** Entries are judged by the average or the highest value of their day. By the hour, cold and damp mornings looked like triggers.
+- **Air at home for 90 days** is fetched when the paid analysis opens (rounded home location, same source) and kept on the phone. With fewer than 8 fine days, days without an entry are compared with too, and the screen says so.
+- **"Around you"** is asked after saving, on good and bad days alike, with "None of these". An empty list alone means unknown, for episodes too.
+- **A single report is sold from 8 episodes and 5 fine days** (was 3 and 3), because below that it almost never has anything to say.
+- The on-phone report uses the same judgement as the Analysis screen. The evidence for the AI model (`extractFeatures`) is unchanged.
+
+## D62. First run and daily reminder — Decided (Adrien approved the screens, 2026-12-25; the rest agent)
 
 - Only 16.4 % of people in one allergy-diary study were still recording after 14 days ([PMC7105930](https://pmc.ncbi.nlm.nih.gov/articles/PMC7105930/)), and the analysis needs both bad and fine days. Hence a reminder, visible progress, and filling in a missed fine day.
 - **Local notifications only** (`expo-notifications` with `enableRemoteNotifications: false`, so the app has no push entitlement). Push notifications stay out of scope.

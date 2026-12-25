@@ -5,15 +5,20 @@
  * Coordinates must be rounded to 2 dp before any request; every response is validated
  * with zod; failures are values (ProviderError), never thrown.
  */
-import { ContextSnapshot, err, ok, POLLEN_TYPES, type Result } from "core";
+import {
+  ContextSnapshot,
+  DayRecord,
+  type DayValues,
+  err,
+  ok,
+  POLLEN_TYPES,
+  type Result,
+  type RoundedCoords,
+} from "core";
 import { z } from "zod";
 import { cacheKey, type ContextCache } from "./cache.js";
-import { validateRequest } from "./request.js";
-import type {
-  ContextRequest,
-  ProviderError,
-  WeatherProvider,
-} from "./types.js";
+import { validateDaysRequest, validateRequest } from "./request.js";
+import type { ProviderError, WeatherProvider } from "./types.js";
 
 export const OPEN_METEO_PROVIDER_VERSION = "open-meteo-1";
 export const OPEN_METEO_ATTRIBUTION =
@@ -88,25 +93,84 @@ function endpoints(apiKey: string | null) {
   };
 }
 
+interface Span {
+  from: string;
+  to: string;
+  timezone: string;
+}
+
 /** Builds a request URL. Coordinates are written with at most 2 decimals. */
 export function buildUrl(
   base: string,
-  request: ContextRequest,
+  place: RoundedCoords,
   hourly: string,
   apiKey: string | null,
+  span: Span,
 ): string {
-  const day = new Date(request.at).toISOString().slice(0, 10);
   const params = new URLSearchParams({
-    latitude: request.lat.toFixed(2),
-    longitude: request.lon.toFixed(2),
+    latitude: place.lat.toFixed(2),
+    longitude: place.lon.toFixed(2),
     hourly,
-    start_date: day,
-    end_date: day,
-    timezone: "GMT",
+    start_date: span.from,
+    end_date: span.to,
+    timezone: span.timezone,
     wind_speed_unit: "kmh",
   });
   if (apiKey) params.set("apikey", apiKey);
   return `${base}?${params.toString()}`;
+}
+
+type Weather = z.infer<typeof WeatherBody>["hourly"];
+type Air = z.infer<typeof AirBody>["hourly"];
+
+/** Fewer known hours than this don't describe a day. */
+const MIN_HOURS = 18;
+
+/** Sums up the hours of one date ("YYYY-MM-DD", in the time zone of the request). */
+export function summariseDay(
+  date: string,
+  weather: Weather | null,
+  air: Air | null,
+): DayValues {
+  const over = (
+    times: readonly string[] | undefined,
+    values: readonly (number | null)[] | undefined,
+    sum: (known: number[]) => number,
+  ): number | null => {
+    const known = (values ?? []).filter(
+      (v, i): v is number => v !== null && (times?.[i] ?? "").startsWith(date),
+    );
+    return known.length < MIN_HOURS ? null : sum(known);
+  };
+  const total = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
+  const average = (xs: number[]) => total(xs) / xs.length;
+  const highest = (xs: number[]) => Math.max(...xs);
+  const w = weather?.time;
+  const a = air?.time;
+  const pollen = POLLEN_TYPES.map((p) =>
+    over(a, air?.[`${p}_pollen`], average),
+  );
+  const [alder, birch, grass, mugwort, olive, ragweed] = pollen.map(
+    (v) => v ?? 0,
+  );
+  return {
+    temperature_mean_c: over(w, weather?.temperature_2m, average),
+    temperature_max_c: over(w, weather?.temperature_2m, highest),
+    humidity_mean_pct: over(w, weather?.relative_humidity_2m, average),
+    wind_max_kmh: over(w, weather?.wind_speed_10m, highest),
+    precipitation_sum_mm: over(w, weather?.precipitation, total),
+    european_aqi_max: over(a, air?.european_aqi, highest),
+    pollen_mean_grains_m3: pollen.some((v) => v === null)
+      ? null
+      : {
+          alder: alder ?? 0,
+          birch: birch ?? 0,
+          grass: grass ?? 0,
+          mugwort: mugwort ?? 0,
+          olive: olive ?? 0,
+          ragweed: ragweed ?? 0,
+        },
+  };
 }
 
 /** Index of the hourly slot for `at` (UTC hour), or -1. */
@@ -181,6 +245,35 @@ export function createOpenMeteoProvider(
 
   return {
     name: "open-meteo",
+    attribution: OPEN_METEO_ATTRIBUTION,
+    async getDays(request) {
+      const invalid = validateDaysRequest(request);
+      if (invalid) return err(invalid);
+      // The forecast API also keeps the last three months, without the archive's delay.
+      const [weatherRaw, airRaw] = await Promise.all([
+        getJson(
+          buildUrl(urls.forecast, request, WEATHER_VARS, apiKey, request),
+        ),
+        getJson(buildUrl(urls.air, request, AIR_VARS, apiKey, request)),
+      ]);
+      // Days are kept for good, so half an answer is worth asking for again.
+      if (!weatherRaw.ok) return weatherRaw;
+      if (!airRaw.ok) return airRaw;
+      const weather = WeatherBody.safeParse(weatherRaw.value);
+      const air = AirBody.safeParse(airRaw.value);
+      if (!weather.success || !air.success)
+        return err({ kind: "malformed_response" });
+      const dates = [
+        ...new Set(weather.data.hourly.time.map((t) => t.slice(0, 10))),
+      ].filter((d) => d >= request.from && d <= request.to);
+      const days = z.array(DayRecord).safeParse(
+        dates.map((date) => ({
+          date,
+          values: summariseDay(date, weather.data.hourly, air.data.hourly),
+        })),
+      );
+      return days.success ? ok(days.data) : err({ kind: "malformed_response" });
+    },
     async getContext(request) {
       const invalid = validateRequest(request);
       if (invalid) return err(invalid);
@@ -190,13 +283,16 @@ export function createOpenMeteoProvider(
 
       const ageMs = now() - Date.parse(request.at);
       const isArchive = ageMs > FORECAST_MAX_AGE_MS;
+      const day = new Date(request.at).toISOString().slice(0, 10);
+      const span = { from: day, to: day, timezone: "GMT" };
       const weatherUrl = buildUrl(
         isArchive ? urls.archive : urls.forecast,
         request,
         WEATHER_VARS,
         apiKey,
+        span,
       );
-      const airUrl = buildUrl(urls.air, request, AIR_VARS, apiKey);
+      const airUrl = buildUrl(urls.air, request, AIR_VARS, apiKey, span);
 
       const [weatherRaw, airRaw] = await Promise.all([
         getJson(weatherUrl),
@@ -240,6 +336,7 @@ export function createOpenMeteoProvider(
         european_aqi: a && ai !== -1 ? pick(a.european_aqi, ai) : null,
         pm2_5_ugm3: a && ai !== -1 ? pick(a.pm2_5, ai) : null,
         pm10_ugm3: a && ai !== -1 ? pick(a.pm10, ai) : null,
+        day: summariseDay(day, w, a),
         source: isArchive ? "open-meteo-archive" : "open-meteo-forecast",
         attribution: OPEN_METEO_ATTRIBUTION,
         fetched_at: new Date(now()).toISOString(),

@@ -229,6 +229,8 @@
     "wipeHint": "Deletes all your entries, reports and settings from this device. Download your data first if you want to keep a copy.",
     "wipe": "Delete everything",
     "wipeConfirm": "Delete all your entries, reports and settings from this device? This can't be undone.",
+    "wipeSubscription": "This does not cancel your Premium subscription. You can cancel it in your Apple account settings.",
+    "legal": { "privacy": "Privacy policy", "imprint": "Legal notice" },
     "wipeYes": "Yes, delete everything",
     "wipeFailed": "Couldn't delete your data. Please try again.",
     "wipeDone": "Everything was deleted from this device.",
@@ -392,9 +394,7 @@
       "association": "Things that happen at the same time are not necessarily related.",
       "window": "Only episodes from the last {{days}} days are included.",
       "local": "This report was made by simple counting rules on this device. No AI was used."
-    },
-    "counterFine_one": "{{label}} was also present on {{count}} of your symptom-free check-ins.",
-    "counterFine_other": "{{label}} was also present on {{count}} of your symptom-free check-ins."
+    }
   },
   "about": {
     "title": "About this analysis",
@@ -412,7 +412,7 @@
       },
       "sampleSize": {
         "title": "How many episodes it takes",
-        "body": "With fewer than 3 episodes a report says there is not enough evidence. With 3 to 5 it says \"low\" at most, and with 6 or more \"moderate\" at most. There is no higher level. Days without symptoms aren't recorded yet, so a report can't tell how often something happens without symptoms."
+        "body": "With fewer than 3 episodes a report says there is not enough evidence. With 3 to 5 it says \"low\" at most, and with 6 or more \"moderate\" at most. There is no higher level. The app also compares with days without symptoms: what is just as common then, or could easily be coincidence, stays at \"not enough evidence\". That often takes several weeks of entries, good days included."
       },
       "pollen": {
         "title": "Pollen data: Europe only, by season",
@@ -516,7 +516,9 @@
     "over": "Glad it passed",
     "since": "since {{time}}",
     "end": "It's over",
-    "failed": "That didn't save. Please try again."
+    "failed": "That didn't save. Please try again.",
+    "around": "What was around you today?",
+    "aroundNone": "None of these"
   },
   "history": {
     "none": "Nothing logged",
@@ -560,6 +562,8 @@
     "ofEpisodes_other": "{{with}} of {{count}} episodes",
     "ofFineDays_one": "{{with}} of {{count}} fine day",
     "ofFineDays_other": "{{with}} of {{count}} fine days",
+    "ofOtherDays_one": "{{with}} of {{count}} other day",
+    "ofOtherDays_other": "{{with}} of {{count}} other days",
     "noFineDays": "no fine days yet",
     "fineDays_one": "{{count}} fine day",
     "fineDays_other": "{{count}} fine days",
@@ -576,13 +580,19 @@
     "againstFine_other": "{{name}} was also there on {{with}} of {{count}} fine days.",
     "againstMissing_one": "It was missing in {{missing}} of {{count}} episode.",
     "againstMissing_other": "It was missing in {{missing}} of {{count}} episodes.",
+    "againstOther_one": "{{name}} was also there on {{with}} of {{count}} day without an episode.",
+    "againstOther_other": "{{name}} was also there on {{with}} of {{count}} days without an episode.",
+    "heldByChance": "The difference is still small enough to be coincidence. More entries can settle it.",
+    "heldByFactor": "{{other}} fits the same days better. With that taken into account, {{name}} adds nothing clear.",
+    "unlogged_one": "There are few fine days yet, so {{count}} day without an entry was compared too. It may not have been a good day.",
+    "unlogged_other": "There are few fine days yet, so {{count}} days without an entry were compared too. Some of them may not have been good days.",
     "overlaps": "Hard to separate from",
     "overlap": "{{name}} ({{with}} of the same {{count}})",
     "noOverlaps": "Nothing else stood out in the same episodes.",
     "limits": "Limits",
     "basis": "Based on {{episodes}} and {{fineDays}}.",
-    "fromPollen": "Counted from {{value}} grains/m³.",
-    "fromAqi": "Counted from {{value}} on the European air quality index.",
+    "fromPollen": "Counted from a daily average of {{value}} grains/m³.",
+    "fromAqi": "Counted when the day reached {{value}} on the European air quality index.",
     "coincidence": "This may be associated with your symptoms, or it may be coincidence.",
     "disclaimer": "This is not a diagnosis. These patterns can be wrong. If you are worried, talk to a doctor.",
     "goneTitle": "Nothing to show",
