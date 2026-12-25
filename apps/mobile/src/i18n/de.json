@@ -83,7 +83,9 @@
       "search": "Oder nach einer Stadt suchen",
       "searchPlaceholder": "z. B. Wien",
       "noResults": "Keine passende Stadt gefunden.",
-      "chosen": "Gewählter Ort"
+      "chosen": "Gewählter Ort",
+      "offline": "Die Ortssuche ist gerade nicht möglich. Bitte prüfe deine Verbindung.",
+      "openSettings": "Einstellungen öffnen"
     },
     "savedOffline": "Auf diesem Gerät gespeichert. Es wird an dein Konto gesendet, sobald du online bist.",
     "title": "Wie geht's dir gerade?",
@@ -108,8 +110,9 @@
     "around": "Um dich herum",
     "howLong": "Wie lange?",
     "minutes": "{{count}} Min.",
-    "durationTyped": "Oder Minuten eintippen",
-    "keepOne": "Mindestens ein Symptom muss bleiben. Zum Entfernen den Eintrag löschen."
+    "keepOne": "Mindestens ein Symptom muss bleiben. Zum Entfernen den Eintrag löschen.",
+    "hours": "{{count}} Std.",
+    "exactStart": "Genauer Beginn"
   },
   "common": {
     "close": "Schließen",
@@ -222,13 +225,13 @@
     "samplesAdded_one": "{{count}} Beispieleintrag hinzugefügt.",
     "samplesAdded_other": "{{count}} Beispieleinträge hinzugefügt.",
     "yourData": "Deine Daten",
-    "exportHint": "Lade alles herunter, was über dich gespeichert ist: deine Einträge mit ihren Wetterdaten, deine Einstellungen und deinen letzten Bericht. JSON enthält alles; CSV hat eine Zeile pro Eintrag, für Tabellen.",
-    "exportJson": "Alle meine Daten herunterladen (JSON)",
-    "exportCsv": "Meine Einträge herunterladen (CSV)",
-    "exportDone": "Deine Datei ist fertig. Sieh in deinen Downloads nach.",
+    "exportHint": "Eine Kopie von allem, was über dich gespeichert ist: deine Einträge mit ihren Wetterdaten, deine Einstellungen und dein letzter Bericht. JSON enthält alles; CSV hat eine Zeile pro Eintrag, für Tabellen.",
+    "exportJson": "Alle meine Daten exportieren (JSON)",
+    "exportCsv": "Meine Einträge exportieren (CSV)",
+    "exportDone": "Deine Datei ist fertig.",
     "exportFailed": "Die Datei konnte nicht erstellt werden. Bitte versuche es erneut.",
     "wipeTitle": "Alles löschen",
-    "wipeHint": "Löscht alle deine Einträge, Berichte und Einstellungen von diesem Gerät. Lade deine Daten vorher herunter, wenn du eine Kopie behalten möchtest.",
+    "wipeHint": "Löscht alle deine Einträge, Berichte und Einstellungen von diesem Gerät. Exportiere deine Daten vorher, wenn du eine Kopie behalten möchtest.",
     "wipe": "Alles löschen",
     "wipeConfirm": "Alle deine Einträge, Berichte und Einstellungen von diesem Gerät löschen? Das kann nicht rückgängig gemacht werden.",
     "wipeSubscription": "Dein Premium-Abo wird dadurch nicht gekündigt. Kündigen kannst du es in deinen Apple-Kontoeinstellungen.",
@@ -248,7 +251,7 @@
   "states": {
     "noEpisodes": {
       "title": "Noch keine Episoden",
-      "body": "Wenn du Beschwerden erfasst, erscheinen sie hier, die neuesten zuerst."
+      "body": "Wenn du Beschwerden erfasst, erscheinen sie hier."
     },
     "offline": {
       "title": "Du bist offline",
@@ -520,6 +523,10 @@
     "newReport": "Neuen Bericht holen",
     "openPaid": "Bezahlten Bericht erstellen"
   },
+  "widget": {
+    "again": "Noch etwas",
+    "setup": "Zum Start die App öffnen"
+  },
   "today": {
     "fineTitle": "Schön. Genieß es!",
     "loggedTitle": "Gute Besserung",
@@ -534,7 +541,7 @@
     "none": "Nichts eingetragen",
     "fine": "Dir ging's gut",
     "deleteFine": "Diesen Eintrag löschen? Das kann nicht rückgängig gemacht werden.",
-    "lasted": "{{count}} Min. lang",
+    "lasted": "{{duration}} lang",
     "options": "Optionen für {{name}}",
     "pollen": "Pollen",
     "pollenLevel": {

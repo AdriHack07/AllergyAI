@@ -12,6 +12,7 @@ jest.mock("../consent/create", () => ({
 }));
 
 jest.mock("expo-localization", () => ({
+  getCalendars: jest.fn(() => [{ uses24hourClock: null }]),
   getLocales: jest.fn(() => [{ languageCode: "en" }]),
 }));
 

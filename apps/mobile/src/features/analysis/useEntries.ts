@@ -10,11 +10,13 @@ import {
 import { browserStore } from "../../backend/mock";
 import { contextProvider } from "../../backend/provider";
 import { checkInStore } from "../../checkins/store";
+import { useReturn } from "../../useReturn";
 import { usePremium } from "../../premium";
 import { usePreferences } from "../../profile";
 import { deviceTimezone } from "../log/form";
 import { loadHomeDays } from "./homeDays";
 import { entriesWithDays } from "./withDays";
+import { useWidgetImport } from "../../widgets/imported";
 
 export type EntriesState =
   | { kind: "loading" }
@@ -25,6 +27,8 @@ export type EntriesState =
       checkIns: CheckIn[];
       /** The air at home on each day, once known (AAI-151). */
       homeDays: HomeDays | null;
+      /** "Now" for what is counted: a tab stays open while more is logged. */
+      readAt: Date;
     };
 
 /** What the person says they react to, for `analyse` (AAI-170). */
@@ -50,7 +54,10 @@ export function useHomeDays(): () => Promise<HomeDays | null> {
   );
 }
 
-/** Episodes and check-ins, read again each time the screen comes into view. */
+/**
+ * Episodes and check-ins, read again each time the screen or the app comes into view and
+ * when the weather of an entry has arrived.
+ */
 export function useEntries(): {
   state: EntriesState;
   reload: () => Promise<void>;
@@ -75,12 +82,28 @@ export function useEntries(): {
       checkIns: checkIns?.ok ? checkIns.value : [],
     };
     const known = paid && episodes.value.length > 0 ? await homeDays() : null;
-    setState({ kind: "ready", ...entriesWithDays(entries, known) });
+    setState({
+      kind: "ready",
+      ...entriesWithDays(entries, known),
+      readAt: new Date(),
+    });
   }, [backend, paid, homeDays]);
   useFocusEffect(
     useCallback(() => {
       void reload();
-    }, [reload]),
+      const changed = () => void reload();
+      const stop = [
+        backend.onContextChange?.(changed),
+        isOnDevice(backend.mode)
+          ? checkInStore().onContextChange?.(changed)
+          : undefined,
+      ];
+      return () => {
+        for (const end of stop) end?.();
+      };
+    }, [backend, reload]),
   );
+  useReturn(() => void reload());
+  useWidgetImport(reload);
   return { state, reload };
 }

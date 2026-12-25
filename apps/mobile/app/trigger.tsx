@@ -8,7 +8,7 @@ import {
   type HomeDays,
 } from "core";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { StoredEpisode } from "../src/backend";
@@ -85,7 +85,8 @@ function Trigger() {
         </PremiumGate>
       </Screen>
     );
-  if (state.kind === "ready") return <Detail {...state} back={back} />;
+  if (state.kind === "ready")
+    return <Detail {...state} now={state.readAt} back={back} />;
   return (
     <Screen title={t("analysis.factor")} back={back}>
       {state.kind === "loading" ? (
@@ -107,11 +108,13 @@ function Trigger() {
 function Detail({
   episodes,
   checkIns,
+  now,
   homeDays,
   back,
 }: {
   episodes: StoredEpisode[];
   checkIns: CheckIn[];
+  now: Date;
   homeDays: HomeDays | null;
   back: ScreenBack;
 }) {
@@ -123,7 +126,6 @@ function Detail({
     weeks?: string;
     symptom?: string;
   }>();
-  const [now] = useState(() => new Date());
   const symptom = params.symptom ?? null;
   const known = useKnownAllergies();
   const result = analyse({
@@ -268,7 +270,8 @@ function Detail({
         </Section>
         <Section title={t("analysis.limits")}>
           {[
-            `${windowText(result.window, locale, t)}.`,
+            // German dates already end in a full stop: "23. Apr."
+            windowText(result.window, locale, t).replace(/\.?$/, "."),
             t("analysis.basis", {
               episodes: t("trends.episodes", {
                 count: result.episodes.length,

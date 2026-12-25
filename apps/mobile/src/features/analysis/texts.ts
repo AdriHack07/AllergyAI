@@ -1,6 +1,7 @@
 import type { Analysis, Factor, Share } from "core";
 import type { TFunction } from "i18next";
 import type { Locale } from "../../i18n";
+import { dateTag } from "../../i18n/region";
 import { fromContext } from "../context/Attribution";
 
 export const WEEK_OPTIONS = [4, 8, 12] as const;
@@ -35,7 +36,7 @@ export function windowText(
   locale: Locale,
   t: TFunction,
 ): string {
-  const day = new Intl.DateTimeFormat(locale, {
+  const day = new Intl.DateTimeFormat(dateTag(locale), {
     day: "numeric",
     month: "short",
   });

@@ -27,7 +27,7 @@ test("Settings: download my data as JSON and CSV", async ({ page }) => {
   expect(bundle.source).toBe("demo");
   expect(bundle.episodes).toHaveLength(30);
   await expect(byTestId(page, "export-result")).toHaveText(
-    "Your file is ready. Check your downloads.",
+    "Your file is ready.",
   );
 
   const [csv] = await Promise.all([

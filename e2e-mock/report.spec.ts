@@ -57,6 +57,6 @@ test("Report links to About this analysis", async ({ page }) => {
     page.getByRole("heading", { name: "Together is not the same as related" }),
   ).toBeVisible();
   await expectNoSeriousA11yViolations(page);
-  await byTestId(page, "about-back").click();
+  await byTestId(page, "screen-back").click();
   await expect(byTestId(page, "report-status")).toBeVisible();
 });

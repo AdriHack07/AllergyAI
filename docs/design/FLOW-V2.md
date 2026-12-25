@@ -50,13 +50,15 @@ Levels 1 to 3 use the severity scale colours. An episode always has level 1 to 3
 1. Title: "What's bugging you?", then "Saved" with a check once stored.
 2. Faces for level 1 to 3, so the strength can be corrected.
 3. The person's five most-used symptoms (fixed common order until there is history) and **Other**, which lists the rest.
-4. Buttons **Location**, **Time**, **Note**. Each opens its own small sheet; once set, the button shows the value. "Around you" (outdoors, animals, food, cleaning products, new cosmetics) sits in Location.
+4. Buttons **Location**, **Time**, **Note**. Each opens its own small sheet; once set, the button shows the value. The exact start uses the system's date and time picker, never typed text; how long it lasted is one tap (15 min to 24 h). "Around you" (outdoors, animals, food, cleaning products, new cosmetics) sits in Location.
 5. At Awful: the button "Trouble breathing or swelling?", which opens the emergency message.
 
 Behaviour:
 
 - The first symptom tap saves. There is no Save, Undo or Done button. Later taps update the same episode. Closing keeps what was saved.
 - Removing the last symptom of a new entry removes the entry. When editing an older one, at least one symptom stays.
+- Popups slide in and out. What was entered is kept the moment a popup starts to close, and an emergency message never waits for an animation.
+- Times and dates follow the phone: its region's date order and its 24-hour switch. Durations of an hour or more are shown in hours.
 - Editing from History uses the same popup, titled "Edit".
 - **Safety:** red flags are checked in code on every change (symptoms and notes). A new red flag shows the emergency message at once, above everything, without animation, with the approved text. This includes the first tap on a red-flag symptom.
 - A failed save says so in the popup and keeps the choices. Offline saves use the existing outbox.
@@ -92,6 +94,14 @@ Descriptive numbers from code, no AI. Filters: symptom, and the last 4, 8 or 12 
 
 A short list without the profile card: language, units, home and known allergies with their values, Premium, privacy, your data, sign out. Each row opens its own page (`/profile/<page>`) by push. Export and delete are under "Your data".
 
-## 8. Not in this milestone
+## 8. The iPhone widget
 
-The paywall screen, the Home Screen widgets, and usage data with A/B tests are part of the MVP (Adrien, 2026-12-22) and get their own specs and issues.
+DECISIONS D41, BACKLOG AAI-120.
+
+- **Medium:** "How are you feeling?" and the four faces. Fine saves at once. A bit and Bad ask "What's bugging you?" with the person's four most-used symptoms and **Other**; a tap saves. Then it shows the face, "Saved, 08:42", the symptom and **Log again**. After at most an hour it asks again by itself.
+- **Awful** and **Other** open the logging popup in the app with that face chosen.
+- **Small** and the round **Lock Screen** widget open Today.
+- Before consent it says "Open the app to start". It never shows past entries, places or possible triggers.
+- The faces are PNG copies: run `node scripts/render-widget-faces.mjs` after changing `Face.tsx` or its colours.
+
+Usage data and A/B tests get their own spec.

@@ -180,6 +180,11 @@ Adrien saw only "Close pull request" on #50: main had moved on and branch protec
 - Follow-ups: the live model leaves out some missing-information items (G06, G09) and counterevidence (G16). Photo storage cleanup on account deletion waits for AAI-021.
 - Not built: the Deno entry files and the app calling the report, export and delete endpoints. Both need the hosted Supabase project.
 
+## 2026-12-22 — iPhone widget, AAI-120 (Claude)
+
+- Compiled on a GitHub Mac on 22 Dec: the extension is in the app, and the app hands it its content and faces. Nobody has seen or tapped it on a Home Screen yet; that needs a real iPhone.
+- Known: the widget gallery shows its name and description in English only.
+
 ## 2026-12-22 — landing page v2, AAI-055 to AAI-062 (Claude)
 
 - Merged: PR 148 (the page, questions page, English and German) and PR 153 (try-it phone, moving sky, pollen guide, birch, pollen year). Live at https://adrihack07.github.io/AllergyAI/landing/.
@@ -239,3 +244,11 @@ Adrien saw only "Close pull request" on #50: main had moved on and branch protec
 - Next: AAI-115, the weekly readout.
 
 **Needs Adrien**: the wording of the usage question; then the readout token and the go-ahead to switch counting on, once the privacy policy covers it.
+
+## 2026-12-24 (day): bug hunt on the on-phone version
+
+**PR 178 (AAI-090)**
+- Entries are stored first and the weather is looked up after, so a slow or missing connection loses nothing.
+- "Fine" on a new day no longer replaces yesterday's check-in; edits keep the exact time and the weather; export and delete stay reachable after consent is withdrawn.
+- Apple's date picker, durations in hours, dates and clock as the phone is set, popups that slide out, a city search that says when it is offline, room for very large text.
+- Compiled and opened in the iPhone simulator (`ios-simulator` workflow). Not yet tried on a real iPhone: keyboard in popups, haptics, real text sizes.

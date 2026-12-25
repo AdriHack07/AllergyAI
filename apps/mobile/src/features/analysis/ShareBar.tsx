@@ -46,5 +46,5 @@ const makeStyles = ({ colors }: Theme) =>
     },
     fill: { height: "100%", borderRadius: 4, backgroundColor: colors.primary },
     fine: { backgroundColor: illustration.pollen },
-    text: { width: 122, color: colors.textSecondary },
+    text: { width: 132, color: colors.textSecondary },
   });

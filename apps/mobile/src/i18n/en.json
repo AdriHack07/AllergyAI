@@ -83,7 +83,9 @@
       "search": "Or search for a city",
       "searchPlaceholder": "e.g. Vienna",
       "noResults": "No matching city found.",
-      "chosen": "Chosen place"
+      "chosen": "Chosen place",
+      "offline": "Couldn't search for places. Please check your connection.",
+      "openSettings": "Open Settings"
     },
     "savedOffline": "Saved on this device. It will be sent to your account as soon as you're online.",
     "title": "How are you feeling?",
@@ -108,8 +110,9 @@
     "around": "Around you",
     "howLong": "How long?",
     "minutes": "{{count}} min",
-    "durationTyped": "Or type the minutes",
-    "keepOne": "Keep at least one symptom. To remove the entry, delete it."
+    "keepOne": "Keep at least one symptom. To remove the entry, delete it.",
+    "hours": "{{count}} h",
+    "exactStart": "Exact time"
   },
   "common": {
     "close": "Close",
@@ -222,13 +225,13 @@
     "samplesAdded_one": "Added {{count}} sample entry.",
     "samplesAdded_other": "Added {{count}} sample entries.",
     "yourData": "Your data",
-    "exportHint": "Download everything stored about you: your entries with their weather data, your settings and your latest report. JSON has all of it; CSV has one row per entry, for spreadsheets.",
-    "exportJson": "Download all my data (JSON)",
-    "exportCsv": "Download my entries (CSV)",
-    "exportDone": "Your file is ready. Check your downloads.",
+    "exportHint": "A copy of everything stored about you: your entries with their weather data, your settings and your latest report. JSON has all of it; CSV has one row per entry, for spreadsheets.",
+    "exportJson": "Export all my data (JSON)",
+    "exportCsv": "Export my entries (CSV)",
+    "exportDone": "Your file is ready.",
     "exportFailed": "Couldn't create the file. Please try again.",
     "wipeTitle": "Delete everything",
-    "wipeHint": "Deletes all your entries, reports and settings from this device. Download your data first if you want to keep a copy.",
+    "wipeHint": "Deletes all your entries, reports and settings from this device. Export your data first if you want to keep a copy.",
     "wipe": "Delete everything",
     "wipeConfirm": "Delete all your entries, reports and settings from this device? This can't be undone.",
     "wipeSubscription": "This does not cancel your Premium subscription. You can cancel it in your Apple account settings.",
@@ -248,7 +251,7 @@
   "states": {
     "noEpisodes": {
       "title": "No episodes yet",
-      "body": "When you log symptoms, they show up here, newest first."
+      "body": "When you log symptoms, they show up here."
     },
     "offline": {
       "title": "You're offline",
@@ -520,6 +523,10 @@
     "newReport": "Get a new report",
     "openPaid": "Create your paid report"
   },
+  "widget": {
+    "again": "Log again",
+    "setup": "Open the app to start"
+  },
   "today": {
     "fineTitle": "Lovely. Enjoy it!",
     "loggedTitle": "Feel better soon",
@@ -534,7 +541,7 @@
     "none": "Nothing logged",
     "fine": "You felt fine",
     "deleteFine": "Delete this check-in? This can't be undone.",
-    "lasted": "lasted {{count}} min",
+    "lasted": "lasted {{duration}}",
     "options": "Options for {{name}}",
     "pollen": "Pollen",
     "pollenLevel": {
