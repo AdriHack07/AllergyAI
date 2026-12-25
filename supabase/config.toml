@@ -60,6 +60,11 @@ enabled = false
 verify_jwt = false
 entrypoint = "./functions/dist/weather/index.js"
 
+# Open for the same reason; reading the counts needs USAGE_READOUT_TOKEN (D32).
+[functions.usage]
+verify_jwt = false
+entrypoint = "./functions/dist/usage/index.js"
+
 # Local mail catcher (Mailpit) for OTP emails in dev and the auth integration test.
 [local_smtp]
 enabled = true

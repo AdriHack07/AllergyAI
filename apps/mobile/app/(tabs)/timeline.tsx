@@ -35,6 +35,7 @@ import {
 } from "../../src/theme/tokens";
 import { useStyles } from "../../src/theme/useStyles";
 import { useTheme } from "../../src/theme/useTheme";
+import { track } from "../../src/usage";
 
 /** History (FLOW-V2.md §5): a week or month of faces, and the chosen day in full. */
 export default function HistoryScreen() {
@@ -210,6 +211,8 @@ function History({
               )}
               aria-expanded={month !== null}
               onPress={() => {
+                if (month === null)
+                  track("feature_used", { feature: "history_calendar" });
                 setMonth(month === null ? selected : null);
               }}
               testID="history-title"

@@ -13,6 +13,8 @@ import type { Backend, EpisodeInput } from "../backend";
 import { createMockBackend, memoryStore } from "../backend/mock";
 import { createMockCheckInStore, setCheckInStore } from "../checkins/store";
 import { createMockProfileStore } from "../profile/mock";
+import { setUsage } from "../usage";
+import { createUsage, USAGE_KEY } from "../usage/store";
 
 jest.mock("expo-localization", () => ({
   getLocales: jest.fn(() => [{ languageCode: "en", regionCode: "DE" }]),
@@ -353,5 +355,35 @@ describe("Today", () => {
       "afternoon",
       "evening",
     ]);
+  });
+});
+
+describe("usage counts", () => {
+  afterEach(() => {
+    setUsage(null);
+  });
+
+  // D32: nobody may be able to tell from the counts whether someone felt ill.
+  it("are the same for a symptom entry and for Fine", async () => {
+    const countsAfter = async (...taps: string[]) => {
+      const storage = memoryStore();
+      const usage = createUsage({
+        mode: "demo",
+        storage,
+        meta: () => ({ app_version: "1.0.0", locale: "en", platform: "ios" }),
+      });
+      usage.choose(true);
+      setUsage(usage);
+      await renderLog(createMockBackend(memoryStore()));
+      for (const id of taps) await press(id);
+      await waitFor(() => {
+        expect(storage.getItem(USAGE_KEY)).toContain("entry_saved");
+      });
+      await screen.unmount();
+      return JSON.parse(storage.getItem(USAGE_KEY) ?? "null") as unknown;
+    };
+    const fine = await countsAfter("face-0");
+    const ill = await countsAfter("face-3", "symptom-sneezing", "sheet-close");
+    expect(ill).toEqual(fine);
   });
 });
