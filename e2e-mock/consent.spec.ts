@@ -44,10 +44,7 @@ test("setup: home and reminder are kept and shown in Profile", async ({
   await byTestId(page, "consent-health_data").click();
   await byTestId(page, "consent-continue").click();
   await byTestId(page, "place-search").fill("Vienna");
-  await page
-    .locator('[data-testid^="place-"][role="radio"]:visible')
-    .first()
-    .click();
+  await byTestId(page, "place-vienna").click();
   await expect(
     page.getByRole("heading", { name: "When should we ask?" }),
   ).toBeVisible();
