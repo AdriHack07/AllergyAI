@@ -180,6 +180,11 @@ Adrien saw only "Close pull request" on #50: main had moved on and branch protec
 - Follow-ups: the live model leaves out some missing-information items (G06, G09) and counterevidence (G16). Photo storage cleanup on account deletion waits for AAI-021.
 - Not built: the Deno entry files and the app calling the report, export and delete endpoints. Both need the hosted Supabase project.
 
+## 2026-12-22 — iPhone widget, AAI-120 (Claude)
+
+- Compiled on a GitHub Mac on 22 Dec: the extension is in the app, and the app hands it its content and faces. Nobody has seen or tapped it on a Home Screen yet; that needs a real iPhone.
+- Known: the widget gallery shows its name and description in English only.
+
 ## 2026-12-22 — landing page v2, AAI-055 to AAI-062 (Claude)
 
 - Merged: PR 148 (the page, questions page, English and German) and PR 153 (try-it phone, moving sky, pollen guide, birch, pollen year). Live at https://adrihack07.github.io/AllergyAI/landing/.

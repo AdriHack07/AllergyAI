@@ -16,6 +16,7 @@ import { usePreferences } from "../../profile";
 import { deviceTimezone } from "../log/form";
 import { loadHomeDays } from "./homeDays";
 import { entriesWithDays } from "./withDays";
+import { useWidgetImport } from "../../widgets/imported";
 
 export type EntriesState =
   | { kind: "loading" }
@@ -103,5 +104,6 @@ export function useEntries(): {
     }, [backend, reload]),
   );
   useReturn(() => void reload());
+  useWidgetImport(reload);
   return { state, reload };
 }
