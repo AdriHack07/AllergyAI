@@ -6,6 +6,7 @@ import {
   type Factor,
 } from "./analysis.js";
 import {
+  DEEP_FEATURE_VERSION,
   DEFAULT_WINDOW_DAYS,
   extractFeatures,
   hasCold,
@@ -27,7 +28,6 @@ import type {
  * a band is held back, how bad and what kind the episodes were). The model gets the finished
  * counts, so it never has to count or judge chance itself.
  */
-export const DEEP_FEATURE_VERSION = "features-2";
 /** Enough to explain a factor without sending the whole diary. */
 const MAX_SYMPTOMS = 4;
 const MAX_OVERLAPS = 5;

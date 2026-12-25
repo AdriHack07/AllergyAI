@@ -15,6 +15,8 @@ import {
  * and same feature_hash. Thresholds are DECISIONS D15.
  */
 export const FEATURE_VERSION = "features-1";
+/** The deeper record for the AI report (AAI-172, deep-evidence.ts). */
+export const DEEP_FEATURE_VERSION = "features-2";
 export const DEFAULT_WINDOW_DAYS = 90;
 export const NOTE_MAX_CHARS = 500;
 

@@ -1,4 +1,5 @@
 import bannedConfig from "../../../config/banned-phrases.json" with { type: "json" };
+import { DEEP_FEATURE_VERSION } from "./features.js";
 import {
   HypothesisReport,
   MissingInformationKey,
@@ -77,18 +78,81 @@ export function bannedPhraseHits(report: HypothesisReport): string[] {
 
 const FACTS = {
   en: {
+    seen: (k: number, n: number) =>
+      `It was there in ${String(k)} of ${String(n)} entries with symptoms.`,
+    other: (k: number, n: number) =>
+      `On other days it was there on ${String(k)} of ${String(n)}.`,
     without: (k: number, n: number) =>
       `${String(k)} of ${String(n)} entries happened without it.`,
     fineWith: (k: number) =>
       `It was also there on ${String(k)} ${k === 1 ? "day" : "days"} without a symptom entry.`,
   },
   de: {
+    seen: (k: number, n: number) =>
+      `Bei ${String(k)} von ${String(n)} Einträgen mit Beschwerden war es da.`,
+    other: (k: number, n: number) =>
+      `An anderen Tagen war es an ${String(k)} von ${String(n)} da.`,
     without: (k: number, n: number) =>
       `${String(k)} von ${String(n)} Einträgen entstanden ohne diesen Faktor.`,
     fineWith: (k: number) =>
       `Er war auch an ${String(k)} ${k === 1 ? "Tag" : "Tagen"} ohne Beschwerde-Eintrag da.`,
   },
 } as const;
+
+/** "7 of 10", "7 out of 10", "7 von 10". */
+const SHARE =
+  /(\d+)\s+(?:out\s+of|of|von)\s+(?:(?:all|the|insgesamt|allen|den)\s+)*(\d+)/giu;
+
+/** Every share the record supports for a candidate, as "7/10" (AAI-172). */
+function sharesOf(
+  c: EvidenceRecord["candidates"][number],
+  sampleSize: number,
+): Set<string> {
+  const shares = new Set<string>();
+  const add = (part: number, whole: number) => {
+    shares.add(`${String(part)}/${String(whole)}`);
+    shares.add(`${String(whole - part)}/${String(whole)}`);
+  };
+  const n = c.co_occurrence_count;
+  add(n, sampleSize);
+  for (const s of c.comparison
+    ? [c.comparison.episodes, c.comparison.other_days]
+    : [])
+    add(s.with, s.known);
+  for (const count of [
+    ...(c.comparison?.overlaps ?? []).map((o) => o.count),
+    ...(c.detail?.symptoms ?? []).map((s) => s.count),
+    ...Object.values(c.detail?.time_of_day ?? {}),
+  ]) {
+    add(count, n);
+    add(count, sampleSize);
+  }
+  return shares;
+}
+
+/** Whether every share a text mentions stands in the record. Models miscount now and then. */
+const sharesHold = (text: string, allowed: ReadonlySet<string>) =>
+  [...text.matchAll(SHARE)].every(([, part, whole]) =>
+    allowed.has(`${String(Number(part))}/${String(Number(whole))}`),
+  );
+
+/** The summary from the counts alone, for when the model's own has a wrong number. */
+function plainSummary(
+  c: EvidenceRecord["candidates"][number],
+  sampleSize: number,
+  locale: EvidenceRecord["locale"],
+): string {
+  const copy = FACTS[locale];
+  const seen = c.comparison?.episodes ?? {
+    with: c.co_occurrence_count,
+    known: sampleSize,
+  };
+  const other = c.comparison?.other_days;
+  return [
+    copy.seen(seen.with, seen.known),
+    ...(other ? [copy.other(other.with, other.known)] : []),
+  ].join(" ");
+}
 
 /** What the counts say against a candidate, for when the model leaves it out (AAI-172). */
 function knownCounterevidence(
@@ -124,6 +188,10 @@ export function applySafetyRules(
   ctx: SafetyContext,
 ): SafetyOutcome {
   const { evidence } = ctx;
+  // The report drafted on the phone counts by day and has no such record; code wrote its texts.
+  const holds = (text: string, shares: ReadonlySet<string>) =>
+    evidence.feature_version !== DEEP_FEATURE_VERSION ||
+    sharesHold(text, shares);
   const n = evidence.sample_size;
   const candidates = new Map(evidence.candidates.map((c) => [c.trigger_id, c]));
 
@@ -133,6 +201,10 @@ export function applySafetyRules(
       if (!candidate) return [];
       const allowed = candidate.comparison?.max_band ?? "moderate";
       const band = clampBand(h.confidence_band, n);
+      const shares = sharesOf(candidate, n);
+      const counterevidence = h.counterevidence.filter((o) =>
+        holds(o.statement, shares),
+      );
       return [
         {
           ...h,
@@ -140,9 +212,14 @@ export function applySafetyRules(
             BAND_ORDER.indexOf(band) > BAND_ORDER.indexOf(allowed)
               ? allowed
               : band,
+          association_summary: holds(h.association_summary, shares)
+            ? h.association_summary
+            : plainSummary(candidate, n, evidence.locale),
+          evidence: h.evidence.filter((o) => holds(o.statement, shares)),
+          confounders: h.confounders.filter((t) => holds(t, shares)),
           counterevidence:
-            h.counterevidence.length > 0
-              ? h.counterevidence
+            counterevidence.length > 0
+              ? counterevidence
               : knownCounterevidence(candidate, n, evidence.locale),
           supporting_episode_count: candidate.co_occurrence_count,
         },

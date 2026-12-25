@@ -144,4 +144,54 @@ describe("the report can't go beyond the comparison (AAI-172)", () => {
       "pollen_context",
     ]);
   });
+
+  it("replaces or removes texts with shares that are not in the record", () => {
+    const evidence = evidenceOf("D04");
+    const outcome = applySafetyRules(
+      {
+        schema_version: "1",
+        locale: "en",
+        observation_window: evidence.observation_window,
+        sample_size: 7,
+        red_flag: { present: false, matched_rules: [] },
+        overall_status: "possible_patterns",
+        hypotheses: [
+          {
+            ...hypothesis("household.dusting", "household"),
+            association_summary:
+              "Noted on 7 of 7 symptom days and 7 of 17 others.",
+            evidence: [
+              { episode_ids: [], statement: "Noted in all 7 entries." },
+              { episode_ids: [], statement: "Noted in 7 of 7 entries." },
+              { episode_ids: [], statement: "Worse on 5 out of 6 days." },
+            ],
+            counterevidence: [
+              {
+                episode_ids: [],
+                statement: "Also there on 7 of 10 other days.",
+              },
+            ],
+          },
+        ],
+        missing_information: [],
+        next_logging_step: "Keep logging.",
+        limitations: ["Self-reported."],
+      },
+      {
+        evidence,
+        redFlag: { present: false, matched_rules: [] },
+        attempt: 1,
+      },
+    );
+    if (outcome.kind !== "ok") throw new Error(outcome.kind);
+    const [dusting] = outcome.report.hypotheses;
+    expect(dusting?.association_summary).toBe(
+      "It was there in 7 of 7 entries with symptoms. On other days it was there on 7 of 10.",
+    );
+    expect(dusting?.evidence.map((e) => e.statement)).toEqual([
+      "Noted in all 7 entries.",
+      "Noted in 7 of 7 entries.",
+    ]);
+    expect(dusting?.counterevidence).toHaveLength(1);
+  });
 });
