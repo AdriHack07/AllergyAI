@@ -101,8 +101,16 @@ Welcome, consent, the usage question where counting is built in (AAI-114), then 
 1. **Where's home?** Use my location, or search for a city. Choosing saves and goes on. It is asked because "Fine" is one tap and has no place of its own.
 2. **When should we ask?** Four times to pick from, 6 PM chosen. Only the button "Remind me at 6 PM" opens the system's permission question. A "no" there goes on to Today without a reminder.
 
-The reminder is one notification a day, planned on the phone (no server, no push). A day with an entry stays quiet. The text names no symptom, because it can show on the lock screen. After 14 days without opening the app it stops. Profile > Reminder changes the time or switches it off. Where nothing can be planned (web), the question and the row are left out; the demo shows them and says that nothing will ring.
+The reminder is one notification a day, planned on the phone (no server, no push). A day with an entry stays quiet; an entry made in the widget (§9) counts once the app has been opened. The text names no symptom, because it can show on the lock screen. After 14 days without opening the app it stops. Profile > Reminder changes the time or switches it off. Where nothing can be planned (web), the question and the row are left out; the demo shows them and says that nothing will ring.
 
-## 9. Not in this milestone
+## 9. The iPhone widget
 
-The paywall screen, the Home Screen widgets, and usage data with A/B tests are part of the MVP (Adrien, 2026-12-22) and get their own specs and issues.
+DECISIONS D41, BACKLOG AAI-120.
+
+- **Medium:** "How are you feeling?" and the four faces. Fine saves at once. A bit and Bad ask "What's bugging you?" with the person's four most-used symptoms and **Other**; a tap saves. Then it shows the face, "Saved, 08:42", the symptom and **Log again**. After at most an hour it asks again by itself.
+- **Awful** and **Other** open the logging popup in the app with that face chosen.
+- **Small** and the round **Lock Screen** widget open Today.
+- Before consent it says "Open the app to start". It never shows past entries, places or possible triggers.
+- The faces are PNG copies: run `node scripts/render-widget-faces.mjs` after changing `Face.tsx` or its colours.
+
+Usage data and A/B tests get their own spec.

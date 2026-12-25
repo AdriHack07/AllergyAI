@@ -8,6 +8,7 @@ import { createI18n, type Locale } from "./i18n";
 import { PremiumProvider, type PremiumStore } from "./premium";
 import { PreferencesProvider, type ProfileStore } from "./profile";
 import { RemindersProvider, type Notifier } from "./reminders";
+import { WidgetSync } from "./widgets/WidgetSync";
 
 export function AppProviders({
   locale,
@@ -38,6 +39,7 @@ export function AppProviders({
               <PremiumProvider store={premiumStore}>
                 <BackendProvider backend={backend}>
                   <RemindersProvider notifier={notifier}>
+                    <WidgetSync />
                     {children}
                   </RemindersProvider>
                 </BackendProvider>

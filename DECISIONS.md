@@ -244,6 +244,15 @@ Adrien asked for as much usage data as privacy allows, A/B tests of flows, layou
 - **Before release:** set the website in `apps/mobile/src/legal/site.json` (privacy policy link); a commercial Open-Meteo plan, because its free tier excludes apps with subscriptions; test a purchase on a real iPhone in Apple's sandbox.
 - Android has no purchases yet: it shows the locked state without a way to buy.
 
+## D41. iPhone widget — Decided (Adrien: widgets in the MVP; agent: the details), 2026-12-22
+
+- One widget in three sizes. Medium logs without opening the app: face, then symptom, saved. Small and the round Lock Screen one open Today.
+- "Awful" and "Other" open the logging popup in the app, because red flags are checked only there. The widget never offers a red-flag symptom.
+- The widget shows no past entries, no places and no possible triggers, so it gives away nothing the paywall sells, and nothing about health on the Lock Screen.
+- Built with `expo-widgets`. The app stores what was tapped when it is next opened or brought to the front, with the time of the tap. Before consent the widget only opens the app; what waits there is dropped when consent is withdrawn.
+- Logging inside the widget needs iOS 17. On iOS 16 a tap opens the app.
+- Android and the web have no widget.
+
 ## D60. Hosted backend and weather function (AAI-140) — Decided (Adrien: restore and deploy; the rest agent), 2026-12-24
 
 - **Project:** Supabase "AllergyAI (new)", ref `ijpbphtgjmeofvrmhhww`, Frankfurt, free plan. It held one empty table from an earlier attempt (`symptom_logs`), which stays untouched. All migrations up to `20261224115000`, plus the sign-up and usage tables of PRs 145 and 177, are applied.
@@ -290,6 +299,7 @@ Measured with simulated diaries (`pnpm sim:triggers`, `scripts/trigger-sim/READM
 - **Local notifications only** (`expo-notifications` with `enableRemoteNotifications: false`, so the app has no push entitlement). Push notifications stay out of scope.
 - Each of the next 14 days is planned as its own notification instead of one that repeats: a repeating one could not skip a day that already has an entry, and would nag for ever. The plan is renewed whenever the app opens, comes to the front or leaves it, so logging code knows nothing about it.
 - The setting belongs to the phone (`allergyai.reminder.v1`), not to the profile. It is in the export and goes with "Delete everything". Withdrawing health consent removes all planned reminders.
+- Known gap: a widget entry reaches the app only when it is next opened (D41), so on a day logged only in the widget the reminder still comes.
 - No streaks: a day without an entry must not feel like a failure, and pressure would invite made-up entries.
 - Home is asked in the first run, after consent, because without it fine days have no weather and pollen can't be compared.
 

@@ -36,6 +36,25 @@
             "backgroundColor": "#121412"
           }
         }
+      ],
+      [
+        "expo-widgets",
+        {
+          "widgets": [
+            {
+              "name": "LogWidget",
+              "displayName": "Quick log",
+              "description": "How are you feeling?",
+              "ios": {
+                "supportedFamilies": [
+                  "systemMedium",
+                  "systemSmall",
+                  "accessoryCircular"
+                ]
+              }
+            }
+          ]
+        }
       ]
     ],
     "experiments": {

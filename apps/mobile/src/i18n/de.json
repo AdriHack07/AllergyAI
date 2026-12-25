@@ -517,6 +517,10 @@
     "newReport": "Neuen Bericht holen",
     "openPaid": "Bezahlten Bericht erstellen"
   },
+  "widget": {
+    "again": "Noch etwas",
+    "setup": "Zum Start die App öffnen"
+  },
   "today": {
     "fineTitle": "Schön. Genieß es!",
     "loggedTitle": "Gute Besserung",
