@@ -17,6 +17,7 @@ import type { Backend, EpisodeInput } from "../backend";
 import { createMockAuth } from "../auth/mock";
 import type { KnownAllergy } from "../profile";
 import { createMockProfileStore } from "../profile/mock";
+import { dayKeyIn } from "../features/history/calendar";
 import { createMockCheckInStore, setCheckInStore } from "../checkins/store";
 import { createGrantedMockConsentStore } from "../consent/mock";
 import { Animated, StyleSheet } from "react-native";
@@ -359,7 +360,8 @@ describe("Analysis (AAI-074)", () => {
   });
 
   it("the detail page says when days without an entry were compared (AAI-151)", async () => {
-    const day = (n: number) => daysAgo(n).slice(0, 10);
+    // The entries' own calendar day; late in the evening UTC it is already the next one.
+    const day = (n: number) => dayKeyIn(daysAgo(n), "Europe/Vienna");
     mockHomeDays.mockResolvedValue({
       home: roundLocation({ lat: 48.21, lon: 16.37 }),
       // Two days between the entries on which nothing was logged.
