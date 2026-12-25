@@ -406,7 +406,11 @@ describe("Analysis (AAI-074)", () => {
   });
 
   it("the detail page says when days without an entry were compared (AAI-151)", async () => {
-    const day = (n: number) => daysAgo(n).slice(0, 10);
+    // The local date, as the app stores it: the UTC one is a day off just after midnight.
+    const day = (n: number) =>
+      new Date(daysAgo(n)).toLocaleDateString("en-CA", {
+        timeZone: "Europe/Vienna",
+      });
     mockHomeDays.mockResolvedValue({
       home: roundLocation({ lat: 48.21, lon: 16.37 }),
       // Two days between the entries on which nothing was logged.
