@@ -7,6 +7,7 @@ import { browserStore } from "../backend/mock";
 import { checkInStore } from "../checkins/store";
 import { useConsent } from "../consent";
 import { usePreferences } from "../profile";
+import { track } from "../usage";
 import { createWidgetBridge } from "./bridge";
 import { announceImport } from "./imported";
 import { syncWidget } from "./sync";
@@ -69,6 +70,7 @@ export function WidgetSync({ bridge }: { bridge?: WidgetBridge | null }) {
           }),
         )
         .then((stored) => {
+          for (let i = 0; i < stored; i += 1) track("entry_saved", {});
           if (stored > 0) announceImport();
         })
         // The widget is an extra: a failure must never reach the app. The next run retries.

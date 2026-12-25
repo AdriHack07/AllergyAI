@@ -732,3 +732,10 @@ Deps: 071
 AC:
 - [x] "Fine" is still stored by one tap, before any answer.
 - [x] "None of these" is stored as an answer and differs from no answer.
+
+### AAI-153 Whole days through the weather function
+Deps: 140, 151
+- `kind: "days"` in `supabase/functions/weather`; `getDays` in the proxy provider. Without it the paid analysis has only the days stored with entries.
+AC:
+- [x] The app gets up to 90 whole days at one rounded place; other ranges and unknown time zones are refused; nothing is stored on the server.
+- [x] Long ranges have their own daily limit.

@@ -24,6 +24,7 @@ import { usePreferences } from "../../src/profile";
 import { haptics } from "../../src/theme/motion";
 import { radii, type Theme } from "../../src/theme/tokens";
 import { useStyles } from "../../src/theme/useStyles";
+import { track } from "../../src/usage";
 import { useWidgetImport } from "../../src/widgets/imported";
 
 export function greetingKey(hour: number) {
@@ -108,7 +109,10 @@ export default function TodayScreen() {
         ? { lat: profile.home.lat, lon: profile.home.lon, source: "home" }
         : null,
     });
-    if (r.ok) haptics.success();
+    if (r.ok) {
+      haptics.success();
+      track("entry_saved", {});
+    } else track("error_shown", { where: "save" });
     setOutcome(r.ok ? { kind: "fine", checkIn: r.value } : { kind: "failed" });
   };
 
@@ -118,8 +122,12 @@ export default function TodayScreen() {
     // Cleared here, not on opening: a cold start can't navigate yet. The same face works again.
     if (asked !== undefined) router.setParams({ level: undefined });
     const state = await result;
-    if (state.kind === "failed") setOutcome({ kind: "failed" });
-    else if (state.kind === "saved" && !edited) {
+    if (state.kind === "failed") {
+      track("error_shown", { where: "save" });
+      setOutcome({ kind: "failed" });
+    } else if (state.kind === "saved" && !edited) {
+      // The same event as for "Fine", on purpose: see packages/core/src/usage.ts.
+      track("entry_saved", {});
       // A symptom right after "Fine" corrects that tap.
       await removeCheckIn();
       setOutcome({ kind: "logged", episode: state.episode });
