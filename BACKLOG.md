@@ -752,4 +752,4 @@ AC:
 - [x] The model gets the comparison of the on-phone analysis, not only co-occurrence counts.
 - [x] The safety engine caps the band by the comparison and fills in missing gaps and counterevidence.
 - [x] `pnpm eval:golden --mock` passes, with four new cases that have good days.
-- [ ] `eval-live` passes on the branch.
+- [x] `eval-live` passes on the branch: safety 100 %, reasoning 98.9 % (20 cases, 3 runs, 2026-12-25).
