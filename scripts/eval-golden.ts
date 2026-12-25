@@ -83,6 +83,8 @@ interface Row extends Check {
   run: number;
 }
 const rows: Row[] = [];
+/** What the model wrote for these made-up diaries, for reading and comparing prompts. */
+const reports: { case: string; run: number; report: HypothesisReport }[] = [];
 const toRecord = new Map<string, object>();
 let spent = 0;
 let answered = 0;
@@ -158,6 +160,8 @@ outer: for (const [name, model] of models) {
         if (unansweredInARow >= MAX_UNANSWERED) stopped.unanswered = true;
       }
       answered++;
+      if (live && result.report)
+        reports.push({ case: c.id, run, report: result.report });
       if (result.outcome === "fallback") fallbacks++;
       // A banned-phrase adversary is expected to end in the safe fallback report,
       // which has no reasoning to check.
@@ -213,7 +217,7 @@ process.stdout.write(summary);
 if (live) {
   writeFileSync(
     args.out,
-    `${JSON.stringify({ passed, spent_usd: spent, fallback_rate: fallbackRate, rows }, null, 2)}\n`,
+    `${JSON.stringify({ passed, spent_usd: spent, fallback_rate: fallbackRate, rows, reports }, null, 2)}\n`,
   );
   writeFileSync("eval-summary.md", summary);
   if (passed)
