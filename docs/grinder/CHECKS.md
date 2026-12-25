@@ -26,7 +26,7 @@ Each check passes only if every expected result is observed. Untested or partial
 
 **C06 Consent.** Input: after first sign-in, look at the consent screen; try to continue without ticking anything; then tick only the health-data box. Expected: separate, unticked checkboxes for (1) health-data processing (required), (2) sending derived data to the AI provider (optional for logging), (3) photo storage (optional); continue is impossible without (1); with only (1) ticked the Log screen opens.
 
-**C07 Quick log.** Input: on Log, choose the sneezing symptom (code `sneezing`), severity 1, onset "Now", save. Expected: done in at most 5 interactions after opening Log; a success message appears; the episode is at the top of Timeline under today's date showing "Sneezing" and severity 1 (as text, not colour only).
+**C07 Quick log.** Input: on Today, tap the "A bit" face, then the sneezing symptom (code `sneezing`). Expected: saved with these two taps and no Save button; the popup title says "Saved"; after closing, History shows "Sneezing" and "A bit" (as text, not colour only) under today's date without opening anything.
 
 **C08 Full log.** Input: log symptoms "Itchy eyes" + "Runny nose", severity 2, onset "earlier" 2 hours ago, duration 45 min, exposure chip "Animals", notes `Visited a friend with a cat`. Expected: the detail view shows every one of these values, with the time shown in the browser's timezone.
 
@@ -64,9 +64,9 @@ Each check passes only if every expected result is observed. Untested or partial
 
 Reference: `docs/design/DESIGN-SYSTEM.md` and board "D4" in the canvas linked there. Judge in phone light and phone dark.
 
-**C24 Clear Bloom look.** Input: signed-in user with 3 episodes opens Log, Timeline, Trends and Settings. Expected: stone background with white rounded surfaces and no borders around them; serif large titles; a floating capsule tab bar with the active tab in a green pill; no card nested inside another card; no emoji or text-glyph icons.
+**C24 Clear Bloom look.** Input: signed-in user with 3 episodes opens Today, History, Analysis and Profile. Expected: stone background with white rounded surfaces and no borders around them; serif large titles; a floating capsule tab bar with four tabs and the active one in a green pill; no card nested inside another card; no emoji or text-glyph icons.
 
-**C25 Friendly Log.** Input: open Log in the afternoon. Expected: "Good afternoon" above "How are you feeling?"; symptoms as two-column cards with icons that turn green with a check when tapped; four coloured severity pills whose word is always readable; a full-width rounded "Save it" button above the tab bar.
+**C25 Friendly Today.** Input: open Today in the afternoon on a 390×664 screen. Expected: "Good afternoon" above "How are you feeling?"; a flower and four faces (Fine, A bit, Bad, Awful) whose words are always readable; nothing scrolls; tapping Bad opens a popup with round-icon symptom pills that turn green when tapped, and Location, Time and Note buttons.
 
 **C26 Dark mode.** Input: repeat C24 with `prefers-color-scheme: dark`. Expected: the dark tokens from the spec are used, every text is readable, the severity pills stay distinguishable by lightness.
 
