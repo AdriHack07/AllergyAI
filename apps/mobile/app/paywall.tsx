@@ -19,9 +19,9 @@ import {
   DEFAULT_PLAN,
   MIN_EPISODES,
   MIN_FINE_DAYS,
-  PRIVACY_URL,
   TERMS_URL,
 } from "../src/premium/config";
+import { legalUrl } from "../src/legal";
 import { ExampleCard } from "../src/premium/ExampleCard";
 import { PlanOption } from "../src/premium/PlanOption";
 import { useEnoughEntries } from "../src/premium/useEnoughEntries";
@@ -47,7 +47,8 @@ const BENEFITS = {
 export default function Paywall() {
   const styles = useStyles(makeStyles);
   const { colors } = useTheme();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const privacyUrl = legalUrl("privacy", i18n.language);
   const router = useRouter();
   const { status, reportCredits, store, refresh } = usePremium();
   const enough = useEnoughEntries();
@@ -267,10 +268,10 @@ export default function Paywall() {
             () => void Linking.openURL(TERMS_URL),
             "paywall-terms-link",
           )}
-          {PRIVACY_URL !== null &&
+          {privacyUrl !== null &&
             link(
               t("premium.privacyLink"),
-              () => void Linking.openURL(PRIVACY_URL ?? ""),
+              () => void Linking.openURL(privacyUrl),
               "paywall-privacy-link",
             )}
         </View>

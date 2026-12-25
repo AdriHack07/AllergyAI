@@ -674,10 +674,10 @@ AC:
 
 ### AAI-131 Sandbox purchase test and release settings
 Deps: 130 · label `blocked`
-- Needs the Apple Developer account, the Paid Apps agreement and the three products from `config.ts`. Set `PRIVACY_URL`.
+- Needs the Apple Developer account, the Paid Apps agreement and the three products from `config.ts`. Set the website in `apps/mobile/src/legal/site.json`.
 AC:
 - [ ] The milestone check passes on a real iPhone; the result is noted in docs/RUN-LOG.md.
-- [ ] A test fails a production build while `PRIVACY_URL` is null.
+- [ ] A test fails a production build while the website in `site.json` is null.
 
 ### AAI-132 Prices and the single report
 Deps: 130
@@ -695,3 +695,28 @@ AC:
 - [x] The release build sends only rounded coordinates and the hour, or the typed city name, and only to our function (`pnpm e2e:local`).
 - [x] Deployed in Frankfurt and answering with live data.
 - [ ] `OPEN_METEO_API_KEY` set (needs the commercial plan) and Supabase on a plan that doesn't pause.
+
+## Milestone Analysis — Trustworthy triggers
+
+Milestone check: `pnpm sim:triggers` meets the limits in `scripts/__tests__/trigger-sim.test.ts`, and the numbers in `scripts/trigger-sim/README.md` are current.
+
+### AAI-150 Measure the analysis and stop false alarms
+Deps: 074
+- DECISIONS D61. Simulated diaries with known triggers; bands held back for coincidence and overlap; the on-phone report uses the same judgement.
+AC:
+- [x] `trigger-sim.test.ts` fails when wrong triggers become common or birch is no longer found.
+- [x] The detail page says why a band is held back.
+
+### AAI-151 Whole days and the air at home
+Deps: 150
+- DECISIONS D61. Day values in each entry's context, 90 days at home for the paid analysis, days without an entry compared while fine days are few.
+AC:
+- [x] Only new days are asked for; without a connection the stored ones are used; deleting everything removes them.
+- [x] The page says when days without an entry were compared.
+
+### AAI-152 Around you, after saving
+Deps: 071
+- FLOW-V2.md §4. The same optional question after "Fine" and after symptoms.
+AC:
+- [x] "Fine" is still stored by one tap, before any answer.
+- [x] "None of these" is stored as an answer and differs from no answer.

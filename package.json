@@ -28,6 +28,8 @@
     "spike:e2e": "tsx scripts/spike-e2e.ts",
     "eval:golden": "tsx scripts/eval-golden.ts",
     "functions:build": "node scripts/build-functions.mjs",
+    "sim:triggers": "tsx scripts/trigger-sim.ts",
+    "store:screenshots": "tsx scripts/store/screenshots.ts",
     "seed:demo": "tsx scripts/seed/demo.ts"
   },
   "devDependencies": {

@@ -64,7 +64,9 @@ describe("auth guard (AAI-012)", () => {
   it("signed-in user cannot open sign-in, and signing out returns to onboarding", async () => {
     mockAuth = createMockAuth();
     await renderRouter("./app", { initialUrl: "/sign-in" });
-    expect(await screen.findByRole("header", { name: "Welcome" })).toBeTruthy();
+    expect(
+      await screen.findByRole("header", { name: "How are you feeling?" }),
+    ).toBeTruthy();
     expect(screen.queryByRole("header", { name: "Sign in" })).toBeNull();
     await renderRouter("./app", { initialUrl: "/settings" });
     expect(await screen.findByRole("header", { name: "Profile" })).toBeTruthy();

@@ -5,6 +5,7 @@ import {
   weeklyAverage,
   weeklyCounts,
   type CheckIn,
+  type HomeDays,
 } from "core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -97,15 +98,17 @@ export default function AnalysisScreen() {
         />
       </Screen>
     );
-  return <Analysis episodes={state.episodes} checkIns={state.checkIns} />;
+  return <Analysis {...state} />;
 }
 
 function Analysis({
   episodes,
   checkIns,
+  homeDays,
 }: {
   episodes: StoredEpisode[];
   checkIns: CheckIn[];
+  homeDays: HomeDays | null;
 }) {
   const styles = useStyles(makeStyles);
   const { colors } = useTheme();
@@ -125,6 +128,7 @@ function Analysis({
     weeks,
     symptom,
     dayOf: dayKeyIn,
+    ...(homeDays ? { homeDays: homeDays.days } : {}),
   });
   const inWindow = [
     ...result.episodes.map((e) => ({ at: e.started_at, context: e.context })),
@@ -316,6 +320,7 @@ function Analysis({
           // A new filter starts again with the first few.
           key={`${String(weeks)} ${symptom ?? ""}`}
           factors={result.factors}
+          withUnlogged={result.unloggedDays > 0}
           episodes={episodes}
           weeks={weeks}
           symptom={symptom}
