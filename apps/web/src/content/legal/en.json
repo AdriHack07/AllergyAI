@@ -1,0 +1,178 @@
+{
+  "banner": "DRAFT, not yet valid. This text is waiting for legal review.",
+  "updated": "As of 24 December 2026",
+  "missing": "still missing",
+  "nav": {
+    "label": "Legal",
+    "privacy": "Privacy policy",
+    "terms": "Terms of use",
+    "imprint": "Legal notice"
+  },
+  "fields": {
+    "operator": "first and last name",
+    "address": "street, number, postcode, town, country",
+    "place": "town",
+    "email": "email address",
+    "phone": "phone number",
+    "trade": "registered trade",
+    "authority": "trade authority",
+    "chamber": "regional chamber and trade group",
+    "vat": "VAT number",
+    "webHost": "website host and its location",
+    "mailHost": "mailbox provider and its location"
+  },
+  "privacy": {
+    "title": "Privacy policy",
+    "description": "What data {{name}} handles, what stays on your phone, and what rights you have.",
+    "sections": {
+      "s01": {
+        "heading": "The most important points",
+        "body": "- Your entries stay on your phone. There is no account, and we can't see your entries.\n- For weather, pollen and air quality, only a location rounded to about 1 km and a time leave your phone, and for the paid analysis also the time zone. Symptoms and notes are not sent.\n- We send usage counts only if you agree.\n- You get news by email only if you sign up and confirm it.\n- Apple handles purchases. We don't receive your payment details.\n- There are no ads, and we don't sell data."
+      },
+      "s02": {
+        "heading": "Who is responsible",
+        "body": "Controller under the General Data Protection Regulation (GDPR):\n\n{{operator}}, {{address}}\nEmail: {{email}}\n\nNo data protection officer has been appointed. Please send any question to this address."
+      },
+      "s03": {
+        "heading": "What stays on your phone",
+        "body": "The app stores on your phone:\n\n- symptoms, severity, time, duration, circumstances and notes\n- days on which you felt fine\n- rounded locations and, if you enter it, your home location\n- the weather, pollen and air values for your entries\n- for the paid analysis, the daily values at your home location, for the last 90 days at most\n- your latest report, your settings and your consents\n\nSome of this is health data. The app stores it only after you have given your explicit consent (Art. 9(2)(a) GDPR). This data is not sent to us.\n\nThe app works out reports and possible triggers on your phone with fixed counting rules. No AI model is used. There is no automated decision that has legal effect on you (Art. 22 GDPR).\n\nIf you have switched on backups of your iPhone, they can include your entries, also in iCloud. You control this in your iPhone's settings. If you export your data, you decide where the file goes."
+      },
+      "s04": {
+        "heading": "Weather, pollen and air quality",
+        "body": "The app fetches these values only if an entry has a location or you have entered a home location. The location is optional.\n\nWhen you tap \"Use my location\", the app asks for your position once and rounds it on the phone to about 1 km straight away. It does not store or send your exact position.\n\nThe rounded location, the date and the full hour of the entry then go to our server. If you search for a place by name, the letters you type and the app's language go to the server while you type. The request does not say that it is about symptoms.\n\nThe paid analysis compares days with and without symptoms. If you have entered a home location, the app sends the rounded home location, a period within the last 90 days and your time zone to our server for this. It does so when you open the analysis or create a report and days are missing. Our server passes this request on and stores neither the request nor the answer.\n\nAs with any internet connection, your IP address is transmitted. To limit misuse, we count requests. For this we use a secret key to calculate a check value from your IP address. It changes every hour and is deleted after about 2 hours at most. Our server provider Supabase also logs requests with the IP address, but without location or search text, for up to 7 days.\n\nOur server gets the values from OpenMeteo GmbH in Bürglen, Switzerland. It receives the rounded location with a time, or with a period and time zone, or the search text, but not your IP address. It deletes individual log entries after 90 days. We keep the values we have fetched for single entries for about 2 hours at most, sorted by rounded location and hour, with no link to you. We do not store the place names you search for.\n\nThe legal basis is that we provide the feature you asked for (Art. 6(1)(b) GDPR) and our legitimate interest in protecting the server from misuse (Art. 6(1)(f) GDPR)."
+      },
+      "s05": {
+        "heading": "Usage counts, only if you agree",
+        "body": "If you agree, the app sends counts at most once a day, for example \"opened Analysis three times\". It adds the app version, language, platform, your answers to short questions about the app, and which version of a screen you saw. This shows us what works and what we should improve.\n\nThe counts do not include symptoms, notes, places, pollen values, possible triggers, or any identifier of you or your phone.\n\nThe counts are stored in Frankfurt for 24 months. We delete a technical number that prevents duplicate deliveries after 7 days. Your IP address is transmitted during sending. We do not store it with the counts. It appears only in Supabase's request log, for up to 7 days.\n\nThe legal basis is your consent (Art. 6(1)(a) GDPR and § 165(3) of the Austrian Telecommunications Act, TKG 2021). You can withdraw it at any time in Profile. Counts that have not been sent yet are then deleted. We can't link counts already sent to you, so we can't delete them individually. The app works the same without your agreement."
+      },
+      "s06": {
+        "heading": "Purchases",
+        "body": "You buy reports and Premium through the App Store. Apple handles payment, invoice and refund as a controller of its own, under Apple's privacy policy (apple.com/legal/privacy).\n\nThe app checks with Apple on your phone whether a purchase or subscription is valid, so that it can open the paid features (Art. 6(1)(b) GDPR). Nothing is sent to us. Apple gives us sales reports without your name or payment details. We keep accounting records for as long as tax law requires, usually 7 years (Art. 6(1)(c) GDPR)."
+      },
+      "s07": {
+        "heading": "Crash reports and statistics from Apple",
+        "body": "If you have allowed sharing analytics with app developers in your iPhone's settings, Apple gives us crash reports and combined statistics. We use them to find errors (Art. 6(1)(f) GDPR). You can switch this off at any time in the iPhone settings under \"Privacy & Security\". The app itself contains no analytics tool from another company."
+      },
+      "s08": {
+        "heading": "News by email",
+        "body": "If you sign up on the website, we store your email address, your language, the version of the consent text, and the times of sign-up and confirmation. First you get an email with a link. You are on the list only once you confirm. After that we write rarely: when the app launches and around the pollen season.\n\nThe legal basis is your consent (Art. 6(1)(a) GDPR and § 174 TKG 2021). You can unsubscribe at any time with the link in every email or by writing to us. We then delete your entry straight away. We delete unconfirmed addresses after 7 days, and the whole list no later than 12 months after the app launches.\n\nThe list is stored in Frankfurt. When you sign up, confirm or unsubscribe, Supabase logs your IP address for up to 7 days. Resend in the USA sends the emails and stores the address, content and delivery log for 30 days. We do not measure whether you open an email or click a link."
+      },
+      "s09": {
+        "heading": "This website",
+        "body": "The website sets no cookies, stores nothing in your browser and loads no content from other companies. There are no ads and no visitor statistics.\n\nWhen you open a page, our host processes technical data such as IP address, time, page and browser, to deliver the page and fend off attacks. The legal basis is our legitimate interest in a secure website (Art. 6(1)(f) GDPR).\n\nHost: {{webHost}}"
+      },
+      "s10": {
+        "heading": "If you write to us",
+        "body": "We use your address and message to answer you (Art. 6(1)(b) or (f) GDPR) and delete both no later than 12 months after our last contact, unless a law requires us to keep them longer. Please don't send us health data.\n\nMailbox provider: {{mailHost}}"
+      },
+      "s11": {
+        "heading": "Who processes data for us",
+        "body": "- Supabase Pte. Ltd., Singapore: server and database for weather requests, usage counts and the email list. The data is stored in Frankfurt. Where Supabase accesses it from Singapore or the USA, for example for technical support, the EU's standard contractual clauses apply.\n- Resend, USA: sends the emails. The EU's standard contractual clauses apply, and Resend is also certified under the EU-US Data Privacy Framework.\n- The website host and mailbox provider named above.\n\nWe will send you a copy of the standard contractual clauses if you ask. OpenMeteo GmbH in Switzerland is a controller of its own. The European Commission has found that Switzerland protects data adequately. Otherwise we pass on data only where the law obliges us to."
+      },
+      "s12": {
+        "heading": "Deleting, taking along, withdrawing",
+        "body": "You can delete single entries, or export everything and delete everything in Profile. If you remove the app, its data on the phone is deleted too. Older backups can still contain it.\n\nYou can withdraw your consent for health data at any time in Profile. What happened before that stays lawful. A running subscription does not end when you delete data or the app. You cancel it in your Apple Account settings."
+      },
+      "s13": {
+        "heading": "Your rights",
+        "body": "You have the right to access, rectification, erasure, restriction of processing and data portability. You can withdraw consent at any time.\n\nYou can object to processing that is based on our legitimate interest.\n\nTo use these rights, write to {{email}}. You don't need us for the data on your phone: only you have access to it. For usage counts and weather requests, we can't tell which ones came from you (Art. 11 GDPR).\n\nYou can also complain to a supervisory authority: in Austria the Datenschutzbehörde in Vienna (dsb.gv.at), otherwise the authority where you live.\n\nYou are not obliged to give us data. Without a location, though, weather and pollen values are missing, and without consent for health data the app can't store entries."
+      },
+      "s14": {
+        "heading": "Changes",
+        "body": "When the app changes, we update this policy. Before data is used for something new that needs your consent, we ask you in the app."
+      }
+    }
+  },
+  "terms": {
+    "title": "Terms of use",
+    "description": "Terms for {{name}}: what the app does and doesn't do, prices, cancellation, withdrawal and warranty.",
+    "sections": {
+      "s01": {
+        "heading": "Who you are dealing with",
+        "body": "The app {{name}} is provided by {{operator}}, {{address}}. Contact: {{email}}, phone {{phone}}.\n\nThese terms apply between you and the provider, not between you and Apple. Apple's own terms also apply to the App Store."
+      },
+      "s02": {
+        "heading": "What the app is and is not",
+        "body": "{{name}} is a diary for symptoms. The app adds weather, pollen and air values and shows what occurred more often at the same time as your symptoms.\n\nThese are possible associations in your own entries. They can be wrong. The result can also be that there is not enough evidence. The app makes no diagnosis and is no substitute for medical advice. Don't start, change or stop any treatment because of the app.\n\nThe app is not meant for emergencies. If you have trouble breathing, swelling in your throat, fainting or other severe symptoms, call 112 immediately."
+      },
+      "s03": {
+        "heading": "Who can use the app",
+        "body": "The app is meant for people aged 16 and over. If you are not yet of age, you need the agreement of your parents or guardians for purchases."
+      },
+      "s04": {
+        "heading": "Right to use the app",
+        "body": "You may use the app for private purposes on Apple devices that you own or control, as the usage rules in the Apple Media Services Terms allow. This includes use through Family Sharing where it is available for the purchase in question. The right is not exclusive and not transferable.\n\nYour entries belong to you."
+      },
+      "s05": {
+        "heading": "What is free and what costs money",
+        "body": "Logging, history, the emergency message, export and deletion are free. The analysis of possible triggers and reports are paid:\n\n- One report: €5 once. It covers all entries up to that point. A later report is a new purchase and replaces the old one.\n- Premium monthly: €5 a month, with unlimited reports.\n- Premium yearly: €30 a year, with unlimited reports.\n\nPrices include VAT and apply to Austria. The price that counts is the one the App Store shows you before you buy.\n\nA single report is stored only on this phone. It can't be restored on another phone, and it is gone if you delete everything. Export your data if you want to keep it."
+      },
+      "s06": {
+        "heading": "Subscription: term and cancellation",
+        "body": "The subscription runs for one month or one year and renews for the same period until you cancel. Cancel at least 24 hours before the end of the current period in your Apple Account settings under \"Subscriptions\". Premium then stays open until the end of the period you have paid for.\n\nDeleting the app or your data does not end the subscription. Apple announces a price increase in advance. Where the law or Apple's rules require it, the increase applies only if you agree."
+      },
+      "s07": {
+        "heading": "Right of withdrawal",
+        "body": "As a consumer you can withdraw from a purchase within 14 days of concluding the contract without giving a reason. It is enough to send your statement before the period ends.\n\nThe quickest way is through Apple at reportaproblem.apple.com, because Apple received the payment and pays it back. You can also declare the withdrawal to us: {{email}}. We will confirm that we received it and help you get the refund.\n\nYou are paid back without undue delay, no later than 14 days after your statement, by the same means of payment and at no cost to you.\n\nFor a single report, the right of withdrawal ends once the app has created the report, if you expressly agreed beforehand that it starts immediately and confirmed that you lose your right of withdrawal as a result."
+      },
+      "s08": {
+        "heading": "Model withdrawal text",
+        "body": "You can use this text, but you don't have to:\n\nTo {{operator}}, {{address}}, {{email}}:\nI hereby withdraw from the contract for the following purchase: (report, Premium monthly or Premium yearly)\nBought on:\nOrder number from Apple's email:\nName:\nAddress:\nDate:"
+      },
+      "s09": {
+        "heading": "Warranty and updates",
+        "body": "The statutory warranty applies to the app. If it doesn't do what was agreed or what can normally be expected, you can ask us to fix the defect and, where the law provides for it, reduce the price or end the contract. We provide the updates needed to keep the app working as agreed and secure. Please install them soon.\n\nWe provide maintenance and support, not Apple. If there is a defect you can also contact Apple, and Apple may refund the purchase price. Apple has no other warranty obligation for this app, unless the law says otherwise."
+      },
+      "s10": {
+        "heading": "Weather, pollen and air data",
+        "body": "The values come from models and are estimates for an area, not a measurement where you are. Pollen values exist only for Europe and only for certain plants. Data can be missing or arrive late.\n\nSources: weather data by Open-Meteo.com (licence CC BY 4.0); pollen and air quality from the European air quality forecast of the Copernicus Atmosphere Monitoring Service (CAMS)."
+      },
+      "s11": {
+        "heading": "Liability",
+        "body": "We are liable without limit for damage we cause intentionally or through gross negligence, for personal injury, and wherever liability can't be excluded by law, in particular under the Austrian Product Liability Act.\n\nFor slight negligence, we are liable for other damage only if we breach a duty that is essential to the contract, and only for the damage that is typically foreseeable in that case.\n\nYour statutory rights as a consumer are not affected."
+      },
+      "s12": {
+        "heading": "Changes and end of the service",
+        "body": "We keep developing the app. We change paid features to your disadvantage only for a valid reason, at no extra cost and with timely notice. If a change affects you more than slightly, you can end the contract free of charge.\n\nIf we discontinue the app, we tell you in good time so that you can export your data. For a paid period you can no longer use, you get a proportionate refund.\n\nIf we change these terms, the new version applies to you only once you agree to it, for example with a new purchase."
+      },
+      "s13": {
+        "heading": "Rules that Apple requires",
+        "body": "- We are responsible for the app and its content, not Apple. This includes claims about product liability, legal requirements, consumer protection and privacy.\n- If someone claims that the app infringes their rights, we deal with it, not Apple.\n- You confirm that you are not in a country under a US embargo and not on any US sanctions list.\n- When you use the app, also keep to your contracts with others, for example your mobile provider.\n- Apple and its subsidiaries are third-party beneficiaries of these terms and can enforce them against you."
+      },
+      "s14": {
+        "heading": "Law and disputes",
+        "body": "Austrian law applies, without the UN Convention on Contracts for the International Sale of Goods. If you live in another country, you keep the protection of that country's mandatory consumer rules. The statutory places of jurisdiction apply.\n\nPlease write to us first if something is wrong: {{email}}. We are not obliged to take part in proceedings before a consumer arbitration body. If we don't find a solution, we name the competent body and tell you whether we will take part.\n\nThe German version of these terms is the binding one, unless mandatory consumer law says otherwise."
+      }
+    }
+  },
+  "imprint": {
+    "title": "Legal notice",
+    "description": "Provider details for {{name}} under Austrian e-commerce, trade and media law.",
+    "sections": {
+      "s01": {
+        "heading": "Provider and media owner",
+        "body": "{{operator}}\n{{address}}\n\nEmail: {{email}}\nPhone: {{phone}}"
+      },
+      "s02": {
+        "heading": "Business",
+        "body": "Legal form: sole proprietorship, not entered in the company register\nPurpose: development and sale of the app {{name}}\nTrade: {{trade}}\nPlace of the trade licence: {{place}}\nTrade authority: {{authority}}\nMember of the Austrian Economic Chamber: {{chamber}}\nVAT number: {{vat}}\n\nThe Austrian Trade Act (Gewerbeordnung) applies, available at ris.bka.gv.at."
+      },
+      "s03": {
+        "heading": "Disclosure under § 25 of the Austrian Media Act",
+        "body": "Media owner: {{operator}}, {{place}}\nEditorial line: information about the app {{name}}, about pollen and about keeping a symptom diary."
+      },
+      "s04": {
+        "heading": "Scope",
+        "body": "This legal notice applies to this website, the app {{name}}, our emails and our social media profiles."
+      },
+      "s05": {
+        "heading": "Please note",
+        "body": "{{name}} is a diary, gives no medical advice and makes no diagnosis. In an emergency, call 112."
+      },
+      "s06": {
+        "heading": "Sources",
+        "body": "Weather data by Open-Meteo.com (licence CC BY 4.0). Pollen and air quality: CAMS European air quality forecast, Copernicus Atmosphere Monitoring Service."
+      }
+    }
+  }
+}

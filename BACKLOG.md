@@ -371,9 +371,9 @@ AC:
 
 ### AAI-042 Legal page drafts
 Deps: 040 · label `needs-human`
-- Draft privacy policy (from `docs/privacy/data-lifecycle.md`), terms, Impressum template, cookie statement ("no cookies"), each with a visible `DRAFT – pending legal review` banner controlled by a flag that CI refuses to turn off without the `legal-approved` label.
+- Draft privacy policy (from `docs/privacy/data-lifecycle.md`; it includes the "no cookies" statement), terms and Impressum for the on-phone release. Until `LEGAL_APPROVED` in `apps/web/src/legal.ts` is true, no build contains them, except with `LEGAL_PREVIEW=1`, which adds a draft banner and noindex. Operator details live in `apps/web/src/operator.json` (null = missing, "" = doesn't apply).
 AC:
-- [ ] Pages build in EN/DE; banner present (test); CI check fails if the flag is off and the PR lacks `legal-approved`.
+- [ ] Pages build in EN/DE with `LEGAL_PREVIEW=1`, banner present, and are absent from a normal build (build check); CI fails if the flag is on and the PR lacks `legal-approved` or a detail is missing.
 
 ### AAI-043 Lighthouse CI + SEO
 Deps: 040
