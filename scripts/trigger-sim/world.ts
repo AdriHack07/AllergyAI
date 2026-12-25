@@ -53,6 +53,8 @@ export interface Day {
   wind: number;
   rain: number;
   aqi: number;
+  fineDust: number;
+  ozone: number;
   outdoors: boolean;
   animals: boolean;
   food: boolean;
@@ -87,7 +89,15 @@ export interface Person {
 
 const DAY_MS = 86_400_000;
 
-export function makeDays(r: Rng, startDay: number, count: number): Day[] {
+export function makeDays(
+  r: Rng,
+  startDay: number,
+  count: number,
+  /** Its own dice, so that air added later doesn't change the rest of a diary. */
+  air: Rng = rng(startDay),
+): Day[] {
+  let dust = normal(air);
+  let sun = normal(air);
   const shift = normal(r) * 5;
   const drift: Record<string, number> = {};
   const wander = (key: string, keep: number) =>
@@ -113,6 +123,8 @@ export function makeDays(r: Rng, startDay: number, count: number): Day[] {
       }),
     ) as Record<PollenType, number>;
     const winter = Math.cos((2 * Math.PI * (doy - 20)) / 365);
+    dust = 0.7 * dust + Math.sqrt(1 - 0.7 ** 2) * normal(air);
+    sun = 0.5 * sun + Math.sqrt(1 - 0.5 ** 2) * normal(air);
     return {
       start: Date.UTC(2026, 0, 1) + (startDay + i) * DAY_MS,
       pollen,
@@ -127,6 +139,14 @@ export function makeDays(r: Rng, startDay: number, count: number): Day[] {
       wind: Math.max(1, 13 + 7 * wander("wind", 0.4)),
       rain: raining ? 1 + r() * 8 : 0,
       aqi: Math.max(8, 38 + 6 * winter + 12 * wander("aqi", 0.6)),
+      // More in winter and in dry air; ozone needs warm, bright days.
+      fineDust: Math.exp(
+        2.3 + 0.35 * winter + 0.5 * dust - (raining ? 0.4 : 0),
+      ),
+      ozone: Math.max(
+        10,
+        85 - 28 * winter + 9 * warm + 10 * sun - (raining ? 15 : 0),
+      ),
       outdoors: r() < 0.5 + (warm > 0 ? 0.15 : 0) - (raining ? 0.25 : 0),
       animals: false,
       food: r() < 0.3,
@@ -144,6 +164,8 @@ export const valuesOfDay = (day: Day): DayValues => ({
   wind_max_kmh: day.wind * 1.3,
   precipitation_sum_mm: day.rain,
   european_aqi_max: day.aqi,
+  pm2_5_mean_ugm3: day.fineDust,
+  ozone_max_ugm3: day.ozone,
   pollen_mean_grains_m3: day.pollen,
 });
 
@@ -191,6 +213,8 @@ function strength(trigger: string, day: Day, recent: readonly Day[]): number {
     return (EFFECT * level ** 1.5) / (1 + level ** 1.5);
   }
   if (trigger === "weather.cold") return day.temperature <= 5 ? 0.6 : 0;
+  if (trigger === "air_quality.fine_dust") return day.fineDust >= 15 ? 0.6 : 0;
+  if (trigger === "air_quality.ozone") return day.ozone >= 120 ? 0.6 : 0;
   if (trigger === "air_quality.aqi_poor") return day.aqi >= 55 ? 0.6 : 0;
   if (trigger === "animal.animals") return day.animals ? 0.7 : 0;
   if (trigger === "household.cleaning_products")
@@ -226,7 +250,7 @@ export function simulate(
   const r = rng(seed);
   // Its own dice, so that a new habit doesn't change the rest of the diary.
   const extra = rng(seed + 1);
-  const days = makeDays(r, startDay, count);
+  const days = makeDays(r, startDay, count, rng(seed + 2));
   const episodes: Episode[] = [];
   const checkIns: CheckIn[] = [];
   let coldLeft = 0;

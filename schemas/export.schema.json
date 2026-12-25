@@ -427,6 +427,28 @@
                               }
                             ]
                           },
+                          "pm2_5_mean_ugm3": {
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "ozone_max_ugm3": {
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "pollen_mean_grains_m3": {
                             "anyOf": [
                               {
@@ -866,6 +888,28 @@
                             ]
                           },
                           "european_aqi_max": {
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "pm2_5_mean_ugm3": {
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "ozone_max_ugm3": {
                             "anyOf": [
                               {
                                 "type": "number",

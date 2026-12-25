@@ -29,6 +29,10 @@ export const HIGH_POLLEN: Record<(typeof POLLEN_TYPES)[number], number> = {
 };
 /** European AQI: 60+ is "poor" or worse. */
 export const POOR_AQI = 60;
+/** Daily mean of PM2.5 (µg/m³): the daily guideline of the WHO. */
+export const HIGH_FINE_DUST = 15;
+/** Highest hour of ozone (µg/m³), at the EU's target value for eight hours. */
+export const HIGH_OZONE = 120;
 export const WEATHER_RULES = {
   humidity_high: (c: OkContext) => (c.humidity_pct ?? -1) >= 80,
   cold: (c: OkContext) => c.temperature_c !== null && c.temperature_c <= 5,

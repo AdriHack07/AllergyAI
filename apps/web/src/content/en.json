@@ -21,7 +21,7 @@
   "context": {
     "caption": "08:40 · Behind the scenes",
     "heading": "Every entry gets the <em>full picture</em>.",
-    "lead": "For each entry we add 14 pollen, weather and air-quality readings for where you were, from public data."
+    "lead": "For each entry we add 15 pollen, weather and air-quality readings for where you were, from public data."
   },
   "patterns": {
     "caption": "Every week",
@@ -156,20 +156,20 @@
       "saved": "Saved"
     },
     "map": {
-      "label": "Example map with the place of an entry and the 14 readings added to it: 6 pollen types, 5 weather readings and 3 air-quality readings.",
+      "label": "Example map with the place of an entry and the 15 readings added to it: 6 pollen types, 5 weather readings and 4 air-quality readings.",
       "pollen": "Pollen",
       "wind": "Wind",
       "air": "Air",
       "entry": "Sneezing · 08:40",
-      "added": "14 readings added",
+      "added": "15 readings added",
       "pollenCount": "6 types",
       "pollenText": "Birch, grass, alder and 3 more",
       "weather": "Weather",
       "weatherCount": "5 readings",
       "weatherText": "Temperature, humidity, wind and 2 more",
       "airQuality": "Air quality",
-      "airCount": "3 readings",
-      "airText": "Fine dust and 2 more"
+      "airCount": "4 readings",
+      "airText": "Fine dust, ozone and 2 more"
     },
     "patterns": {
       "label": "Example chart: episodes per week over eight weeks. Most often sneezing, usually in the mornings.",

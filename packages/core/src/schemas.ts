@@ -102,6 +102,9 @@ export const DayValues = z.object({
   wind_max_kmh: z.number().min(0).nullable(),
   precipitation_sum_mm: z.number().min(0).nullable(),
   european_aqi_max: z.number().min(0).nullable(),
+  /** Missing in days stored before AAI-171. */
+  pm2_5_mean_ugm3: z.number().min(0).nullable().optional(),
+  ozone_max_ugm3: z.number().min(0).nullable().optional(),
   pollen_mean_grains_m3: PollenGrains.nullable(),
 });
 export type DayValues = z.infer<typeof DayValues>;

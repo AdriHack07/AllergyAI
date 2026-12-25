@@ -8,6 +8,8 @@ import {
 import {
   COLD,
   hasCold,
+  HIGH_FINE_DUST,
+  HIGH_OZONE,
   HIGH_POLLEN,
   MEDICINE,
   POOR_AQI,
@@ -448,5 +450,7 @@ export function factorThreshold(triggerId: string): number | null {
   const variable = factorVariable(triggerId);
   if (variable?.kind === "pollen") return HIGH_POLLEN[variable.type];
   if (variable?.kind === "aqi") return POOR_AQI;
+  if (triggerId === "air_quality.fine_dust") return HIGH_FINE_DUST;
+  if (triggerId === "air_quality.ozone") return HIGH_OZONE;
   return null;
 }

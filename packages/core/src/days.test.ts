@@ -119,3 +119,23 @@ describe("whole days (AAI-151)", () => {
     expect(hadFactor(values(not), id)).toBe(false);
   });
 });
+
+describe("fine dust and ozone (AAI-171)", () => {
+  const day = (pm: number | null | undefined, ozone?: number | null) => ({
+    ...valuesOf(null),
+    pm2_5_mean_ugm3: pm,
+    ozone_max_ugm3: ozone,
+  });
+
+  it("counts from the daily marks", () => {
+    expect(hadFactor(day(15), "air_quality.fine_dust")).toBe(true);
+    expect(hadFactor(day(14.9), "air_quality.fine_dust")).toBe(false);
+    expect(hadFactor(day(0, 120), "air_quality.ozone")).toBe(true);
+    expect(hadFactor(day(0, 119), "air_quality.ozone")).toBe(false);
+  });
+
+  it("can't tell for days stored before these were asked for", () => {
+    expect(hadFactor(day(undefined), "air_quality.fine_dust")).toBeNull();
+    expect(hadFactor(day(null, null), "air_quality.ozone")).toBeNull();
+  });
+});

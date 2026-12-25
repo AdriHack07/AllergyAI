@@ -35,7 +35,7 @@ export function triggerLabel(
 ): string {
   const [kind = "", rest = ""] = triggerId.split(".", 2);
   if (kind === "pollen") return t(`demoReport.trigger.pollen.${rest}`);
-  if (kind === "air_quality") return t("demoReport.trigger.aqi_poor");
+  if (kind === "air_quality") return t(`demoReport.trigger.${rest}`);
   if (kind === "weather") return t(`demoReport.trigger.weather.${rest}`);
   if (EXPOSURE_CHIPS.some((c) => c.key === rest))
     return t(`log.exposure.${rest}`);
@@ -54,6 +54,8 @@ export function namesContext(report: HypothesisReport, t: TFunction): boolean {
   const measured = [
     ...POLLEN_TYPES.map((p) => `pollen.${p}`),
     "air_quality.aqi_poor",
+    "air_quality.fine_dust",
+    "air_quality.ozone",
     ...Object.keys(WEATHER_RULES).map((w) => `weather.${w}`),
   ].map((id) => triggerLabel(id, [], t));
   const confounders = report.hypotheses.flatMap((h) => h.confounders);

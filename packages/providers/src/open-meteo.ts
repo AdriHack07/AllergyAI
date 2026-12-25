@@ -67,6 +67,8 @@ const AirBody = z.object({
     pm10: nums,
     pm2_5: nums,
     european_aqi: nums,
+    // Optional: an air reading must not fail for want of one value.
+    ozone: nums.optional(),
     alder_pollen: nums,
     birch_pollen: nums,
     grass_pollen: nums,
@@ -83,6 +85,7 @@ export const AIR_VARS = [
   "pm10",
   "pm2_5",
   "european_aqi",
+  "ozone",
   ...POLLEN_TYPES.map((p) => `${p}_pollen`),
 ].join(",");
 
@@ -162,6 +165,8 @@ export function summariseDay(
     wind_max_kmh: over(w, weather?.wind_speed_10m, highest),
     precipitation_sum_mm: over(w, weather?.precipitation, total),
     european_aqi_max: over(a, air?.european_aqi, highest),
+    pm2_5_mean_ugm3: over(a, air?.pm2_5, average),
+    ozone_max_ugm3: over(a, air?.ozone, highest),
     pollen_mean_grains_m3: pollen.some((v) => v === null)
       ? null
       : {

@@ -69,6 +69,16 @@ export const SCENARIOS: readonly Scenario[] = [
     startDay: OCT1,
     person: { triggers: ["weather.cold"], background: 0.06 },
   },
+  {
+    name: "fine dust, autumn",
+    startDay: OCT1,
+    person: { triggers: ["air_quality.fine_dust"], background: 0.06 },
+  },
+  {
+    name: "ozone, summer",
+    startDay: 150,
+    person: { triggers: ["air_quality.ozone"], background: 0.06 },
+  },
   // Nothing the app can see is behind these. Every named trigger is a false one.
   {
     name: "nothing, spring",
