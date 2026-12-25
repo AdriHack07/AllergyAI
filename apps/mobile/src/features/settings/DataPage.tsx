@@ -9,6 +9,7 @@ import { Button } from "../../components/Button";
 import { ListGroup, ListRow, ListSection } from "../../components/ListGroup";
 import { usePremium } from "../../premium";
 import { usePreferences } from "../../profile";
+import { track } from "../../usage";
 import { deleteEverythingOnDevice } from "../deletion/demoWipe";
 import {
   buildExport,
@@ -37,6 +38,8 @@ export function DataPage() {
         exportText(bundle.value, kind),
         kind === "json" ? "application/json" : "text/csv",
       ));
+    if (saved) track("feature_used", { feature: "export" });
+    else track("error_shown", { where: "export" });
     setExported({ kind, ok: saved });
   };
   const [confirmWipe, setConfirmWipe] = useState(false);

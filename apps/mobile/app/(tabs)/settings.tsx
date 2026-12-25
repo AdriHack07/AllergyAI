@@ -17,6 +17,7 @@ import { usePreferences } from "../../src/profile";
 import { type Theme } from "../../src/theme/tokens";
 import { useStyles } from "../../src/theme/useStyles";
 import { textStyle } from "../../src/theme/typography";
+import { usage } from "../../src/usage";
 
 /** Profile (FLOW-V2.md §7): a short list; every setting opens its own page. */
 export default function ProfileScreen() {
@@ -101,6 +102,16 @@ export default function ProfileScreen() {
       <ListGroup>
         {row("privacy", "shield", t("settings.privacy"))}
         {row("data", "share", t("settings.yourData"))}
+        {usage().mode !== "off" && (
+          <ListRow
+            icon="bars"
+            label={t("usage.row")}
+            onPress={() => {
+              router.push("/usage");
+            }}
+            testID="usage-row"
+          />
+        )}
         {legalRow("privacy", "report")}
         {legalRow("imprint", "info")}
       </ListGroup>

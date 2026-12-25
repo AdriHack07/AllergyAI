@@ -9,6 +9,7 @@ import { ListGroup, ListRow } from "../../components/ListGroup";
 import { KNOWN_ALLERGIES, usePreferences, type Profile } from "../../profile";
 import { triggerLabel } from "../report/demoReport";
 import { LocationPicker } from "../location/LocationPicker";
+import { track } from "../../usage";
 import { LANGUAGES } from "./languages";
 
 function useChange() {
@@ -42,7 +43,10 @@ export function LanguagePage() {
             label={l.label}
             selected={profile.locale === l.code}
             radio
-            onPress={() => void change({ locale: l.code })}
+            onPress={() => {
+              track("feature_used", { feature: "language" });
+              void change({ locale: l.code });
+            }}
             testID={`locale-${l.code}`}
           />
         ))}

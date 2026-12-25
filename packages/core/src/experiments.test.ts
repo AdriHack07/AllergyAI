@@ -25,7 +25,6 @@ describe("experiment list", () => {
           ).toContain(v);
       }
       expect(peoplePerGroup(e.baseline, e.minGain)).toBeGreaterThan(0);
-      if (e.status === "running") expect(e.startedOn).toBeDefined();
       if (e.status === "shipped") expect(e.variants).toContain(e.winner);
       expect(
         isAllowedUsage("exp_seen", {

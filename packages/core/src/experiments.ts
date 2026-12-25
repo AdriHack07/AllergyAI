@@ -18,8 +18,6 @@ export interface Experiment {
   status: "draft" | "running" | "shipped";
   /** Set when shipped: everyone gets it until the losing code is removed. */
   winner?: string;
-  /** First day of the release that started it. */
-  startedOn?: string;
   main: Goal;
   guardrail: Goal;
   /** Days after first seeing the test in which a goal counts. */
@@ -33,8 +31,8 @@ export const EXPERIMENTS: readonly Experiment[] = [
   {
     id: "paywall_layout",
     question:
-      "Do more people buy when the paywall opens with an example instead of a list of benefits?",
-    variants: ["benefits", "example"],
+      "Do more people buy when the paywall leaves out the example comparison and goes straight to the benefits?",
+    variants: ["example", "benefits"],
     status: "draft",
     main: { event: "paywall_action", props: { action: "purchased" } },
     guardrail: { event: "entry_saved" },

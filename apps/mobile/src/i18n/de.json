@@ -609,5 +609,20 @@
     "medicineDays_one": "{{count}} guter Tag mit Allergie-Medikament wurde nicht mitgezählt, weil es Beschwerden verdecken kann.",
     "medicineDays_other": "{{count}} gute Tage mit Allergie-Medikament wurden nicht mitgezählt, weil es Beschwerden verdecken kann.",
     "knownAlready": "Es steht auf deiner Liste bekannter Allergien und brauchte hier deshalb weniger Belege."
+  },
+  "usage": {
+    "row": "Nutzungszahlen",
+    "title": "Hilfst du uns, die App zu verbessern?",
+    "body": "Mit deinem Ja zählt die App, wie sie benutzt wird, und schickt uns diese Zahlen, zum Beispiel „Analyse 3-mal geöffnet“. Damit beheben wir, was nicht funktioniert, und vergleichen Entwürfe.",
+    "neverTitle": "Nie dabei",
+    "never": "Was du einträgst, wie es dir geht, deine Notizen, deine Orte und deine Muster. Kein Name, kein Konto und keine Nummer, die dein Handy erkennbar macht.",
+    "whereTitle": "Wohin die Zahlen gehen",
+    "where": "Auf unseren eigenen Server in Frankfurt, für 24 Monate. Sie werden nie für Werbung verwendet oder weitergegeben.",
+    "free": "Die App funktioniert in beiden Fällen gleich, und du kannst deine Antwort jederzeit über dein Profil ändern. Bereits gesendete Zahlen können wir nicht löschen, weil wir nicht wissen, von welchem Handy sie stammen.",
+    "yes": "Ja, teilen",
+    "no": "Nein",
+    "nowYes": "Du teilst deine Nutzungszahlen.",
+    "nowNo": "Du teilst keine Nutzungszahlen.",
+    "demo": "Das ist die Demo: Es wird nichts gesendet, egal was du wählst."
   }
 }

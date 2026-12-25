@@ -609,5 +609,20 @@
     "medicineDays_one": "{{count}} fine day with allergy medicine was left out, because medicine can hide symptoms.",
     "medicineDays_other": "{{count}} fine days with allergy medicine were left out, because medicine can hide symptoms.",
     "knownAlready": "It is on your list of known allergies, so it needed less proof here."
+  },
+  "usage": {
+    "row": "Usage counts",
+    "title": "Help us improve the app?",
+    "body": "With your yes, the app counts how it is used and sends us those counts, for example “Analysis opened 3 times”. We use them to fix what doesn't work and to compare designs.",
+    "neverTitle": "Never included",
+    "never": "What you log, how you feel, your notes, your places and your patterns. No name, no account, and no number that identifies your phone.",
+    "whereTitle": "Where the counts go",
+    "where": "To our own server in Frankfurt, for 24 months. They are never used for ads or passed on.",
+    "free": "The app works the same either way, and you can change your answer here any time from your profile. Counts already sent can't be deleted, because we can't tell which phone they came from.",
+    "yes": "Yes, share",
+    "no": "No, don't",
+    "nowYes": "You are sharing usage counts.",
+    "nowNo": "You are not sharing usage counts.",
+    "demo": "This is the demo: nothing is sent, whatever you choose."
   }
 }
