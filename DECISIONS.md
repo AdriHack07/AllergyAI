@@ -39,7 +39,7 @@ Status legend: `Proposed` = default the agent builds against until Adrien says o
 - Pollen comes from the CAMS European forecast: **Europe only, only in season, 4-day forecast**. Outside Europe the report lists pollen as missing information; it never guesses.
 - Attribution is required: show "Weather data by Open-Meteo.com" and the CAMS ENSEMBLE attribution on the context view and in exports.
 - **Licence:** the free tier is non-commercial only (600/min, 5,000/hour, 10,000/day, 300,000/month). Free is fine for development and a non-commercial pilot. **Before any paid or commercial launch, Adrien must buy an Open-Meteo commercial plan** (API Standard, 1M calls/month) and set `OPEN_METEO_API_KEY`.
-- Cache key: rounded lat/lon (2 dp) + UTC hour + variable set. Cache in Postgres; TTL 1 h for forecast, permanent for archive.
+- Cache key: rounded lat/lon (2 dp) + UTC hour + variable set. Cache in Postgres; TTL 1 h for forecast, permanent for archive. The first release asks through our own server (D60).
 - A mock provider and recorded responses are used in all CI tests.
 
 ## D6. Jurisdiction, privacy, consent — EU/GDPR — Proposed
@@ -250,8 +250,18 @@ Adrien asked for as much usage data as privacy allows, A/B tests of flows, layou
 - **Prices (Adrien, 2026-12-23):** EUR 5 for one report, or a subscription with unlimited reports and all of Premium at EUR 5 a month or EUR 30 a year. No free trial. The demo shows the same prices.
 - **Single report (agent):** covers all entries so far, is saved on the phone and stays readable without a subscription; a report with newer entries is a new purchase and replaces it. It is a consumable, so Apple can't restore it on another phone, and the paywall says so. It is sold only from 3 entries with symptoms and 3 fine days, because before that it could only say "not enough evidence". The purchase is finished in StoreKit only after the report is saved, so a crash or "Delete everything" in between doesn't lose it.
 - **Apple's rules built in:** the billed amount is the most prominent price and is in the button, no trial switch, renewal terms, restore and terms link on the same screen (guidelines 3.1.1, 3.1.2).
-- **Before release:** set `PRIVACY_URL`; a commercial Open-Meteo plan, because its free tier excludes apps with subscriptions; test a purchase on a real iPhone in Apple's sandbox.
+- **Before release:** set the website in `apps/mobile/src/legal/site.json` (privacy policy link); a commercial Open-Meteo plan, because its free tier excludes apps with subscriptions; test a purchase on a real iPhone in Apple's sandbox.
 - Android has no purchases yet: it shows the locked state without a way to buy.
+
+## D60. Hosted backend and weather function (AAI-140) — Decided (Adrien: restore and deploy; the rest agent), 2026-12-24
+
+- **Project:** Supabase "AllergyAI (new)", ref `ijpbphtgjmeofvrmhhww`, Frankfurt, free plan. It held one empty table from an earlier attempt (`symptom_logs`), which stays untouched. All migrations up to `20261224115000`, plus the sign-up and usage tables of PRs 145 and 177, are applied.
+- **Why a function:** the paywall ends the use of Open-Meteo's free tier (D5) and the key must not be in the app. `supabase/functions/weather` adds `OPEN_METEO_API_KEY`. Until that secret is set it uses the free endpoints, which is for development only.
+- **Open but limited:** there is no sign-in, so it takes only rounded coordinates with a time in the last 90 days, or a city name. 300 requests an hour per network address, 30,000 calls to Open-Meteo a day. The app's burst after being offline is 20.
+- **Privacy:** requests are POSTs, because Supabase logs addresses of requests but not their bodies. Coordinates are kept only as a place-and-hour cache for 1 hour. The network address is kept only as a keyed hash that changes every hour. An hourly job deletes both, so nothing is older than 2 hours. The app sends the hour, not the minute.
+- **Region:** Supabase runs functions near the caller unless told otherwise, so the address carries `forceFunctionRegion=eu-central-1`.
+- **Plan:** the Forecast API covers 90 days, so Open-Meteo's Archive API, which its pricing page ties to a dearer plan, isn't needed. Older entries get no weather.
+- **Before launch:** the free Supabase plan pauses a project after a week with little use. A paused project means no weather in the app, so the paid plan is needed when the app is released.
 
 ## D52. 200% text: the emergency message scrolls with the popup on short screens (AAI-035) — Proposed (agent, 2026-12-24)
 
@@ -269,6 +279,19 @@ AAI-021 without a screen: the first release has no photos (D28) and FLOW-V2 has 
 ## D51. The web export holds no screen content — Proposed (agent, 2026-12-24)
 
 The pre-rendered pages are English and know nothing about what is stored, so German readers saw English first and React threw hydration error #418. The export and the browser's first render are now empty, and the app renders right after, which it needs JavaScript for anyway. Profile pages get their own exported files. iOS and Android are unaffected.
+
+## D61. How the on-phone analysis judges a possible trigger (AAI-150 to AAI-152) — Proposed (agent, 2026-12-24)
+
+Measured with simulated diaries (`pnpm sim:triggers`, `scripts/trigger-sim/README.md`), the counting rules of FLOW-V2.md §6 named at least one wrong trigger in about three of four diaries after twelve weeks, and in about nine of ten when nothing the app can see was behind the symptoms.
+
+- **The counting rules stay as an upper limit.** A second step can only lower a band: `low` needs a chance of coincidence of at most 10 %, `moderate` at most 1 %, both corrected for the number of factors looked at. These limits are engineering choices, not clinical ones.
+- **Overlap:** a factor that adds nothing once another one is held fixed is not named. Two that can't be told apart stay at `low`.
+- **Pollen counts as a level,** not only above or below "high". Neighbouring days count for less, because a season and a bad week both last.
+- **Days, not hours.** Entries are judged by the average or the highest value of their day. By the hour, cold and damp mornings looked like triggers.
+- **Air at home for 90 days** is fetched when the paid analysis opens (rounded home location, same source) and kept on the phone. With fewer than 8 fine days, days without an entry are compared with too, and the screen says so.
+- **"Around you"** is asked after saving, on good and bad days alike, with "None of these". An empty list alone means unknown, for episodes too.
+- **A single report is sold from 8 episodes and 5 fine days** (was 3 and 3), because below that it almost never has anything to say.
+- The on-phone report uses the same judgement as the Analysis screen. The evidence for the AI model (`extractFeatures`) is unchanged.
 
 ## What only Adrien supplies
 

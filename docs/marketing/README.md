@@ -16,7 +16,7 @@ Each post goes out once per year. If the forecast can't be reached, pollen posts
 
 ## Sign-up list
 
-The code is in `supabase/functions/waitlist` (service, database, email texts) and is tested, but it is not deployed. The hosted database (EU) has the table and deletes unconfirmed addresses after 7 days. Going live still needs an email sender with a verified domain (Resend), the legal notice, and the entry file `main.ts`, which follows once the shared runtime from PR 179 is on `main`. The website then gets `PUBLIC_WAITLIST_URL`, and the form appears.
+The code is in `supabase/functions/waitlist` and is tested, but it is not deployed. The hosted database (EU) has the table and deletes unconfirmed addresses after 7 days. Going live still needs an email sender with a verified domain (Resend), the website address and the legal notice, set as the secrets listed in `supabase/README.md`; until then the function answers 503. The website then gets `PUBLIC_WAITLIST_URL`, and the form appears.
 
 ## Channels
 

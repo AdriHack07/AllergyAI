@@ -1,5 +1,6 @@
 import { fireEvent, renderRouter, screen } from "expo-router/testing-library";
 import { Slot } from "expo-router";
+import { Linking } from "react-native";
 import ConsentScreen from "../../app/consent";
 import ReportScreen from "../../app/report";
 import ProfilePageScreen from "../../app/profile/[page]";
@@ -15,8 +16,10 @@ jest.mock("expo-localization", () => ({
   getLocales: jest.fn(() => [{ languageCode: "en", regionCode: "AT" }]),
 }));
 
+jest.mock("../legal/site.json", () => ({ site: "https://example.test" }));
+
 /** The on-phone release (D28): no account, no AI, no demo wording. */
-async function open(url: string, consented: boolean) {
+async function open(url: string, consented: boolean, premium = true) {
   const consent = createMockConsentStore(memoryStore());
   if (consented) await consent.grant(["health_data"]);
   await renderRouter(
@@ -28,7 +31,7 @@ async function open(url: string, consented: boolean) {
           backend={createMockBackend(memoryStore(), undefined, null, "local")}
           consentStore={consent}
           profileStore={createMockProfileStore(memoryStore())}
-          premiumStore={premiumStore(true)}
+          premiumStore={premiumStore(premium)}
         >
           <Slot />
         </AppProviders>
@@ -65,4 +68,24 @@ describe("on-phone release screens", () => {
     for (const id of ["sign-out", "add-samples", "demo-banner"])
       expect(screen.queryByTestId(id)).toBeNull();
   });
+
+  it("links the privacy policy and the Impressum in Profile", async () => {
+    const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue();
+    await open("/settings", true);
+    await fireEvent.press(await screen.findByTestId("legal-privacy"));
+    expect(openURL).toHaveBeenCalledWith("https://example.test/en/privacy/");
+    await fireEvent.press(screen.getByTestId("legal-imprint"));
+    expect(openURL).toHaveBeenCalledWith("https://example.test/en/imprint/");
+  });
+
+  it.each([true, false])(
+    "before deleting everything, says the subscription goes on (Premium: %s)",
+    async (premium) => {
+      await open("/profile/data", true, premium);
+      await fireEvent.press(await screen.findByTestId("wipe"));
+      expect(screen.queryAllByTestId("wipe-subscription")).toHaveLength(
+        premium ? 1 : 0,
+      );
+    },
+  );
 });

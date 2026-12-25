@@ -54,6 +54,16 @@ enabled = false
 [edge_runtime]
 enabled = false
 
+# Open to anyone: the first release has no sign-in (DECISIONS D28, D60). Built by
+# `pnpm functions:build`; every function deployed this way needs an entry here.
+[functions.weather]
+verify_jwt = false
+entrypoint = "./functions/dist/weather/index.js"
+
+[functions.waitlist]
+verify_jwt = false
+entrypoint = "./functions/dist/waitlist/index.js"
+
 # Local mail catcher (Mailpit) for OTP emails in dev and the auth integration test.
 [local_smtp]
 enabled = true
