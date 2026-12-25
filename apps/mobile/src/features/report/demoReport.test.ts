@@ -83,6 +83,13 @@ describe("demo report (AAI-029 on the mock backend)", () => {
     });
   });
 
+  it("names the app's own chips in the reader's language", () => {
+    const label = (locale: "en" | "de") =>
+      triggerLabel("household.cleaning_products", [], createI18n(locale).t);
+    expect(label("en")).toBe("Cleaning products");
+    expect(label("de")).toBe("Putzmittel");
+  });
+
   it("labels logged exposures with the text the user typed", () => {
     const episodes = stored(4).map((e) => ({
       ...e,

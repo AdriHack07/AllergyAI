@@ -26,7 +26,10 @@ import {
   windowText,
   type Weeks,
 } from "../../src/features/analysis/texts";
-import { useEntries } from "../../src/features/analysis/useEntries";
+import {
+  useEntries,
+  useKnownAllergies,
+} from "../../src/features/analysis/useEntries";
 import { WeekChart } from "../../src/features/analysis/WeekChart";
 import {
   Attribution,
@@ -49,6 +52,7 @@ import {
 } from "../../src/theme/tokens";
 import { useStyles } from "../../src/theme/useStyles";
 import { useTheme } from "../../src/theme/useTheme";
+import { track } from "../../src/usage";
 
 /** Analysis (FLOW-V2.md §6): counts from code, no AI. Descriptive, never causal. */
 export default function AnalysisScreen() {
@@ -123,6 +127,7 @@ function Analysis({
   const [choosing, setChoosing] = useState(false);
   const [week, setWeek] = useState<number | null>(null);
 
+  const known = useKnownAllergies();
   const result = analyse({
     episodes,
     checkIns,
@@ -130,6 +135,7 @@ function Analysis({
     weeks,
     symptom,
     dayOf: dayKeyIn,
+    known,
     ...(homeDays ? { homeDays: homeDays.days } : {}),
   });
   const inWindow = [
@@ -263,6 +269,7 @@ function Analysis({
         }))}
         value={weeks}
         onChange={(w) => {
+          track("feature_used", { feature: "analysis_filter" });
           setWeeks(w);
           setWeek(null);
         }}

@@ -16,7 +16,10 @@ import { Card } from "../src/components/Card";
 import { Screen } from "../src/components/Screen";
 import { useConsent } from "../src/consent";
 import { ConsentGate } from "../src/consent/ConsentGate";
-import { useHomeDays } from "../src/features/analysis/useEntries";
+import {
+  useHomeDays,
+  useKnownAllergies,
+} from "../src/features/analysis/useEntries";
 import { Attribution } from "../src/features/context/Attribution";
 import { StateMessage } from "../src/components/StateMessage";
 import { formatDateTime } from "../src/features/episodes/format";
@@ -72,6 +75,7 @@ function Report() {
   const [state, setState] = useState<State>({ kind: "loading" });
   const [busy, setBusy] = useState(false);
   const homeDays = useHomeDays();
+  const knownAllergies = useKnownAllergies();
 
   const load = useCallback(() => {
     if (!isOnDevice(backend.mode)) return;
@@ -159,6 +163,7 @@ function Report() {
         checkIns,
         backend.mode,
         known,
+        knownAllergies,
       ),
       basis,
       created_at: new Date().toISOString(),

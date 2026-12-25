@@ -26,7 +26,10 @@ import {
   weeksFrom,
   windowText,
 } from "../src/features/analysis/texts";
-import { useEntries } from "../src/features/analysis/useEntries";
+import {
+  useEntries,
+  useKnownAllergies,
+} from "../src/features/analysis/useEntries";
 import { Attribution, fromContext } from "../src/features/context/Attribution";
 import { symptomLabel } from "../src/features/episodes/format";
 import { dayKeyIn } from "../src/features/history/calendar";
@@ -120,6 +123,7 @@ function Detail({
     symptom?: string;
   }>();
   const symptom = params.symptom ?? null;
+  const known = useKnownAllergies();
   const result = analyse({
     episodes,
     checkIns,
@@ -127,6 +131,7 @@ function Detail({
     weeks: weeksFrom(params.weeks),
     symptom,
     dayOf: dayKeyIn,
+    known,
     ...(homeDays ? { homeDays: homeDays.days } : {}),
   });
   const factor = result.factors.find((f) => f.triggerId === params.id);
@@ -284,6 +289,15 @@ function Detail({
                 ]),
             ...(withoutData > 0
               ? [t("trends.withoutData", { count: withoutData })]
+              : []),
+            ...(result.coldDays > 0
+              ? [t("analysis.coldDays", { count: result.coldDays })]
+              : []),
+            ...(result.medicineDays > 0
+              ? [t("analysis.medicineDays", { count: result.medicineDays })]
+              : []),
+            ...(known.includes(factor.triggerId)
+              ? [t("analysis.knownAlready")]
               : []),
             t("analysis.coincidence"),
           ].join(" ")}

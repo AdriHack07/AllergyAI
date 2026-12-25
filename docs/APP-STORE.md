@@ -30,7 +30,7 @@ Drafts and rules for the first iOS release, which runs on the phone without a se
 | 7 | Hosted Supabase, edge function entry files, the app calling the report endpoint, email sender, server account deletion, a way in for App Review | AI release |
 | 8 | Premium: Paid Apps Agreement with bank and tax details; one subscription group with `com.adrihack07.allergyai.premium.yearly` (€30) and `.monthly` (€5), no trial, and the consumable `com.adrihack07.allergyai.report` (€5), sent to review with the first version and a paywall screenshot each; terms and privacy links in the description | Any release with the paywall |
 | 9 | Usage counts (`EXPO_PUBLIC_USAGE_URL`; off and hidden without it): opt-in and off by default, daily counts without health data or ids, own Supabase project in Frankfurt, kept 24 months. Needs that project running and the policy text | Any release with usage counts |
-| 10 | Weather server (PR 179; the store builds call it through `EXPO_PUBLIC_WEATHER_URL`). Still to buy: the Open-Meteo commercial plan for its key, and a Supabase plan that doesn't pause an idle project | Any release with the paywall |
+| 10 | The weather server runs, and the store builds call it (`EXPO_PUBLIC_WEATHER_URL`). Still to buy: the Open-Meteo commercial plan for its key, and a Supabase plan that doesn't pause an idle project | Any release with the paywall |
 | 11 | Paid Gemini tier and data processing agreements | AI release |
 
 ## Listing
@@ -52,7 +52,7 @@ The listing says "no tracking" and does not mention usage counts, because the re
 
 ## Privacy label answers
 
-Apple counts data as collected when it leaves the phone and is kept longer than the request needs. With the weather server (PR 179), the phone sends rounded coordinates and the hour, or a typed city name, to our function in Frankfurt. The function asks Open-Meteo, which never sees the phone's network address but [may keep the coordinates in its logs for 90 days](https://open-meteo.com/en/terms). Our server keeps the answer by place and hour, and an hourly changing keyed hash of the network address, both for about 2 hours. So location counts as collected, also in the on-phone release, but not as linked to anyone. Supabase keeps its request logs, with the network address but no coordinates, for up to 7 days.
+Apple counts data as collected when it leaves the phone and is kept longer than the request needs. The phone sends rounded coordinates and the hour, or a typed city name, to our weather server in Frankfurt (Supabase; address in `eas.json`), never a user id. Once PR 184 is in, the paid analysis also sends the rounded home place, a date range and the time zone; those requests are not stored. The server asks Open-Meteo, which never sees the phone's network address but [may keep the coordinates in its logs for 90 days](https://open-meteo.com/en/terms). Our server keeps the answer by place and hour, and an hourly changing keyed hash of the network address, both for about 2 hours. So location counts as collected, also in the on-phone release, but not as linked to anyone. Supabase keeps its request logs, with the network address but no coordinates, for up to 7 days.
 
 | Data type | On-phone release | AI release |
 |---|---|---|

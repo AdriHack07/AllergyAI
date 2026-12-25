@@ -9,6 +9,7 @@ import { Button } from "../../components/Button";
 import { ListGroup, ListRow, ListSection } from "../../components/ListGroup";
 import { usePremium } from "../../premium";
 import { usePreferences } from "../../profile";
+import { track } from "../../usage";
 import { deleteEverythingOnDevice } from "../deletion/demoWipe";
 import {
   buildExport,
@@ -37,6 +38,8 @@ export function DataPage() {
           kind === "json" ? "application/json" : "text/csv",
         )
       : "failed";
+    if (outcome === "saved") track("feature_used", { feature: "export" });
+    else if (outcome === "failed") track("error_shown", { where: "export" });
     // Closing the share sheet is a choice, not a failure.
     setExported(
       outcome === "closed" ? undefined : { kind, ok: outcome === "saved" },

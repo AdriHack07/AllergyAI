@@ -16,6 +16,7 @@ import { DataPage } from "../src/features/settings/DataPage";
 import { type Theme } from "../src/theme/tokens";
 import { useStyles } from "../src/theme/useStyles";
 import { textStyle } from "../src/theme/typography";
+import { shouldAskUsage } from "../src/usage";
 
 const KEY: Record<ConsentType, "health" | "ai" | "photos"> = {
   health_data: "health",
@@ -53,7 +54,8 @@ export default function ConsentScreen() {
     );
   }, [backend]);
 
-  if (state.status === "ready" && state.active.has("health_data")) {
+  // While saving, submit() decides where to go next.
+  if (!busy && state.status === "ready" && state.active.has("health_data")) {
     return <Redirect href="/log" />;
   }
 
@@ -69,7 +71,8 @@ export default function ConsentScreen() {
     setFailed(false);
     const done = await grant(types.filter((c) => ticked.has(c)));
     setBusy(false);
-    if (done) router.replace("/log");
+    // The usage question comes once, on its own page (AAI-114).
+    if (done) router.replace(shouldAskUsage() ? "/usage" : "/log");
     else setFailed(true);
   };
 

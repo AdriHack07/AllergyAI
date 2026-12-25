@@ -1,6 +1,8 @@
 import {
+  COLD,
   detectRedFlags,
   Exposure,
+  MEDICINE,
   roundLocation,
   Severity,
   SymptomCode,
@@ -29,6 +31,9 @@ export const EXPOSURE_CHIPS = [
   { key: "outdoors", category: "outdoors" },
   { key: "cleaning_products", category: "household" },
   { key: "new_cosmetics", category: "cosmetics" },
+  // Not triggers, but they change what the day can say (AAI-170).
+  { key: COLD.item, category: COLD.category },
+  { key: MEDICINE.item, category: MEDICINE.category },
 ] as const satisfies readonly {
   key: string;
   category: Exposure["category"];

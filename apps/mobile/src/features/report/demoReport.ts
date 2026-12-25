@@ -25,8 +25,8 @@ import { dayKeyIn } from "../history/calendar";
 const MAX_HYPOTHESES = 3;
 
 /**
- * Human label for a trigger id. Pollen, air, weather and the popup's exposures come from
- * i18n; other exposures use the text the user typed (it is their own data).
+ * Human label for a trigger id. Pollen, air, weather and the app's own chips come from
+ * i18n; anything else uses the item text the user typed (it is their own data).
  */
 export function triggerLabel(
   triggerId: string,
@@ -188,6 +188,7 @@ export function buildDemoReport(
   checkIns: readonly CheckIn[] = [],
   mode: BackendMode = "mock",
   homeDays: HomeDays | null = null,
+  known: readonly string[] = [],
 ): HypothesisReport {
   const days = entriesWithDays({ episodes, checkIns }, homeDays);
   const base = extractFeatures({
@@ -203,6 +204,7 @@ export function buildDemoReport(
     now: asOf,
     weeks: new Date(base.observation_window.start),
     dayOf: dayKeyIn,
+    known,
   });
   const evidence: EvidenceRecord = {
     ...base,

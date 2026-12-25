@@ -11,6 +11,7 @@ import { useAuth } from "../src/auth";
 import { ErrorFallback } from "../src/components/ErrorFallback";
 import { fontMap } from "../src/theme/fonts";
 import { useTheme } from "../src/theme/useTheme";
+import { UsageTracker } from "../src/usage/UsageTracker";
 
 // Native keeps the splash screen up until the fonts are ready.
 void SplashScreen.preventAutoHideAsync();
@@ -57,6 +58,7 @@ function Routes() {
       </Stack.Protected>
       <Stack.Protected guard={signedIn}>
         <Stack.Screen name="consent" />
+        <Stack.Screen name="usage" />
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="report" />
         <Stack.Screen name="paywall" options={{ presentation: "modal" }} />
@@ -95,6 +97,7 @@ export default function RootLayout() {
   return (
     <AppProviders>
       <StatusBar style="auto" />
+      <UsageTracker />
       <Routes />
     </AppProviders>
   );

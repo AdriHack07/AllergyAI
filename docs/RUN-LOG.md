@@ -232,9 +232,17 @@ Adrien saw only "Close pull request" on #50: main had moved on and branch protec
 
 **Needs Adrien**: approve the store texts and screenshots; the steps in `docs/APP-STORE.md`.
 
+## 2026-12-25 — Iteration machine
+
+- #149, #177 (AAI-110 to AAI-112): plan, counting and test logic, and the collector, which runs on the hosted project in Frankfurt. The app doesn't send to it yet.
+- AAI-113, AAI-114, AAI-116: counting in the app and the usage question. Off in store builds until `EXPO_PUBLIC_USAGE_URL` is set in `eas.json`.
+- Next: AAI-115, the weekly readout.
+
+**Needs Adrien**: the wording of the usage question; then the readout token and the go-ahead to switch counting on, once the privacy policy covers it.
+
 ## 2026-12-24 (day): bug hunt on the on-phone version
 
-**PR 178 (AAI-090), merge waits for Adrien's yes**
+**PR 178 (AAI-090)**
 - Entries are stored first and the weather is looked up after, so a slow or missing connection loses nothing.
 - "Fine" on a new day no longer replaces yesterday's check-in; edits keep the exact time and the weather; export and delete stay reachable after consent is withdrawn.
 - Apple's date picker, durations in hours, dates and clock as the phone is set, popups that slide out, a city search that says when it is offline, room for very large text.

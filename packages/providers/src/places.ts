@@ -58,6 +58,8 @@ const GeocodingBody = z.object({
 export interface OpenMeteoPlaceSearchOptions {
   /** Language of the place names, e.g. "de". */
   language?: string;
+  /** Commercial plan key; switches to the customer endpoint. Server-side only. */
+  apiKey?: string | null;
   fetch?: (
     url: string,
     init: { signal: AbortSignal },
@@ -71,13 +73,20 @@ export interface OpenMeteoPlaceSearchOptions {
 export function createOpenMeteoPlaceSearch(
   options: OpenMeteoPlaceSearchOptions = {},
 ): PlaceSearch {
-  const { language = "en", timeoutMs = 8000 } = options;
+  const { language = "en", apiKey = null, timeoutMs = 8000 } = options;
   const doFetch = options.fetch ?? ((url, init) => globalThis.fetch(url, init));
   return {
     async search(query) {
       const name = query.trim();
       if (name.length < 2) return [];
-      const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=6&language=${encodeURIComponent(language)}&format=json`;
+      const params = new URLSearchParams({
+        name,
+        count: "6",
+        language,
+        format: "json",
+      });
+      if (apiKey) params.set("apikey", apiKey);
+      const url = `https://${apiKey ? "customer-" : ""}geocoding-api.open-meteo.com/v1/search?${params.toString()}`;
       const controller = new AbortController();
       const timer = setTimeout(() => {
         controller.abort();

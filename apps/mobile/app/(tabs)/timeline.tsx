@@ -37,6 +37,7 @@ import {
 } from "../../src/theme/tokens";
 import { useStyles } from "../../src/theme/useStyles";
 import { useTheme } from "../../src/theme/useTheme";
+import { track } from "../../src/usage";
 
 /** Both arrows, the chevron and the gaps between them. */
 const HEADER_BUTTONS = 2 * MIN_TOUCH_TARGET + 20 + 3 * 8;
@@ -217,6 +218,8 @@ function History({
               )}
               aria-expanded={month !== null}
               onPress={() => {
+                if (month === null)
+                  track("feature_used", { feature: "history_calendar" });
                 setMonth(month === null ? selected : null);
               }}
               testID="history-title"
