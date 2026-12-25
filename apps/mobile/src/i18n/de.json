@@ -54,7 +54,9 @@
       "animals": "Tiere",
       "outdoors": "Draußen",
       "cleaning_products": "Putzmittel",
-      "new_cosmetics": "Neue Kosmetik"
+      "new_cosmetics": "Neue Kosmetik",
+      "cold_or_flu": "Erkältung",
+      "allergy_medicine": "Allergie-Medikament"
     },
     "notes": "Notizen (optional)",
     "notesHint": "Bitte lass Namen und andere persönliche Angaben weg.",
@@ -230,13 +232,18 @@
     "wipe": "Alles löschen",
     "wipeConfirm": "Alle deine Einträge, Berichte und Einstellungen von diesem Gerät löschen? Das kann nicht rückgängig gemacht werden.",
     "wipeSubscription": "Dein Premium-Abo wird dadurch nicht gekündigt. Kündigen kannst du es in deinen Apple-Kontoeinstellungen.",
-    "legal": { "privacy": "Datenschutzerklärung", "imprint": "Impressum" },
+    "legal": {
+      "privacy": "Datenschutzerklärung",
+      "imprint": "Impressum"
+    },
     "wipeYes": "Ja, alles löschen",
     "wipeFailed": "Deine Daten konnten nicht gelöscht werden. Bitte versuche es erneut.",
     "wipeDone": "Alles wurde von diesem Gerät gelöscht.",
     "onPhone": "Deine Einträge bleiben auf diesem Handy.",
     "withdrawHintLocal": "Ein Widerruf stoppt die weitere Verarbeitung sofort.",
-    "subtitle": "Einstellungen und deine Daten"
+    "subtitle": "Einstellungen und deine Daten",
+    "allergies": "Bekannte Allergien",
+    "allergiesHint": "Kreuze nur an, was du schon weißt, zum Beispiel aus einem Allergietest. Die Analyse braucht dafür dann weniger Belege. Die Angaben werden nirgendwohin gesendet."
   },
   "states": {
     "noEpisodes": {
@@ -394,9 +401,7 @@
       "association": "Was gleichzeitig passiert, hängt nicht unbedingt zusammen.",
       "window": "Nur Episoden der letzten {{days}} Tage sind berücksichtigt.",
       "local": "Dieser Bericht wurde mit einfachen Zählregeln auf diesem Gerät erstellt. Es wurde keine KI verwendet."
-    },
-    "counterFine_one": "{{label}} kam auch bei {{count}} deiner Check-ins ohne Beschwerden vor.",
-    "counterFine_other": "{{label}} kam auch bei {{count}} deiner Check-ins ohne Beschwerden vor."
+    }
   },
   "about": {
     "title": "Über diese Auswertung",
@@ -414,7 +419,7 @@
       },
       "sampleSize": {
         "title": "Wie viele Episoden es braucht",
-        "body": "Mit weniger als 3 Episoden sagt ein Bericht, dass es zu wenige Hinweise gibt. Mit 3 bis 5 höchstens \"niedrig\", mit 6 oder mehr höchstens \"mittel\". Eine höhere Stufe gibt es nicht. Tage ohne Beschwerden werden noch nicht erfasst, daher lässt sich nicht sagen, wie oft etwas ohne Beschwerden vorkommt."
+        "body": "Mit weniger als 3 Episoden sagt ein Bericht, dass es zu wenige Hinweise gibt. Mit 3 bis 5 höchstens \"niedrig\", mit 6 oder mehr höchstens \"mittel\". Eine höhere Stufe gibt es nicht. Die App vergleicht auch mit Tagen ohne Beschwerden: Was dann genauso oft vorkommt oder leicht Zufall sein kann, bleibt bei \"zu wenige Hinweise\". Dafür braucht es oft mehrere Wochen mit Einträgen, auch an guten Tagen."
       },
       "pollen": {
         "title": "Pollendaten: nur Europa, je nach Saison",
@@ -513,13 +518,19 @@
     "newReport": "Neuen Bericht holen",
     "openPaid": "Bezahlten Bericht erstellen"
   },
+  "widget": {
+    "again": "Noch etwas",
+    "setup": "Zum Start die App öffnen"
+  },
   "today": {
     "fineTitle": "Schön. Genieß es!",
     "loggedTitle": "Gute Besserung",
     "over": "Schön, dass es vorbei ist",
     "since": "seit {{time}}",
     "end": "Vorbei",
-    "failed": "Das wurde nicht gespeichert. Bitte versuch es noch einmal."
+    "failed": "Das wurde nicht gespeichert. Bitte versuch es noch einmal.",
+    "around": "Was war heute sonst noch?",
+    "aroundNone": "Nichts davon"
   },
   "history": {
     "none": "Nichts eingetragen",
@@ -562,6 +573,8 @@
     "ofEpisodes_other": "{{with}} von {{count}} Episoden",
     "ofFineDays_one": "{{with}} von {{count}} gutem Tag",
     "ofFineDays_other": "{{with}} von {{count}} guten Tagen",
+    "ofOtherDays_one": "{{with}} von {{count}} anderem Tag",
+    "ofOtherDays_other": "{{with}} von {{count}} anderen Tagen",
     "noFineDays": "noch keine guten Tage",
     "fineDays_one": "{{count}} guter Tag",
     "fineDays_other": "{{count}} gute Tage",
@@ -578,16 +591,42 @@
     "againstFine_other": "{{name}}: auch an {{with}} von {{count}} guten Tagen.",
     "againstMissing_one": "In {{missing}} von {{count}} Episode kam es nicht vor.",
     "againstMissing_other": "In {{missing}} von {{count}} Episoden kam es nicht vor.",
+    "againstOther_one": "{{name}}: auch an {{with}} von {{count}} Tag ohne Episode.",
+    "againstOther_other": "{{name}}: auch an {{with}} von {{count}} Tagen ohne Episode.",
+    "heldByChance": "Der Unterschied ist noch so klein, dass er Zufall sein kann. Mehr Einträge können das klären.",
+    "heldByFactor": "{{other}} passt besser zu denselben Tagen. Berücksichtigt man das, trägt {{name}} nichts Klares mehr bei.",
+    "unlogged_one": "Es gibt noch wenige gute Tage, deshalb wurde auch {{count}} Tag ohne Eintrag verglichen. Er war vielleicht kein guter Tag.",
+    "unlogged_other": "Es gibt noch wenige gute Tage, deshalb wurden auch {{count}} Tage ohne Eintrag verglichen. Manche davon waren vielleicht keine guten Tage.",
     "overlaps": "Schwer zu trennen von",
     "overlap": "{{name}} ({{with}} derselben {{count}})",
     "noOverlaps": "In denselben Episoden ist sonst nichts aufgefallen.",
     "limits": "Grenzen",
     "basis": "Grundlage: {{episodes}} und {{fineDays}}.",
-    "fromPollen": "Gezählt ab {{value}} Pollen/m³.",
-    "fromAqi": "Gezählt ab {{value}} im Europäischen Luftqualitätsindex.",
+    "fromPollen": "Gezählt ab {{value}} Pollen/m³ im Tagesschnitt.",
+    "fromAqi": "Gezählt, wenn der Tag {{value}} im Europäischen Luftqualitätsindex erreicht hat.",
     "coincidence": "Das kann mit deinen Beschwerden zusammenhängen oder Zufall sein.",
     "disclaimer": "Das ist keine Diagnose. Diese Muster können falsch sein. Wenn du dir Sorgen machst, sprich mit einer Ärztin oder einem Arzt.",
     "goneTitle": "Nichts zu zeigen",
-    "goneBody": "Das kommt in deinen Einträgen für diesen Zeitraum nicht vor."
+    "goneBody": "Das kommt in deinen Einträgen für diesen Zeitraum nicht vor.",
+    "coldDays_one": "{{count}} Tag mit Erkältung wurde nicht mitgezählt.",
+    "coldDays_other": "{{count}} Tage mit Erkältung wurden nicht mitgezählt.",
+    "medicineDays_one": "{{count}} guter Tag mit Allergie-Medikament wurde nicht mitgezählt, weil es Beschwerden verdecken kann.",
+    "medicineDays_other": "{{count}} gute Tage mit Allergie-Medikament wurden nicht mitgezählt, weil es Beschwerden verdecken kann.",
+    "knownAlready": "Es steht auf deiner Liste bekannter Allergien und brauchte hier deshalb weniger Belege."
+  },
+  "usage": {
+    "row": "Nutzungszahlen",
+    "title": "Hilfst du uns, die App zu verbessern?",
+    "body": "Mit deinem Ja zählt die App, wie sie benutzt wird, und schickt uns diese Zahlen, zum Beispiel „Analyse 3-mal geöffnet“. Damit beheben wir, was nicht funktioniert, und vergleichen Entwürfe.",
+    "neverTitle": "Nie dabei",
+    "never": "Was du einträgst, wie es dir geht, deine Notizen, deine Orte und deine Muster. Kein Name, kein Konto und keine Nummer, die dein Handy erkennbar macht.",
+    "whereTitle": "Wohin die Zahlen gehen",
+    "where": "Auf unseren eigenen Server in Frankfurt, für 24 Monate. Sie werden nie für Werbung verwendet oder weitergegeben.",
+    "free": "Die App funktioniert in beiden Fällen gleich, und du kannst deine Antwort jederzeit über dein Profil ändern. Bereits gesendete Zahlen können wir nicht löschen, weil wir nicht wissen, von welchem Handy sie stammen.",
+    "yes": "Ja, teilen",
+    "no": "Nein",
+    "nowYes": "Du teilst deine Nutzungszahlen.",
+    "nowNo": "Du teilst keine Nutzungszahlen.",
+    "demo": "Das ist die Demo: Es wird nichts gesendet, egal was du wählst."
   }
 }

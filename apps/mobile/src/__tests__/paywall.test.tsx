@@ -14,13 +14,15 @@ import { createDemoPremiumStore } from "../premium/demo";
 import { createNoPremiumStore } from "../premium/none";
 import { PremiumGate } from "../premium/PremiumGate";
 import { memoryStore } from "../backend/mock";
+import { setUsage } from "../usage";
+import { createUsage, USAGE_KEY } from "../usage/store";
 import Paywall from "../../app/paywall";
 
 jest.mock("expo-localization", () => ({
   getLocales: jest.fn(() => [{ languageCode: "en", regionCode: "AT" }]),
 }));
 
-function render(store: PremiumStore, episodes = 5, fineDays = 4) {
+function render(store: PremiumStore, episodes = 9, fineDays = 6) {
   return renderRouter(
     {
       _layout: () => (
@@ -131,7 +133,7 @@ describe("Paywall", () => {
   it("sells no single report before there is enough to compare", async () => {
     await open(demo());
     expect(await screen.findByTestId("plan-report")).toBeDisabled();
-    expect(screen.getByText(/From 3 entries with symptoms/)).toBeTruthy();
+    expect(screen.getByText(/From 8 entries with symptoms/)).toBeTruthy();
   });
 
   it("unlocks after buying", async () => {
@@ -167,5 +169,40 @@ describe("Paywall", () => {
     await open(createNoPremiumStore());
     expect(await screen.findByText(/can't be bought here/)).toBeTruthy();
     expect(screen.queryByTestId("paywall-restore")).toBeNull();
+  });
+});
+
+describe("usage counts on the paywall", () => {
+  afterEach(() => {
+    setUsage(null);
+  });
+
+  it("counts steps without plan or price, and only after a yes", async () => {
+    const storage = memoryStore();
+    const u = createUsage({
+      mode: "demo",
+      storage,
+      meta: () => ({ app_version: "1.0.0", locale: "en", platform: "ios" }),
+    });
+    setUsage(u);
+    await render({ ...demo(), buy: () => Promise.resolve(ok("cancelled")) });
+    await fireEvent.press(
+      await screen.findByRole("button", { name: /Premium/ }),
+    );
+    await fireEvent.press(await screen.findByTestId("paywall-buy"));
+    expect(storage.getItem(USAGE_KEY)).toBeNull();
+    u.choose(true);
+    await fireEvent.press(await screen.findByTestId("paywall-buy"));
+    await fireEvent.press(await screen.findByTestId("paywall-close"));
+    const { counts } = JSON.parse(storage.getItem(USAGE_KEY) ?? "{}") as {
+      counts: { name: string; props: Record<string, string> }[];
+    };
+    expect(
+      counts.filter((c) => c.name === "paywall_action").map((c) => c.props),
+    ).toEqual([
+      { action: "start_purchase" },
+      { action: "cancelled" },
+      { action: "dismissed" },
+    ]);
   });
 });

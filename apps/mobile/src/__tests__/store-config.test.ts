@@ -2,6 +2,7 @@ import appJson from "../../app.json";
 import easJson from "../../eas.json";
 import de from "../../locales/de.json";
 import en from "../../locales/en.json";
+import { WIDGET_NAME } from "../widgets/types";
 
 /** What an App Store build must and must not contain (docs/APP-STORE.md, DECISIONS D13). */
 describe("store build configuration", () => {
@@ -13,6 +14,15 @@ describe("store build configuration", () => {
     for (const profile of Object.values(easJson.build)) {
       expect(profile.env).toMatchObject({ EXPO_PUBLIC_BACKEND: "local" });
       expect(JSON.stringify(profile.env)).not.toContain("mock");
+    }
+  });
+
+  it("gets the weather from our server, which holds the Open-Meteo key (D60)", () => {
+    for (const profile of Object.values(easJson.build)) {
+      expect(profile.env.EXPO_PUBLIC_WEATHER_URL).toMatch(
+        /^https:\/\/[a-z]+\.supabase\.co\/functions\/v1\/weather\?forceFunctionRegion=eu-central-1$/,
+      );
+      expect(JSON.stringify(profile.env)).not.toMatch(/api_?key/i);
     }
   });
 
@@ -29,5 +39,10 @@ describe("store build configuration", () => {
 
   it("keeps health entries out of Android cloud backup", () => {
     expect(appJson.expo.android.allowBackup).toBe(false);
+  });
+
+  it("ships the widget under the name the app writes to", () => {
+    const widgets = plugins.find(([name]) => name === "expo-widgets")?.[1];
+    expect(widgets).toMatchObject({ widgets: [{ name: WIDGET_NAME }] });
   });
 });

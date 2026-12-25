@@ -39,6 +39,7 @@ test("axe: zero serious/critical violations on every route (signed in)", async (
     "/about-analysis",
     "/onboarding",
     "/paywall",
+    "/usage",
   ];
   for (const route of routes) {
     await test.step(route, async () => {

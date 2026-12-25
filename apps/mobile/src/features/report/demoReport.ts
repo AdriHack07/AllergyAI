@@ -1,26 +1,32 @@
 import {
+  analyse,
   applySafetyRules,
+  type Analysis,
   type CheckIn,
   extractFeatures,
   MissingInformationKey,
   POLLEN_TYPES,
   slug,
   WEATHER_RULES,
-  type ConfidenceBand,
   type EvidenceRecord,
+  type HomeDays,
   type HypothesisReport,
 } from "core";
 import type { TFunction } from "i18next";
 import type { BackendMode, StoredEpisode } from "../../backend";
 import type { Locale } from "../../i18n";
+import { comparesUnlogged } from "../analysis/texts";
+import { entriesWithDays } from "../analysis/withDays";
 import { fromContext } from "../context/Attribution";
+import { dayKeyIn } from "../history/calendar";
+import { EXPOSURE_CHIPS } from "../log/form";
 
 /** Hypotheses shown in a demo report (the schema allows up to 5). */
 const MAX_HYPOTHESES = 3;
 
 /**
- * Human label for a trigger id. Pollen, air and weather come from i18n; logged
- * exposures use the item text the user typed (it is their own data).
+ * Human label for a trigger id. Pollen, air, weather and the app's own chips come from
+ * i18n; anything else uses the item text the user typed (it is their own data).
  */
 export function triggerLabel(
   triggerId: string,
@@ -31,6 +37,8 @@ export function triggerLabel(
   if (kind === "pollen") return t(`demoReport.trigger.pollen.${rest}`);
   if (kind === "air_quality") return t("demoReport.trigger.aqi_poor");
   if (kind === "weather") return t(`demoReport.trigger.weather.${rest}`);
+  if (EXPOSURE_CHIPS.some((c) => c.key === rest))
+    return t(`log.exposure.${rest}`);
   for (const e of episodes)
     for (const x of e.exposures)
       if (slug(x.item) === rest) {
@@ -52,18 +60,13 @@ export function namesContext(report: HypothesisReport, t: TFunction): boolean {
   return confounders.some((c) => measured.some((name) => c.includes(name)));
 }
 
-/** The stand-in for the model on the demo build: picks a band from simple counts. */
-function draftBand(count: number, n: number): ConfidenceBand {
-  if (n === 0 || count / n < 0.4) return "insufficient";
-  return count / n >= 0.6 ? "moderate" : "low";
-}
-
 /**
  * Drafts a report from the evidence the way the model would, using only i18n copy.
  * It is not an analysis model; the safety engine still clamps and checks it.
  */
 export function draftDemoReport(
   evidence: EvidenceRecord,
+  analysis: Analysis,
   episodes: readonly StoredEpisode[],
   t: TFunction,
   mode: BackendMode = "mock",
@@ -75,56 +78,66 @@ export function draftDemoReport(
     [...ids].sort((a, b) =>
       (startedAt.get(b) ?? "").localeCompare(startedAt.get(a) ?? ""),
     );
-  const hypotheses = evidence.candidates
+  // Next to something that holds up, what doesn't would only read as more triggers.
+  const supported = analysis.factors.filter((f) => f.band !== "insufficient");
+  const hypotheses = (supported.length > 0 ? supported : analysis.factors)
     .slice(0, MAX_HYPOTHESES)
-    .map((c, i) => ({
-      rank: i + 1,
-      trigger_id: c.trigger_id,
-      trigger_label: label(c.trigger_id),
-      category: c.category,
-      confidence_band: draftBand(c.co_occurrence_count, n),
-      association_summary: t("demoReport.summary", {
-        label: label(c.trigger_id),
-        count: c.co_occurrence_count,
-        total: n,
-      }),
-      evidence: [
-        {
-          episode_ids: newestFirst(c.episode_ids),
-          statement: t("demoReport.evidence", {
-            label: label(c.trigger_id),
-            count: c.episode_ids.length,
-          }),
-        },
-      ],
-      counterevidence: [
-        ...(c.exposure_without_symptom_count
-          ? [
-              {
-                episode_ids: [],
-                statement: t("demoReport.counterFine", {
-                  label: label(c.trigger_id),
-                  count: c.exposure_without_symptom_count,
+    .map((f, i) => {
+      const name = label(f.triggerId);
+      const { with: count, known } = f.episodes;
+      return {
+        rank: i + 1,
+        trigger_id: f.triggerId,
+        trigger_label: name,
+        category: f.category,
+        confidence_band: f.band,
+        association_summary: t("demoReport.summary", {
+          label: name,
+          count,
+          total: n,
+        }),
+        evidence: [
+          {
+            episode_ids: newestFirst(f.episodeIds),
+            statement: t("demoReport.evidence", { label: name, count }),
+          },
+        ],
+        counterevidence: [
+          ...(f.otherDays.known > 0
+            ? [
+                t(
+                  comparesUnlogged(f.triggerId, analysis.unloggedDays > 0)
+                    ? "analysis.againstOther"
+                    : "analysis.againstFine",
+                  {
+                    name,
+                    with: f.otherDays.with,
+                    count: f.otherDays.known,
+                  },
+                ),
+              ]
+            : []),
+          ...(known > count
+            ? [t("demoReport.counter", { count: known - count })]
+            : []),
+          ...(f.heldBack?.by === "chance" ? [t("analysis.heldByChance")] : []),
+          ...(f.heldBack?.by === "factor"
+            ? [
+                t("analysis.heldByFactor", {
+                  name,
+                  other: label(f.heldBack.triggerId),
                 }),
-              },
-            ]
-          : []),
-        ...(n > c.co_occurrence_count
-          ? [
-              {
-                episode_ids: [],
-                statement: t("demoReport.counter", {
-                  count: n - c.co_occurrence_count,
-                }),
-              },
-            ]
-          : []),
-      ],
-      confounders: c.confounders
-        .slice(0, 3)
-        .map((id) => t("demoReport.confounder", { label: label(id) })),
-      supporting_episode_count: c.co_occurrence_count,
-    }));
+              ]
+            : []),
+        ].map((statement) => ({ episode_ids: [], statement })),
+        confounders: f.overlaps
+          .slice(0, 3)
+          .map((o) =>
+            t("demoReport.confounder", { label: label(o.triggerId) }),
+          ),
+        supporting_episode_count: count,
+      };
+    });
 
   const missingKeys = [
     ...new Set(
@@ -174,13 +187,37 @@ export function buildDemoReport(
   t: TFunction,
   checkIns: readonly CheckIn[] = [],
   mode: BackendMode = "mock",
+  homeDays: HomeDays | null = null,
+  known: readonly string[] = [],
 ): HypothesisReport {
-  const evidence = extractFeatures({
-    episodes,
-    checkIns,
+  const days = entriesWithDays({ episodes, checkIns }, homeDays);
+  const base = extractFeatures({
+    episodes: days.episodes,
+    checkIns: days.checkIns,
     locale,
     asOf: asOf.toISOString(),
   });
+  // The same judgement as on the Analysis screen, so the two never disagree.
+  const analysis = analyse({
+    ...days,
+    homeDays: homeDays?.days ?? [],
+    now: asOf,
+    weeks: new Date(base.observation_window.start),
+    dayOf: dayKeyIn,
+    known,
+  });
+  const evidence: EvidenceRecord = {
+    ...base,
+    candidates: analysis.factors.map((f) => ({
+      trigger_id: f.triggerId,
+      category: f.category,
+      episode_ids: f.episodeIds,
+      co_occurrence_count: f.episodes.with,
+      exposure_without_symptom_count:
+        f.otherDays.known === 0 ? null : f.otherDays.with,
+      confounders: f.overlaps.map((o) => o.triggerId),
+    })),
+  };
   const start = Date.parse(evidence.observation_window.start);
   const rules = new Set<string>();
   for (const e of episodes)
@@ -191,7 +228,7 @@ export function buildDemoReport(
       for (const r of e.red_flag_rules) rules.add(r);
   const redFlag = { present: rules.size > 0, matched_rules: [...rules].sort() };
 
-  const draft = draftDemoReport(evidence, episodes, t, mode);
+  const draft = draftDemoReport(evidence, analysis, episodes, t, mode);
   for (const attempt of [1, 2] as const) {
     const outcome = applySafetyRules(draft, { evidence, redFlag, attempt });
     if (outcome.kind !== "retry") return outcome.report;

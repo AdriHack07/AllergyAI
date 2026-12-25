@@ -8,3 +8,4 @@ export * from "./cache.js";
 export * from "./open-meteo.js";
 export * from "./snapshot.js";
 export * from "./storage.js";
+export * from "./proxy.js";

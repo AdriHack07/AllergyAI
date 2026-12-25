@@ -1,7 +1,12 @@
-import { bannedPhraseHits, demoEpisodes, HypothesisReport } from "core";
+import {
+  bannedPhraseHits,
+  demoCheckIns,
+  demoEpisodes,
+  HypothesisReport,
+} from "core";
 import type { StoredEpisode } from "../../backend";
 import { createI18n } from "../../i18n";
-import { buildDemoReport } from "./demoReport";
+import { buildDemoReport, triggerLabel } from "./demoReport";
 import { episodeBasis } from "./store";
 
 jest.mock("expo-localization", () => ({
@@ -34,7 +39,13 @@ describe("demo report (AAI-029 on the mock backend)", () => {
   );
 
   it("ranks the seeded birch season first, never above moderate", () => {
-    const report = build(stored());
+    const report = buildDemoReport(
+      stored(),
+      "en",
+      asOf,
+      createI18n("en").t,
+      demoCheckIns(asOf).map((c, i) => ({ ...c, id: String(i) })),
+    );
     expect(report.overall_status).toBe("possible_patterns");
     expect(report.hypotheses[0]?.trigger_label).toBe("Birch pollen");
     for (const h of report.hypotheses)
@@ -65,6 +76,13 @@ describe("demo report (AAI-029 on the mock backend)", () => {
     });
   });
 
+  it("names the app's own chips in the reader's language", () => {
+    const label = (locale: "en" | "de") =>
+      triggerLabel("household.cleaning_products", [], createI18n(locale).t);
+    expect(label("en")).toBe("Cleaning products");
+    expect(label("de")).toBe("Putzmittel");
+  });
+
   it("labels logged exposures with the text the user typed", () => {
     const episodes = stored(4).map((e) => ({
       ...e,
@@ -80,21 +98,9 @@ describe("demo report (AAI-029 on the mock backend)", () => {
 
   it("uses symptom-free check-ins as counterevidence (AAI-044)", () => {
     const episodes = stored();
-    const birchDay = episodes.find(
-      (e) =>
-        e.context?.status === "ok" &&
-        (e.context.pollen_grains_m3?.birch ?? 0) >= 100,
-    );
-    if (!birchDay) throw new Error("no high-birch episode");
-    const checkIns = [1, 2].map((i) => ({
+    const checkIns = demoCheckIns(asOf).map((c, i) => ({
+      ...c,
       id: `c${String(i)}`,
-      checked_at: new Date(
-        Date.parse(birchDay.started_at) + i * 3_600_000,
-      ).toISOString(),
-      timezone: "Europe/Vienna",
-      exposures: [],
-      location: birchDay.location,
-      context: birchDay.context,
     }));
     const report = buildDemoReport(
       episodes,
@@ -107,7 +113,7 @@ describe("demo report (AAI-029 on the mock backend)", () => {
       (h) => h.trigger_id === "pollen.birch",
     );
     expect(birch?.counterevidence[0]?.statement).toBe(
-      "Birch pollen was also present on 2 of your symptom-free check-ins.",
+      "Birch pollen was also there on 5 of 12 fine days.",
     );
     expect(bannedPhraseHits(report)).toEqual([]);
   });

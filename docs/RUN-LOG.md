@@ -180,6 +180,11 @@ Adrien saw only "Close pull request" on #50: main had moved on and branch protec
 - Follow-ups: the live model leaves out some missing-information items (G06, G09) and counterevidence (G16). Photo storage cleanup on account deletion waits for AAI-021.
 - Not built: the Deno entry files and the app calling the report, export and delete endpoints. Both need the hosted Supabase project.
 
+## 2026-12-22 — iPhone widget, AAI-120 (Claude)
+
+- Compiled on a GitHub Mac on 22 Dec: the extension is in the app, and the app hands it its content and faces. Nobody has seen or tapped it on a Home Screen yet; that needs a real iPhone.
+- Known: the widget gallery shows its name and description in English only.
+
 ## 2026-12-22 — landing page v2, AAI-055 to AAI-062 (Claude)
 
 - Merged: PR 148 (the page, questions page, English and German) and PR 153 (try-it phone, moving sky, pollen guide, birch, pollen year). Live at https://adrihack07.github.io/AllergyAI/landing/.
@@ -231,3 +236,11 @@ Adrien saw only "Close pull request" on #50: main had moved on and branch protec
 - AAI-038: store texts, product names and review notes in `store/`, uploaded with `eas metadata:push` from `apps/mobile/store.config.js`; screenshots with `pnpm store:screenshots`.
 
 **Needs Adrien**: approve the store texts and screenshots; the steps in `docs/APP-STORE.md`.
+
+## 2026-12-25 — Iteration machine
+
+- #149, #177 (AAI-110 to AAI-112): plan, counting and test logic, and the collector, which runs on the hosted project in Frankfurt. The app doesn't send to it yet.
+- AAI-113, AAI-114, AAI-116: counting in the app and the usage question. Off in store builds until `EXPO_PUBLIC_USAGE_URL` is set in `eas.json`.
+- Next: AAI-115, the weekly readout.
+
+**Needs Adrien**: the wording of the usage question; then the readout token and the go-ahead to switch counting on, once the privacy policy covers it.

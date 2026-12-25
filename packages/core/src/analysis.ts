@@ -1,14 +1,25 @@
 import {
+  LOW_CHANCE,
+  MODERATE_CHANCE,
+  weighEvidence,
+  type DayObservation,
+  type FitVerdict,
+} from "./evidence.js";
+import {
+  COLD,
+  hasCold,
   HIGH_POLLEN,
+  MEDICINE,
   POOR_AQI,
+  tookMedicine,
   triggersOf,
-  WEATHER_RULES,
-  type WeatherRule,
 } from "./features.js";
+import { dayContext, hadFactor, MEASURED, valuesOf } from "./days.js";
 import {
   POLLEN_TYPES,
   type CheckIn,
   type ConfidenceBand,
+  type DayRecord,
   type Episode,
   type TriggerCategory,
 } from "./schemas.js";
@@ -23,6 +34,8 @@ const DAY_MS = 86_400_000;
 
 export const MIN_MATCHING = 3;
 export const MIN_FINE_DAYS = 3;
+/** With this many fine days, days without an entry are left out: they may have been bad. */
+export const ENOUGH_FINE_DAYS = 8;
 export const MODERATE_MATCHING = 6;
 export const MODERATE_SHARE = 0.6;
 
@@ -36,11 +49,19 @@ export interface Factor {
   triggerId: string;
   category: TriggerCategory;
   episodes: Share;
-  fineDays: Share;
+  /** The episodes it was there for. */
+  episodeIds: string[];
+  /** Days without an episode: fine days, and for measured factors also unlogged ones. */
+  otherDays: Share;
   band: ConfidenceBand;
+  /** Why the counts alone would look better than the band says, if they do. */
+  heldBack: HeldBack | null;
   /** Other factors present in the same episodes, most shared first. */
   overlaps: { triggerId: string; count: number }[];
 }
+
+/** The difference may be coincidence, or another factor fits the same days better. */
+export type HeldBack = { by: "chance" } | { by: "factor"; triggerId: string };
 
 export interface Analysis {
   /** Start and end of the window (UTC ISO). */
@@ -49,12 +70,17 @@ export interface Analysis {
   episodes: Episode[];
   /** Days with a check-in and no episode of any kind. */
   fineDays: number;
+  /** Days without any entry that were compared with as well (AAI-151). */
+  unloggedDays: number;
+  /** Days left out because of a cold, and fine days left out because of medicine (AAI-170). */
+  coldDays: number;
+  medicineDays: number;
   factors: Factor[];
 }
 
 const rate = (s: Share) => (s.known === 0 ? 0 : s.with / s.known);
 
-/** The confidence rules of FLOW-V2.md §6. There is no "high". */
+/** The most the counts allow (FLOW-V2.md §6). There is no "high". */
 export function factorBand(episodes: Share, fineDays: Share): ConfidenceBand {
   if (
     episodes.with < MIN_MATCHING ||
@@ -69,49 +95,155 @@ export function factorBand(episodes: Share, fineDays: Share): ConfidenceBand {
     : "low";
 }
 
-type Observed = Pick<Episode, "exposures" | "context">;
+/** The band after asking whether the counts could be coincidence or another factor. */
+export function settleBand(
+  most: ConfidenceBand,
+  { chance, explainedBy, shared }: FitVerdict,
+): { band: ConfidenceBand; heldBack: HeldBack | null } {
+  if (most === "insufficient") return { band: most, heldBack: null };
+  if (chance > LOW_CHANCE)
+    return { band: "insufficient", heldBack: { by: "chance" } };
+  if (explainedBy !== null)
+    return {
+      band: "insufficient",
+      heldBack: { by: "factor", triggerId: explainedBy },
+    };
+  return {
+    band: chance > MODERATE_CHANCE || shared ? "low" : most,
+    heldBack: null,
+  };
+}
+
+/** Weather and air quality often just come with a season, so they need a clearer fit. */
+const WEIGHT: Partial<Record<TriggerCategory, number>> = {
+  weather: 0.3,
+  air_quality: 0.3,
+};
+
+/** What the person says they react to needs less proof, but still has to fit. */
+const KNOWN_WEIGHT = 4;
+/** How much a mild or an awful day differs from a bad one. */
+const SEVERITY_STEP = 0.3;
+
+type Observed = Pick<Episode, "exposures" | "exposures_noted" | "context">;
+
+/** Factors that were there on the day of an entry. */
+function factorsOf(e: Observed): Map<string, TriggerCategory> {
+  const found = triggersOf({ exposures: e.exposures, context: null });
+  const day = valuesOf(e.context);
+  for (const { triggerId, category } of MEASURED)
+    if (hadFactor(day, triggerId)) found.set(triggerId, category);
+  return found;
+}
 
 /** Whether an entry holds the data that could show this factor, present or not. */
 function knows(e: Observed, triggerId: string): boolean {
-  const [kind = "", name = ""] = triggerId.split(".", 2);
-  const c = e.context?.status === "ok" ? e.context : null;
-  if (kind === "pollen")
-    return (
-      c !== null &&
-      c.pollen_grains_m3 !== null &&
-      (c.pollen_status ?? "ok") === "ok"
-    );
-  if (kind === "air_quality") return c !== null && c.european_aqi !== null;
-  if (kind === "weather")
-    return c !== null && c[WEATHER_FIELD[name as WeatherRule]] !== null;
-  // "Fine" is one tap and never asks what was around, so an empty list says nothing.
-  return e.exposures.length > 0;
+  if (MEASURED.some((m) => m.triggerId === triggerId))
+    return hadFactor(valuesOf(e.context), triggerId) !== null;
+  // Saying what was around is optional, so an empty list alone says nothing.
+  // A cold or medicine alone doesn't answer what was around either.
+  return e.exposures.length === 0
+    ? e.exposures_noted === true
+    : e.exposures.some((x) => x.item !== COLD.item && x.item !== MEDICINE.item);
 }
 
-const WEATHER_FIELD = {
-  humidity_high: "humidity_pct",
-  cold: "temperature_c",
-  hot: "temperature_c",
-  wind_strong: "wind_kmh",
-  rain: "precipitation_mm",
-} as const satisfies Record<keyof typeof WEATHER_RULES, string>;
+/** Pollen on a scale where each step doubles it, from an eighth of "high" to twice it. */
+const pollenLevel = (grains: number, high: number) =>
+  Math.min(4, Math.log2(1 + (8 * grains) / high));
+
+/** The factor on one day, from its entries: a level for pollen, else 1 or 0. */
+function valueOn(entries: readonly Observed[], triggerId: string) {
+  const telling = entries.filter((e) => knows(e, triggerId));
+  if (telling.length === 0) return null;
+  const variable = factorVariable(triggerId);
+  if (variable?.kind !== "pollen")
+    return telling.some((e) => factorsOf(e).has(triggerId)) ? 1 : 0;
+  return Math.max(
+    ...telling.map((e) =>
+      pollenLevel(
+        valuesOf(e.context).pollen_mean_grains_m3?.[variable.type] ?? 0,
+        HIGH_POLLEN[variable.type],
+      ),
+    ),
+  );
+}
+
+/**
+ * Looks up the pollen level at home over a day and the two before it. Null for a day whose
+ * entry has another level than home had: the person was somewhere else.
+ */
+function recentPollen(homeDays: readonly DayRecord[]) {
+  const byDate = new Map(
+    homeDays.map((d) => [d.date, d.values.pollen_mean_grains_m3]),
+  );
+  return (day: string, triggerId: string, own: number): number | null => {
+    const variable = factorVariable(triggerId);
+    if (variable?.kind !== "pollen") return null;
+    const { type } = variable;
+    const grains = [0, 1, 2].map(
+      (back) =>
+        byDate.get(
+          new Date(Date.parse(day) - back * DAY_MS).toISOString().slice(0, 10),
+        )?.[type],
+    );
+    const [today] = grains;
+    if (
+      today === undefined ||
+      Math.abs(pollenLevel(today, HIGH_POLLEN[type]) - own) > 1e-9
+    )
+      return null;
+    const there = grains.filter((g) => g !== undefined);
+    return pollenLevel(
+      there.reduce((sum, g) => sum + g, 0) / there.length,
+      HIGH_POLLEN[type],
+    );
+  };
+}
 
 export interface AnalysisInput {
   episodes: readonly Episode[];
   checkIns: readonly CheckIn[];
   now: Date;
-  weeks: number;
+  /** Whole weeks to look back, or the moment to start from. */
+  weeks: number | Date;
   /** Count only episodes with this symptom. */
   symptom?: string | null;
   /** Calendar day of an instant in a time zone ("YYYY-MM-DD"). */
   dayOf: (iso: string, timezone: string) => string;
+  /**
+   * The air at home on every day (AAI-151). With few fine days, days without an entry are
+   * compared with too, so people who only log bad days still get an answer about pollen.
+   */
+  homeDays?: readonly DayRecord[];
+  /** Trigger ids the person says they already know they react to (AAI-170). */
+  known?: readonly string[];
+}
+
+/**
+ * Check-ins by day. A day with any episode wasn't a fine day, whatever is being looked at,
+ * and several taps on "Fine" are still one day.
+ */
+export function fineDaysOf(
+  episodes: readonly Pick<Episode, "started_at" | "timezone">[],
+  checkIns: readonly CheckIn[],
+  dayOf: AnalysisInput["dayOf"],
+): Map<string, CheckIn[]> {
+  const sick = new Set(episodes.map((e) => dayOf(e.started_at, e.timezone)));
+  const fine = new Map<string, CheckIn[]>();
+  for (const c of checkIns) {
+    const day = dayOf(c.checked_at, c.timezone);
+    if (!sick.has(day)) fine.set(day, [...(fine.get(day) ?? []), c]);
+  }
+  return fine;
 }
 
 export function analyse(input: AnalysisInput): Analysis {
   const end = input.now.getTime();
   // Whole weeks from Monday, so the total matches the weekly chart (weeklyCounts).
   const start =
-    weekStartUtc(input.now).getTime() - (input.weeks - 1) * 7 * DAY_MS;
+    typeof input.weeks === "number"
+      ? weekStartUtc(input.now).getTime() - (input.weeks - 1) * 7 * DAY_MS
+      : input.weeks.getTime();
   const inWindow = (iso: string) => {
     const t = Date.parse(iso);
     return t >= start && t <= end;
@@ -121,41 +253,117 @@ export function analyse(input: AnalysisInput): Analysis {
   const episodes =
     symptom === null ? all : all.filter((e) => e.symptoms.includes(symptom));
 
-  // A day with any episode wasn't a fine day, whatever the symptom filter says.
-  const sickDays = new Set(
-    input.episodes.map((e) => input.dayOf(e.started_at, e.timezone)),
+  const fine = fineDaysOf(
+    input.episodes,
+    input.checkIns.filter((c) => inWindow(c.checked_at)),
+    input.dayOf,
   );
-  const fine = new Map<string, CheckIn[]>();
-  for (const c of input.checkIns) {
-    if (!inWindow(c.checked_at)) continue;
-    const day = input.dayOf(c.checked_at, c.timezone);
-    if (!sickDays.has(day)) fine.set(day, [...(fine.get(day) ?? []), c]);
-  }
 
-  const seen = episodes.map((e) => ({ entry: e, triggers: triggersOf(e) }));
+  // With a cold, symptoms say nothing about triggers, and neither does the day.
+  const coldDays = new Set([
+    ...all.filter(hasCold).map((e) => input.dayOf(e.started_at, e.timezone)),
+    ...[...fine].filter(([, cs]) => cs.some(hasCold)).map(([day]) => day),
+  ]);
+  for (const day of coldDays) fine.delete(day);
+  const medicineDays = [...fine].filter(([, cs]) => cs.some(tookMedicine));
+  for (const [day] of medicineDays) fine.delete(day);
+  const judged = episodes.filter(
+    (e) => !coldDays.has(input.dayOf(e.started_at, e.timezone)),
+  );
+
+  const seen = judged.map((e) => ({ entry: e, triggers: factorsOf(e) }));
   const categories = new Map<string, TriggerCategory>();
   for (const s of seen)
     for (const [id, category] of s.triggers) categories.set(id, category);
 
+  // Before the first entry and after the last one, silence says nothing.
+  const logged = [
+    ...input.episodes.map((e) => input.dayOf(e.started_at, e.timezone)),
+    ...input.checkIns.map((c) => input.dayOf(c.checked_at, c.timezone)),
+  ].sort();
+  const from = [logged[0] ?? "", new Date(start).toISOString().slice(0, 10)]
+    .sort()
+    .at(-1);
+  const has = new Set(logged);
+  const unlogged = (fine.size < ENOUGH_FINE_DAYS ? (input.homeDays ?? []) : [])
+    .filter(
+      ({ date }) =>
+        !has.has(date) && date >= (from ?? "") && date <= (logged.at(-1) ?? ""),
+    )
+    .map(({ date, values }) => ({
+      day: date,
+      sick: false,
+      load: 0,
+      entries: [{ exposures: [], context: dayContext(values) }],
+    }));
+
+  // One observation a day, in order, so that neighbouring days can be recognised.
+  const byDay = new Map<string, Episode[]>();
+  for (const e of judged) {
+    const day = input.dayOf(e.started_at, e.timezone);
+    byDay.set(day, [...(byDay.get(day) ?? []), e]);
+  }
+  const days = [
+    ...[...byDay].map(([day, entries]) => ({
+      day,
+      sick: true,
+      load:
+        1 + SEVERITY_STEP * (Math.max(...entries.map((e) => e.severity)) - 2),
+      entries,
+    })),
+    ...[...fine].map(([day, entries]) => ({
+      day,
+      sick: false,
+      load: 0,
+      entries,
+    })),
+    ...unlogged,
+  ].sort((a, b) => a.day.localeCompare(b.day));
+  const recentAt = recentPollen(input.homeDays ?? []);
+  const observations = days.map(
+    ({ day, sick, load, entries }): DayObservation => {
+      const ids = [...categories.keys()];
+      const values = new Map(ids.map((id) => [id, valueOn(entries, id)]));
+      const value = (id: string) => values.get(id) ?? null;
+      return {
+        sick,
+        load,
+        value,
+        recent: (id) => {
+          const own = value(id);
+          return own === null ? null : (recentAt(day, id, own) ?? own);
+        },
+      };
+    },
+  );
+  const verdicts = weighEvidence(
+    observations,
+    [...categories].map(([triggerId, category]) => ({
+      triggerId,
+      graded: category === "pollen",
+      weight:
+        (WEIGHT[category] ?? 1) *
+        (input.known?.includes(triggerId) ? KNOWN_WEIGHT : 1),
+    })),
+  );
+
+  const shareOfDays = (sick: boolean, triggerId: string): Share => {
+    const known = days.filter(
+      (d) => d.sick === sick && d.entries.some((e) => knows(e, triggerId)),
+    );
+    return {
+      with: known.filter((d) =>
+        d.entries.some((e) => factorsOf(e).has(triggerId)),
+      ).length,
+      known: known.length,
+    };
+  };
+
   const factors = [...categories].map(([triggerId, category]): Factor => {
     const withIt = seen.filter((s) => s.triggers.has(triggerId));
-    const logged = !["pollen", "air_quality", "weather"].includes(category);
-    const inEpisodes: Share = {
-      with: withIt.length,
-      // The popup offers "Around you" on every episode, so none means not noted.
-      known: logged
-        ? episodes.length
-        : episodes.filter((e) => knows(e, triggerId)).length,
-    };
-    const days = [...fine.values()].filter((checks) =>
-      checks.some((c) => knows(c, triggerId)),
-    );
-    const onFineDays: Share = {
-      with: days.filter((checks) =>
-        checks.some((c) => triggersOf(c).has(triggerId)),
-      ).length,
-      known: days.length,
-    };
+    const otherDays = shareOfDays(false, triggerId);
+    const verdict = verdicts.get(triggerId);
+    const most = factorBand(shareOfDays(true, triggerId), otherDays);
     const overlaps = new Map<string, number>();
     for (const s of withIt)
       for (const other of s.triggers.keys())
@@ -164,9 +372,15 @@ export function analyse(input: AnalysisInput): Analysis {
     return {
       triggerId,
       category,
-      episodes: inEpisodes,
-      fineDays: onFineDays,
-      band: factorBand(inEpisodes, onFineDays),
+      episodes: {
+        with: withIt.length,
+        known: judged.filter((e) => knows(e, triggerId)).length,
+      },
+      episodeIds: withIt.map((s) => s.entry.id),
+      otherDays,
+      ...(verdict
+        ? settleBand(most, verdict)
+        : { band: "insufficient" as const, heldBack: null }),
       overlaps: [...overlaps]
         .map(([id, count]) => ({ triggerId: id, count }))
         .sort(
@@ -174,6 +388,8 @@ export function analyse(input: AnalysisInput): Analysis {
         ),
     };
   });
+  // Within a band, what fits best comes first, then what was there most.
+  const chance = (f: Factor) => verdicts.get(f.triggerId)?.chance ?? 1;
   const order: Record<ConfidenceBand, number> = {
     moderate: 0,
     low: 1,
@@ -182,6 +398,7 @@ export function analyse(input: AnalysisInput): Analysis {
   factors.sort(
     (a, b) =>
       order[a.band] - order[b.band] ||
+      chance(a) - chance(b) ||
       b.episodes.with - a.episodes.with ||
       a.triggerId.localeCompare(b.triggerId),
   );
@@ -192,6 +409,9 @@ export function analyse(input: AnalysisInput): Analysis {
     },
     episodes,
     fineDays: fine.size,
+    unloggedDays: unlogged.length,
+    coldDays: coldDays.size,
+    medicineDays: medicineDays.length,
     factors,
   };
 }
@@ -213,9 +433,10 @@ export function mainPollen(
     ratio: 0,
   };
   for (const { context } of entries) {
-    if (context?.status !== "ok" || !context.pollen_grains_m3) continue;
+    const grains = valuesOf(context).pollen_mean_grains_m3;
+    if (!grains) continue;
     for (const type of POLLEN_TYPES) {
-      const ratio = context.pollen_grains_m3[type] / HIGH_POLLEN[type];
+      const ratio = grains[type] / HIGH_POLLEN[type];
       if (ratio > best.ratio) best = { type, ratio };
     }
   }

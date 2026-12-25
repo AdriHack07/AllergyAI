@@ -48,6 +48,9 @@ export async function buildExport(
         lon: profile.home.lon,
         place_name: profile.home.placeName,
       },
+      ...(profile.knownAllergies
+        ? { known_allergies: profile.knownAllergies }
+        : {}),
     },
     // Oldest first. Parsing drops device-only fields (sync flags).
     episodes: [...episodes.value].sort((a, b) =>

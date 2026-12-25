@@ -27,6 +27,8 @@
     "test:integration": "vitest run -c supabase/integration/vitest.config.ts",
     "spike:e2e": "tsx scripts/spike-e2e.ts",
     "eval:golden": "tsx scripts/eval-golden.ts",
+    "functions:build": "node scripts/build-functions.mjs",
+    "sim:triggers": "tsx scripts/trigger-sim.ts",
     "store:screenshots": "tsx scripts/store/screenshots.ts",
     "seed:demo": "tsx scripts/seed/demo.ts"
   },
@@ -39,6 +41,7 @@
     "@vitest/coverage-v8": "5.1.2",
     "ajv": "8.20.0",
     "core": "workspace:*",
+    "esbuild": "0.28.2",
     "eslint": "10.17.0",
     "globals": "17.15.0",
     "llm": "workspace:*",

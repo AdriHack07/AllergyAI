@@ -660,6 +660,18 @@ Deps: 113, 074
 AC:
 - [ ] Test: a symptom entry and a "Fine" check-in produce identical counts.
 
+## Milestone Widget — iPhone
+
+Milestone check: on a real iPhone, a symptom logged in the widget shows in History after opening the app.
+
+### AAI-120 iPhone widget
+Deps: 038, 071
+- DECISIONS D41, `docs/design/FLOW-V2.md` §8. Code in `apps/mobile/src/widgets/`.
+AC:
+- [ ] Tests: two taps make one episode, one tap on Fine makes a check-in, a log is stored once, nothing is stored without consent.
+- [ ] Test: Awful and Other open the app; no red-flag symptom, past entry, place or trigger reaches the widget.
+- [ ] The widget compiles and shows in the iPhone simulator, light and dark.
+
 ## Milestone Premium — Paywall
 
 Milestone check: on a real iPhone in Apple's sandbox, buying opens the analysis, restoring brings it back after reinstalling, and an expired subscription locks it again.
@@ -685,3 +697,54 @@ Deps: 130
 AC:
 - [ ] A single report is sold only when there is enough to compare, is used up once it is saved, and stays readable without a subscription.
 - [ ] The terms say that it is no subscription and can't be restored on another phone.
+
+### AAI-140 Weather function that keeps the Open-Meteo key off the phone
+Deps: 090 · DECISIONS D60
+- `supabase/functions/weather`; the app uses it when `EXPO_PUBLIC_WEATHER_URL` is set (`eas.json`).
+AC:
+- [x] The key goes only to Open-Meteo; exact coordinates, extra fields and other times are refused (`weather/service.test.ts`).
+- [x] Limits per address and per day; expired rows are deleted hourly (`100_weather_quota.sql`).
+- [x] The release build sends only rounded coordinates and the hour, or the typed city name, and only to our function (`pnpm e2e:local`).
+- [x] Deployed in Frankfurt and answering with live data.
+- [ ] `OPEN_METEO_API_KEY` set (needs the commercial plan) and Supabase on a plan that doesn't pause.
+
+## Milestone Analysis — Trustworthy triggers
+
+Milestone check: `pnpm sim:triggers` meets the limits in `scripts/__tests__/trigger-sim.test.ts`, and the numbers in `scripts/trigger-sim/README.md` are current.
+
+### AAI-150 Measure the analysis and stop false alarms
+Deps: 074
+- DECISIONS D61. Simulated diaries with known triggers; bands held back for coincidence and overlap; the on-phone report uses the same judgement.
+AC:
+- [x] `trigger-sim.test.ts` fails when wrong triggers become common or birch is no longer found.
+- [x] The detail page says why a band is held back.
+
+### AAI-151 Whole days and the air at home
+Deps: 150
+- DECISIONS D61. Day values in each entry's context, 90 days at home for the paid analysis, days without an entry compared while fine days are few.
+AC:
+- [x] Only new days are asked for; without a connection the stored ones are used; deleting everything removes them.
+- [x] The page says when days without an entry were compared.
+
+### AAI-152 Around you, after saving
+Deps: 071
+- FLOW-V2.md §4. The same optional question after "Fine" and after symptoms.
+AC:
+- [x] "Fine" is still stored by one tap, before any answer.
+- [x] "None of these" is stored as an answer and differs from no answer.
+
+### AAI-153 Whole days through the weather function
+Deps: 140, 151
+- `kind: "days"` in `supabase/functions/weather`; `getDays` in the proxy provider. Without it the paid analysis has only the days stored with entries.
+AC:
+- [x] The app gets up to 90 whole days at one rounded place; other ranges and unknown time zones are refused; nothing is stored on the server.
+- [x] Long ranges have their own daily limit.
+
+### AAI-170 Severity, three-day pollen, colds, medicine and known allergies
+Deps: 152
+- DECISIONS D63. More of what the person knows flows into the on-phone analysis.
+AC:
+- [x] Days with a cold and fine days with medicine are left out, and the detail page says so.
+- [x] A known allergy needs less proof but is not named without a fit.
+- [x] Known allergies are in the export and stay on the phone.
+- [x] Simulated diaries: more real triggers found, no more wrong ones.

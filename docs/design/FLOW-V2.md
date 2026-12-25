@@ -42,6 +42,7 @@ Levels 1 to 3 use the severity scale colours. An episode always has level 1 to 3
 **Today** holds the greeting, "How are you feeling?", a flower that mirrors the state (happy, straight, worried, crying) and the four faces. Nothing else, except one card while symptoms last: face, symptoms, "since 08:42" and the button **It's over**, which stores the duration.
 
 - **Fine:** one tap saves a check-in. The title says so. Tapping Fine again takes it back.
+- **After saving,** good day or bad: "What else was there today?" with the five "Around you" chips, "A cold", "Allergy medicine" (AAI-170) and "None of these". Optional, each tap saves at once, gone on the next visit (AAI-152). While it stands beside the "It's over" card, the flower steps aside so the page fits.
 - **A bit, Bad, Awful:** opens the logging popup with that face chosen.
 
 **The logging popup** is a bottom sheet with an x (also: drag down, tap outside, Escape).
@@ -73,7 +74,7 @@ Behaviour:
 Descriptive numbers from code, no AI. Filters: symptom, and the last 4, 8 or 12 weeks.
 
 - **Weekly chart:** episodes a week, and under it the average of the main pollen type, meaning the one that stands out most in the period, on its own scale, sharing the time axis. Tapping a week shows its numbers.
-- **Possible triggers:** for each factor, two bars: how many episodes it was there for, and on how many fine days ("14 of 23", "2 of 11"). Always counts, never bare percentages, and only entries that recorded the factor count: a check-in without exposures says nothing about exposures. Next to the name, the confidence band in words.
+- **Possible triggers:** for each factor, two bars: how many episodes it was there for, and on how many fine days ("14 of 23", "2 of 11"). Always counts, never bare percentages, and only entries that recorded the factor count: an entry that never answered "Around you" says nothing about exposures. With fewer than 8 fine days, pollen, weather and air quality are also compared with days without an entry, shown as "2 of 31 other days". Next to the name, the confidence band in words.
 - **Detail page** (pushed, swipe back): both counts, how strong it felt at low, medium and high levels, what speaks against it, what it is hard to separate from, the dates covered, limits.
 - The row "Full report" opens the AI report.
 - The line "This is not a diagnosis. These patterns can be wrong. If you are worried, talk to a doctor." is always on the page.
@@ -85,12 +86,20 @@ Descriptive numbers from code, no AI. Filters: symptom, and the last 4, 8 or 12 
 - Never behind the paywall: the emergency message, deleting data, and the export, which stays complete because people have a right to their own data.
 - The locked state never hints at a result or promises to find an allergy.
 
-**Band, set in code** (`packages/core`): `insufficient` with fewer than 3 matching episodes, fewer than 3 fine days with data, or when the factor is not more common in episodes than on fine days. `moderate` only from 6 matching episodes, present in at least 60 % of episodes and less than half as common on fine days. Everything else is `low`. There is no `high`.
+**Band, set in code** (`packages/core`): `insufficient` with fewer than 3 matching episodes, fewer than 3 fine days with data, or when the factor is not more common in episodes than on fine days. `moderate` only from 6 matching episodes, present in at least 60 % of episodes and less than half as common on fine days. Everything else is `low`. There is no `high`. These counts, by day, are an upper limit: a band drops when the difference could be coincidence or another factor explains it, and the detail page says so (DECISIONS D61, D63).
 
 ## 7. Profile
 
-A short list without the profile card: language, units and home with their values, Premium, privacy, your data, sign out. Each row opens its own page (`/profile/<page>`) by push. Export and delete are under "Your data".
+A short list without the profile card: language, units, home and known allergies with their values, Premium, privacy, your data, sign out. Each row opens its own page (`/profile/<page>`) by push. Export and delete are under "Your data".
 
-## 8. Not in this milestone
+## 8. The iPhone widget
 
-The paywall screen, the Home Screen widgets, and usage data with A/B tests are part of the MVP (Adrien, 2026-12-22) and get their own specs and issues.
+DECISIONS D41, BACKLOG AAI-120.
+
+- **Medium:** "How are you feeling?" and the four faces. Fine saves at once. A bit and Bad ask "What's bugging you?" with the person's four most-used symptoms and **Other**; a tap saves. Then it shows the face, "Saved, 08:42", the symptom and **Log again**. After at most an hour it asks again by itself.
+- **Awful** and **Other** open the logging popup in the app with that face chosen.
+- **Small** and the round **Lock Screen** widget open Today.
+- Before consent it says "Open the app to start". It never shows past entries, places or possible triggers.
+- The faces are PNG copies: run `node scripts/render-widget-faces.mjs` after changing `Face.tsx` or its colours.
+
+Usage data and A/B tests get their own spec.
