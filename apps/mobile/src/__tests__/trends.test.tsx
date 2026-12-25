@@ -197,7 +197,7 @@ describe("Analysis while locked", () => {
   });
 });
 
-describe("Progress to the first comparison (AAI-152)", () => {
+describe("Progress to the first comparison (AAI-162)", () => {
   it("counts fine days, not taps, before the first symptom", async () => {
     for (const day of [1, 1, 2])
       await checkIns.create({

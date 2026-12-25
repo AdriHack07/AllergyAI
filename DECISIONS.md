@@ -261,7 +261,7 @@ AAI-021 without a screen: the first release has no photos (D28) and FLOW-V2 has 
 
 The pre-rendered pages are English and know nothing about what is stored, so German readers saw English first and React threw hydration error #418. The export and the browser's first render are now empty, and the app renders right after, which it needs JavaScript for anyway. Profile pages get their own exported files. iOS and Android are unaffected.
 
-## D60. First run and daily reminder — Proposed (agent, 2026-12-24)
+## D62. First run and daily reminder — Proposed (agent, 2026-12-24)
 
 - Only 16.4 % of people in one allergy-diary study were still recording after 14 days ([PMC7105930](https://pmc.ncbi.nlm.nih.gov/articles/PMC7105930/)), and the analysis needs both bad and fine days. Hence a reminder, visible progress, and filling in a missed fine day.
 - **Local notifications only** (`expo-notifications` with `enableRemoteNotifications: false`, so the app has no push entitlement). Push notifications stay out of scope.

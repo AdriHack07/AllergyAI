@@ -58,7 +58,7 @@ const fine = () =>
     location: null,
   });
 
-describe("reminders (AAI-151)", () => {
+describe("reminders (AAI-161)", () => {
   it("plans two weeks, and drops today once an entry is made", async () => {
     const fake = fakeNotifier();
     saveReminder(LATE);

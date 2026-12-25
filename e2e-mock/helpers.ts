@@ -22,7 +22,7 @@ export async function expectNoSeriousA11yViolations(page: Page): Promise<void> {
 export const byTestId = (page: Page, id: string) =>
   page.locator(`[data-testid="${id}"]:visible`);
 
-/** Skips the questions after consent (AAI-150); the web release has no reminder question. */
+/** Skips the questions after consent (AAI-160); the web release has no reminder question. */
 export async function skipSetup(
   page: Page,
   { reminder = true } = {},
