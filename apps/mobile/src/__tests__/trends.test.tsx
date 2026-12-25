@@ -359,7 +359,11 @@ describe("Analysis (AAI-074)", () => {
   });
 
   it("the detail page says when days without an entry were compared (AAI-151)", async () => {
-    const day = (n: number) => daysAgo(n).slice(0, 10);
+    // The entry's own day: from 23:00 UTC it is already the next one in Vienna.
+    const day = (n: number) =>
+      new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Vienna" }).format(
+        new Date(daysAgo(n)),
+      );
     mockHomeDays.mockResolvedValue({
       home: roundLocation({ lat: 48.21, lon: 16.37 }),
       // Two days between the entries on which nothing was logged.

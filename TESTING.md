@@ -91,7 +91,7 @@ Required checks on `main` (branch protection): `lint-typecheck`, `unit`, `copy-s
 | Job | Commands | Fails when |
 |---|---|---|
 | `lint-typecheck` | `pnpm lint`, `pnpm typecheck`, `pnpm format:check` | any error |
-| `unit` | `pnpm test -- --coverage` | test fails; coverage of `packages/core` < 90% lines, `packages/llm`/`providers` < 80% |
+| `unit` | `pnpm test` | test fails; coverage of `packages/core` < 90% lines, `packages/llm`/`providers` < 80% |
 | `copy-safety` | `pnpm check:phrases`, `pnpm check:i18n`, `pnpm check:docs` | banned phrase, missing translation key, required doc section missing |
 | `db` | `supabase start`, `supabase db reset`, `supabase test db` | pgTAP failure, table without RLS |
 | `e2e-a11y` | build web, `supabase start`, `pnpm e2e` (Playwright + axe) | flow fails; any serious/critical axe violation |
@@ -99,6 +99,8 @@ Required checks on `main` (branch protection): `lint-typecheck`, `unit`, `copy-s
 | `landing` | `pnpm --filter web build`, Lighthouse CI (`lighthouserc.json`) | perf/a11y/best-practices/SEO < 0.95 on `/en/` or `/de/` |
 | `secrets` | gitleaks, `pnpm audit --audit-level high` | secret found; high/critical advisory with a fix available |
 | `eval-live` (separate workflow) | `pnpm eval:golden --live --budget-usd 3 --runs 3` | thresholds above |
+
+`pnpm test` runs Vitest with coverage, then the app's Jest tests. Don't add `-- --coverage`: Jest reads it as a file name, finds nothing and still passes.
 
 Jobs whose code doesn't exist yet exit 0 with a "skipped: not yet implemented" message, gated on the presence of the relevant path. Once an issue introduces the path, the job becomes real automatically. Removing such a gate after the path exists is forbidden.
 
