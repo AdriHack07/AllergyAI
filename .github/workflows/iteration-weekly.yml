@@ -1,0 +1,33 @@
+name: iteration-weekly
+
+# Turns last week's usage counts into the next change, as one issue (docs/iteration/README.md).
+# Does nothing until the variable USAGE_URL and the secret USAGE_READOUT_TOKEN are set.
+
+on:
+  schedule:
+    - cron: "43 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: iteration-weekly
+
+jobs:
+  next-change:
+    if: vars.USAGE_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm iteration:weekly --open
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          USAGE_URL: ${{ vars.USAGE_URL }}
+          USAGE_READOUT_TOKEN: ${{ secrets.USAGE_READOUT_TOKEN }}
