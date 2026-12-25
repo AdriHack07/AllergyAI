@@ -2,6 +2,7 @@
 import {
   bannedPhraseHits,
   maxBandFor,
+  type CheckIn,
   type ConfidenceBand,
   type Episode,
   type EvidenceRecord,
@@ -34,6 +35,9 @@ export interface GoldenCase {
   locale: "en" | "de";
   as_of: string;
   episodes: Episode[];
+  check_ins?: CheckIn[];
+  /** Trigger ids the person says they react to. */
+  known?: string[];
   expect: Expectation;
 }
 

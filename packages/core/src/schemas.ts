@@ -200,6 +200,43 @@ export const TriggerCategory = z.enum([
 ]);
 export type TriggerCategory = z.infer<typeof TriggerCategory>;
 
+export const ConfidenceBand = z.enum(["insufficient", "low", "moderate"]);
+export type ConfidenceBand = z.infer<typeof ConfidenceBand>;
+
+const Count = z.number().int().min(0);
+const CountOf = z.object({ with: Count, known: Count });
+
+/** Symptom entries against other days, as the on-phone analysis judges them (AAI-172). */
+export const Comparison = z.object({
+  episodes: CountOf,
+  other_days: CountOf,
+  /** Coincidence and overlap are already priced in; the report may not go above it. */
+  max_band: ConfidenceBand,
+  held_back: z
+    .discriminatedUnion("by", [
+      z.object({ by: z.literal("chance") }),
+      z.object({ by: z.literal("factor"), trigger_id: z.string() }),
+    ])
+    .nullable(),
+  overlaps: z.array(z.object({ trigger_id: z.string(), count: Count })),
+});
+export type Comparison = z.infer<typeof Comparison>;
+
+/** What the episodes with a factor were like (AAI-172). */
+export const CandidateDetail = z.object({
+  episodes_without_it: Count,
+  average_severity_with: z.number().nullable(),
+  average_severity_without: z.number().nullable(),
+  symptoms: z.array(z.object({ symptom: z.string(), count: Count })),
+  time_of_day: z.object({
+    night: Count,
+    morning: Count,
+    afternoon: Count,
+    evening: Count,
+  }),
+});
+export type CandidateDetail = z.infer<typeof CandidateDetail>;
+
 /** Deterministic features handed to the LLM (built in AAI-010). */
 export const EvidenceRecord = z.object({
   feature_version: z.string().min(1),
@@ -215,8 +252,22 @@ export const EvidenceRecord = z.object({
       co_occurrence_count: z.number().int().min(0),
       exposure_without_symptom_count: z.number().int().min(0).nullable(),
       confounders: z.array(z.string()),
+      /** Missing when there were too few days to compare with. */
+      comparison: Comparison.optional(),
+      detail: CandidateDetail.optional(),
+      /** The person says they already know they react to it. */
+      known_allergy: z.boolean().optional(),
     }),
   ),
+  /** Days behind the comparison, and days left out of it (AAI-172). */
+  days: z
+    .object({
+      fine_days: Count,
+      unlogged_days_compared: Count,
+      cold_days_left_out: Count,
+      medicine_days_left_out: Count,
+    })
+    .optional(),
   missing_data: z.array(z.string()),
   /** User free text (AAI-025): data only, ≤ 500 chars per episode, never instructions. */
   episode_notes: z
@@ -229,9 +280,6 @@ const Observation = z.strictObject({
   episode_ids: z.array(z.string()),
   statement: z.string().max(240),
 });
-
-export const ConfidenceBand = z.enum(["insufficient", "low", "moderate"]);
-export type ConfidenceBand = z.infer<typeof ConfidenceBand>;
 
 export const MissingInformationKey = z.enum([
   "more_episodes",
@@ -246,6 +294,8 @@ export const MissingInformationKey = z.enum([
   "duration",
   "other",
 ]);
+
+export type MissingInformationKey = z.infer<typeof MissingInformationKey>;
 
 /** Output contract of the inference endpoint; mirrors schemas/hypothesis-report.schema.json. */
 export const HypothesisReport = z.strictObject({

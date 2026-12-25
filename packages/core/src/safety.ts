@@ -75,6 +75,50 @@ export function bannedPhraseHits(report: HypothesisReport): string[] {
   return [...hits].sort();
 }
 
+const FACTS = {
+  en: {
+    without: (k: number, n: number) =>
+      `${String(k)} of ${String(n)} entries happened without it.`,
+    fineWith: (k: number) =>
+      `It was also there on ${String(k)} ${k === 1 ? "day" : "days"} without a symptom entry.`,
+  },
+  de: {
+    without: (k: number, n: number) =>
+      `${String(k)} von ${String(n)} Einträgen entstanden ohne diesen Faktor.`,
+    fineWith: (k: number) =>
+      `Er war auch an ${String(k)} ${k === 1 ? "Tag" : "Tagen"} ohne Beschwerde-Eintrag da.`,
+  },
+} as const;
+
+/** What the counts say against a candidate, for when the model leaves it out (AAI-172). */
+function knownCounterevidence(
+  c: EvidenceRecord["candidates"][number],
+  sampleSize: number,
+  locale: EvidenceRecord["locale"],
+): HypothesisReport["hypotheses"][number]["counterevidence"] {
+  const without = sampleSize - c.co_occurrence_count;
+  const fine = c.exposure_without_symptom_count ?? 0;
+  const copy = FACTS[locale];
+  return [
+    ...(without > 0 ? [copy.without(without, sampleSize)] : []),
+    ...(fine > 0 ? [copy.fineWith(fine)] : []),
+  ].map((statement) => ({ episode_ids: [], statement }));
+}
+
+/** Data gaps are facts from code, so the report lists them even if the model forgets. */
+function withKnownGaps(
+  listed: HypothesisReport["missing_information"],
+  evidence: EvidenceRecord,
+): HypothesisReport["missing_information"] {
+  const have = new Set(listed.map((m) => m.key));
+  return [
+    ...listed,
+    ...gapKeys(evidence)
+      .filter((key) => !have.has(key))
+      .map((key) => ({ key, explanation: FALLBACK[evidence.locale].missing })),
+  ];
+}
+
 export function applySafetyRules(
   raw: HypothesisReport,
   ctx: SafetyContext,
@@ -84,14 +128,33 @@ export function applySafetyRules(
   const candidates = new Map(evidence.candidates.map((c) => [c.trigger_id, c]));
 
   const hypotheses = raw.hypotheses
-    .filter((h) => candidates.has(h.trigger_id))
-    .map((h, i) => ({
-      ...h,
-      rank: i + 1,
-      confidence_band: clampBand(h.confidence_band, n),
-      supporting_episode_count:
-        candidates.get(h.trigger_id)?.co_occurrence_count ?? 0,
-    }));
+    .flatMap((h) => {
+      const candidate = candidates.get(h.trigger_id);
+      if (!candidate) return [];
+      const allowed = candidate.comparison?.max_band ?? "moderate";
+      const band = clampBand(h.confidence_band, n);
+      return [
+        {
+          ...h,
+          confidence_band:
+            BAND_ORDER.indexOf(band) > BAND_ORDER.indexOf(allowed)
+              ? allowed
+              : band,
+          counterevidence:
+            h.counterevidence.length > 0
+              ? h.counterevidence
+              : knownCounterevidence(candidate, n, evidence.locale),
+          supporting_episode_count: candidate.co_occurrence_count,
+        },
+      ];
+    })
+    // A lowered band may not stay above a better one. The sort keeps the model's order within.
+    .sort(
+      (a, b) =>
+        BAND_ORDER.indexOf(b.confidence_band) -
+        BAND_ORDER.indexOf(a.confidence_band),
+    )
+    .map((h, i) => ({ ...h, rank: i + 1 }));
 
   const report: HypothesisReport = {
     ...raw,
@@ -100,6 +163,7 @@ export function applySafetyRules(
     sample_size: n,
     red_flag: ctx.redFlag,
     hypotheses,
+    missing_information: withKnownGaps(raw.missing_information, evidence),
     overall_status: hypotheses.some((h) => h.confidence_band !== "insufficient")
       ? "possible_patterns"
       : "insufficient_evidence",
@@ -117,6 +181,15 @@ export function applySafetyRules(
   }
   return { kind: "ok", report: HypothesisReport.parse(report) };
 }
+
+const gapKeys = (evidence: EvidenceRecord): MissingInformationKey[] => [
+  ...new Set(
+    evidence.missing_data.map((m) => {
+      const parsed = MissingInformationKey.safeParse(m);
+      return parsed.success ? parsed.data : "other";
+    }),
+  ),
+];
 
 const FALLBACK = {
   en: {
@@ -140,14 +213,6 @@ export function safeFallbackReport(
   redFlag: { present: boolean; matched_rules: string[] },
 ): HypothesisReport {
   const copy = FALLBACK[evidence.locale];
-  const keys = [
-    ...new Set(
-      evidence.missing_data.map((m) => {
-        const parsed = MissingInformationKey.safeParse(m);
-        return parsed.success ? parsed.data : "other";
-      }),
-    ),
-  ];
   return HypothesisReport.parse({
     schema_version: "1",
     locale: evidence.locale,
@@ -156,7 +221,7 @@ export function safeFallbackReport(
     red_flag: redFlag,
     overall_status: "insufficient_evidence",
     hypotheses: [],
-    missing_information: keys.map((key) => ({
+    missing_information: gapKeys(evidence).map((key) => ({
       key,
       explanation: copy.missing,
     })),

@@ -282,7 +282,7 @@ Measured with simulated diaries (`pnpm sim:triggers`, `scripts/trigger-sim/READM
 - **Air at home for 90 days** is fetched when the paid analysis opens (rounded home location, same source) and kept on the phone. With fewer than 8 fine days, days without an entry are compared with too, and the screen says so.
 - **"Around you"** is asked after saving, on good and bad days alike, with "None of these". An empty list alone means unknown, for episodes too.
 - **A single report is sold from 8 episodes and 5 fine days** (was 3 and 3), because below that it almost never has anything to say.
-- The on-phone report uses the same judgement as the Analysis screen. The evidence for the AI model (`extractFeatures`) is unchanged.
+- The on-phone report uses the same judgement as the Analysis screen. The evidence for the AI model followed in D64.
 
 ## D63. What the person adds to the analysis (AAI-170) — Medicine: decided (Adrien, 2026-12-25); the rest proposed (agent)
 
@@ -294,6 +294,14 @@ Adrien asked for a more accurate analysis with more flowing into it. Tested on s
 - **"Allergy medicine"** is yes or no: no names, no doses, no advice. A fine day with it is left out, because medicine hides symptoms; a bad day still counts.
 - **Known allergies** (Profile, optional) get four times the chance budget. They still have to fit the entries. The list stays on the phone, is part of the export and is deleted with everything else.
 - The detail page says when days were left out and when less proof was needed.
+
+## D64. Fine dust, ozone and a deeper AI report (AAI-171, AAI-172) — Proposed (agent, 2026-12-25)
+
+- **Fine dust and ozone are factors of their own:** daily mean of PM2.5 from 15 µg/m³ (daily guideline of the WHO), highest hour of ozone from 120 µg/m³ (the EU's target value, which is meant for eight hours). In simulated diaries they cost at most 1 point elsewhere. A sudden drop in temperature was tried and left out: found in 3–12 % of the diaries built around it.
+- **The AI report gets the finished comparison** (`buildEvidence`, `features-2`): symptom days against other days, the highest band allowed, why a band is held back, overlaps, severity, symptoms, time of day, days left out, known allergies. `extractFeatures` (D15) stays the base and the fallback without days to compare with.
+- **Code has the last word.** A report can't go above the band of the comparison, lowered bands move down, and gaps in the data and counterevidence that the model forgets are filled in from the counts.
+- **Prompt v2** gives the model a fixed order of work. Known allergies reach the server only if a later version sends them; today they stay on the phone (D63).
+- The eval has four more cases with good days (`scripts/eval/deep-cases.ts`); the locked golden set is unchanged.
 
 ## What only Adrien supplies
 

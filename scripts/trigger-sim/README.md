@@ -33,6 +33,18 @@ Severity, three-day pollen, colds, medicine and known allergies (DECISIONS D63).
 - A known allergy raised finds from 59 % to 66 %; a wrong one changed the share of wrong names from 7 % to 8 % (100 diaries, before the final version).
 - Medicine that nobody marks costs a third of the finds (61 % → 42 %); marking 7 of 10 such days brings it to 49 %.
 
+## AAI-171, 2026-12-25
+
+Fine dust and ozone as factors (DECISIONS D64). 120 diaries, 12 weeks, seed 31000000, with and without the two.
+
+| Logging | Real trigger found | Named something wrong |
+|---|---|---|
+| Keen | 83 % → 82 % | 9 % → 10 % |
+| Typical | 59 % → 58 % | 6 % → 7 % |
+
+- People who react to fine dust: found in 69 % (typical) and 84 % (keen). To ozone: 53 % and 74 %, but with something wrong beside it in 17–19 %, because ozone comes with heat.
+- A drop in temperature of 5 °C from one day to the next was found in 3–12 % and is not used.
+
 ## What stays weak
 
 - **Animals and cleaning products** need many answers to "Around you": found in about 1 of 6 typical diaries after 12 weeks, 7 of 10 keen ones.

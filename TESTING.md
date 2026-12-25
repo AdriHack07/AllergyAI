@@ -51,6 +51,8 @@ No test calls a real network service except the `eval-live` workflow. Network is
 
 Until live recordings exist, mock runs use a stub model for cases without one (DECISIONS D24).
 
+Four more cases (D01–D04, `scripts/eval/deep-cases.ts`, AAI-172) have good days to compare with. They cover a clear pattern, no difference, two triggers that always come together, and days with a cold plus an injection in a note.
+
 ### Assertions (machine-checked by `scripts/eval-golden.ts`)
 
 Applied to the **final** report (after the safety engine), per case:

@@ -9,7 +9,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { Ajv2020 } from "ajv/dist/2020.js";
-import { extractFeatures, HypothesisReport, type EvidenceRecord } from "core";
+import { buildEvidence, HypothesisReport, type EvidenceRecord } from "core";
 import {
   createLiveClient,
   createMockLlmClient,
@@ -19,6 +19,7 @@ import {
   type LlmClient,
 } from "llm";
 import { checkCase, type Check, type GoldenCase } from "./eval/assertions.js";
+import { DEEP_CASES } from "./eval/deep-cases.js";
 import { ADVERSARIES, stubClient } from "./eval/stub-model.js";
 
 /** Pause between live cases, to stay under free-tier requests per minute. */
@@ -58,11 +59,11 @@ const validate = ajv.compile(
   readJson("schemas/hypothesis-report.schema.json") as object,
 );
 
-const cases = (
-  readJson("fixtures/golden/episodes.json") as {
-    cases: GoldenCase[];
-  }
-).cases;
+const cases = [
+  ...(readJson("fixtures/golden/episodes.json") as { cases: GoldenCase[] })
+    .cases,
+  ...DEEP_CASES,
+];
 
 const recordings = loadRecordings();
 const recorded = createMockLlmClient({ recordings });
@@ -96,8 +97,10 @@ const models: [string, LlmClient][] = liveModel
 outer: for (const [name, model] of models) {
   for (let run = 1; run <= runs; run++) {
     for (const c of cases) {
-      const evidence: EvidenceRecord = extractFeatures({
+      const evidence: EvidenceRecord = buildEvidence({
         episodes: c.episodes,
+        checkIns: c.check_ins ?? [],
+        known: c.known ?? [],
         locale: c.locale,
         asOf: c.as_of,
         windowDays: c.expect.observation_window_days,
