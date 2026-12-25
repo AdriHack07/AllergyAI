@@ -27,6 +27,7 @@ import TrendsScreen from "../../app/(tabs)/trends";
 import TriggerScreen from "../../app/trigger";
 
 jest.mock("expo-localization", () => ({
+  getCalendars: jest.fn(() => [{ uses24hourClock: null }]),
   getLocales: jest.fn(() => [{ languageCode: "en", regionCode: "AT" }]),
 }));
 

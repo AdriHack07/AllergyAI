@@ -12,7 +12,7 @@ import { FacePicker } from "../../src/components/FacePicker";
 import { Flower } from "../../src/components/Flower";
 import { Screen } from "../../src/components/Screen";
 import { Text } from "../../src/components/Text";
-import { formatTime, symptomLabel } from "../../src/features/episodes/format";
+import { startText, symptomLabel } from "../../src/features/episodes/format";
 import { episodeInputOf } from "../../src/features/episodes/input";
 import { AroundYou, type Around } from "../../src/features/log/AroundYou";
 import { deviceTimezone } from "../../src/features/log/form";
@@ -24,6 +24,7 @@ import { usePreferences } from "../../src/profile";
 import { haptics } from "../../src/theme/motion";
 import { radii, type Theme } from "../../src/theme/tokens";
 import { useStyles } from "../../src/theme/useStyles";
+import { useReturn } from "../../src/useReturn";
 import { track } from "../../src/usage";
 import { useWidgetImport } from "../../src/widgets/imported";
 
@@ -33,8 +34,12 @@ export function greetingKey(hour: number) {
   return "log.greeting.evening";
 }
 
+/** After this long a new tap is a new entry, not a correction of the last one. */
+const OUTCOME_MS = 10 * 60_000;
+
 /** What the last tap led to; the title says it. */
-type Outcome =
+type Outcome = { at: number } & Result;
+type Result =
   | { kind: "none" }
   | { kind: "fine"; checkIn: CheckIn | null }
   | { kind: "logged"; episode: StoredEpisode }
@@ -50,7 +55,10 @@ export default function TodayScreen() {
   const { profile } = usePreferences();
   const { fontScale } = useWindowDimensions();
   const [episodes, setEpisodes] = useState<StoredEpisode[]>([]);
-  const [outcome, setOutcome] = useState<Outcome>({ kind: "none" });
+  const [outcome, setStored] = useState<Outcome>({ kind: "none", at: 0 });
+  const setOutcome = useCallback((result: Result) => {
+    setStored({ ...result, at: Date.now() });
+  }, []);
   const [logging, setLogging] = useState<{
     level: Level;
     existing?: StoredEpisode;
@@ -67,8 +75,15 @@ export default function TodayScreen() {
     useCallback(() => {
       setOutcome({ kind: "none" });
       void load();
-    }, [load]),
+    }, [load, setOutcome]),
   );
+  const isOld = () => Date.now() - outcome.at > OUTCOME_MS;
+  // Coming back hours later is a new visit: a new greeting, and "Fine" is a new check-in.
+  useReturn(() => {
+    if (isOld()) setOutcome({ kind: "none" });
+    void load();
+  });
+
   useWidgetImport(load);
 
   // The widget opens /log?level=3 for "Awful" and "Other": go straight to the popup.
@@ -91,7 +106,7 @@ export default function TodayScreen() {
       setLogging({ level });
       return;
     }
-    if (outcome.kind === "fine") {
+    if (outcome.kind === "fine" && !isOld()) {
       await removeCheckIn();
       setOutcome({ kind: "none" });
       return;
@@ -129,7 +144,7 @@ export default function TodayScreen() {
       // The same event as for "Fine", on purpose: see packages/core/src/usage.ts.
       track("entry_saved", {});
       // A symptom right after "Fine" corrects that tap.
-      await removeCheckIn();
+      if (!isOld()) await removeCheckIn();
       setOutcome({ kind: "logged", episode: state.episode });
     }
     await load();
@@ -237,7 +252,11 @@ export default function TodayScreen() {
             </Text>
             <Text variant="subhead" style={styles.muted}>
               {t("today.since", {
-                time: formatTime(ongoing.started_at, locale),
+                time: startText(
+                  new Date(ongoing.started_at),
+                  new Date(),
+                  locale,
+                ),
               })}
             </Text>
           </Pressable>

@@ -10,10 +10,14 @@ import {
 } from "../features/location/LocationPicker";
 import { LogSheet } from "../features/log/LogSheet";
 import { render } from "@testing-library/react-native";
+import { reduceMotion } from "../test-utils/motion";
 
 jest.mock("expo-localization", () => ({
+  getCalendars: jest.fn(() => [{ uses24hourClock: null }]),
   getLocales: jest.fn(() => [{ languageCode: "en", regionCode: "AT" }]),
 }));
+
+beforeEach(reduceMotion);
 
 describe("LocationPicker", () => {
   it("shows the city search when location is denied, and a city can be chosen", async () => {

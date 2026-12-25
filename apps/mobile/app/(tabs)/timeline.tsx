@@ -1,13 +1,14 @@
 import type { CheckIn } from "core";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { isOnDevice, useBackend, type StoredEpisode } from "../../src/backend";
 import { checkInStore } from "../../src/checkins/store";
 import { AppState } from "../../src/components/AppState";
 import { Button } from "../../src/components/Button";
 import { Icon } from "../../src/components/Icon";
+import { fitTitleSize } from "../../src/components/LargeTitle";
 import { Screen } from "../../src/components/Screen";
 import { StateMessage } from "../../src/components/StateMessage";
 import { Text } from "../../src/components/Text";
@@ -29,6 +30,7 @@ import { deviceTimezone } from "../../src/features/log/form";
 import { LogSheet } from "../../src/features/log/LogSheet";
 import type { SaveState } from "../../src/features/log/saver";
 import { isLocale } from "../../src/i18n";
+import { dateTag } from "../../src/i18n/region";
 import { usePreferences } from "../../src/profile";
 import { focusRing } from "../../src/theme/focusRing";
 import { haptics } from "../../src/theme/motion";
@@ -43,6 +45,9 @@ import { track } from "../../src/usage";
 
 /** How far back a fine day can still be filled in; older ones are guesses. */
 const FILL_IN_DAYS = 7;
+
+/** Both arrows, the chevron and the gaps between them. */
+const HEADER_BUTTONS = 2 * MIN_TOUCH_TARGET + 20 + 3 * 8;
 
 /** History (FLOW-V2.md §5): a week or month of faces, and the chosen day in full. */
 export default function HistoryScreen() {
@@ -116,6 +121,7 @@ function History({
   const styles = useStyles(makeStyles);
   const { colors } = useTheme();
   const { t, i18n } = useTranslation();
+  const { width, fontScale } = useWindowDimensions();
   const locale = isLocale(i18n.language) ? i18n.language : "en";
   const backend = useBackend();
   // The report links to an episode; History opens on its day.
@@ -130,19 +136,20 @@ function History({
   const latest = [...days.keys()].reduce((a, b) => (a > b ? a : b), today);
 
   const linked = episodes.find((e) => e.id === linkedId);
-  const [picked, setPicked] = useState<{ link?: string; day: string }>({
-    day: today,
+  // Null is today, whichever day that is: the app can stay open overnight.
+  const [picked, setPicked] = useState<{ link?: string; day: string | null }>({
+    day: null,
   });
   // A new link wins until the person picks another day.
   const selected =
     linked && picked.link !== linked.id
       ? dayKeyIn(linked.started_at, linked.timezone)
-      : picked.day;
+      : (picked.day ?? today);
   const select = useCallback(
     (day: string) => {
-      setPicked({ link: linkedId, day });
+      setPicked({ link: linkedId, day: day === today ? null : day });
     },
-    [linkedId],
+    [linkedId, today],
   );
 
   /** Any day of the month on show, or null while the week is. */
@@ -199,20 +206,20 @@ function History({
   };
 
   const shown = month ?? selected;
-  const monthName = new Intl.DateTimeFormat(locale, {
+  const monthName = new Intl.DateTimeFormat(dateTag(locale), {
     month: "long",
     ...(shown.slice(0, 4) === today.slice(0, 4) ? {} : { year: "numeric" }),
     timeZone: "UTC",
   }).format(dateOfKey(shown));
+  // The arrows sit beside it, so a long month at large text gets smaller, not cut.
+  const titleSize = fitTitleSize(monthName, width - HEADER_BUTTONS, fontScale);
   const label = dayLabel(selected, locale, new Date());
   const entries = days.get(selected) ?? [];
   const levelOf = (day: string) => dayLevel(days.get(day));
   const sources = new Set(
     entries.flatMap((e) =>
       e.kind === "episode" && e.episode.context?.status === "ok"
-        ? [
-            `${t("context.source")}: ${e.episode.context.source}. ${e.episode.context.attribution}`,
-          ]
+        ? [`${t("context.source")}: ${e.episode.context.attribution}`]
         : [],
     ),
   );
@@ -255,7 +262,13 @@ function History({
                 focused && focusRing(colors.focus),
               ]}
             >
-              <Text variant="largeTitle" style={styles.title}>
+              <Text
+                variant="largeTitle"
+                style={[
+                  styles.title,
+                  { fontSize: titleSize, lineHeight: titleSize * 1.2 },
+                ]}
+              >
                 {monthName}
               </Text>
               <View style={month !== null && styles.flipped}>

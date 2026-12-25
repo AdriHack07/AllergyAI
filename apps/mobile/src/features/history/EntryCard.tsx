@@ -1,6 +1,6 @@
 import { HIGH_POLLEN, POLLEN_TYPES, type ContextSnapshot } from "core";
 import { useState, type ReactNode } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { StoredEpisode } from "../../backend";
 import { Button } from "../../components/Button";
@@ -19,8 +19,11 @@ import {
 } from "../../theme/tokens";
 import { useStyles } from "../../theme/useStyles";
 import { useTheme } from "../../theme/useTheme";
-import { formatTime, symptomLabel } from "../episodes/format";
+import { durationText, formatTime, symptomLabel } from "../episodes/format";
 import { aqiBand } from "./aqi";
+
+/** Narrower than this (times the text size) the pollen, air and weather cells wrap. */
+const CELL_MIN_WIDTH = 84;
 
 /** Shared frame: face, title, one line of facts, and "…" with what can be done. */
 function Frame({
@@ -58,11 +61,17 @@ function Frame({
             variant="largeTitle"
             role="heading"
             aria-level={3}
+            // Beside the face and "…": larger than this, words would break in the middle.
+            maxFontSizeMultiplier={2}
             style={styles.title}
           >
             {title}
           </Text>
-          <Text variant="subhead" style={styles.secondary}>
+          <Text
+            variant="subhead"
+            maxFontSizeMultiplier={2.4}
+            style={styles.secondary}
+          >
             {facts}
           </Text>
         </View>
@@ -178,7 +187,11 @@ export function EpisodeCard({
         formatTime(episode.started_at, locale, episode.timezone),
         ...(episode.duration_minutes === null
           ? []
-          : [t("history.lasted", { count: episode.duration_minutes })]),
+          : [
+              t("history.lasted", {
+                duration: durationText(episode.duration_minutes, t),
+              }),
+            ]),
       ].join(", ")}
       deleteQuestion={t("episode.deleteConfirm")}
       onEdit={onEdit}
@@ -268,6 +281,7 @@ function Conditions({
   const { t, i18n } = useTranslation();
   const locale = isLocale(i18n.language) ? i18n.language : "en";
   const units = useUnits();
+  const { fontScale } = useWindowDimensions();
   const paid = usePremium().status === "unlocked";
   const num = (n: number) =>
     new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(n);
@@ -331,7 +345,10 @@ function Conditions({
     <>
       <View style={styles.cells} testID="context-card">
         {cells.map((c) => (
-          <View key={c.key} style={styles.cell}>
+          <View
+            key={c.key}
+            style={[styles.cell, { minWidth: CELL_MIN_WIDTH * fontScale }]}
+          >
             <Text variant="largeTitle" style={styles.number}>
               {c.value}
             </Text>
@@ -380,8 +397,8 @@ const makeStyles = ({ colors }: Theme) =>
       justifyContent: "center",
       borderRadius: 999,
     },
-    cells: { flexDirection: "row", gap: 8 },
-    cell: { flex: 1, minWidth: 0 },
+    cells: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+    cell: { flexGrow: 1, flexBasis: 0 },
     number: { fontSize: 19, lineHeight: 24 },
     actions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
     action: { flexGrow: 1, flexBasis: 120 },

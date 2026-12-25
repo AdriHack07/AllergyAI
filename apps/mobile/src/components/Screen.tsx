@@ -1,6 +1,12 @@
 import Head from "expo-router/head";
-import { useContext, type ReactNode } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { useScrollToTop } from "expo-router";
+import { useContext, useRef, type ReactNode, type RefObject } from "react";
+import {
+  ScrollView,
+  type ScrollViewInstance,
+  StyleSheet,
+  View,
+} from "react-native";
 import {
   SafeAreaView,
   useSafeAreaInsets,
@@ -51,6 +57,7 @@ export function Screen({
 }: ScreenProps) {
   const styles = useStyles(makeStyles);
   const insets = useSafeAreaInsets();
+  const scroll = useRef<ScrollViewInstance>(null);
   const tabBar = useContext(TabBarSpace);
   const below = tabBar
     ? TAB_BAR_HEIGHT + tabBarBottom(insets.bottom)
@@ -63,14 +70,18 @@ export function Screen({
         <title>{title}</title>
       </Head>
       <ScrollView
-        // Otherwise the first tap on a search result only closes the keyboard.
+        ref={scroll}
+        // A search result takes the first tap; dragging the page puts the keyboard away.
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        automaticallyAdjustKeyboardInsets
         contentContainerStyle={[
           styles.content,
           fill && styles.fill,
           { paddingBottom: bottom },
         ]}
       >
+        {tabBar && <ScrollToTop scroll={scroll} />}
         {banner}
         {back && <BackButton {...back} />}
         <DemoMarker />
@@ -84,6 +95,16 @@ export function Screen({
       )}
     </SafeAreaView>
   );
+}
+
+/** Tapping the tab you are on goes back to the top, as in every iPhone app. */
+function ScrollToTop({
+  scroll,
+}: {
+  scroll: RefObject<ScrollViewInstance | null>;
+}) {
+  useScrollToTop(scroll);
+  return null;
 }
 
 const makeStyles = ({ colors }: Theme) =>
