@@ -106,6 +106,7 @@ async function renderAnalysis(
   backend: Backend,
   locale: "en" | "de" = "en",
   initialUrl = "/trends",
+  hasHome = true,
 ) {
   const auth = createMockAuth();
   const profileStore = createMockProfileStore(memoryStore());
@@ -113,7 +114,9 @@ async function renderAnalysis(
     locale,
     units: "metric",
     timezone: "Europe/Vienna",
-    home: { ...roundLocation({ lat: 48.21, lon: 16.37 }), placeName: "Vienna" },
+    home: hasHome
+      ? { ...roundLocation({ lat: 48.21, lon: 16.37 }), placeName: "Vienna" }
+      : null,
   });
   const consentStore = createGrantedMockConsentStore();
   await renderRouter(
@@ -194,7 +197,7 @@ describe("Analysis while locked", () => {
   });
 
   it("keeps the weekly count and filters but gives no trigger away", async () => {
-    await renderAnalysis(await pattern());
+    await renderAnalysis(await pattern(MIN_FINE_DAYS));
     expect(await screen.findByTestId("premium-locked")).toBeTruthy();
     expect(screen.getByTestId("week-total")).toHaveTextContent("8 episodes");
     const chart = screen.getByTestId("trend-weekly");
@@ -211,7 +214,11 @@ describe("Analysis while locked", () => {
   });
 
   it("a direct link to a trigger shows the locked state only", async () => {
-    await renderAnalysis(await pattern(), "en", "/trigger?id=pollen.birch");
+    await renderAnalysis(
+      await pattern(MIN_FINE_DAYS),
+      "en",
+      "/trigger?id=pollen.birch",
+    );
     expect(await screen.findByTestId("premium-locked")).toBeTruthy();
     expect(JSON.stringify(screen.toJSON())).not.toMatch(/birch|of \d+/i);
   });
@@ -226,7 +233,12 @@ describe("Progress to the first comparison (AAI-162)", () => {
         exposures: [],
         location: null,
       });
-    await renderAnalysis(createMockBackend(memoryStore()));
+    await renderAnalysis(
+      createMockBackend(memoryStore()),
+      "en",
+      "/trends",
+      false,
+    );
     expect(
       await screen.findByRole("img", {
         name: `Fine days: 2 of ${String(MIN_FINE_DAYS)}`,
@@ -244,7 +256,7 @@ describe("Progress to the first comparison (AAI-162)", () => {
 
   it("is gone once there is enough", async () => {
     premium = premiumStore(true);
-    await renderAnalysis(await pattern());
+    await renderAnalysis(await pattern(MIN_FINE_DAYS));
     expect(await screen.findByTestId("factor-pollen.birch")).toBeTruthy();
     expect(screen.queryByTestId("progress")).toBeNull();
   });
