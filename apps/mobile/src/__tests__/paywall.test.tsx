@@ -20,7 +20,7 @@ jest.mock("expo-localization", () => ({
   getLocales: jest.fn(() => [{ languageCode: "en", regionCode: "AT" }]),
 }));
 
-function render(store: PremiumStore, episodes = 5, fineDays = 4) {
+function render(store: PremiumStore, episodes = 9, fineDays = 6) {
   return renderRouter(
     {
       _layout: () => (
@@ -131,7 +131,7 @@ describe("Paywall", () => {
   it("sells no single report before there is enough to compare", async () => {
     await open(demo());
     expect(await screen.findByTestId("plan-report")).toBeDisabled();
-    expect(screen.getByText(/From 3 entries with symptoms/)).toBeTruthy();
+    expect(screen.getByText(/From 8 entries with symptoms/)).toBeTruthy();
   });
 
   it("unlocks after buying", async () => {

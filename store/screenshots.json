@@ -1,0 +1,21 @@
+{
+  "$comment": "Headlines on the store screenshots, in order. Drafts until Adrien approves them. Screens and layout: scripts/store/screenshots.ts.",
+  "en": {
+    "today": "Log how you feel in two taps",
+    "log": "Tap a symptom,\nand it's saved",
+    "history": "Pollen, weather and air, added for you",
+    "analysis": "See your possible triggers",
+    "trigger": "And what speaks against them",
+    "data": "Your entries stay on your phone",
+    "paid": "With Premium"
+  },
+  "de": {
+    "today": "Zwei Fingertipps, schon eingetragen",
+    "log": "Beschwerde\nantippen. Fertig.",
+    "history": "Pollen, Wetter und Luft kommen dazu",
+    "analysis": "Mögliche\nAuslöser sehen",
+    "trigger": "Und was dagegen spricht",
+    "data": "Einträge bleiben\nauf dem Handy",
+    "paid": "Mit Premium"
+  }
+}

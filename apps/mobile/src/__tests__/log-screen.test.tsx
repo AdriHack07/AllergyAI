@@ -155,6 +155,28 @@ describe("Today", () => {
     },
   );
 
+  it.each([
+    ["en", "Trouble breathing or swelling?"],
+    ["de", "Atemnot oder Schwellung?"],
+  ] as const)(
+    "offers the emergency message at Awful only, without storing anything (%s)",
+    async (locale, label) => {
+      const backend = createMockBackend(memoryStore());
+      await renderLog(backend, locale);
+      await press("face-2");
+      expect(screen.queryByTestId("ask-help")).toBeNull();
+      // The popup's own Awful face; Today's is behind it.
+      const awful = screen.getAllByTestId("face-3").at(-1);
+      if (!awful) throw new Error("no Awful face in the popup");
+      await fireEvent.press(awful);
+      expect(await screen.findByText(label)).toBeTruthy();
+      await press("ask-help");
+      expect(screen.getByTestId("emergency-banner")).toBeTruthy();
+      expect(screen.queryByTestId("ask-help")).toBeNull();
+      expect(await stored(backend)).toEqual([]);
+    },
+  );
+
   it("checks a German note for red flags and keeps the message on Today", async () => {
     const backend = createMockBackend(memoryStore());
     await renderLog(backend, "de");
@@ -269,6 +291,55 @@ describe("Today", () => {
     expect(await screen.findByText("How are you feeling?")).toBeTruthy();
     list = await checkIns.list();
     expect(list.ok && list.value).toEqual([]);
+  });
+
+  it("asks what was around only after saving, and stores the answer (AAI-152)", async () => {
+    await renderLog(createMockBackend(memoryStore()));
+    await screen.findByTestId("face-0");
+    expect(screen.queryByTestId("around")).toBeNull();
+    await press("face-0");
+    const only = async () => {
+      const list = await checkIns.list();
+      return list.ok ? list.value[0] : undefined;
+    };
+    await screen.findByTestId("around");
+    // One tap is enough: the check-in is there before any answer.
+    expect(await only()).toMatchObject({ exposures: [] });
+    expect((await only())?.exposures_noted).toBeUndefined();
+    await press("around-animals");
+    await press("around-outdoors");
+    expect(await only()).toMatchObject({
+      exposures: [
+        { category: "animal", item: "animals" },
+        { category: "outdoors", item: "outdoors" },
+      ],
+      exposures_noted: true,
+    });
+    await press("around-none");
+    expect(await only()).toMatchObject({
+      exposures: [],
+      exposures_noted: true,
+    });
+    await press("around-none");
+    expect((await only())?.exposures_noted).toBe(false);
+  });
+
+  it("asks the same after symptoms, and keeps quick taps", async () => {
+    const backend = createMockBackend(memoryStore());
+    await renderLog(backend);
+    await press("face-2");
+    await press("symptom-sneezing");
+    await press("sheet-close");
+    await press("around-food");
+    await press("around-animals");
+    expect((await stored(backend))[0]).toMatchObject({
+      symptoms: ["sneezing"],
+      exposures: [
+        { category: "food", item: "food" },
+        { category: "animal", item: "animals" },
+      ],
+      exposures_noted: true,
+    });
   });
 
   it("greets by local hour", () => {

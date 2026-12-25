@@ -5,6 +5,7 @@ import {
   severityByContext,
   type CheckIn,
   type ConfidenceBand,
+  type HomeDays,
 } from "core";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState, type ReactNode } from "react";
@@ -20,7 +21,8 @@ import { ConsentGate } from "../src/consent/ConsentGate";
 import { ShareBar } from "../src/features/analysis/ShareBar";
 import {
   episodesText,
-  fineDaysText,
+  comparesUnlogged,
+  otherDaysText,
   weeksFrom,
   windowText,
 } from "../src/features/analysis/texts";
@@ -76,10 +78,7 @@ function Trigger() {
         </PremiumGate>
       </Screen>
     );
-  if (state.kind === "ready")
-    return (
-      <Detail episodes={state.episodes} checkIns={state.checkIns} back={back} />
-    );
+  if (state.kind === "ready") return <Detail {...state} back={back} />;
   return (
     <Screen title={t("analysis.factor")} back={back}>
       {state.kind === "loading" ? (
@@ -101,10 +100,12 @@ function Trigger() {
 function Detail({
   episodes,
   checkIns,
+  homeDays,
   back,
 }: {
   episodes: StoredEpisode[];
   checkIns: CheckIn[];
+  homeDays: HomeDays | null;
   back: ScreenBack;
 }) {
   const styles = useStyles(makeStyles);
@@ -124,6 +125,7 @@ function Detail({
     weeks: weeksFrom(params.weeks),
     symptom,
     dayOf: dayKeyIn,
+    ...(homeDays ? { homeDays: homeDays.days } : {}),
   });
   const factor = result.factors.find((f) => f.triggerId === params.id);
   if (!factor)
@@ -140,7 +142,8 @@ function Detail({
 
   const label = (id: string) => triggerLabel(id, episodes, t);
   const name = label(factor.triggerId);
-  const { episodes: sick, fineDays: fine } = factor;
+  const { episodes: sick, otherDays: other, heldBack } = factor;
+  const unlogged = comparesUnlogged(factor.triggerId, result.unloggedDays > 0);
   const variable = factorVariable(factor.triggerId);
   const byLevel = variable
     ? severityByContext(result.episodes, variable)
@@ -189,7 +192,11 @@ function Detail({
       </View>
       <View style={styles.card}>
         <ShareBar share={sick} text={episodesText(sick, t)} tone="episodes" />
-        <ShareBar share={fine} text={fineDaysText(fine, t)} tone="fine" />
+        <ShareBar
+          share={other}
+          text={otherDaysText(factor, unlogged, t)}
+          tone="fine"
+        />
       </View>
       {byLevel && (
         <View style={styles.card}>
@@ -210,18 +217,27 @@ function Detail({
       <View style={styles.card}>
         <Section title={t("report.counterevidence")}>
           {[
-            fine.known === 0
+            other.known === 0
               ? t("analysis.againstNoFine")
-              : t("analysis.againstFine", {
+              : t(unlogged ? "analysis.againstOther" : "analysis.againstFine", {
                   name,
-                  with: fine.with,
-                  count: fine.known,
+                  with: other.with,
+                  count: other.known,
                 }),
             ...(sick.known > sick.with
               ? [
                   t("analysis.againstMissing", {
                     missing: sick.known - sick.with,
                     count: sick.known,
+                  }),
+                ]
+              : []),
+            ...(heldBack?.by === "chance" ? [t("analysis.heldByChance")] : []),
+            ...(heldBack?.by === "factor"
+              ? [
+                  t("analysis.heldByFactor", {
+                    name,
+                    other: label(heldBack.triggerId),
                   }),
                 ]
               : []),
@@ -250,6 +266,9 @@ function Detail({
               }),
               fineDays: t("analysis.fineDays", { count: result.fineDays }),
             }),
+            ...(unlogged
+              ? [t("analysis.unlogged", { count: result.unloggedDays })]
+              : []),
             ...(threshold === null
               ? []
               : [

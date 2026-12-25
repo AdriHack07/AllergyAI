@@ -59,17 +59,22 @@ function withStored(input: EpisodeInput, stored: StoredEpisode): EpisodeInput {
   const sameSpot =
     input.location?.lat === stored.location?.lat &&
     input.location?.lon === stored.location?.lon;
+  const exposures = [
+    ...input.exposures,
+    ...stored.exposures.filter(
+      (e) => !EXPOSURE_CHIPS.some((c) => c.key === e.item),
+    ),
+  ];
   return {
     ...input,
     timezone: stored.timezone,
     onset_to_peak_minutes: stored.onset_to_peak_minutes,
     location: sameSpot ? stored.location : input.location,
-    exposures: [
-      ...input.exposures,
-      ...stored.exposures.filter(
-        (e) => !EXPOSURE_CHIPS.some((c) => c.key === e.item),
-      ),
-    ],
+    exposures,
+    // "None of these" stays answered unless something was added or taken away here.
+    exposures_noted:
+      exposures.length > 0 ||
+      (stored.exposures.length === 0 && stored.exposures_noted === true),
   };
 }
 
@@ -116,6 +121,8 @@ export function LogSheet({
   );
   const [quick] = useState(() => quickSymptoms(history, existing?.symptoms));
   const [part, setPart] = useState<Part | null>(null);
+  // "Trouble breathing or swelling?" was tapped: show the message, store nothing.
+  const [askedForHelp, setAskedForHelp] = useState(false);
   const [keepOne, setKeepOne] = useState(false);
   const [save, setSave] = useState<SaveState>(
     existing ? { kind: "saved", episode: existing } : { kind: "empty" },
@@ -164,12 +171,14 @@ export function LogSheet({
   };
 
   // Checked on what is on screen, so the message never waits for a save.
-  const flagged = detectRedFlags({
-    symptoms: form.symptoms,
-    severity: form.severity ?? 0,
-    onset_to_peak_minutes: existing?.onset_to_peak_minutes ?? null,
-    notes: form.notes,
-  }).red_flag;
+  const flagged =
+    askedForHelp ||
+    detectRedFlags({
+      symptoms: form.symptoms,
+      severity: form.severity ?? 0,
+      onset_to_peak_minutes: existing?.onset_to_peak_minutes ?? null,
+      notes: form.notes,
+    }).red_flag;
 
   const others = form.symptoms.filter((s) => !quick.includes(s));
   const otherLabel =
@@ -315,6 +324,15 @@ export function LogSheet({
           <Text variant="subhead" style={styles.hint} testID="save-pending">
             {t("log.savedOffline")}
           </Text>
+        ) : form.severity === 3 && !flagged ? (
+          <Button
+            label={t("log.troubleBreathing")}
+            variant="danger"
+            onPress={() => {
+              setAskedForHelp(true);
+            }}
+            testID="ask-help"
+          />
         ) : inBook ? (
           <Text variant="subhead" style={styles.hint} testID="save-state">
             {save.kind === "saving" ? t("log.saving") : " "}

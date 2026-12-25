@@ -104,11 +104,11 @@
       },
       "whoSees": {
         "q": "Who sees my entries?",
-        "a": "Your entries are private to you. The analysis uses an AI provider, and only if you agree to that separately. Before launch, the privacy policy will list what leaves your phone and why."
+        "a": "Only you. Your entries stay on your phone, and there is no account. To look up weather, pollen and air, the app sends a time and a place rounded to about 1 km, or the city you type, without your symptoms. Usage counts are sent only if you agree."
       },
       "cost": {
         "q": "What will it cost?",
-        "a": "The diary is planned to be free. The analysis of possible triggers will be a paid extra. The price is not set yet."
+        "a": "The diary is planned to be free. The analysis of possible triggers will be a paid extra. You see the price in the app before you buy."
       }
     },
     "title": "Questions about {{name}}",

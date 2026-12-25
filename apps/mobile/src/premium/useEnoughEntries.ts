@@ -1,7 +1,9 @@
+import { fineDaysOf } from "core";
 import { useEffect, useState } from "react";
 import { isOnDevice, useBackend } from "../backend";
 import { checkInStore } from "../checkins/store";
 import { useConsent } from "../consent";
+import { dayKeyIn } from "../features/history/calendar";
 import { MIN_EPISODES, MIN_FINE_DAYS } from "./config";
 
 /**
@@ -23,7 +25,8 @@ export function useEnoughEntries(): boolean {
           episodes.ok &&
             fineDays.ok &&
             episodes.value.length >= MIN_EPISODES &&
-            fineDays.value.length >= MIN_FINE_DAYS,
+            fineDaysOf(episodes.value, fineDays.value, dayKeyIn).size >=
+              MIN_FINE_DAYS,
         );
       },
     );

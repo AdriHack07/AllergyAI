@@ -11,7 +11,7 @@ The agent works unattended, so CI is the only reviewer most nights. Every rule i
 | Database + RLS | pgTAP via `supabase test db` | `supabase/tests/` | every PR |
 | Edge-function integration | Vitest against local Supabase (`supabase start`), mock LLM, mock weather | `supabase/functions/**/__tests__` | every PR |
 | End-to-end | Playwright against the Expo **web** build + local Supabase + mailed sign-in codes (`supabase start`, then `pnpm e2e`; it builds the app itself) | `e2e/` | every PR (`e2e-a11y` job) |
-| End-to-end (on the phone) | Playwright against the `EXPO_PUBLIC_BACKEND=local` web build, the first App Store release (D28); `pnpm e2e:local`, no Supabase, Open-Meteo answered from fixtures | `e2e/local.spec.ts` | every PR (first half of `pnpm e2e` in `e2e-a11y`) |
+| End-to-end (on the phone) | Playwright against the `EXPO_PUBLIC_BACKEND=local` web build, the first App Store release (D28); `pnpm e2e:local`, no Supabase, our weather function answered by the spec | `e2e/local.spec.ts` | every PR (first half of `pnpm e2e` in `e2e-a11y`) |
 | End-to-end (mock) | Playwright against the mock-backend web build (`pnpm e2e:mock`), no network, no Supabase | `e2e-mock/` | `pnpm grind:test` (local / grinder); not a CI job yet |
 | Integration (local Supabase) | Vitest against `supabase start` + Mailpit (`pnpm test:integration`), e.g. email OTP sign-in | `supabase/integration/` | locally after `supabase start`; CI step proposed in a `needs-human` PR |
 | Accessibility | `@axe-core/playwright` on every route of the web build; Lighthouse CI for the landing page | axe checks inside `e2e/journey.spec.ts` (Supabase), `e2e-mock/a11y.spec.ts` (demo build, in `pnpm grind:test`), `apps/web` | every PR |
@@ -22,7 +22,7 @@ The agent works unattended, so CI is the only reviewer most nights. Every rule i
 
 No test calls a real network service except the `eval-live` workflow. Network is disabled in unit tests (msw `onUnhandledRequest: "error"`).
 
-`e2e/local.spec.ts` walks first start → health consent → log and check-in → city search → red flag → weather offline and filled in later → edit and delete → locked Analysis and paywall without a store → export → delete everything, plus German once. It fails on any request that leaves localhost other than the intercepted Open-Meteo ones. It is the web build: StoreKit, native storage and device location still need the iPhone check in AAI-090.
+`e2e/local.spec.ts` walks first start → health consent → log and check-in → city search → red flag → weather offline and filled in later → edit and delete → locked Analysis and paywall without a store → export → delete everything, plus German once. It fails on any request that leaves localhost other than the intercepted weather ones. It is the web build: StoreKit, native storage and device location still need the iPhone check in AAI-090.
 
 `e2e/journey.spec.ts` walks signed-out guard → onboarding → sign-in → consent → three episodes (one red flag) → History → edit → delete (checked with the service role) → Analysis → report → export → sign out. Context snapshots, the AI report, the server export and account deletion are not reachable until the edge functions are deployed (DECISIONS D22); the spec checks what the screens do today and has to change when they arrive. A failed run uploads `playwright-report/` with traces and screenshots; `[stack]` lines in the log name failed calls to Supabase. No retries.
 
