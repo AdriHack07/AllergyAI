@@ -2,8 +2,10 @@ import { err, ok, roundLocation, type Result, type RoundedCoords } from "core";
 import {
   createMockPlaceSearch,
   createOpenMeteoPlaceSearch,
+  createProxyPlaceSearch,
   type PlaceSearch,
 } from "providers";
+import { weatherUrl } from "../../backend/provider";
 import { deviceGeolocation } from "./geolocation";
 
 export type LocateError = "denied" | "unavailable";
@@ -34,9 +36,15 @@ export const locateDevice: Locate = () => {
   });
 };
 
-/** City search: fixtures in the demo (EXPO_PUBLIC_PROVIDERS=mock); Open-Meteo Geocoding otherwise. */
+/**
+ * City search: fixtures in the demo (EXPO_PUBLIC_PROVIDERS=mock); otherwise our weather
+ * function when it is set, or Open-Meteo Geocoding.
+ */
 export function defaultPlaceSearch(language = "en"): PlaceSearch {
   const providers = process.env.EXPO_PUBLIC_PROVIDERS as string | undefined;
   if (providers === "mock") return createMockPlaceSearch();
-  return createOpenMeteoPlaceSearch({ language });
+  const url = weatherUrl();
+  return url
+    ? createProxyPlaceSearch({ url, language })
+    : createOpenMeteoPlaceSearch({ language });
 }

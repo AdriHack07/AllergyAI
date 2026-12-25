@@ -37,6 +37,9 @@ importers:
       core:
         specifier: workspace:*
         version: link:packages/core
+      esbuild:
+        specifier: 0.28.2
+        version: 0.28.2
       eslint:
         specifier: 10.17.0
         version: 10.17.0
@@ -8132,7 +8135,9 @@ snapshots:
       metro-config: 0.88.2
     transitivePeerDependencies:
       - '@babel/core'
+      - bufferutil
       - supports-color
+      - utf-8-validate
 
   '@react-native/normalize-colors@0.74.89': {}
 

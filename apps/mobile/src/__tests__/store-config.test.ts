@@ -17,6 +17,15 @@ describe("store build configuration", () => {
     }
   });
 
+  it("gets the weather from our server, which holds the Open-Meteo key (D60)", () => {
+    for (const profile of Object.values(easJson.build)) {
+      expect(profile.env.EXPO_PUBLIC_WEATHER_URL).toMatch(
+        /^https:\/\/[a-z]+\.supabase\.co\/functions\/v1\/weather\?forceFunctionRegion=eu-central-1$/,
+      );
+      expect(JSON.stringify(profile.env)).not.toMatch(/api_?key/i);
+    }
+  });
+
   it("asks for location only while the app is open, in both languages", () => {
     const location = plugins.find(([name]) => name === "expo-location")?.[1];
     expect(location).toMatchObject({
