@@ -1,4 +1,4 @@
-import type { ContextSnapshot, Result, RoundedCoords } from "core";
+import type { ContextSnapshot, DayRecord, Result, RoundedCoords } from "core";
 
 export type ContextVariable = "weather" | "pollen" | "air_quality";
 
@@ -16,9 +16,22 @@ export type ProviderError =
   | { kind: "server_error"; status: number }
   | { kind: "malformed_response" };
 
+/** Whole days at one place (AAI-151). */
+export interface DaysRequest extends RoundedCoords {
+  /** First and last calendar day ("YYYY-MM-DD"), at most about 90 days back. */
+  from: string;
+  to: string;
+  /** IANA time zone in which the days begin and end. */
+  timezone: string;
+}
+
 export interface WeatherProvider {
   readonly name: string;
+  /** Credit line for what getDays returns. */
+  readonly attribution?: string;
   getContext(
     request: ContextRequest,
   ): Promise<Result<ContextSnapshot, ProviderError>>;
+  /** Missing where a source has no whole days (the demo's fixtures). */
+  getDays?(request: DaysRequest): Promise<Result<DayRecord[], ProviderError>>;
 }

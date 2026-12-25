@@ -1,6 +1,7 @@
-import type { Analysis, Share } from "core";
+import type { Analysis, Factor, Share } from "core";
 import type { TFunction } from "i18next";
 import type { Locale } from "../../i18n";
+import { fromContext } from "../context/Attribution";
 
 export const WEEK_OPTIONS = [4, 8, 12] as const;
 export type Weeks = (typeof WEEK_OPTIONS)[number];
@@ -13,10 +14,20 @@ export function weeksFrom(value: string | undefined): Weeks {
 export const episodesText = (s: Share, t: TFunction) =>
   t("analysis.ofEpisodes", { with: s.with, count: s.known });
 
-export const fineDaysText = (s: Share, t: TFunction) =>
+/** Only measured factors can be known on a day without an entry. */
+export const comparesUnlogged = (triggerId: string, withUnlogged: boolean) =>
+  withUnlogged && fromContext(triggerId);
+
+export const otherDaysText = (
+  { triggerId, otherDays: s }: Pick<Factor, "triggerId" | "otherDays">,
+  withUnlogged: boolean,
+  t: TFunction,
+) =>
   s.known === 0
     ? t("analysis.noFineDays")
-    : t("analysis.ofFineDays", { with: s.with, count: s.known });
+    : comparesUnlogged(triggerId, withUnlogged)
+      ? t("analysis.ofOtherDays", { with: s.with, count: s.known })
+      : t("analysis.ofFineDays", { with: s.with, count: s.known });
 
 /** "2 Mar to 14 Apr" in the reader's language. */
 export function windowText(

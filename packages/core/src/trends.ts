@@ -1,3 +1,4 @@
+import { valuesOf } from "./days.js";
 import { HIGH_POLLEN, POOR_AQI } from "./features.js";
 import type { Episode, POLLEN_TYPES } from "./schemas.js";
 
@@ -101,17 +102,14 @@ export interface SeverityByContext {
 }
 
 function valueOf(e: Pick<Episode, "context">, v: TrendVariable): number | null {
-  const c = e.context;
-  if (c?.status !== "ok") return null;
+  const day = valuesOf(e.context);
   switch (v.kind) {
     case "pollen":
-      return c.pollen_grains_m3 && (c.pollen_status ?? "ok") === "ok"
-        ? c.pollen_grains_m3[v.type]
-        : null;
+      return day.pollen_mean_grains_m3?.[v.type] ?? null;
     case "humidity":
-      return c.humidity_pct;
+      return day.humidity_mean_pct;
     case "aqi":
-      return c.european_aqi;
+      return day.european_aqi_max;
   }
 }
 
