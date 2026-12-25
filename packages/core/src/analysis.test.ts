@@ -8,6 +8,7 @@ import {
   settleBand,
 } from "./analysis.js";
 import { valuesOf } from "./days.js";
+import { COLD, MEDICINE } from "./features.js";
 import { demoCheckIns, demoEpisodes } from "./demo.js";
 import type { CheckIn, ContextSnapshot, Episode } from "./schemas.js";
 import { weeklyAverage, weeklyCounts } from "./trends.js";
@@ -67,7 +68,11 @@ const range = (count: number, from = 0, step = 1) =>
 const run = (
   episodes: Episode[],
   checkIns: CheckIn[],
-  over: { weeks?: number; symptom?: string | null } = {},
+  over: {
+    weeks?: number;
+    symptom?: string | null;
+    known?: string[];
+  } = {},
 ) => analyse({ episodes, checkIns, now, weeks: 8, dayOf, ...over });
 const birch = (a: ReturnType<typeof run>) =>
   a.factors.find((f) => f.triggerId === "pollen.birch");
@@ -291,6 +296,75 @@ describe("analyse", () => {
     expect(birch(a)?.overlaps).toEqual([
       { triggerId: "air_quality.aqi_poor", count: 2 },
     ]);
+  });
+
+  it("leaves out days with a cold, good or bad, and never names it (AAI-170)", () => {
+    const a = run(
+      [
+        ...range(5, 1, 2).map((d) => episode(d)),
+        // Bad days without any pollen, because of a cold.
+        ...range(4, 21).map((d) =>
+          episode(d, { context: ctx(0), exposures: [COLD] }),
+        ),
+      ],
+      [
+        ...range(4, 2, 2).map((d) => fine(d)),
+        fine(30, { context: ctx(300), exposures: [COLD] }),
+      ],
+    );
+    expect(a.coldDays).toBe(5);
+    expect(birch(a)).toMatchObject({
+      episodes: { with: 5, known: 5 },
+      otherDays: { with: 0, known: 4 },
+    });
+    expect(a.factors.map((f) => f.triggerId)).toEqual(["pollen.birch"]);
+    // The entries themselves still count as entries.
+    expect(a.episodes).toHaveLength(9);
+  });
+
+  it("doesn't let a fine day with medicine clear what was around", () => {
+    const a = run(
+      range(5, 1, 2).map((d) => episode(d, { exposures: [MEDICINE] })),
+      [
+        ...range(4, 2, 2).map((d) => fine(d)),
+        fine(12, { context: ctx(300), exposures: [MEDICINE] }),
+      ],
+    );
+    expect(a.medicineDays).toBe(1);
+    // Symptoms in spite of medicine still count.
+    expect(birch(a)).toMatchObject({
+      episodes: { with: 5, known: 5 },
+      otherDays: { with: 0, known: 4 },
+    });
+    expect(a.factors.map((f) => f.triggerId)).toEqual(["pollen.birch"]);
+  });
+
+  it("asks for less proof of what is already known, but not for none", () => {
+    // Animals on all three bad days and on none of the three fine ones, among ten others.
+    const around = (i: number, animals: boolean) => ({
+      context: null,
+      exposures: [
+        ...(animals ? [{ category: "animal" as const, item: "animals" }] : []),
+        ...range(10)
+          .filter((k) => (k + i) % 2 === 0)
+          .map((k) => ({
+            category: "food" as const,
+            item: `food ${String(k)}`,
+          })),
+      ],
+    });
+    const some = range(3).map((i) => episode(1 + 2 * i, around(i, true)));
+    const good = range(3).map((i) => fine(2 + 2 * i, around(i, false)));
+    const animals = (a: ReturnType<typeof run>) =>
+      a.factors.find((f) => f.triggerId === "animal.animals");
+    const known = ["animal.animals"];
+    expect(animals(run(some, good))).toMatchObject({
+      band: "insufficient",
+      heldBack: { by: "chance" },
+    });
+    expect(animals(run(some, good, { known }))?.band).toBe("low");
+    const same = range(3).map((i) => fine(2 + 2 * i, around(i, true)));
+    expect(animals(run(some, same, { known }))?.band).toBe("insufficient");
   });
 
   it("has nothing to say without entries", () => {

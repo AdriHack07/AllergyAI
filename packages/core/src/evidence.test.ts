@@ -10,7 +10,11 @@ import {
 const day = (
   sick: boolean,
   values: Record<string, number | null>,
-): DayObservation => ({ sick, value: (id) => values[id] ?? null });
+  load = sick ? 1 : 0,
+): DayObservation => {
+  const value = (id: string) => values[id] ?? null;
+  return { sick, load, value, recent: value };
+};
 const times = <T>(n: number, make: (i: number) => T) =>
   Array.from({ length: n }, (_, i) => make(i));
 const yesNo = (triggerId: string) => ({ triggerId, graded: false, weight: 1 });
@@ -99,5 +103,43 @@ describe("weighEvidence", () => {
         day(i % 5 === 0 ? !d.sick : d.sick, { birch: d.value("birch") }),
       );
     expect(chance(noisy(block))).toBeGreaterThan(chance(noisy(mixed)));
+  });
+});
+
+describe("graded factors", () => {
+  const grass = (triggerId = "grass") => ({
+    triggerId,
+    graded: true,
+    weight: 1,
+  });
+  const level = [0, 3, 1, 0, 2, 3, 0, 1, 3, 2, 0, 1, 2, 0, 3, 1];
+
+  it("fits better when worse days had more of it (AAI-170)", () => {
+    const chance = (load: (v: number) => number) =>
+      weighEvidence(
+        level.map((v) => day(v >= 2, { grass: v }, load(v))),
+        [grass()],
+      ).get("grass")?.chance ?? 1;
+    // The same sick days; only how bad they were differs.
+    expect(chance((v) => (v === 3 ? 1.3 : v === 2 ? 0.7 : 0))).toBeLessThan(
+      chance((v) => (v === 3 ? 0.7 : v === 2 ? 1.3 : 0)),
+    );
+  });
+
+  it("reads three days together when that fits better", () => {
+    const late = level.map((v, i): DayObservation => {
+      const recent = (v + (level[i - 1] ?? 0) + (level[i - 2] ?? 0)) / 3;
+      return {
+        sick: recent > 1.2,
+        load: recent > 1.2 ? 1 : 0,
+        value: () => v,
+        recent: () => recent,
+      };
+    });
+    const chance = (days: DayObservation[]) =>
+      weighEvidence(days, [grass()]).get("grass")?.chance ?? 1;
+    expect(chance(late)).toBeLessThan(
+      chance(late.map((d) => ({ ...d, recent: d.value }))),
+    );
   });
 });

@@ -85,6 +85,15 @@ export default function ProfileScreen() {
           t("settings.homeShort"),
           profile.home?.placeName ?? t("settings.notSet"),
         )}
+        {backend.mode !== "supabase" &&
+          row(
+            "allergies",
+            "flower",
+            t("settings.allergies"),
+            profile.knownAllergies?.length
+              ? String(profile.knownAllergies.length)
+              : t("settings.notSet"),
+          )}
       </ListGroup>
       <ListGroup>
         <PremiumRow />

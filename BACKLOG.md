@@ -720,3 +720,12 @@ Deps: 071
 AC:
 - [x] "Fine" is still stored by one tap, before any answer.
 - [x] "None of these" is stored as an answer and differs from no answer.
+
+### AAI-170 Severity, three-day pollen, colds, medicine and known allergies
+Deps: 152
+- DECISIONS D63. More of what the person knows flows into the on-phone analysis.
+AC:
+- [x] Days with a cold and fine days with medicine are left out, and the detail page says so.
+- [x] A known allergy needs less proof but is not named without a fit.
+- [x] Known allergies are in the export and stay on the phone.
+- [x] Simulated diaries: more real triggers found, no more wrong ones.

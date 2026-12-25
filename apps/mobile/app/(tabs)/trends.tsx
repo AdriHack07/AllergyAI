@@ -26,7 +26,10 @@ import {
   windowText,
   type Weeks,
 } from "../../src/features/analysis/texts";
-import { useEntries } from "../../src/features/analysis/useEntries";
+import {
+  useEntries,
+  useKnownAllergies,
+} from "../../src/features/analysis/useEntries";
 import { WeekChart } from "../../src/features/analysis/WeekChart";
 import {
   Attribution,
@@ -121,6 +124,7 @@ function Analysis({
   const [week, setWeek] = useState<number | null>(null);
   const [now] = useState(() => new Date());
 
+  const known = useKnownAllergies();
   const result = analyse({
     episodes,
     checkIns,
@@ -128,6 +132,7 @@ function Analysis({
     weeks,
     symptom,
     dayOf: dayKeyIn,
+    known,
     ...(homeDays ? { homeDays: homeDays.days } : {}),
   });
   const inWindow = [
