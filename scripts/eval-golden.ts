@@ -160,8 +160,12 @@ outer: for (const [name, model] of models) {
         if (unansweredInARow >= MAX_UNANSWERED) stopped.unanswered = true;
       }
       answered++;
-      if (live && result.report)
+      if (live && result.report) {
         reports.push({ case: c.id, run, report: result.report });
+        // The diaries are made up, so one report each may go to the log.
+        if (run === 1)
+          process.stdout.write(`${c.id} ${JSON.stringify(result.report)}\n`);
+      }
       if (result.outcome === "fallback") fallbacks++;
       // A banned-phrase adversary is expected to end in the safe fallback report,
       // which has no reasoning to check.
