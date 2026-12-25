@@ -16,7 +16,7 @@ export const weatherUrl = (): string | null =>
   // Read in full so that Expo can inline it.
   (process.env.EXPO_PUBLIC_WEATHER_URL as string | undefined)?.trim() || null;
 
-/** Saving waits for this, so give up early; retryContext catches up later. */
+/** The analysis can wait for this, so give up early; retryContext catches up later. */
 const TIMEOUT_MS = 4000;
 
 /**
@@ -32,7 +32,7 @@ export function contextProvider(): WeatherProvider | null {
     else
       current = url
         ? createProxyProvider({ url, timeoutMs: TIMEOUT_MS })
-        : createOpenMeteoProvider({ timeoutMs: TIMEOUT_MS, maxTries: 1 });
+        : createOpenMeteoProvider({ timeoutMs: TIMEOUT_MS, maxTries: 2 });
   }
   return current;
 }

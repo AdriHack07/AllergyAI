@@ -76,4 +76,8 @@ export interface Backend {
   deleteEpisode(id: string): Promise<Result<null, BackendError>>;
   /** Looks up weather again for entries logged while it couldn't be reached. */
   retryContext?(): Promise<void>;
+  /** Runs `listener` when a lookup completed a stored entry. Returns the way to stop. */
+  onContextChange?(listener: () => void): () => void;
+  /** Resolves once no lookup is running (tests). */
+  contextSettled?(): Promise<void>;
 }

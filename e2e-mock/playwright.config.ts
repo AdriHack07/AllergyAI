@@ -46,6 +46,8 @@ export default defineConfig({
   reporter: [["list"]],
   use: {
     baseURL: BASE_URL,
+    // Popups close at once, so a step never meets one that is still sliding out.
+    contextOptions: { reducedMotion: "reduce" },
     storageState: CONSENTED_STATE,
     trace: "off",
     timezoneId: TIMEZONE,
