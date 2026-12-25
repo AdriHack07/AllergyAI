@@ -7,7 +7,7 @@ Colours, type and shapes come from `DESIGN-SYSTEM.md` (Clear Bloom, D19). This f
 **Changes on 2026-12-22** (they win over the text and pictures below):
 
 - The app visuals show the Flow v2 design Adrien approved as "our UI skeleton" (flower, four faces, tabs Today, History, Analysis, Profile). The hero phone is the Today screen; the log card is face, symptom, saved. `log.lead` says so.
-- The trigger analysis will be a paid extra, price open. `honest.lead` and the FAQ say it is paid. The free Patterns chart shows episodes only, without pollen, because linking symptoms to a trigger is what the analysis sells.
+- The trigger analysis will be a paid extra, prices decided on 2026-12-23 (D40). `honest.lead` and the FAQ say it is paid, without an amount. The free Patterns chart shows episodes only, without pollen, because linking symptoms to a trigger is what the analysis sells.
 - No "no tracking" promise while it is open what usage data the app collects. "No ads" stays.
 - The map sheet names the readings instead of showing values.
 - The app's name and the domain live in `apps/web/src/site.json`; copy uses `{{name}}`. New pages need one line in `apps/web/src/pages-list.ts`.

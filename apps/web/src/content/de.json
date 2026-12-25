@@ -104,11 +104,11 @@
       },
       "whoSees": {
         "q": "Wer sieht meine Einträge?",
-        "a": "Deine Einträge sind nur für dich. Die Analyse nutzt einen KI-Anbieter, und nur wenn du dem gesondert zustimmst. Vor dem Start steht in der Datenschutzerklärung, was dein Handy verlässt und warum."
+        "a": "Nur du. Deine Einträge bleiben auf deinem Handy, und es gibt kein Konto. Für Wetter, Pollen und Luft sendet die App eine Uhrzeit und einen auf etwa 1 km gerundeten Ort oder die Stadt, die du eintippst, ohne deine Symptome. Nutzungszahlen werden nur gesendet, wenn du zustimmst."
       },
       "cost": {
         "q": "Was wird es kosten?",
-        "a": "Das Tagebuch soll kostenlos sein. Die Analyse möglicher Auslöser wird ein kostenpflichtiges Extra. Der Preis steht noch nicht fest."
+        "a": "Das Tagebuch soll kostenlos sein. Die Analyse möglicher Auslöser wird ein kostenpflichtiges Extra. Den Preis siehst du in der App, bevor du kaufst."
       }
     },
     "title": "Fragen zu {{name}}",

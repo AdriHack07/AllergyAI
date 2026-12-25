@@ -244,7 +244,7 @@ Adrien asked for as much usage data as privacy allows, A/B tests of flows, layou
 - **Prices (Adrien, 2026-12-23):** EUR 5 for one report, or a subscription with unlimited reports and all of Premium at EUR 5 a month or EUR 30 a year. No free trial. The demo shows the same prices.
 - **Single report (agent):** covers all entries so far, is saved on the phone and stays readable without a subscription; a report with newer entries is a new purchase and replaces it. It is a consumable, so Apple can't restore it on another phone, and the paywall says so. It is sold only from 3 entries with symptoms and 3 fine days, because before that it could only say "not enough evidence". The purchase is finished in StoreKit only after the report is saved, so a crash or "Delete everything" in between doesn't lose it.
 - **Apple's rules built in:** the billed amount is the most prominent price and is in the button, no trial switch, renewal terms, restore and terms link on the same screen (guidelines 3.1.1, 3.1.2).
-- **Before release:** set `PRIVACY_URL`; a commercial Open-Meteo plan, because its free tier excludes apps with subscriptions; test a purchase on a real iPhone in Apple's sandbox.
+- **Before release:** set the website in `apps/mobile/src/legal/site.json` (privacy policy link); a commercial Open-Meteo plan, because its free tier excludes apps with subscriptions; test a purchase on a real iPhone in Apple's sandbox.
 - Android has no purchases yet: it shows the locked state without a way to buy.
 
 ## D52. 200% text: the emergency message scrolls with the popup on short screens (AAI-035) — Proposed (agent, 2026-12-24)
