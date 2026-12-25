@@ -129,18 +129,29 @@ const SEVERITY_STEP = 0.3;
 
 type Observed = Pick<Episode, "exposures" | "exposures_noted" | "context">;
 
+/** Every factor asks for the same entries again, so each entry is worked out once. */
+const factorsByEntry = new WeakMap<
+  Observed,
+  ReadonlyMap<string, TriggerCategory>
+>();
+
 /** Factors that were there on the day of an entry. */
-function factorsOf(e: Observed): Map<string, TriggerCategory> {
+function factorsOf(e: Observed): ReadonlyMap<string, TriggerCategory> {
+  const done = factorsByEntry.get(e);
+  if (done) return done;
   const found = triggersOf({ exposures: e.exposures, context: null });
   const day = valuesOf(e.context);
   for (const { triggerId, category } of MEASURED)
     if (hadFactor(day, triggerId)) found.set(triggerId, category);
+  factorsByEntry.set(e, found);
   return found;
 }
 
+const MEASURED_IDS = new Set(MEASURED.map((m) => m.triggerId));
+
 /** Whether an entry holds the data that could show this factor, present or not. */
 function knows(e: Observed, triggerId: string): boolean {
-  if (MEASURED.some((m) => m.triggerId === triggerId))
+  if (MEASURED_IDS.has(triggerId))
     return hadFactor(valuesOf(e.context), triggerId) !== null;
   // Saying what was around is optional, so an empty list alone says nothing.
   // A cold or medicine alone doesn't answer what was around either.

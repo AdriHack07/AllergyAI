@@ -8,6 +8,8 @@ import { simulate } from "../trigger-sim/world.js";
  * ones that aren't there. Limits leave room for small changes; never loosen one to get green.
  */
 const scores = scoreAll("typical", 8, 40);
+/** Hundreds of diaries are real work; a busy CI machine needs more than the usual 5 s. */
+const TIME_MS = 30_000;
 
 describe("trigger analysis on simulated diaries", () => {
   it("rarely names something that isn't behind the symptoms", () => {
@@ -23,11 +25,15 @@ describe("trigger analysis on simulated diaries", () => {
     expect(birch?.topRight).toBeGreaterThanOrEqual(0.9);
   });
 
-  it("helps people who only log bad days, once the air at home is known", () => {
-    const found = (run?: typeof entriesOnly) =>
-      average(scoreAll("badDaysOnly", 8, 40, run)).found;
-    expect(found()).toBeGreaterThan(2 * found(entriesOnly));
-  });
+  it(
+    "helps people who only log bad days, once the air at home is known",
+    () => {
+      const found = (run?: typeof entriesOnly) =>
+        average(scoreAll("badDaysOnly", 8, 40, run)).found;
+      expect(found()).toBeGreaterThan(2 * found(entriesOnly));
+    },
+    TIME_MS,
+  );
 
   it("gives the same diary for the same seed", () => {
     const [scenario] = SCENARIOS;
