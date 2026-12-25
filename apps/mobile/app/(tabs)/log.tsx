@@ -1,6 +1,6 @@
 import type { CheckIn } from "core";
-import { useFocusEffect } from "expo-router";
-import { useCallback, useRef, useState } from "react";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { isOnDevice, useBackend, type StoredEpisode } from "../../src/backend";
@@ -25,6 +25,7 @@ import { haptics } from "../../src/theme/motion";
 import { radii, type Theme } from "../../src/theme/tokens";
 import { useStyles } from "../../src/theme/useStyles";
 import { track } from "../../src/usage";
+import { useWidgetImport } from "../../src/widgets/imported";
 
 export function greetingKey(hour: number) {
   if (hour >= 5 && hour < 12) return "log.greeting.morning";
@@ -68,6 +69,15 @@ export default function TodayScreen() {
       void load();
     }, [load]),
   );
+  useWidgetImport(load);
+
+  // The widget opens /log?level=3 for "Awful" and "Other": go straight to the popup.
+  const router = useRouter();
+  const { level: asked } = useLocalSearchParams<{ level?: string }>();
+  useEffect(() => {
+    if (asked !== undefined && /^[123]$/.test(asked))
+      setLogging({ level: toLevel(Number(asked)) });
+  }, [asked]);
 
   const ongoing = findOngoing(episodes, new Date());
 
@@ -109,6 +119,8 @@ export default function TodayScreen() {
   const closed = async (result: Promise<SaveState>) => {
     const edited = logging?.existing !== undefined;
     setLogging(null);
+    // Cleared here, not on opening: a cold start can't navigate yet. The same face works again.
+    if (asked !== undefined) router.setParams({ level: undefined });
     const state = await result;
     if (state.kind === "failed") {
       track("error_shown", { where: "save" });

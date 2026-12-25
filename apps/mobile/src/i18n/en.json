@@ -518,6 +518,10 @@
     "newReport": "Get a new report",
     "openPaid": "Create your paid report"
   },
+  "widget": {
+    "again": "Log again",
+    "setup": "Open the app to start"
+  },
   "today": {
     "fineTitle": "Lovely. Enjoy it!",
     "loggedTitle": "Feel better soon",

@@ -7,6 +7,7 @@ import { ConsentProvider, type ConsentStore } from "./consent";
 import { createI18n, type Locale } from "./i18n";
 import { PremiumProvider, type PremiumStore } from "./premium";
 import { PreferencesProvider, type ProfileStore } from "./profile";
+import { WidgetSync } from "./widgets/WidgetSync";
 
 export function AppProviders({
   locale,
@@ -33,7 +34,10 @@ export function AppProviders({
           <ConsentProvider store={consentStore}>
             <PreferencesProvider store={profileStore}>
               <PremiumProvider store={premiumStore}>
-                <BackendProvider backend={backend}>{children}</BackendProvider>
+                <BackendProvider backend={backend}>
+                  <WidgetSync />
+                  {children}
+                </BackendProvider>
               </PremiumProvider>
             </PreferencesProvider>
           </ConsentProvider>
