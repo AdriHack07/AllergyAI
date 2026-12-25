@@ -313,6 +313,15 @@ test("first start to delete everything", async ({ page, context, network }) => {
     expect(bundle.check_ins).toHaveLength(1);
   });
 
+  await test.step("consent withdrawn: export and delete stay reachable", async () => {
+    await page.goto("/settings");
+    await byTestId(page, "open-privacy").click();
+    await byTestId(page, "consent-toggle-health_data").click();
+    await expect(byTestId(page, "consent-health_data")).toBeVisible();
+    await expect(byTestId(page, "export-json")).toBeVisible();
+    await expectNoSeriousA11yViolations(page);
+  });
+
   await test.step("delete everything empties storage", async () => {
     await byTestId(page, "wipe").click();
     await byTestId(page, "wipe-yes").click();

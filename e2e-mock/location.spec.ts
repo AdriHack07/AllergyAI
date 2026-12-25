@@ -16,21 +16,25 @@ test("manual city search sets a rounded location and the episode gets context", 
   await expect(byTestId(page, "location-chosen")).toContainText("Vienna");
   await byTestId(page, "part-done").click();
   await expectSaved(page);
-  const stored = await page.evaluate(
-    () =>
-      JSON.parse(
-        localStorage.getItem("allergyai.demo.v1.episodes") ?? "[]",
-      ) as {
-        location: unknown;
-        context: { status: string } | null;
-      }[],
-  );
-  expect(stored[0]?.location).toEqual({
+  const stored = () =>
+    page.evaluate(
+      () =>
+        JSON.parse(
+          localStorage.getItem("allergyai.demo.v1.episodes") ?? "[]",
+        ) as {
+          location: unknown;
+          context: { status: string } | null;
+        }[],
+    );
+  expect((await stored())[0]?.location).toEqual({
     lat: 48.21,
     lon: 16.37,
     source: "manual_place",
   });
-  expect(stored[0]?.context?.status).toBe("ok");
+  // The weather is looked up after saving.
+  await expect
+    .poll(async () => (await stored())[0]?.context?.status)
+    .toBe("ok");
 });
 
 test.describe("device location", () => {
