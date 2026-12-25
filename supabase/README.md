@@ -11,8 +11,8 @@ Run `supabase --help` to see what the CLI can do, or read the [local development
 Project ref `ijpbphtgjmeofvrmhhww` (Frankfurt). Needs `supabase login` or `SUPABASE_ACCESS_TOKEN`.
 
 1. Merge first, and test: `supabase start && supabase test db && pnpm test:integration`.
-2. Tables: `supabase link --project-ref ijpbphtgjmeofvrmhhww`, then `supabase db push --dry-run`, read it, `supabase db push`. Until PR 177 (usage counts) is merged it stops, because its table is already online and its files aren't on `main`.
-3. Functions: `pnpm functions:build`, then `supabase functions deploy weather --project-ref ijpbphtgjmeofvrmhhww --use-api`.
+2. Tables: `supabase link --project-ref ijpbphtgjmeofvrmhhww`, then `supabase db push --dry-run`, read it, `supabase db push`.
+3. Functions: `pnpm functions:build`, then `supabase functions deploy weather usage --project-ref ijpbphtgjmeofvrmhhww --use-api`.
 4. Check: this must answer 200 with `x-sb-edge-region: eu-central-1`.
 
    ```
@@ -24,7 +24,7 @@ Never run `supabase config push`: `config.toml` holds local settings such as the
 
 To add a function: plain TypeScript in `service.ts`, a short `main.ts` like the one in `functions/weather`, an entry in `config.toml`.
 
-Secrets (Dashboard → Edge Functions → Secrets): `OPEN_METEO_API_KEY`. The sign-up list (`waitlist`) needs `RESEND_API_KEY`, `WAITLIST_FROM`, `WAITLIST_NAME`, `WAITLIST_SITE_URL`, `WAITLIST_LEGAL_NOTICE` and `WAITLIST_SECRET` (a long random value), and answers 503 until all six are set. A new value works at once, without deploying.
+Secrets (Dashboard → Edge Functions → Secrets): `OPEN_METEO_API_KEY`, `USAGE_READOUT_TOKEN` for reading the usage counts, and for the sign-up list (`waitlist`) `RESEND_API_KEY`, `WAITLIST_FROM`, `WAITLIST_NAME`, `WAITLIST_SITE_URL`, `WAITLIST_LEGAL_NOTICE` and `WAITLIST_SECRET` (a long random value). `waitlist` answers 503 until all six are set. A new value works at once, without deploying.
 
 To undo a function: deploy the previous commit. To switch it off: `supabase functions delete weather`; the app then saves entries without weather and fills it in later.
 

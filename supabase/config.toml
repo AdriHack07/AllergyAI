@@ -60,6 +60,11 @@ enabled = false
 verify_jwt = false
 entrypoint = "./functions/dist/weather/index.js"
 
+# Open for the same reason; reading the counts needs USAGE_READOUT_TOKEN (D32).
+[functions.usage]
+verify_jwt = false
+entrypoint = "./functions/dist/usage/index.js"
+
 [functions.waitlist]
 verify_jwt = false
 entrypoint = "./functions/dist/waitlist/index.js"

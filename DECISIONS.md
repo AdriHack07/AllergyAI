@@ -253,11 +253,20 @@ Adrien asked for as much usage data as privacy allows, A/B tests of flows, layou
 - **Before release:** set the website in `apps/mobile/src/legal/site.json` (privacy policy link); a commercial Open-Meteo plan, because its free tier excludes apps with subscriptions; test a purchase on a real iPhone in Apple's sandbox.
 - Android has no purchases yet: it shows the locked state without a way to buy.
 
+## D41. iPhone widget — Decided (Adrien: widgets in the MVP; agent: the details), 2026-12-22
+
+- One widget in three sizes. Medium logs without opening the app: face, then symptom, saved. Small and the round Lock Screen one open Today.
+- "Awful" and "Other" open the logging popup in the app, because red flags are checked only there. The widget never offers a red-flag symptom.
+- The widget shows no past entries, no places and no possible triggers, so it gives away nothing the paywall sells, and nothing about health on the Lock Screen.
+- Built with `expo-widgets`. The app stores what was tapped when it is next opened or brought to the front, with the time of the tap. Before consent the widget only opens the app; what waits there is dropped when consent is withdrawn.
+- Logging inside the widget needs iOS 17. On iOS 16 a tap opens the app.
+- Android and the web have no widget.
+
 ## D60. Hosted backend and weather function (AAI-140) — Decided (Adrien: restore and deploy; the rest agent), 2026-12-24
 
 - **Project:** Supabase "AllergyAI (new)", ref `ijpbphtgjmeofvrmhhww`, Frankfurt, free plan. It held one empty table from an earlier attempt (`symptom_logs`), which stays untouched. All migrations up to `20261224115000`, plus the sign-up and usage tables of PRs 145 and 177, are applied.
 - **Why a function:** the paywall ends the use of Open-Meteo's free tier (D5) and the key must not be in the app. `supabase/functions/weather` adds `OPEN_METEO_API_KEY`. Until that secret is set it uses the free endpoints, which is for development only.
-- **Open but limited:** there is no sign-in, so it takes only rounded coordinates with a time in the last 90 days, or a city name. 300 requests an hour per network address, 30,000 calls to Open-Meteo a day. The app's burst after being offline is 20.
+- **Open but limited:** there is no sign-in, so it takes only rounded coordinates with a time in the last 90 days, or a city name. 300 requests an hour per network address, 14,000 calls to Open-Meteo a day, plus 1,000 requests for more than two weeks of whole days, which Open-Meteo counts as several calls each. Together that stays under 1,000,000 a month. The app's burst after being offline is 20.
 - **Privacy:** requests are POSTs, because Supabase logs addresses of requests but not their bodies. Coordinates are kept only as a place-and-hour cache for 1 hour. The network address is kept only as a keyed hash that changes every hour. An hourly job deletes both, so nothing is older than 2 hours. The app sends the hour, not the minute.
 - **Region:** Supabase runs functions near the caller unless told otherwise, so the address carries `forceFunctionRegion=eu-central-1`.
 - **Plan:** the Forecast API covers 90 days, so Open-Meteo's Archive API, which its pricing page ties to a dearer plan, isn't needed. Older entries get no weather.
@@ -292,6 +301,17 @@ Measured with simulated diaries (`pnpm sim:triggers`, `scripts/trigger-sim/READM
 - **"Around you"** is asked after saving, on good and bad days alike, with "None of these". An empty list alone means unknown, for episodes too.
 - **A single report is sold from 8 episodes and 5 fine days** (was 3 and 3), because below that it almost never has anything to say.
 - The on-phone report uses the same judgement as the Analysis screen. The evidence for the AI model (`extractFeatures`) is unchanged.
+
+## D63. What the person adds to the analysis (AAI-170) — Medicine: decided (Adrien, 2026-12-25); the rest proposed (agent)
+
+Adrien asked for a more accurate analysis with more flowing into it. Tested on simulated diaries first (`scripts/trigger-sim/README.md`).
+
+- **How bad it was counts** for pollen: a mild day weighs 0.7, an awful one 1.3.
+- **Pollen of three days:** each pollen type is read both ways, that day alone or averaged with the two days before, and the better fit is used.
+- **"A cold"** leaves the day out, good or bad.
+- **"Allergy medicine"** is yes or no: no names, no doses, no advice. A fine day with it is left out, because medicine hides symptoms; a bad day still counts.
+- **Known allergies** (Profile, optional) get four times the chance budget. They still have to fit the entries. The list stays on the phone, is part of the export and is deleted with everything else.
+- The detail page says when days were left out and when less proof was needed.
 
 ## What only Adrien supplies
 

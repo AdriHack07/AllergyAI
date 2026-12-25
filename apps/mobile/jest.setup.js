@@ -9,3 +9,5 @@ jest.mock("expo-sqlite/localStorage/install", () => ({}));
 
 // The App Store module is native; purchase logic is tested with a fake (premium/*.test.ts).
 jest.mock("expo-iap", () => ({}));
+// The widget lives outside the app and needs the native build; tests pass their own bridge.
+jest.mock("expo-widgets", () => ({ widgetsDirectory: "" }));

@@ -15,6 +15,7 @@ import { usePreferences } from "../../profile";
 import { deviceTimezone } from "../log/form";
 import { loadHomeDays } from "./homeDays";
 import { entriesWithDays } from "./withDays";
+import { useWidgetImport } from "../../widgets/imported";
 
 export type EntriesState =
   | { kind: "loading" }
@@ -26,6 +27,10 @@ export type EntriesState =
       /** The air at home on each day, once known (AAI-151). */
       homeDays: HomeDays | null;
     };
+
+/** What the person says they react to, for `analyse` (AAI-170). */
+export const useKnownAllergies = (): readonly string[] =>
+  usePreferences().profile.knownAllergies ?? [];
 
 /** Looks up the air at home; null without a home, a source or an answer. */
 export function useHomeDays(): () => Promise<HomeDays | null> {
@@ -78,5 +83,6 @@ export function useEntries(): {
       void reload();
     }, [reload]),
   );
+  useWidgetImport(reload);
   return { state, reload };
 }
