@@ -3,6 +3,7 @@ export const PROFILE_PAGES = [
   "units",
   "home",
   "reminder",
+  "allergies",
   "privacy",
   "data",
 ] as const;

@@ -54,7 +54,9 @@
       "animals": "Animals",
       "outdoors": "Outdoors",
       "cleaning_products": "Cleaning products",
-      "new_cosmetics": "New cosmetics"
+      "new_cosmetics": "New cosmetics",
+      "cold_or_flu": "A cold",
+      "allergy_medicine": "Allergy medicine"
     },
     "notes": "Notes (optional)",
     "notesHint": "Please leave out names and other personal details.",
@@ -230,13 +232,18 @@
     "wipe": "Delete everything",
     "wipeConfirm": "Delete all your entries, reports and settings from this device? This can't be undone.",
     "wipeSubscription": "This does not cancel your Premium subscription. You can cancel it in your Apple account settings.",
-    "legal": { "privacy": "Privacy policy", "imprint": "Legal notice" },
+    "legal": {
+      "privacy": "Privacy policy",
+      "imprint": "Legal notice"
+    },
     "wipeYes": "Yes, delete everything",
     "wipeFailed": "Couldn't delete your data. Please try again.",
     "wipeDone": "Everything was deleted from this device.",
     "onPhone": "Your entries stay on this phone.",
     "withdrawHintLocal": "Withdrawing stops new processing straight away.",
-    "subtitle": "Settings and your data"
+    "subtitle": "Settings and your data",
+    "allergies": "Known allergies",
+    "allergiesHint": "Tick only what you already know, for example from an allergy test. The analysis then needs less proof for these. They are not sent anywhere."
   },
   "states": {
     "noEpisodes": {
@@ -517,7 +524,7 @@
     "since": "since {{time}}",
     "end": "It's over",
     "failed": "That didn't save. Please try again.",
-    "around": "What was around you today?",
+    "around": "What else was there today?",
     "aroundNone": "None of these"
   },
   "history": {
@@ -596,7 +603,27 @@
     "coincidence": "This may be associated with your symptoms, or it may be coincidence.",
     "disclaimer": "This is not a diagnosis. These patterns can be wrong. If you are worried, talk to a doctor.",
     "goneTitle": "Nothing to show",
-    "goneBody": "This doesn't appear in your entries for this period."
+    "goneBody": "This doesn't appear in your entries for this period.",
+    "coldDays_one": "{{count}} day with a cold was left out.",
+    "coldDays_other": "{{count}} days with a cold were left out.",
+    "medicineDays_one": "{{count}} fine day with allergy medicine was left out, because medicine can hide symptoms.",
+    "medicineDays_other": "{{count}} fine days with allergy medicine were left out, because medicine can hide symptoms.",
+    "knownAlready": "It is on your list of known allergies, so it needed less proof here."
+  },
+  "usage": {
+    "row": "Usage counts",
+    "title": "Help us improve the app?",
+    "body": "With your yes, the app counts how it is used and sends us those counts, for example “Analysis opened 3 times”. We use them to fix what doesn't work and to compare designs.",
+    "neverTitle": "Never included",
+    "never": "What you log, how you feel, your notes, your places and your patterns. No name, no account, and no number that identifies your phone.",
+    "whereTitle": "Where the counts go",
+    "where": "To our own server in Frankfurt, for 24 months. They are never used for ads or passed on.",
+    "free": "The app works the same either way, and you can change your answer here any time from your profile. Counts already sent can't be deleted, because we can't tell which phone they came from.",
+    "yes": "Yes, share",
+    "no": "No, don't",
+    "nowYes": "You are sharing usage counts.",
+    "nowNo": "You are not sharing usage counts.",
+    "demo": "This is the demo: nothing is sent, whatever you choose."
   },
   "setup": {
     "skip": "Not now",

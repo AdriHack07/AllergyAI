@@ -1,5 +1,5 @@
 /**
- * The daily reminder (AAI-161, DECISIONS D62). Each day is planned on its own, so a day that
+ * The daily reminder (AAI-181, DECISIONS D62). Each day is planned on its own, so a day that
  * already has an entry stays quiet, and the reminders end by themselves when the app isn't
  * opened any more: only the next REMINDER_DAYS days are ever planned.
  */

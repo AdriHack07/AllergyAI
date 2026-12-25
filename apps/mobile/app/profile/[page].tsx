@@ -10,6 +10,7 @@ import {
   type ProfilePage,
 } from "../../src/features/settings/pages";
 import {
+  AllergiesPage,
   HomePage,
   LanguagePage,
   UnitsPage,
@@ -22,6 +23,7 @@ const PAGES: Record<ProfilePage, { title: string; Body: ComponentType }> = {
   units: { title: "settings.units", Body: UnitsPage },
   home: { title: "settings.home", Body: HomePage },
   reminder: { title: "reminder.title", Body: ReminderPage },
+  allergies: { title: "settings.allergies", Body: AllergiesPage },
   privacy: { title: "settings.privacy", Body: PrivacyPage },
   data: { title: "settings.yourData", Body: DataPage },
 };

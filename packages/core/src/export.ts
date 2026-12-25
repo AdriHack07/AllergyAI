@@ -38,6 +38,8 @@ export const ExportBundle = z.strictObject({
           place_name: z.string().nullable(),
         })
         .nullable(),
+      /** Trigger ids the person says they react to (AAI-170). */
+      known_allergies: z.array(z.string()).optional(),
     })
     .nullable(),
   /** Time of the daily reminder on this device ("18:00"), or null when it is off. */

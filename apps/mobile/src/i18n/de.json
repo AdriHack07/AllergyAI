@@ -54,7 +54,9 @@
       "animals": "Tiere",
       "outdoors": "Draußen",
       "cleaning_products": "Putzmittel",
-      "new_cosmetics": "Neue Kosmetik"
+      "new_cosmetics": "Neue Kosmetik",
+      "cold_or_flu": "Erkältung",
+      "allergy_medicine": "Allergie-Medikament"
     },
     "notes": "Notizen (optional)",
     "notesHint": "Bitte lass Namen und andere persönliche Angaben weg.",
@@ -230,13 +232,18 @@
     "wipe": "Alles löschen",
     "wipeConfirm": "Alle deine Einträge, Berichte und Einstellungen von diesem Gerät löschen? Das kann nicht rückgängig gemacht werden.",
     "wipeSubscription": "Dein Premium-Abo wird dadurch nicht gekündigt. Kündigen kannst du es in deinen Apple-Kontoeinstellungen.",
-    "legal": { "privacy": "Datenschutzerklärung", "imprint": "Impressum" },
+    "legal": {
+      "privacy": "Datenschutzerklärung",
+      "imprint": "Impressum"
+    },
     "wipeYes": "Ja, alles löschen",
     "wipeFailed": "Deine Daten konnten nicht gelöscht werden. Bitte versuche es erneut.",
     "wipeDone": "Alles wurde von diesem Gerät gelöscht.",
     "onPhone": "Deine Einträge bleiben auf diesem Handy.",
     "withdrawHintLocal": "Ein Widerruf stoppt die weitere Verarbeitung sofort.",
-    "subtitle": "Einstellungen und deine Daten"
+    "subtitle": "Einstellungen und deine Daten",
+    "allergies": "Bekannte Allergien",
+    "allergiesHint": "Kreuze nur an, was du schon weißt, zum Beispiel aus einem Allergietest. Die Analyse braucht dafür dann weniger Belege. Die Angaben werden nirgendwohin gesendet."
   },
   "states": {
     "noEpisodes": {
@@ -517,7 +524,7 @@
     "since": "seit {{time}}",
     "end": "Vorbei",
     "failed": "Das wurde nicht gespeichert. Bitte versuch es noch einmal.",
-    "around": "Was war heute um dich herum?",
+    "around": "Was war heute sonst noch?",
     "aroundNone": "Nichts davon"
   },
   "history": {
@@ -596,7 +603,27 @@
     "coincidence": "Das kann mit deinen Beschwerden zusammenhängen oder Zufall sein.",
     "disclaimer": "Das ist keine Diagnose. Diese Muster können falsch sein. Wenn du dir Sorgen machst, sprich mit einer Ärztin oder einem Arzt.",
     "goneTitle": "Nichts zu zeigen",
-    "goneBody": "Das kommt in deinen Einträgen für diesen Zeitraum nicht vor."
+    "goneBody": "Das kommt in deinen Einträgen für diesen Zeitraum nicht vor.",
+    "coldDays_one": "{{count}} Tag mit Erkältung wurde nicht mitgezählt.",
+    "coldDays_other": "{{count}} Tage mit Erkältung wurden nicht mitgezählt.",
+    "medicineDays_one": "{{count}} guter Tag mit Allergie-Medikament wurde nicht mitgezählt, weil es Beschwerden verdecken kann.",
+    "medicineDays_other": "{{count}} gute Tage mit Allergie-Medikament wurden nicht mitgezählt, weil es Beschwerden verdecken kann.",
+    "knownAlready": "Es steht auf deiner Liste bekannter Allergien und brauchte hier deshalb weniger Belege."
+  },
+  "usage": {
+    "row": "Nutzungszahlen",
+    "title": "Hilfst du uns, die App zu verbessern?",
+    "body": "Mit deinem Ja zählt die App, wie sie benutzt wird, und schickt uns diese Zahlen, zum Beispiel „Analyse 3-mal geöffnet“. Damit beheben wir, was nicht funktioniert, und vergleichen Entwürfe.",
+    "neverTitle": "Nie dabei",
+    "never": "Was du einträgst, wie es dir geht, deine Notizen, deine Orte und deine Muster. Kein Name, kein Konto und keine Nummer, die dein Handy erkennbar macht.",
+    "whereTitle": "Wohin die Zahlen gehen",
+    "where": "Auf unseren eigenen Server in Frankfurt, für 24 Monate. Sie werden nie für Werbung verwendet oder weitergegeben.",
+    "free": "Die App funktioniert in beiden Fällen gleich, und du kannst deine Antwort jederzeit über dein Profil ändern. Bereits gesendete Zahlen können wir nicht löschen, weil wir nicht wissen, von welchem Handy sie stammen.",
+    "yes": "Ja, teilen",
+    "no": "Nein",
+    "nowYes": "Du teilst deine Nutzungszahlen.",
+    "nowNo": "Du teilst keine Nutzungszahlen.",
+    "demo": "Das ist die Demo: Es wird nichts gesendet, egal was du wählst."
   },
   "setup": {
     "skip": "Jetzt nicht",

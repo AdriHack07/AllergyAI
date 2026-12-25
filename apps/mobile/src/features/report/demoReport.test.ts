@@ -6,7 +6,7 @@ import {
 } from "core";
 import type { StoredEpisode } from "../../backend";
 import { createI18n } from "../../i18n";
-import { buildDemoReport } from "./demoReport";
+import { buildDemoReport, triggerLabel } from "./demoReport";
 import { episodeBasis } from "./store";
 
 jest.mock("expo-localization", () => ({
@@ -74,6 +74,13 @@ describe("demo report (AAI-029 on the mock backend)", () => {
       present: true,
       matched_rules: ["breathing"],
     });
+  });
+
+  it("names the app's own chips in the reader's language", () => {
+    const label = (locale: "en" | "de") =>
+      triggerLabel("household.cleaning_products", [], createI18n(locale).t);
+    expect(label("en")).toBe("Cleaning products");
+    expect(label("de")).toBe("Putzmittel");
   });
 
   it("labels logged exposures with the text the user typed", () => {

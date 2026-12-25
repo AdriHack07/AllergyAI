@@ -42,7 +42,7 @@ Levels 1 to 3 use the severity scale colours. An episode always has level 1 to 3
 **Today** holds the greeting, "How are you feeling?", a flower that mirrors the state (happy, straight, worried, crying) and the four faces. Nothing else, except one card while symptoms last: face, symptoms, "since 08:42" and the button **It's over**, which stores the duration.
 
 - **Fine:** one tap saves a check-in. The title says so. Tapping Fine again takes it back.
-- **After saving,** good day or bad: "What was around you today?" with the five "Around you" chips and "None of these". Optional, each tap saves at once, gone on the next visit (AAI-152). While it stands beside the "It's over" card, the flower steps aside so the page fits.
+- **After saving,** good day or bad: "What else was there today?" with the five "Around you" chips, "A cold", "Allergy medicine" (AAI-170) and "None of these". Optional, each tap saves at once, gone on the next visit (AAI-152). While it stands beside the "It's over" card, the flower steps aside so the page fits.
 - **A bit, Bad, Awful:** opens the logging popup with that face chosen.
 
 **The logging popup** is a bottom sheet with an x (also: drag down, tap outside, Escape).
@@ -88,15 +88,15 @@ Descriptive numbers from code, no AI. Filters: symptom, and the last 4, 8 or 12 
 
 **Before there is enough to compare** (`MIN_EPISODES` and `MIN_FINE_DAYS` in `src/premium/config.ts`), a card shows both counts as faces filling up, for free and paid users alike. While home is not set, a row leads to it, because fine days get their weather from there.
 
-**Band, set in code** (`packages/core`): `insufficient` with fewer than 3 matching episodes, fewer than 3 fine days with data, or when the factor is not more common in episodes than on fine days. `moderate` only from 6 matching episodes, present in at least 60 % of episodes and less than half as common on fine days. Everything else is `low`. There is no `high`. These counts, by day, are an upper limit: a band drops when the difference could be coincidence or another factor explains it, and the detail page says so (DECISIONS D61).
+**Band, set in code** (`packages/core`): `insufficient` with fewer than 3 matching episodes, fewer than 3 fine days with data, or when the factor is not more common in episodes than on fine days. `moderate` only from 6 matching episodes, present in at least 60 % of episodes and less than half as common on fine days. Everything else is `low`. There is no `high`. These counts, by day, are an upper limit: a band drops when the difference could be coincidence or another factor explains it, and the detail page says so (DECISIONS D61, D63).
 
 ## 7. Profile
 
-A short list without the profile card: language, units, home and reminder with their values, Premium, privacy, your data, sign out. Each row opens its own page (`/profile/<page>`) by push. Export and delete are under "Your data".
+A short list without the profile card: language, units, home, reminder and known allergies with their values, Premium, privacy, your data, sign out. Each row opens its own page (`/profile/<page>`) by push. Export and delete are under "Your data".
 
 ## 8. First run and reminder
 
-Welcome, consent, then two optional questions, each on its own screen with **Not now**, then Today. Every later start opens Today directly.
+Welcome, consent, the usage question where counting is built in (AAI-114), then two optional questions, each on its own screen with **Not now**, then Today. Every later start opens Today directly.
 
 1. **Where's home?** Use my location, or search for a city. Choosing saves and goes on. It is asked because "Fine" is one tap and has no place of its own.
 2. **When should we ask?** Four times to pick from, 6 PM chosen. Only the button "Remind me at 6 PM" opens the system's permission question. A "no" there goes on to Today without a reminder.

@@ -686,6 +686,16 @@ AC:
 - [ ] A single report is sold only when there is enough to compare, is used up once it is saved, and stays readable without a subscription.
 - [ ] The terms say that it is no subscription and can't be restored on another phone.
 
+### AAI-140 Weather function that keeps the Open-Meteo key off the phone
+Deps: 090 · DECISIONS D60
+- `supabase/functions/weather`; the app uses it when `EXPO_PUBLIC_WEATHER_URL` is set (`eas.json`).
+AC:
+- [x] The key goes only to Open-Meteo; exact coordinates, extra fields and other times are refused (`weather/service.test.ts`).
+- [x] Limits per address and per day; expired rows are deleted hourly (`100_weather_quota.sql`).
+- [x] The release build sends only rounded coordinates and the hour, or the typed city name, and only to our function (`pnpm e2e:local`).
+- [x] Deployed in Frankfurt and answering with live data.
+- [ ] `OPEN_METEO_API_KEY` set (needs the commercial plan) and Supabase on a plan that doesn't pause.
+
 ## Milestone Analysis — Trustworthy triggers
 
 Milestone check: `pnpm sim:triggers` meets the limits in `scripts/__tests__/trigger-sim.test.ts`, and the numbers in `scripts/trigger-sim/README.md` are current.
@@ -711,22 +721,38 @@ AC:
 - [x] "Fine" is still stored by one tap, before any answer.
 - [x] "None of these" is stored as an answer and differs from no answer.
 
+### AAI-153 Whole days through the weather function
+Deps: 140, 151
+- `kind: "days"` in `supabase/functions/weather`; `getDays` in the proxy provider. Without it the paid analysis has only the days stored with entries.
+AC:
+- [x] The app gets up to 90 whole days at one rounded place; other ranges and unknown time zones are refused; nothing is stored on the server.
+- [x] Long ranges have their own daily limit.
+
+### AAI-170 Severity, three-day pollen, colds, medicine and known allergies
+Deps: 152
+- DECISIONS D63. More of what the person knows flows into the on-phone analysis.
+AC:
+- [x] Days with a cold and fine days with medicine are left out, and the detail page says so.
+- [x] A known allergy needs less proof but is not named without a fit.
+- [x] Known allergies are in the export and stay on the phone.
+- [x] Simulated diaries: more real triggers found, no more wrong ones.
+
 ## Milestone Habit — first run and reminder
 
-### AAI-160 Setup after consent
+### AAI-180 Setup after consent
 Deps: 013, 014 · FLOW-V2.md §8
 - Home and reminder time, each skippable, then Today.
 AC:
 - [x] Answers are saved and shown in Profile; both can be skipped (`setup.test.tsx`, `e2e-mock/consent.spec.ts`).
 
-### AAI-161 Daily reminder on the phone
-Deps: 160 · DECISIONS D62
+### AAI-181 Daily reminder on the phone
+Deps: 180 · DECISIONS D62
 AC:
 - [x] Quiet on days with an entry; two weeks ahead at most; gone without consent, when off, or when denied (`reminders.test.tsx`).
 - [x] No push entitlement in the iOS build (`store-config.test.ts`).
 - [ ] On a real iPhone: it arrives, opens Today, and stays away after logging.
 
-### AAI-162 Progress and missed days
+### AAI-182 Progress and missed days
 Deps: 073, 074
 AC:
 - [x] Analysis shows how many entries and fine days are still needed, counting days, not taps (`trends.test.tsx`).

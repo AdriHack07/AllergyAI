@@ -67,7 +67,7 @@ async function open(notifier: Notifier | null, url = "/setup") {
 const today = () =>
   screen.findByRole("header", { name: "How are you feeling?" });
 
-describe("setup after consent (AAI-160)", () => {
+describe("setup after consent (AAI-180)", () => {
   it("two answers, then Today: home is saved rounded, the reminder is on", async () => {
     const { notifier, planned } = fakeNotifier();
     const profiles = await open(notifier);

@@ -7,32 +7,49 @@ import {
   skipSetup,
 } from "../e2e-mock/helpers.js";
 
-// AAI-090: the on-phone release as a new user meets it. Open-Meteo is answered from
-// fixtures/; any other request that leaves this machine fails the test.
+// AAI-090: the on-phone release as a new user meets it. Our weather function (AAI-140) is
+// answered here; any other request that leaves this machine fails the test.
 
 const POLLEN_TYPE = /alder|birch|grass|mugwort|olive|ragweed/i;
 
-const fixture = async (name: string) =>
-  JSON.parse(
-    await readFile(
-      new URL(`../fixtures/providers/open-meteo/${name}.json`, import.meta.url),
-      "utf8",
-    ),
-  ) as { hourly?: { time: string[] } };
-
-const FORECAST = "forecast-vienna-2026-04-14";
-const FIXTURES: Record<string, string> = {
-  "geocoding-api.open-meteo.com": "geocoding-vienna",
-  "api.open-meteo.com": FORECAST,
-  "archive-api.open-meteo.com": "archive-vienna-2026-04-14",
-  "air-quality-api.open-meteo.com": "air-quality-vienna-2026-04-14",
+const PLACES = [
+  {
+    id: "2761369",
+    name: "Vienna",
+    country: "Austria",
+    coords: { lat: 48.21, lon: 16.37 },
+  },
+];
+const CONTEXT = {
+  status: "ok",
+  temperature_c: 11.4,
+  humidity_pct: 62,
+  wind_kmh: 9.7,
+  precipitation_mm: 0,
+  pressure_hpa: 996.3,
+  pollen_grains_m3: {
+    alder: 0,
+    birch: 84.2,
+    grass: 1.1,
+    mugwort: 0,
+    olive: 0,
+    ragweed: 0,
+  },
+  pollen_status: "ok",
+  european_aqi: 31,
+  source: "open-meteo-forecast",
+  attribution: "Weather data by Open-Meteo.com (CC BY 4.0)",
 };
 
+interface Sent {
+  kind: string;
+  [field: string]: unknown;
+}
 interface Network {
-  /** True while Open-Meteo can't be reached. */
+  /** True while the weather function can't be reached. */
   offline: boolean;
-  /** Every Open-Meteo URL the app asked for. */
-  sent: URL[];
+  /** Everything the app sent to it. */
+  sent: Sent[];
 }
 
 const test = base.extend<{ network: Network }>({
@@ -43,22 +60,20 @@ const test = base.extend<{ network: Network }>({
       const errors: string[] = [];
       context.on("weberror", (e) => errors.push(e.error().message));
       await context.route("**/*", async (route: Route) => {
-        const url = new URL(route.request().url());
-        if (url.hostname === "127.0.0.1") return route.continue();
-        const name = url.protocol === "https:" && FIXTURES[url.hostname];
-        if (!name) {
-          unexpected.push(url.href);
+        const request = route.request();
+        if (new URL(request.url()).hostname === "127.0.0.1")
+          return route.continue();
+        // Compared in full, so nothing personal can be in the address.
+        if (request.url() !== process.env.E2E_WEATHER_URL) {
+          unexpected.push(request.url());
           return route.abort();
         }
         if (network.offline) return route.abort("internetdisconnected");
-        network.sent.push(url);
-        const body = await fixture(name);
-        // The recorded day is moved to the day that was asked for.
-        const day = url.searchParams.get("start_date");
-        if (body.hourly && day)
-          body.hourly.time = body.hourly.time.map((t) => day + t.slice(10));
+        const body = request.postDataJSON() as Sent;
+        network.sent.push(body);
         return route.fulfill({
-          json: body,
+          json:
+            body.kind === "places" ? { places: PLACES } : { context: CONTEXT },
           headers: { "access-control-allow-origin": "*" },
         });
       });
@@ -96,35 +111,24 @@ async function expectReleaseBuild(page: Page): Promise<void> {
   await expect(page.getByText(/\bdemo\b/i)).toHaveCount(0);
 }
 
-/** Only rounded coordinates, a day and fixed settings; or the typed city name. */
-function expectNoPersonalData(sent: URL[]): void {
-  for (const url of sent) {
-    const q = Object.fromEntries(url.searchParams);
-    if (url.hostname.startsWith("geocoding-")) {
-      expect(Object.keys(q).sort()).toEqual([
-        "count",
-        "format",
-        "language",
-        "name",
-      ]);
-      expect("Vienna").toContain(q.name);
+/** Only rounded coordinates and the hour; or the typed city name. */
+function expectNoPersonalData(sent: Sent[]): void {
+  for (const body of sent) {
+    if (body.kind === "places") {
+      expect(body).toEqual({
+        kind: "places",
+        query: expect.any(String) as unknown,
+        language: "en",
+      });
+      expect("Vienna").toContain(body.query);
       continue;
     }
-    expect(Object.keys(q).sort()).toEqual([
-      "end_date",
-      "hourly",
-      "latitude",
-      "longitude",
-      "start_date",
-      "timezone",
-      "wind_speed_unit",
-    ]);
-    expect([q.latitude, q.longitude, q.timezone]).toEqual([
-      "48.21",
-      "16.37",
-      "GMT",
-    ]);
-    expect(q.start_date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(body).toEqual({
+      kind: "context",
+      lat: 48.21,
+      lon: 16.37,
+      at: expect.stringMatching(/T\d\d:00:00\.000Z$/) as unknown,
+    });
   }
 }
 
@@ -174,10 +178,8 @@ test("first start to delete everything", async ({ page, context, network }) => {
       lon: 16.37,
       source: "manual_place",
     });
-    expect(network.sent.map((u) => u.hostname)).toEqual(
-      expect.arrayContaining(
-        Object.keys(FIXTURES).filter((h) => !/^arc/.test(h)),
-      ),
+    expect(network.sent.map((b) => b.kind)).toEqual(
+      expect.arrayContaining(["places", "context"]),
     );
     expectNoPersonalData(network.sent);
   });

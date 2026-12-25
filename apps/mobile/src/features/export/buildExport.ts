@@ -50,6 +50,9 @@ export async function buildExport(
         lon: profile.home.lon,
         place_name: profile.home.placeName,
       },
+      ...(profile.knownAllergies
+        ? { known_allergies: profile.knownAllergies }
+        : {}),
     },
     reminder:
       reminder &&

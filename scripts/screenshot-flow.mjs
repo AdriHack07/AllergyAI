@@ -99,6 +99,10 @@ async function walk(colorScheme) {
   await id("add-samples").click();
   await id("samples-result").waitFor();
   await shot("profile");
+  await id("open-allergies").tap();
+  await id("allergy-pollen.birch").tap();
+  await shot("profile-allergies");
+  await page.goto("/settings");
   const episode = await page.evaluate(
     () =>
       JSON.parse(localStorage.getItem("allergyai.demo.v1.episodes") ?? "[]")[3]

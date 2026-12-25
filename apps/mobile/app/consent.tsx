@@ -13,6 +13,7 @@ import { consumeWipedFlag } from "../src/features/deletion/demoWipe";
 import { type Theme } from "../src/theme/tokens";
 import { useStyles } from "../src/theme/useStyles";
 import { textStyle } from "../src/theme/typography";
+import { shouldAskUsage } from "../src/usage";
 
 const KEY: Record<ConsentType, "health" | "ai" | "photos"> = {
   health_data: "health",
@@ -37,7 +38,7 @@ export default function ConsentScreen() {
     if (consumeWipedFlag()) setWiped(true);
   }, []);
 
-  // While saving, submit decides where to go next.
+  // While saving, submit() decides where to go next.
   if (!busy && state.status === "ready" && state.active.has("health_data")) {
     return <Redirect href="/log" />;
   }
@@ -54,7 +55,8 @@ export default function ConsentScreen() {
     setFailed(false);
     const done = await grant(types.filter((c) => ticked.has(c)));
     if (done) {
-      router.replace("/setup");
+      // The usage question comes once, on its own page (AAI-114); setup follows it.
+      router.replace(shouldAskUsage() ? "/usage" : "/setup");
       return;
     }
     setBusy(false);
