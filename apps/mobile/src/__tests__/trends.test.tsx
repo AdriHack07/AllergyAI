@@ -15,6 +15,7 @@ import { AppProviders } from "../AppProviders";
 import { createMockBackend, memoryStore } from "../backend/mock";
 import type { Backend, EpisodeInput } from "../backend";
 import { createMockAuth } from "../auth/mock";
+import type { KnownAllergy } from "../profile";
 import { createMockProfileStore } from "../profile/mock";
 import { createMockCheckInStore, setCheckInStore } from "../checkins/store";
 import { createGrantedMockConsentStore } from "../consent/mock";
@@ -105,12 +106,14 @@ async function renderAnalysis(
   backend: Backend,
   locale: "en" | "de" = "en",
   initialUrl = "/trends",
+  known: KnownAllergy[] = [],
 ) {
   const auth = createMockAuth();
   const profileStore = createMockProfileStore(memoryStore());
   await profileStore.save({
     locale,
     units: "metric",
+    knownAllergies: known,
     timezone: "Europe/Vienna",
     home: { ...roundLocation({ lat: 48.21, lon: 16.37 }), placeName: "Vienna" },
   });
@@ -373,6 +376,37 @@ describe("Analysis (AAI-074)", () => {
       ),
     ).toBeTruthy();
     expect(screen.getByText("0 of 6 other days")).toBeTruthy();
+  });
+
+  it("the detail page says which days were left out, and why less proof was enough (AAI-170)", async () => {
+    const backend = await pattern();
+    await backend.createEpisode(
+      episode({
+        context: ctx(0),
+        started_at: daysAgo(17),
+        exposures: [{ category: "other", item: "cold_or_flu" }],
+      }),
+      { keepContext: true },
+    );
+    await checkIns.create(
+      {
+        checked_at: daysAgo(10),
+        timezone: "Europe/Vienna",
+        exposures: [{ category: "other", item: "allergy_medicine" }],
+        location: null,
+      },
+      ctx(300),
+    );
+    await renderAnalysis(backend, "en", "/trigger?id=pollen.birch", [
+      "pollen.birch",
+    ]);
+    const limits = await screen.findByText(/1 day with a cold was left out\./);
+    expect(limits).toHaveTextContent(
+      /1 fine day with allergy medicine was left out, because medicine can hide symptoms\./,
+    );
+    expect(limits).toHaveTextContent(/It is on your list of known allergies/);
+    expect(screen.getByText("7 of 8 episodes")).toBeTruthy();
+    expect(screen.getByText("0 of 4 fine days")).toBeTruthy();
   });
 
   it("a link to something not in the entries says so", async () => {
