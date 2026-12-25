@@ -3,13 +3,22 @@
  * out of the app. Requests are POSTs, so coordinates and city names stay out of URLs, which
  * the hosting platform logs.
  */
-import { ContextSnapshot, err, ok, roundLocation, type Result } from "core";
+import {
+  ContextSnapshot,
+  DayRecord,
+  err,
+  ok,
+  roundLocation,
+  type Result,
+} from "core";
 import { z } from "zod";
+import { OPEN_METEO_ATTRIBUTION } from "./open-meteo.js";
 import type { Place, PlaceSearch } from "./places.js";
-import { validateRequest } from "./request.js";
+import { validateDaysRequest, validateRequest } from "./request.js";
 import type { ProviderError, WeatherProvider } from "./types.js";
 
 const ContextBody = z.object({ context: ContextSnapshot });
+const DaysBody = z.object({ days: z.array(DayRecord) });
 const PlacesBody = z.object({
   places: z.array(
     z.object({
@@ -78,6 +87,18 @@ export function createProxyProvider(options: ProxyOptions): WeatherProvider {
   const post = createPost(options);
   return {
     name: "open-meteo",
+    attribution: OPEN_METEO_ATTRIBUTION,
+    async getDays(request) {
+      const invalid = validateDaysRequest(request);
+      if (invalid) return err(invalid);
+      const { lat, lon, from, to, timezone } = request;
+      const reply = await post({ kind: "days", lat, lon, from, to, timezone });
+      if (!reply.ok) return reply;
+      const body = DaysBody.safeParse(reply.value);
+      return body.success
+        ? ok(body.data.days)
+        : err({ kind: "malformed_response" });
+    },
     async getContext(request) {
       const invalid = validateRequest(request);
       if (invalid) return err(invalid);
