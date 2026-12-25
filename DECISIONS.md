@@ -284,6 +284,17 @@ Measured with simulated diaries (`pnpm sim:triggers`, `scripts/trigger-sim/READM
 - **A single report is sold from 8 episodes and 5 fine days** (was 3 and 3), because below that it almost never has anything to say.
 - The on-phone report uses the same judgement as the Analysis screen. The evidence for the AI model (`extractFeatures`) is unchanged.
 
+## D63. What the person adds to the analysis (AAI-170) — Medicine: decided (Adrien, 2026-12-25); the rest proposed (agent)
+
+Adrien asked for a more accurate analysis with more flowing into it. Tested on simulated diaries first (`scripts/trigger-sim/README.md`).
+
+- **How bad it was counts** for pollen: a mild day weighs 0.7, an awful one 1.3.
+- **Pollen of three days:** each pollen type is read both ways, that day alone or averaged with the two days before, and the better fit is used.
+- **"A cold"** leaves the day out, good or bad.
+- **"Allergy medicine"** is yes or no: no names, no doses, no advice. A fine day with it is left out, because medicine hides symptoms; a bad day still counts.
+- **Known allergies** (Profile, optional) get four times the chance budget. They still have to fit the entries. The list stays on the phone, is part of the export and is deleted with everything else.
+- The detail page says when days were left out and when less proof was needed.
+
 ## What only Adrien supplies
 
 The agent can build everything up to these items and will label dependent issues `blocked` until they exist.

@@ -6,6 +6,7 @@ import { createMockAuth } from "../auth/mock";
 import { memoryStore } from "../backend/mock";
 import type { StoredEpisode } from "../backend";
 import { EpisodeCard } from "../features/history/EntryCard";
+import { AllergiesPage } from "../features/settings/PreferencePages";
 import { createMockProfileStore } from "./mock";
 import { displayValue } from "./units";
 
@@ -44,6 +45,26 @@ describe("profile and settings (AAI-014)", () => {
     expect(screen.getByText("Deutsch")).toBeTruthy();
     const saved = await mockStore.load();
     expect(saved.ok && saved.value?.locale).toBe("de");
+  });
+
+  it("keeps what someone already knows they react to (AAI-170)", async () => {
+    await render(
+      <AppProviders
+        locale="en"
+        auth={createMockAuth()}
+        profileStore={mockStore}
+      >
+        <AllergiesPage />
+      </AppProviders>,
+    );
+    const birch = await screen.findByRole("checkbox", { name: "Birch pollen" });
+    expect(birch).not.toBeChecked();
+    await fireEvent.press(birch);
+    await fireEvent.press(screen.getByTestId("allergy-animal.animals"));
+    await fireEvent.press(screen.getByTestId("allergy-pollen.birch"));
+    expect(screen.getByTestId("allergy-animal.animals")).toBeChecked();
+    const saved = await mockStore.load();
+    expect(saved.ok && saved.value?.knownAllergies).toEqual(["animal.animals"]);
   });
 
   it("a saved German profile is applied after sign-in", async () => {
