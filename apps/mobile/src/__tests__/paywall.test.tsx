@@ -10,6 +10,7 @@ import {
 import { err, ok } from "core";
 import { AppProviders } from "../AppProviders";
 import type { PremiumStore } from "../premium";
+import { MIN_EPISODES, MIN_FINE_DAYS } from "../premium/config";
 import { createDemoPremiumStore } from "../premium/demo";
 import { createNoPremiumStore } from "../premium/none";
 import { PremiumGate } from "../premium/PremiumGate";
@@ -54,7 +55,17 @@ describe("PremiumGate", () => {
 
   it("says so when there is too little to compare", async () => {
     await render(demo(), 2, 1);
-    expect(await screen.findByText(/You have 2 and 1\./)).toBeTruthy();
+    expect(await screen.findByText("Needed to compare:")).toBeTruthy();
+    expect(
+      screen.getByRole("img", {
+        name: `Entries with symptoms: 2 of ${String(MIN_EPISODES)}`,
+      }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("img", {
+        name: `Fine days: 1 of ${String(MIN_FINE_DAYS)}`,
+      }),
+    ).toBeTruthy();
   });
 
   it("stays locked when the store can't be asked", async () => {

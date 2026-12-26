@@ -3,9 +3,10 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { useBackend, type StoredEpisode } from "../../src/backend";
+import { isOnDevice, useBackend, type StoredEpisode } from "../../src/backend";
 import { checkInStore } from "../../src/checkins/store";
 import { AppState } from "../../src/components/AppState";
+import { Button } from "../../src/components/Button";
 import { Icon } from "../../src/components/Icon";
 import { fitTitleSize } from "../../src/components/LargeTitle";
 import { Screen } from "../../src/components/Screen";
@@ -25,11 +26,14 @@ import {
   weekOf,
 } from "../../src/features/history/calendar";
 import { EpisodeCard, FineCard } from "../../src/features/history/EntryCard";
+import { deviceTimezone } from "../../src/features/log/form";
 import { LogSheet } from "../../src/features/log/LogSheet";
 import type { SaveState } from "../../src/features/log/saver";
 import { isLocale } from "../../src/i18n";
 import { dateTag } from "../../src/i18n/region";
+import { usePreferences } from "../../src/profile";
 import { focusRing } from "../../src/theme/focusRing";
+import { haptics } from "../../src/theme/motion";
 import {
   MIN_TOUCH_TARGET,
   type PressState,
@@ -38,6 +42,9 @@ import {
 import { useStyles } from "../../src/theme/useStyles";
 import { useTheme } from "../../src/theme/useTheme";
 import { track } from "../../src/usage";
+
+/** How far back a fine day can still be filled in; older ones are guesses. */
+const FILL_IN_DAYS = 7;
 
 /** Both arrows, the chevron and the gaps between them. */
 const HEADER_BUTTONS = 2 * MIN_TOUCH_TARGET + 20 + 3 * 8;
@@ -148,6 +155,33 @@ function History({
   /** Any day of the month on show, or null while the week is. */
   const [month, setMonth] = useState<string | null>(null);
   const [editing, setEditing] = useState<StoredEpisode | null>(null);
+
+  const { profile } = usePreferences();
+  const [fillFailed, setFillFailed] = useState<string | null>(null);
+  const [filling, setFilling] = useState(false);
+  // Check-ins are stored on the device only until the table exists (AAI-044).
+  const canFillIn =
+    isOnDevice(backend.mode) &&
+    selected <= today &&
+    selected > addDays(today, -FILL_IN_DAYS);
+  const fillInFine = async () => {
+    setFilling(true);
+    const now = new Date();
+    const [y = 0, m = 1, d = 1] = selected.split("-").map(Number);
+    const noon = new Date(y, m - 1, d, 12);
+    const r = await checkInStore().create({
+      checked_at: (noon < now ? noon : now).toISOString(),
+      timezone: deviceTimezone(),
+      exposures: [],
+      location: profile.home
+        ? { lat: profile.home.lat, lon: profile.home.lon, source: "home" }
+        : null,
+    });
+    setFillFailed(r.ok ? null : selected);
+    if (r.ok) haptics.success();
+    await reload();
+    setFilling(false);
+  };
 
   const turnWeek = useCallback(
     (weeks: 1 | -1) => {
@@ -311,6 +345,20 @@ function History({
         {entries.length === 0 && (
           <Text style={[styles.secondary, styles.dayTitle]}>
             {t("history.none")}
+          </Text>
+        )}
+        {entries.length === 0 && canFillIn && (
+          <Button
+            label={t("history.addFine")}
+            variant="secondary"
+            disabled={filling}
+            onPress={() => void fillInFine()}
+            testID="history-add-fine"
+          />
+        )}
+        {fillFailed === selected && (
+          <Text style={[styles.secondary, styles.dayTitle]} role="alert">
+            {`⚠ ${t("today.failed")}`}
           </Text>
         )}
         {entries.map((entry) =>

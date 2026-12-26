@@ -205,6 +205,26 @@ describe("History", () => {
     expect(await screen.findByText("Nothing logged")).toBeTruthy();
   });
 
+  it("fills in a missed fine day of the last week, but no older one", async () => {
+    const store = createMockCheckInStore(memoryStore());
+    setCheckInStore(store);
+    const backend = createMockBackend(memoryStore());
+    await create(backend, {
+      started_at: new Date(Date.now() - 10 * 86_400_000).toISOString(),
+    });
+    await renderApp(backend, "/timeline");
+    await fireEvent.press(await screen.findByTestId("history-previous"));
+    // A week back: too long ago to remember.
+    expect(await screen.findByText("Nothing logged")).toBeTruthy();
+    expect(screen.queryByTestId("history-add-fine")).toBeNull();
+    await fireEvent.press(screen.getByTestId("history-next"));
+    await fireEvent.press(await screen.findByTestId("history-add-fine"));
+    expect(await screen.findByText("You felt fine")).toBeTruthy();
+    expect(screen.queryByTestId("history-add-fine")).toBeNull();
+    const list = await store.list();
+    expect(list.ok && list.value).toHaveLength(1);
+  });
+
   it("puts an entry on the day it was where it was logged", async () => {
     const backend = createMockBackend(memoryStore());
     // The same instant is a different day on the two sides of the date line.

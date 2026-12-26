@@ -70,10 +70,13 @@ export default function ConsentScreen() {
     setBusy(true);
     setFailed(false);
     const done = await grant(types.filter((c) => ticked.has(c)));
+    if (done) {
+      // The usage question comes once, on its own page (AAI-114); setup follows it.
+      router.replace(shouldAskUsage() ? "/usage" : "/setup");
+      return;
+    }
     setBusy(false);
-    // The usage question comes once, on its own page (AAI-114).
-    if (done) router.replace(shouldAskUsage() ? "/usage" : "/log");
-    else setFailed(true);
+    setFailed(true);
   };
 
   const canContinue = ticked.has("health_data") && !busy;
