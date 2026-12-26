@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "AllergyAI",
+    "name": "Anther",
     "error": {
       "title": "Something went wrong",
       "retry": "Try again"
@@ -54,7 +54,9 @@
       "animals": "Animals",
       "outdoors": "Outdoors",
       "cleaning_products": "Cleaning products",
-      "new_cosmetics": "New cosmetics"
+      "new_cosmetics": "New cosmetics",
+      "cold_or_flu": "A cold",
+      "allergy_medicine": "Allergy medicine"
     },
     "notes": "Notes (optional)",
     "notesHint": "Please leave out names and other personal details.",
@@ -81,7 +83,9 @@
       "search": "Or search for a city",
       "searchPlaceholder": "e.g. Vienna",
       "noResults": "No matching city found.",
-      "chosen": "Chosen place"
+      "chosen": "Chosen place",
+      "offline": "Couldn't search for places. Please check your connection.",
+      "openSettings": "Open Settings"
     },
     "savedOffline": "Saved on this device. It will be sent to your account as soon as you're online.",
     "title": "How are you feeling?",
@@ -106,8 +110,9 @@
     "around": "Around you",
     "howLong": "How long?",
     "minutes": "{{count}} min",
-    "durationTyped": "Or type the minutes",
-    "keepOne": "Keep at least one symptom. To remove the entry, delete it."
+    "keepOne": "Keep at least one symptom. To remove the entry, delete it.",
+    "hours": "{{count}} h",
+    "exactStart": "Exact time"
   },
   "common": {
     "close": "Close",
@@ -220,28 +225,33 @@
     "samplesAdded_one": "Added {{count}} sample entry.",
     "samplesAdded_other": "Added {{count}} sample entries.",
     "yourData": "Your data",
-    "exportHint": "Download everything stored about you: your entries with their weather data, your settings and your latest report. JSON has all of it; CSV has one row per entry, for spreadsheets.",
-    "exportJson": "Download all my data (JSON)",
-    "exportCsv": "Download my entries (CSV)",
-    "exportDone": "Your file is ready. Check your downloads.",
+    "exportHint": "A copy of everything stored about you: your entries with their weather data, your settings and your latest report. JSON has all of it; CSV has one row per entry, for spreadsheets.",
+    "exportJson": "Export all my data (JSON)",
+    "exportCsv": "Export my entries (CSV)",
+    "exportDone": "Your file is ready.",
     "exportFailed": "Couldn't create the file. Please try again.",
     "wipeTitle": "Delete everything",
-    "wipeHint": "Deletes all your entries, reports and settings from this device. Download your data first if you want to keep a copy.",
+    "wipeHint": "Deletes all your entries, reports and settings from this device. Export your data first if you want to keep a copy.",
     "wipe": "Delete everything",
     "wipeConfirm": "Delete all your entries, reports and settings from this device? This can't be undone.",
     "wipeSubscription": "This does not cancel your Premium subscription. You can cancel it in your Apple account settings.",
-    "legal": { "privacy": "Privacy policy", "imprint": "Legal notice" },
+    "legal": {
+      "privacy": "Privacy policy",
+      "imprint": "Legal notice"
+    },
     "wipeYes": "Yes, delete everything",
     "wipeFailed": "Couldn't delete your data. Please try again.",
     "wipeDone": "Everything was deleted from this device.",
     "onPhone": "Your entries stay on this phone.",
     "withdrawHintLocal": "Withdrawing stops new processing straight away.",
-    "subtitle": "Settings and your data"
+    "subtitle": "Settings and your data",
+    "allergies": "Known allergies",
+    "allergiesHint": "Tick only what you already know, for example from an allergy test. The analysis then needs less proof for these. They are not sent anywhere."
   },
   "states": {
     "noEpisodes": {
       "title": "No episodes yet",
-      "body": "When you log symptoms, they show up here, newest first."
+      "body": "When you log symptoms, they show up here."
     },
     "offline": {
       "title": "You're offline",
@@ -268,9 +278,9 @@
     "v1": {
       "title": "Your consent",
       "draft": "Draft wording, pending legal review.",
-      "intro": "AllergyAI works with health information about you. The law asks for your explicit consent first. Each choice below is separate, nothing is ticked for you, and you can withdraw any of them later in Profile.",
+      "intro": "Anther works with health information about you. The law asks for your explicit consent first. Each choice below is separate, nothing is ticked for you, and you can withdraw any of them later in Profile.",
       "health": {
-        "label": "I agree that AllergyAI stores and processes the symptoms, times, notes and rounded locations (about 1 km) that I log, to show my history and possible patterns.",
+        "label": "I agree that Anther stores and processes the symptoms, times, notes and rounded locations (about 1 km) that I log, to show my history and possible patterns.",
         "note": "Required to use the app",
         "short": "Health data"
       },
@@ -511,6 +521,10 @@
     "newReport": "Get a new report",
     "openPaid": "Create your paid report"
   },
+  "widget": {
+    "again": "Log again",
+    "setup": "Open the app to start"
+  },
   "today": {
     "fineTitle": "Lovely. Enjoy it!",
     "loggedTitle": "Feel better soon",
@@ -518,14 +532,14 @@
     "since": "since {{time}}",
     "end": "It's over",
     "failed": "That didn't save. Please try again.",
-    "around": "What was around you today?",
+    "around": "What else was there today?",
     "aroundNone": "None of these"
   },
   "history": {
     "none": "Nothing logged",
     "fine": "You felt fine",
     "deleteFine": "Delete this check-in? This can't be undone.",
-    "lasted": "lasted {{count}} min",
+    "lasted": "lasted {{duration}}",
     "options": "Options for {{name}}",
     "pollen": "Pollen",
     "pollenLevel": {
@@ -596,7 +610,12 @@
     "coincidence": "This may be associated with your symptoms, or it may be coincidence.",
     "disclaimer": "This is not a diagnosis. These patterns can be wrong. If you are worried, talk to a doctor.",
     "goneTitle": "Nothing to show",
-    "goneBody": "This doesn't appear in your entries for this period."
+    "goneBody": "This doesn't appear in your entries for this period.",
+    "coldDays_one": "{{count}} day with a cold was left out.",
+    "coldDays_other": "{{count}} days with a cold were left out.",
+    "medicineDays_one": "{{count}} fine day with allergy medicine was left out, because medicine can hide symptoms.",
+    "medicineDays_other": "{{count}} fine days with allergy medicine were left out, because medicine can hide symptoms.",
+    "knownAlready": "It is on your list of known allergies, so it needed less proof here."
   },
   "usage": {
     "row": "Usage counts",

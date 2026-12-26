@@ -15,6 +15,7 @@ import {
 import type { TFunction } from "i18next";
 import type { BackendMode, StoredEpisode } from "../../backend";
 import type { Locale } from "../../i18n";
+import { EXPOSURE_CHIPS } from "../log/form";
 import { comparesUnlogged } from "../analysis/texts";
 import { entriesWithDays } from "../analysis/withDays";
 import { fromContext } from "../context/Attribution";
@@ -24,8 +25,8 @@ import { dayKeyIn } from "../history/calendar";
 const MAX_HYPOTHESES = 3;
 
 /**
- * Human label for a trigger id. Pollen, air and weather come from i18n; logged
- * exposures use the item text the user typed (it is their own data).
+ * Human label for a trigger id. Pollen, air, weather and the app's own chips come from
+ * i18n; anything else uses the item text the user typed (it is their own data).
  */
 export function triggerLabel(
   triggerId: string,
@@ -36,6 +37,8 @@ export function triggerLabel(
   if (kind === "pollen") return t(`demoReport.trigger.pollen.${rest}`);
   if (kind === "air_quality") return t("demoReport.trigger.aqi_poor");
   if (kind === "weather") return t(`demoReport.trigger.weather.${rest}`);
+  const chip = EXPOSURE_CHIPS.find((c) => slug(c.key) === rest);
+  if (chip) return t(`log.exposure.${chip.key}`);
   for (const e of episodes)
     for (const x of e.exposures)
       if (slug(x.item) === rest) {
@@ -185,6 +188,7 @@ export function buildDemoReport(
   checkIns: readonly CheckIn[] = [],
   mode: BackendMode = "mock",
   homeDays: HomeDays | null = null,
+  known: readonly string[] = [],
 ): HypothesisReport {
   const days = entriesWithDays({ episodes, checkIns }, homeDays);
   const base = extractFeatures({
@@ -200,6 +204,7 @@ export function buildDemoReport(
     now: asOf,
     weeks: new Date(base.observation_window.start),
     dayOf: dayKeyIn,
+    known,
   });
   const evidence: EvidenceRecord = {
     ...base,

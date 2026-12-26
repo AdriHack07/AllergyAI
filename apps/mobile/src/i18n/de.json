@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "AllergyAI",
+    "name": "Anther",
     "error": {
       "title": "Etwas ist schiefgelaufen",
       "retry": "Erneut versuchen"
@@ -54,7 +54,9 @@
       "animals": "Tiere",
       "outdoors": "Draußen",
       "cleaning_products": "Putzmittel",
-      "new_cosmetics": "Neue Kosmetik"
+      "new_cosmetics": "Neue Kosmetik",
+      "cold_or_flu": "Erkältung",
+      "allergy_medicine": "Allergie-Medikament"
     },
     "notes": "Notizen (optional)",
     "notesHint": "Bitte lass Namen und andere persönliche Angaben weg.",
@@ -81,7 +83,9 @@
       "search": "Oder nach einer Stadt suchen",
       "searchPlaceholder": "z. B. Wien",
       "noResults": "Keine passende Stadt gefunden.",
-      "chosen": "Gewählter Ort"
+      "chosen": "Gewählter Ort",
+      "offline": "Die Ortssuche ist gerade nicht möglich. Bitte prüfe deine Verbindung.",
+      "openSettings": "Einstellungen öffnen"
     },
     "savedOffline": "Auf diesem Gerät gespeichert. Es wird an dein Konto gesendet, sobald du online bist.",
     "title": "Wie geht's dir gerade?",
@@ -106,8 +110,9 @@
     "around": "Um dich herum",
     "howLong": "Wie lange?",
     "minutes": "{{count}} Min.",
-    "durationTyped": "Oder Minuten eintippen",
-    "keepOne": "Mindestens ein Symptom muss bleiben. Zum Entfernen den Eintrag löschen."
+    "keepOne": "Mindestens ein Symptom muss bleiben. Zum Entfernen den Eintrag löschen.",
+    "hours": "{{count}} Std.",
+    "exactStart": "Genauer Beginn"
   },
   "common": {
     "close": "Schließen",
@@ -220,28 +225,33 @@
     "samplesAdded_one": "{{count}} Beispieleintrag hinzugefügt.",
     "samplesAdded_other": "{{count}} Beispieleinträge hinzugefügt.",
     "yourData": "Deine Daten",
-    "exportHint": "Lade alles herunter, was über dich gespeichert ist: deine Einträge mit ihren Wetterdaten, deine Einstellungen und deinen letzten Bericht. JSON enthält alles; CSV hat eine Zeile pro Eintrag, für Tabellen.",
-    "exportJson": "Alle meine Daten herunterladen (JSON)",
-    "exportCsv": "Meine Einträge herunterladen (CSV)",
-    "exportDone": "Deine Datei ist fertig. Sieh in deinen Downloads nach.",
+    "exportHint": "Eine Kopie von allem, was über dich gespeichert ist: deine Einträge mit ihren Wetterdaten, deine Einstellungen und dein letzter Bericht. JSON enthält alles; CSV hat eine Zeile pro Eintrag, für Tabellen.",
+    "exportJson": "Alle meine Daten exportieren (JSON)",
+    "exportCsv": "Meine Einträge exportieren (CSV)",
+    "exportDone": "Deine Datei ist fertig.",
     "exportFailed": "Die Datei konnte nicht erstellt werden. Bitte versuche es erneut.",
     "wipeTitle": "Alles löschen",
-    "wipeHint": "Löscht alle deine Einträge, Berichte und Einstellungen von diesem Gerät. Lade deine Daten vorher herunter, wenn du eine Kopie behalten möchtest.",
+    "wipeHint": "Löscht alle deine Einträge, Berichte und Einstellungen von diesem Gerät. Exportiere deine Daten vorher, wenn du eine Kopie behalten möchtest.",
     "wipe": "Alles löschen",
     "wipeConfirm": "Alle deine Einträge, Berichte und Einstellungen von diesem Gerät löschen? Das kann nicht rückgängig gemacht werden.",
     "wipeSubscription": "Dein Premium-Abo wird dadurch nicht gekündigt. Kündigen kannst du es in deinen Apple-Kontoeinstellungen.",
-    "legal": { "privacy": "Datenschutzerklärung", "imprint": "Impressum" },
+    "legal": {
+      "privacy": "Datenschutzerklärung",
+      "imprint": "Impressum"
+    },
     "wipeYes": "Ja, alles löschen",
     "wipeFailed": "Deine Daten konnten nicht gelöscht werden. Bitte versuche es erneut.",
     "wipeDone": "Alles wurde von diesem Gerät gelöscht.",
     "onPhone": "Deine Einträge bleiben auf diesem Handy.",
     "withdrawHintLocal": "Ein Widerruf stoppt die weitere Verarbeitung sofort.",
-    "subtitle": "Einstellungen und deine Daten"
+    "subtitle": "Einstellungen und deine Daten",
+    "allergies": "Bekannte Allergien",
+    "allergiesHint": "Kreuze nur an, was du schon weißt, zum Beispiel aus einem Allergietest. Die Analyse braucht dafür dann weniger Belege. Die Angaben werden nirgendwohin gesendet."
   },
   "states": {
     "noEpisodes": {
       "title": "Noch keine Episoden",
-      "body": "Wenn du Beschwerden erfasst, erscheinen sie hier, die neuesten zuerst."
+      "body": "Wenn du Beschwerden erfasst, erscheinen sie hier."
     },
     "offline": {
       "title": "Du bist offline",
@@ -268,9 +278,9 @@
     "v1": {
       "title": "Deine Einwilligung",
       "draft": "Entwurf, rechtliche Prüfung ausstehend.",
-      "intro": "AllergyAI arbeitet mit Gesundheitsdaten über dich. Dafür braucht es zuerst deine ausdrückliche Einwilligung. Jede Auswahl unten ist getrennt, nichts ist vorausgewählt, und du kannst jede später im Profil widerrufen.",
+      "intro": "Anther arbeitet mit Gesundheitsdaten über dich. Dafür braucht es zuerst deine ausdrückliche Einwilligung. Jede Auswahl unten ist getrennt, nichts ist vorausgewählt, und du kannst jede später im Profil widerrufen.",
       "health": {
-        "label": "Ich willige ein, dass AllergyAI die Symptome, Zeiten, Notizen und gerundeten Orte (etwa 1 km), die ich erfasse, speichert und verarbeitet, um meinen Verlauf und mögliche Muster zu zeigen.",
+        "label": "Ich willige ein, dass Anther die Symptome, Zeiten, Notizen und gerundeten Orte (etwa 1 km), die ich erfasse, speichert und verarbeitet, um meinen Verlauf und mögliche Muster zu zeigen.",
         "note": "Erforderlich, um die App zu nutzen",
         "short": "Gesundheitsdaten"
       },
@@ -511,6 +521,10 @@
     "newReport": "Neuen Bericht holen",
     "openPaid": "Bezahlten Bericht erstellen"
   },
+  "widget": {
+    "again": "Noch etwas",
+    "setup": "Zum Start die App öffnen"
+  },
   "today": {
     "fineTitle": "Schön. Genieß es!",
     "loggedTitle": "Gute Besserung",
@@ -518,14 +532,14 @@
     "since": "seit {{time}}",
     "end": "Vorbei",
     "failed": "Das wurde nicht gespeichert. Bitte versuch es noch einmal.",
-    "around": "Was war heute um dich herum?",
+    "around": "Was war heute sonst noch?",
     "aroundNone": "Nichts davon"
   },
   "history": {
     "none": "Nichts eingetragen",
     "fine": "Dir ging's gut",
     "deleteFine": "Diesen Eintrag löschen? Das kann nicht rückgängig gemacht werden.",
-    "lasted": "{{count}} Min. lang",
+    "lasted": "{{duration}} lang",
     "options": "Optionen für {{name}}",
     "pollen": "Pollen",
     "pollenLevel": {
@@ -596,7 +610,12 @@
     "coincidence": "Das kann mit deinen Beschwerden zusammenhängen oder Zufall sein.",
     "disclaimer": "Das ist keine Diagnose. Diese Muster können falsch sein. Wenn du dir Sorgen machst, sprich mit einer Ärztin oder einem Arzt.",
     "goneTitle": "Nichts zu zeigen",
-    "goneBody": "Das kommt in deinen Einträgen für diesen Zeitraum nicht vor."
+    "goneBody": "Das kommt in deinen Einträgen für diesen Zeitraum nicht vor.",
+    "coldDays_one": "{{count}} Tag mit Erkältung wurde nicht mitgezählt.",
+    "coldDays_other": "{{count}} Tage mit Erkältung wurden nicht mitgezählt.",
+    "medicineDays_one": "{{count}} guter Tag mit Allergie-Medikament wurde nicht mitgezählt, weil es Beschwerden verdecken kann.",
+    "medicineDays_other": "{{count}} gute Tage mit Allergie-Medikament wurden nicht mitgezählt, weil es Beschwerden verdecken kann.",
+    "knownAlready": "Es steht auf deiner Liste bekannter Allergien und brauchte hier deshalb weniger Belege."
   },
   "usage": {
     "row": "Nutzungszahlen",

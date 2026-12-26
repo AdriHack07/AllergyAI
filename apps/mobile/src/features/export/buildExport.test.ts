@@ -8,6 +8,7 @@ import { saveReport, setReportStore } from "../report/store";
 import { buildExport, exportFileName, exportText } from "./buildExport";
 
 jest.mock("expo-localization", () => ({
+  getCalendars: jest.fn(() => [{ uses24hourClock: null }]),
   getLocales: jest.fn(() => [{ languageCode: "en", regionCode: "AT" }]),
 }));
 
@@ -17,6 +18,7 @@ const profile = {
   units: "metric" as const,
   timezone: "Europe/Vienna",
   home: { ...roundLocation({ lat: 48.21, lon: 16.37 }), placeName: "Vienna" },
+  knownAllergies: ["pollen.birch" as const],
 };
 
 async function seeded(count: number) {
@@ -56,6 +58,7 @@ describe("export on the demo build (AAI-032)", () => {
       listed.value.map((e) => e.id).sort(),
     );
     expect(bundle.profile?.home?.place_name).toBe("Vienna");
+    expect(bundle.profile?.known_allergies).toEqual(["pollen.birch"]);
     expect(bundle.reports).toHaveLength(1);
     expect(bundle.attribution.length).toBeGreaterThan(0);
   });

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>AllergyAI tap-through prototype</title>
-<meta name="claude:search" content="A tappable phone prototype of a symptom diary app called AllergyAI. You tap a face, then a symptom in a popup, and it is saved. A History tab shows each day's entries in full under a week strip, an Analysis tab compares episodes with fine days and pollen, and Profile has settings. Stone, white and leaf green, in the style of a native iPhone app. Sample data only.">
+<title>Anther tap-through prototype</title>
+<meta name="claude:search" content="A tappable phone prototype of a symptom diary app called Anther. You tap a face, then a symptom in a popup, and it is saved. A History tab shows each day's entries in full under a week strip, an Analysis tab compares episodes with fine days and pollen, and Profile has settings. Stone, white and leaf green, in the style of a native iPhone app. Sample data only.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600&family=Nunito:wght@700;800&display=swap">
 <style>
@@ -364,7 +364,7 @@ function feelFine(){if(tab!=='today'){feelFineQuiet();toast('Noted. Enjoy it!','
 const feelFineQuiet=()=>{if(!fine.some(x=>same(x.when,NOW)))fine.push({when:new Date(NOW),birch:231,aqi:38,x:[]});changedQuiet()};
 /* the Home Screen widget */
 let wl=null;function wid(st){const w=$('#wid');if(!st){wl=null;w.innerHTML=`<p>How are you feeling?</p><div class="faces">${SEV.map((t,i)=>`<button data-a="wface" data-v="${i}">${face(i)}${t}</button>`).join('')}</div>`}else if(st===1)w.innerHTML=`<p>What's bugging you?</p><div class="syms">${usual().slice(0,4).map(c=>symBtn(c,'wsym',false)).join('')}</div>`;else{w.innerHTML=`<p>Saved, 08:42</p><div style="display:flex;align-items:center;gap:14px;padding:0 4px 14px">${face(wl,'')}<span class="sub" style="font-size:17px">${esc(st)}</span></div>`;$('.fc',w).style.cssText='width:64px;height:64px';setTimeout(()=>{if($('#home').classList.contains('on'))wid()},2600)}}
-function homeScreen(){$('#home').innerHTML=`<div id="wid"></div><div class="icons">${'<i></i>'.repeat(8)}</div><button data-a="homex">Open AllergyAI</button>`;wid();$('#home').classList.add('on');$('#app').inert=true}
+function homeScreen(){$('#home').innerHTML=`<div id="wid"></div><div class="icons">${'<i></i>'.repeat(8)}</div><button data-a="homex">Open Anther</button>`;wid();$('#home').classList.add('on');$('#app').inert=true}
 /* actions */
 const A={
  tab:v=>go(v),shut:()=>shut(),pg:page,

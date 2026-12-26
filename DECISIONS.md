@@ -70,9 +70,12 @@ Status legend: `Proposed` = default the agent builds against until Adrien says o
 - Branch protection on `main`: PRs required, required checks = the jobs in `.github/workflows/ci.yml`, no force pushes.
 - If Adrien prefers to review everything, change this to "agent never merges" and expect PRs to queue up.
 
-## D10. App naming and claims — Needs Adrien (non-blocking)
+## D10. App name and icon — Decided (Adrien), 2026-12-24
 
-- Working name "AllergyAI". Before launch, check trademark availability in the EU and whether "Allergy" in the name pushes the intended purpose toward a medical claim (ask the advisor from D6).
+- The app is called **Anther**: the part of a flower that releases pollen. App Store name "Anther: Allergy diary" / "Anther: Allergietagebuch".
+- Icon: three stamens with amber anthers over white petals on leaf green. Sources: `apps/mobile/assets/icon.svg` and `splash-icon.svg`; render the PNGs again after any change.
+- "AllergyAI" stays as the repository name and in ids users never see (bundle id, URL scheme, storage keys, product ids). Prompt v1 still says AllergyAI; change it with the next prompt version.
+- Not checked yet: the EU, German and Austrian trademark registers. Known near names: "Anthos: Allergy Intelligence" (App Store) and ANTHERA (US trademark record, a drug company). Check before the first public release.
 
 ## D11. Toolchain versions — Proposed (agent, 2026-12-13)
 
@@ -244,6 +247,15 @@ Adrien asked for as much usage data as privacy allows, A/B tests of flows, layou
 - **Before release:** set the website in `apps/mobile/src/legal/site.json` (privacy policy link); a commercial Open-Meteo plan, because its free tier excludes apps with subscriptions; test a purchase on a real iPhone in Apple's sandbox.
 - Android has no purchases yet: it shows the locked state without a way to buy.
 
+## D41. iPhone widget — Decided (Adrien: widgets in the MVP; agent: the details), 2026-12-22
+
+- One widget in three sizes. Medium logs without opening the app: face, then symptom, saved. Small and the round Lock Screen one open Today.
+- "Awful" and "Other" open the logging popup in the app, because red flags are checked only there. The widget never offers a red-flag symptom.
+- The widget shows no past entries, no places and no possible triggers, so it gives away nothing the paywall sells, and nothing about health on the Lock Screen.
+- Built with `expo-widgets`. The app stores what was tapped when it is next opened or brought to the front, with the time of the tap. Before consent the widget only opens the app; what waits there is dropped when consent is withdrawn.
+- Logging inside the widget needs iOS 17. On iOS 16 a tap opens the app.
+- Android and the web have no widget.
+
 ## D60. Hosted backend and weather function (AAI-140) — Decided (Adrien: restore and deploy; the rest agent), 2026-12-24
 
 - **Project:** Supabase "AllergyAI (new)", ref `ijpbphtgjmeofvrmhhww`, Frankfurt, free plan. It held one empty table from an earlier attempt (`symptom_logs`), which stays untouched. All migrations up to `20261224115000`, plus the sign-up and usage tables of PRs 145 and 177, are applied.
@@ -283,6 +295,17 @@ Measured with simulated diaries (`pnpm sim:triggers`, `scripts/trigger-sim/READM
 - **"Around you"** is asked after saving, on good and bad days alike, with "None of these". An empty list alone means unknown, for episodes too.
 - **A single report is sold from 8 episodes and 5 fine days** (was 3 and 3), because below that it almost never has anything to say.
 - The on-phone report uses the same judgement as the Analysis screen. The evidence for the AI model (`extractFeatures`) is unchanged.
+
+## D63. What the person adds to the analysis (AAI-170) — Medicine: decided (Adrien, 2026-12-25); the rest proposed (agent)
+
+Adrien asked for a more accurate analysis with more flowing into it. Tested on simulated diaries first (`scripts/trigger-sim/README.md`).
+
+- **How bad it was counts** for pollen: a mild day weighs 0.7, an awful one 1.3.
+- **Pollen of three days:** each pollen type is read both ways, that day alone or averaged with the two days before, and the better fit is used.
+- **"A cold"** leaves the day out, good or bad.
+- **"Allergy medicine"** is yes or no: no names, no doses, no advice. A fine day with it is left out, because medicine hides symptoms; a bad day still counts.
+- **Known allergies** (Profile, optional) get four times the chance budget. They still have to fit the entries. The list stays on the phone, is part of the export and is deleted with everything else.
+- The detail page says when days were left out and when less proof was needed.
 
 ## What only Adrien supplies
 

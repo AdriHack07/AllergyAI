@@ -83,12 +83,28 @@ export function slug(text: string): string {
 const okContext = (e: Pick<Episode, "context">): OkContext | null =>
   e.context?.status === "ok" ? e.context : null;
 
+/**
+ * AAI-170 answers next to "what was around" that are no triggers themselves but change what a
+ * day can say. With a cold, neither symptoms nor their absence point to anything. Allergy
+ * medicine hides symptoms, so a day that felt fine with it doesn't clear what was around.
+ */
+export const COLD = { category: "other", item: "cold_or_flu" } as const;
+export const MEDICINE = {
+  category: "other",
+  item: "allergy_medicine",
+} as const;
+const has = (item: string) => (e: Pick<Episode, "exposures">) =>
+  e.exposures.some((x) => x.item === item);
+export const hasCold = has(COLD.item);
+export const tookMedicine = has(MEDICINE.item);
+
 /** Candidate trigger ids present in one episode or check-in. */
 export function triggersOf(
   e: Pick<Episode, "exposures" | "context">,
 ): Map<string, TriggerCategory> {
   const out = new Map<string, TriggerCategory>();
   for (const x of e.exposures) {
+    if (x.item === COLD.item || x.item === MEDICINE.item) continue;
     const category = EXPOSURE_TO_TRIGGER[x.category];
     out.set(`${category}.${slug(x.item)}`, category);
   }

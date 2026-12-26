@@ -660,6 +660,18 @@ Deps: 113, 074
 AC:
 - [ ] Test: a symptom entry and a "Fine" check-in produce identical counts.
 
+## Milestone Widget — iPhone
+
+Milestone check: on a real iPhone, a symptom logged in the widget shows in History after opening the app.
+
+### AAI-120 iPhone widget
+Deps: 038, 071
+- DECISIONS D41, `docs/design/FLOW-V2.md` §8. Code in `apps/mobile/src/widgets/`.
+AC:
+- [ ] Tests: two taps make one episode, one tap on Fine makes a check-in, a log is stored once, nothing is stored without consent.
+- [ ] Test: Awful and Other open the app; no red-flag symptom, past entry, place or trigger reaches the widget.
+- [ ] The widget compiles and shows in the iPhone simulator, light and dark.
+
 ## Milestone Premium — Paywall
 
 Milestone check: on a real iPhone in Apple's sandbox, buying opens the analysis, restoring brings it back after reinstalling, and an expired subscription locks it again.
@@ -727,3 +739,12 @@ Deps: 140, 151
 AC:
 - [x] The app gets up to 90 whole days at one rounded place; other ranges and unknown time zones are refused; nothing is stored on the server.
 - [x] Long ranges have their own daily limit.
+
+### AAI-170 Severity, three-day pollen, colds, medicine and known allergies
+Deps: 152
+- DECISIONS D63. More of what the person knows flows into the on-phone analysis.
+AC:
+- [x] Days with a cold and fine days with medicine are left out, and the detail page says so.
+- [x] A known allergy needs less proof but is not named without a fit.
+- [x] Known allergies are in the export and stay on the phone.
+- [x] Simulated diaries: more real triggers found, no more wrong ones.

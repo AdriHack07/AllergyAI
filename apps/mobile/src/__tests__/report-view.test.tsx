@@ -9,6 +9,7 @@ import { createMockBackend, memoryStore } from "../backend/mock";
 import { ReportView } from "../features/report/ReportView";
 
 jest.mock("expo-localization", () => ({
+  getCalendars: jest.fn(() => [{ uses24hourClock: null }]),
   getLocales: jest.fn(() => [{ languageCode: "en", regionCode: "AT" }]),
 }));
 

@@ -6,6 +6,7 @@ import { memoryStore } from "../backend/mock";
 import { WIPED_FLAG } from "../features/deletion/demoWipe";
 
 jest.mock("expo-localization", () => ({
+  getCalendars: jest.fn(() => [{ uses24hourClock: null }]),
   getLocales: jest.fn(() => [{ languageCode: "en" }]),
 }));
 
