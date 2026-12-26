@@ -40,7 +40,7 @@ jobs:
         working-directory: apps/mobile/ios
         run: |
           set -o pipefail
-          xcodebuild -workspace AllergyAI.xcworkspace -scheme AllergyAI -configuration Release \
+          xcodebuild -workspace Anther.xcworkspace -scheme Anther -configuration Release \
             -sdk iphonesimulator -destination "generic/platform=iOS Simulator" \
             -derivedDataPath build CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO ONLY_ACTIVE_ARCH=YES ARCHS="$(uname -m)" \
             | tee "$RUNNER_TEMP/xcodebuild.log" | grep -E "error:|warning: .*(privacy|deployment)|BUILD" || { tail -80 "$RUNNER_TEMP/xcodebuild.log"; exit 1; }
