@@ -1,0 +1,71 @@
+---
+import Page from "../layouts/Page.astro";
+import { withBase } from "../content";
+import { HOME } from "../pages-list";
+import type { Article } from "../articles";
+
+interface Props {
+  article: Article<any>;
+}
+const { article } = Astro.props;
+const { Content, lang, meta, paths } = article;
+const t =
+  lang === "de"
+    ? {
+        heading: "Lieber am Handy?",
+        body: "Wir bauen ein Allergietagebuch, das Pollen, Wetter und Luftqualität zu jedem Eintrag ergänzt. Es ist noch in Entwicklung, zuerst fürs iPhone.",
+        cta: "Zur App",
+      }
+    : {
+        heading: "Rather use your phone?",
+        body: "We're building an allergy diary that adds pollen, weather and air quality to every entry. It's still in development, iPhone first.",
+        cta: "See the app",
+      };
+---
+
+<Page lang={lang} title={meta.title} description={meta.description} paths={paths}>
+  <main class="wrap">
+    <article>
+      <h1>{meta.title}</h1>
+      <Content />
+    </article>
+    <aside class="card">
+      <h2>{t.heading}</h2>
+      <p>{t.body}</p>
+      <p><a class="btn" href={withBase(import.meta.env.BASE_URL, HOME[lang])} data-cta="primary">{t.cta}</a></p>
+    </aside>
+  </main>
+</Page>
+
+<style>
+  main > * {
+    max-width: 680px;
+  }
+  article :global(h2) {
+    margin: 48px 0 12px;
+    font: 600 28px/1.2 var(--font-display);
+  }
+  article :global(li) {
+    margin-bottom: 8px;
+  }
+  article :global(table) {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+  }
+  article :global(th),
+  article :global(td) {
+    padding: 8px 20px 8px 0;
+    text-align: left;
+    vertical-align: top;
+  }
+  aside {
+    box-sizing: border-box;
+    margin-top: 64px;
+    padding: 32px;
+  }
+  aside h2 {
+    margin: 0;
+    font: 600 28px/1.2 var(--font-display);
+  }
+</style>

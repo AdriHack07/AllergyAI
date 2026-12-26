@@ -214,6 +214,15 @@ Adrien has no budget for an Anthropic key and asked for one of Google's free one
 - The analysis is paid: the free version doesn't show which trigger goes with the episodes. The split is in the spec, section 6. The emergency message, deletion and the full export are always free.
 - Grinder checks C07, C24 and C25 still describe the old Log screen. Changing them needs Adrien's approval, so they get their own `needs-human` PR.
 
+## D27. Marketing engine — Proposed (Claude), 2026-12-22
+
+- Adrien asked for the marketing engine on 2026-12-22, so it is no longer out of scope.
+- Four channels: sign-up list, search articles, Instagram, and local press plus printed cards once a year. No paid ads, no cold email (Austrian law requires prior consent).
+- `marketing-weekly` opens one ready-to-paste post per week as a GitHub issue, timed by the pollen forecast. A person publishes it. No social accounts or tokens are connected.
+- Off until the repo variable `MARKETING_LINK` is set, which should wait for the trademark check of the name, the sign-up list (AAI-041) and the legal notice.
+- Sign-up list (AAI-041): links in the emails carry the entry id signed with a server secret, so no token is stored. Confirming and unsubscribing need a button press, because mail scanners open links. Unconfirmed addresses are deleted after 7 days, unsubscribed ones at once.
+- The forecast is one Open-Meteo request a week on the free tier. It moves to the commercial plan together with the app (D5).
+
 ## D28. First App Store release runs on the phone — Decided (Adrien), 2026-12-22
 
 Adrien chose the on-phone version for the first App Store release. The AI version (accounts, Supabase, report endpoint) follows as an update.
