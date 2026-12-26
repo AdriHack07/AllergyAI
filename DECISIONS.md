@@ -70,9 +70,12 @@ Status legend: `Proposed` = default the agent builds against until Adrien says o
 - Branch protection on `main`: PRs required, required checks = the jobs in `.github/workflows/ci.yml`, no force pushes.
 - If Adrien prefers to review everything, change this to "agent never merges" and expect PRs to queue up.
 
-## D10. App naming and claims — Needs Adrien (non-blocking)
+## D10. App name and icon — Decided (Adrien), 2026-12-24
 
-- Working name "AllergyAI". Before launch, check trademark availability in the EU and whether "Allergy" in the name pushes the intended purpose toward a medical claim (ask the advisor from D6).
+- The app is called **Anther**: the part of a flower that releases pollen. App Store name "Anther: Allergy diary" / "Anther: Allergietagebuch".
+- Icon: three stamens with amber anthers over white petals on leaf green. Sources: `apps/mobile/assets/icon.svg` and `splash-icon.svg`; render the PNGs again after any change.
+- "AllergyAI" stays as the repository name and in ids users never see (bundle id, URL scheme, storage keys, product ids). Prompt v1 still says AllergyAI; change it with the next prompt version.
+- Not checked yet: the EU, German and Austrian trademark registers. Known near names: "Anthos: Allergy Intelligence" (App Store) and ANTHERA (US trademark record, a drug company). Check before the first public release.
 
 ## D11. Toolchain versions — Proposed (agent, 2026-12-13)
 

@@ -60,7 +60,7 @@ export async function quickLog(
   await openLog(page, symptom, severity);
   if (customStart) {
     await byTestId(page, "add-time").click();
-    await byTestId(page, "custom-start").fill(customStart);
+    await byTestId(page, "custom-start").fill(customStart.replace(" ", "T"));
     await byTestId(page, "part-done").click();
   }
   await byTestId(page, "sheet-close").click();

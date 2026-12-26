@@ -2,7 +2,6 @@ import { useRouter } from "expo-router";
 import { StyleSheet, Text } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useBackend } from "../src/backend";
-import { Button } from "../src/components/Button";
 import { Card } from "../src/components/Card";
 import { Screen } from "../src/components/Screen";
 import { type Theme } from "../src/theme/tokens";
@@ -30,7 +29,16 @@ export default function AboutAnalysis() {
   const name = (key: (typeof ABOUT_SECTIONS)[number]) =>
     key === "model" && mode === "local" ? "rules" : key;
   return (
-    <Screen title={t("about.title")}>
+    <Screen
+      title={t("about.title")}
+      back={{
+        label: t("about.back"),
+        onPress: () => {
+          if (router.canGoBack()) router.back();
+          else router.replace("/report");
+        },
+      }}
+    >
       <Text style={styles.body}>{t("about.intro")}</Text>
       {ABOUT_SECTIONS.map((key) => (
         <Card key={key} testID={`about-${key}`}>
@@ -42,15 +50,6 @@ export default function AboutAnalysis() {
           </Text>
         </Card>
       ))}
-      <Button
-        label={t("about.back")}
-        variant="secondary"
-        onPress={() => {
-          if (router.canGoBack()) router.back();
-          else router.replace("/report");
-        }}
-        testID="about-back"
-      />
     </Screen>
   );
 }

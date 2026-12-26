@@ -7,6 +7,7 @@ import { Card } from "../../components/Card";
 import { SectionHeader } from "../../components/SectionHeader";
 import { Screen, type ScreenBack } from "../../components/Screen";
 import { isLocale } from "../../i18n";
+import { dateTag } from "../../i18n/region";
 import {
   MIN_TOUCH_TARGET,
   radii,
@@ -67,7 +68,7 @@ export function ReportView({
   const styles = useStyles(makeStyles);
   const { t, i18n } = useTranslation();
   const locale = isLocale(i18n.language) ? i18n.language : "en";
-  const day = new Intl.DateTimeFormat(locale, {
+  const day = new Intl.DateTimeFormat(dateTag(locale), {
     day: "numeric",
     month: "short",
     year: "numeric",

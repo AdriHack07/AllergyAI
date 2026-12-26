@@ -220,10 +220,7 @@ export function formFromEpisode(episode: StoredEpisode): LogForm {
     location: episode.location
       ? {
           coords: roundLocation(episode.location),
-          source:
-            episode.location.source === "gps_rounded"
-              ? "gps_rounded"
-              : "manual_place",
+          source: episode.location.source,
           placeName: null,
         }
       : null,

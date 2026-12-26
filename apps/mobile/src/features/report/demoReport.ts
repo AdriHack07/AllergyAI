@@ -15,11 +15,11 @@ import {
 import type { TFunction } from "i18next";
 import type { BackendMode, StoredEpisode } from "../../backend";
 import type { Locale } from "../../i18n";
+import { EXPOSURE_CHIPS } from "../log/form";
 import { comparesUnlogged } from "../analysis/texts";
 import { entriesWithDays } from "../analysis/withDays";
 import { fromContext } from "../context/Attribution";
 import { dayKeyIn } from "../history/calendar";
-import { EXPOSURE_CHIPS } from "../log/form";
 
 /** Hypotheses shown in a demo report (the schema allows up to 5). */
 const MAX_HYPOTHESES = 3;
@@ -37,8 +37,8 @@ export function triggerLabel(
   if (kind === "pollen") return t(`demoReport.trigger.pollen.${rest}`);
   if (kind === "air_quality") return t("demoReport.trigger.aqi_poor");
   if (kind === "weather") return t(`demoReport.trigger.weather.${rest}`);
-  if (EXPOSURE_CHIPS.some((c) => c.key === rest))
-    return t(`log.exposure.${rest}`);
+  const chip = EXPOSURE_CHIPS.find((c) => slug(c.key) === rest);
+  if (chip) return t(`log.exposure.${chip.key}`);
   for (const e of episodes)
     for (const x of e.exposures)
       if (slug(x.item) === rest) {
