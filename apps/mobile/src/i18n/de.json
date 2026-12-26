@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "AllergyAI",
+    "name": "Anther",
     "error": {
       "title": "Etwas ist schiefgelaufen",
       "retry": "Erneut versuchen"
@@ -278,9 +278,9 @@
     "v1": {
       "title": "Deine Einwilligung",
       "draft": "Entwurf, rechtliche Prüfung ausstehend.",
-      "intro": "AllergyAI arbeitet mit Gesundheitsdaten über dich. Dafür braucht es zuerst deine ausdrückliche Einwilligung. Jede Auswahl unten ist getrennt, nichts ist vorausgewählt, und du kannst jede später im Profil widerrufen.",
+      "intro": "Anther arbeitet mit Gesundheitsdaten über dich. Dafür braucht es zuerst deine ausdrückliche Einwilligung. Jede Auswahl unten ist getrennt, nichts ist vorausgewählt, und du kannst jede später im Profil widerrufen.",
       "health": {
-        "label": "Ich willige ein, dass AllergyAI die Symptome, Zeiten, Notizen und gerundeten Orte (etwa 1 km), die ich erfasse, speichert und verarbeitet, um meinen Verlauf und mögliche Muster zu zeigen.",
+        "label": "Ich willige ein, dass Anther die Symptome, Zeiten, Notizen und gerundeten Orte (etwa 1 km), die ich erfasse, speichert und verarbeitet, um meinen Verlauf und mögliche Muster zu zeigen.",
         "note": "Erforderlich, um die App zu nutzen",
         "short": "Gesundheitsdaten"
       },
