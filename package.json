@@ -30,7 +30,8 @@
     "functions:build": "node scripts/build-functions.mjs",
     "sim:triggers": "tsx scripts/trigger-sim.ts",
     "store:screenshots": "tsx scripts/store/screenshots.ts",
-    "seed:demo": "tsx scripts/seed/demo.ts"
+    "seed:demo": "tsx scripts/seed/demo.ts",
+    "iteration:weekly": "tsx scripts/iteration/weekly.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

@@ -241,7 +241,7 @@ Adrien saw only "Close pull request" on #50: main had moved on and branch protec
 
 - #149, #177 (AAI-110 to AAI-112): plan, counting and test logic, and the collector, which runs on the hosted project in Frankfurt. The app doesn't send to it yet.
 - AAI-113, AAI-114, AAI-116: counting in the app and the usage question. Off in store builds until `EXPO_PUBLIC_USAGE_URL` is set in `eas.json`.
-- Next: AAI-115, the weekly readout.
+- AAI-115: the weekly readout opens at most one `iteration` issue. Off until the repository variable `USAGE_URL` is set. CI now keeps Supabase's ports free (the `db` job had failed twice on a taken port).
 
 **Needs Adrien**: the wording of the usage question; then the readout token and the go-ahead to switch counting on, once the privacy policy covers it.
 
