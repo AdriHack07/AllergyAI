@@ -416,6 +416,8 @@ describe("chart helpers", () => {
     expect(factorVariable("activity.outdoors")).toBeNull();
     expect(factorThreshold("pollen.birch")).toBe(100);
     expect(factorThreshold("air_quality.aqi_poor")).toBe(60);
+    expect(factorThreshold("air_quality.fine_dust")).toBe(15);
+    expect(factorThreshold("air_quality.ozone")).toBe(120);
     expect(factorThreshold("weather.rain")).toBeNull();
   });
 });

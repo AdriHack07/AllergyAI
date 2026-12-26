@@ -124,7 +124,7 @@ describe("generate-report (AAI-027)", () => {
     });
     expect(t.audits[0]).toMatchObject({
       outcome: "ok",
-      prompt_version: "v1",
+      prompt_version: "v2",
       input_tokens: 1000,
       output_tokens: 500,
       est_cost_usd: 0.014,

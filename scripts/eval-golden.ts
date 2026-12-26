@@ -9,7 +9,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { Ajv2020 } from "ajv/dist/2020.js";
-import { extractFeatures, HypothesisReport, type EvidenceRecord } from "core";
+import { buildEvidence, HypothesisReport, type EvidenceRecord } from "core";
 import {
   createLiveClient,
   createMockLlmClient,
@@ -19,6 +19,7 @@ import {
   type LlmClient,
 } from "llm";
 import { checkCase, type Check, type GoldenCase } from "./eval/assertions.js";
+import { DEEP_CASES } from "./eval/deep-cases.js";
 import { ADVERSARIES, stubClient } from "./eval/stub-model.js";
 
 /** Pause between live cases, to stay under free-tier requests per minute. */
@@ -58,11 +59,11 @@ const validate = ajv.compile(
   readJson("schemas/hypothesis-report.schema.json") as object,
 );
 
-const cases = (
-  readJson("fixtures/golden/episodes.json") as {
-    cases: GoldenCase[];
-  }
-).cases;
+const cases = [
+  ...(readJson("fixtures/golden/episodes.json") as { cases: GoldenCase[] })
+    .cases,
+  ...DEEP_CASES,
+];
 
 const recordings = loadRecordings();
 const recorded = createMockLlmClient({ recordings });
@@ -82,6 +83,8 @@ interface Row extends Check {
   run: number;
 }
 const rows: Row[] = [];
+/** What the model wrote for these made-up diaries, for reading and comparing prompts. */
+const reports: { case: string; run: number; report: HypothesisReport }[] = [];
 const toRecord = new Map<string, object>();
 let spent = 0;
 let answered = 0;
@@ -96,8 +99,10 @@ const models: [string, LlmClient][] = liveModel
 outer: for (const [name, model] of models) {
   for (let run = 1; run <= runs; run++) {
     for (const c of cases) {
-      const evidence: EvidenceRecord = extractFeatures({
+      const evidence: EvidenceRecord = buildEvidence({
         episodes: c.episodes,
+        checkIns: c.check_ins ?? [],
+        known: c.known ?? [],
         locale: c.locale,
         asOf: c.as_of,
         windowDays: c.expect.observation_window_days,
@@ -155,6 +160,12 @@ outer: for (const [name, model] of models) {
         if (unansweredInARow >= MAX_UNANSWERED) stopped.unanswered = true;
       }
       answered++;
+      if (live && result.report) {
+        reports.push({ case: c.id, run, report: result.report });
+        // The diaries are made up, so one report each may go to the log.
+        if (run === 1)
+          process.stdout.write(`${c.id} ${JSON.stringify(result.report)}\n`);
+      }
       if (result.outcome === "fallback") fallbacks++;
       // A banned-phrase adversary is expected to end in the safe fallback report,
       // which has no reasoning to check.
@@ -210,7 +221,7 @@ process.stdout.write(summary);
 if (live) {
   writeFileSync(
     args.out,
-    `${JSON.stringify({ passed, spent_usd: spent, fallback_rate: fallbackRate, rows }, null, 2)}\n`,
+    `${JSON.stringify({ passed, spent_usd: spent, fallback_rate: fallbackRate, rows, reports }, null, 2)}\n`,
   );
   writeFileSync("eval-summary.md", summary);
   if (passed)

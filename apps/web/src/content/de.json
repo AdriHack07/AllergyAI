@@ -21,7 +21,7 @@
   "context": {
     "caption": "08:40 · Im Hintergrund",
     "heading": "Jeder Eintrag bekommt das <em>ganze Bild</em>.",
-    "lead": "Zu jedem Eintrag ergänzen wir 14 Werte zu Pollen, Wetter und Luftqualität für den Ort, an dem du warst, aus öffentlichen Daten."
+    "lead": "Zu jedem Eintrag ergänzen wir 15 Werte zu Pollen, Wetter und Luftqualität für den Ort, an dem du warst, aus öffentlichen Daten."
   },
   "patterns": {
     "caption": "Jede Woche",
@@ -156,20 +156,20 @@
       "saved": "Gespeichert"
     },
     "map": {
-      "label": "Beispielkarte mit dem Ort eines Eintrags und den 14 ergänzten Werten: 6 Pollenarten, 5 Wetterwerte und 3 Werte zur Luftqualität.",
+      "label": "Beispielkarte mit dem Ort eines Eintrags und den 15 ergänzten Werten: 6 Pollenarten, 5 Wetterwerte und 4 Werte zur Luftqualität.",
       "pollen": "Pollen",
       "wind": "Wind",
       "air": "Luft",
       "entry": "Niesen · 08:40",
-      "added": "14 Werte ergänzt",
+      "added": "15 Werte ergänzt",
       "pollenCount": "6 Arten",
       "pollenText": "Birke, Gräser, Erle und 3 weitere",
       "weather": "Wetter",
       "weatherCount": "5 Werte",
       "weatherText": "Temperatur, Luftfeuchte, Wind und 2 weitere",
       "airQuality": "Luftqualität",
-      "airCount": "3 Werte",
-      "airText": "Feinstaub und 2 weitere"
+      "airCount": "4 Werte",
+      "airText": "Feinstaub, Ozon und 2 weitere"
     },
     "patterns": {
       "label": "Beispieldiagramm: Episoden pro Woche über acht Wochen. Am häufigsten Niesen, meist morgens.",

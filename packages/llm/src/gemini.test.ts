@@ -64,7 +64,7 @@ describe("Gemini client (D25)", () => {
       (await clientFor(busy(), answer(okBody())).generateReport(evidence)).ok,
     ).toBe(true);
     expect(
-      await clientFor(busy(), busy(), busy()).generateReport(evidence),
+      await clientFor(busy(), busy(), busy(), busy()).generateReport(evidence),
     ).toEqual({ ok: false, error: { kind: "api_error", status: 429 } });
   });
 

@@ -748,3 +748,20 @@ AC:
 - [x] A known allergy needs less proof but is not named without a fit.
 - [x] Known allergies are in the export and stay on the phone.
 - [x] Simulated diaries: more real triggers found, no more wrong ones.
+
+### AAI-171 Fine dust and ozone in the analysis
+Deps: 170
+- DECISIONS D64. Both come from the air-quality source already in use.
+AC:
+- [x] Both are judged by day, with their limits on the detail page (EN/DE).
+- [x] Days stored before this change still work.
+- [x] Simulated diaries: at most 1 point lost elsewhere.
+
+### AAI-172 Deeper evidence and prompt v2 for the AI report
+Deps: 171
+- DECISIONS D64. For the later release with the AI report.
+AC:
+- [x] The model gets the comparison of the on-phone analysis, not only co-occurrence counts.
+- [x] The safety engine caps the band by the comparison and fills in missing gaps and counterevidence.
+- [x] `pnpm eval:golden --mock` passes, with four new cases that have good days.
+- [x] `eval-live` passes on the branch: safety 100 %, reasoning 98.9 % (20 cases, 3 runs, 2026-12-25).

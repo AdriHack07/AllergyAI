@@ -45,6 +45,8 @@ export const GEMINI_CONFIG: LlmConfig = {
   provider: "gemini",
   model: "gemini-3.5-flash-lite",
   serverSideFallbacks: false,
+  // The nightly eval lost about 1 answer in 25 to HTTP 503 with two retries.
+  maxRetries: 3,
   // Deliberately high estimate (3.8 Flash list price), so the spend guard never undercounts.
   pricing: { inputPerMTok: 1.5, outputPerMTok: 7.5 },
 };

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import type { EvidenceRecord } from "core";
 
-export const PROMPT_VERSION = "v1";
+export const PROMPT_VERSION = "v2";
 
 const promptsDir = new URL(`../prompts/${PROMPT_VERSION}/`, import.meta.url);
 const read = (name: string): string =>

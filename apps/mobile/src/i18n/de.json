@@ -370,6 +370,8 @@
         "ragweed": "Ambrosiapollen"
       },
       "aqi_poor": "Schlechte Luftqualität",
+      "fine_dust": "Feinstaub",
+      "ozone": "Viel Ozon",
       "weather": {
         "humidity_high": "Hohe Luftfeuchtigkeit",
         "cold": "Kälte",
@@ -606,6 +608,8 @@
     "limits": "Grenzen",
     "basis": "Grundlage: {{episodes}} und {{fineDays}}.",
     "fromPollen": "Gezählt ab {{value}} Pollen/m³ im Tagesschnitt.",
+    "fromFineDust": "Gezählt ab {{value}} µg/m³ im Tagesschnitt.",
+    "fromOzone": "Gezählt, wenn die höchste Stunde {{value}} µg/m³ erreicht hat.",
     "fromAqi": "Gezählt, wenn der Tag {{value}} im Europäischen Luftqualitätsindex erreicht hat.",
     "coincidence": "Das kann mit deinen Beschwerden zusammenhängen oder Zufall sein.",
     "disclaimer": "Das ist keine Diagnose. Diese Muster können falsch sein. Wenn du dir Sorgen machst, sprich mit einer Ärztin oder einem Arzt.",

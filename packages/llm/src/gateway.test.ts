@@ -134,7 +134,7 @@ describe("Anthropic client", () => {
   });
 });
 
-describe("prompt v1", () => {
+describe("prompt", () => {
   it("keeps free text inside the data block", () => {
     const record = evidence("h");
     record.candidates.push({

@@ -4,6 +4,7 @@ import { roundLocation } from "core";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { cacheKey, createMemoryCache } from "./cache.js";
 import {
+  AIR_VARS,
   createOpenMeteoProvider,
   OPEN_METEO_ATTRIBUTION,
   summariseDay,
@@ -132,6 +133,32 @@ describe("Open-Meteo adapter", () => {
       day?.temperature_mean_c ?? Infinity,
     );
     expect(day?.pollen_mean_grains_m3?.birch).toBeGreaterThan(0);
+    expect(day?.pm2_5_mean_ugm3).toBeGreaterThan(0);
+    // The recorded answer is from before ozone was asked for.
+    expect(day?.ozone_max_ugm3).toBeNull();
+    expect(AIR_VARS.split(",")).toContain("ozone");
+  });
+
+  it("keeps the highest hour of ozone (AAI-171)", () => {
+    const time = Array.from(
+      { length: 24 },
+      (_, h) => `2026-07-01T${String(h).padStart(2, "0")}:00`,
+    );
+    const flat = time.map(() => 1);
+    const day = summariseDay("2026-07-01", null, {
+      time,
+      pm10: flat,
+      pm2_5: flat,
+      european_aqi: flat,
+      ozone: time.map((_, h) => (h === 15 ? 131 : 60)),
+      alder_pollen: flat,
+      birch_pollen: flat,
+      grass_pollen: flat,
+      mugwort_pollen: flat,
+      olive_pollen: flat,
+      ragweed_pollen: flat,
+    });
+    expect(day).toMatchObject({ ozone_max_ugm3: 131, pm2_5_mean_ugm3: 1 });
   });
 
   it("fetches a run of days with one request to each API", async () => {

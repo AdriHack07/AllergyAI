@@ -5,7 +5,7 @@
  * engine → store report and audit row. Logs and audit rows never carry user or report text.
  */
 import {
-  extractFeatures,
+  buildEvidence,
   err,
   ok,
   type CheckIn,
@@ -88,7 +88,7 @@ export async function generateReport(
   const diary = await repo.loadDiary();
   if (!diary.ok) return err(diary.error);
   const started = now();
-  const evidence = extractFeatures({
+  const evidence = buildEvidence({
     episodes: diary.value.episodes,
     checkIns: diary.value.checkIns,
     locale,

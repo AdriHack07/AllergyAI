@@ -41,6 +41,10 @@ import { radii, type Theme } from "../src/theme/tokens";
 import { useStyles } from "../src/theme/useStyles";
 
 const MAX_OVERLAPS = 3;
+const THRESHOLD_TEXT: Record<string, string> = {
+  "air_quality.fine_dust": "analysis.fromFineDust",
+  "air_quality.ozone": "analysis.fromOzone",
+};
 const DOTS: Record<ConfidenceBand, string> = {
   insufficient: "○○",
   low: "●○",
@@ -283,7 +287,8 @@ function Detail({
                   t(
                     variable?.kind === "pollen"
                       ? "analysis.fromPollen"
-                      : "analysis.fromAqi",
+                      : (THRESHOLD_TEXT[factor.triggerId] ??
+                          "analysis.fromAqi"),
                     { value: threshold },
                   ),
                 ]),

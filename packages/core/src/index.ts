@@ -14,6 +14,7 @@ export * from "./trends.js";
 export * from "./days.js";
 export * from "./evidence.js";
 export * from "./analysis.js";
+export * from "./deep-evidence.js";
 export * from "./demo.js";
 export * from "./export.js";
 export * from "./experiments.js";

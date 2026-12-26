@@ -1,4 +1,10 @@
-import { HIGH_POLLEN, POOR_AQI, type WeatherRule } from "./features.js";
+import {
+  HIGH_POLLEN,
+  HIGH_FINE_DUST,
+  HIGH_OZONE,
+  POOR_AQI,
+  type WeatherRule,
+} from "./features.js";
 import type { RoundedCoords } from "./location.js";
 import {
   POLLEN_TYPES,
@@ -57,6 +63,12 @@ const WEATHER: Record<
   rain: { of: "precipitation_sum_mm", from: 1 },
 };
 
+const AIR = {
+  aqi_poor: { of: "european_aqi_max", from: POOR_AQI },
+  fine_dust: { of: "pm2_5_mean_ugm3", from: HIGH_FINE_DUST },
+  ozone: { of: "ozone_max_ugm3", from: HIGH_OZONE },
+} as const;
+
 /** Every factor that is measured rather than logged. */
 export const MEASURED: readonly {
   triggerId: string;
@@ -66,7 +78,10 @@ export const MEASURED: readonly {
     triggerId: `pollen.${p}`,
     category: "pollen" as const,
   })),
-  { triggerId: "air_quality.aqi_poor", category: "air_quality" },
+  ...Object.keys(AIR).map((a) => ({
+    triggerId: `air_quality.${a}`,
+    category: "air_quality" as const,
+  })),
   ...Object.keys(WEATHER).map((w) => ({
     triggerId: `weather.${w}`,
     category: "weather" as const,
@@ -82,13 +97,14 @@ export function hadFactor(day: DayValues, triggerId: string): boolean | null {
       ? day.pollen_mean_grains_m3[type] >= HIGH_POLLEN[type]
       : null;
   }
-  if (kind === "air_quality")
-    return day.european_aqi_max === null
-      ? null
-      : day.european_aqi_max >= POOR_AQI;
+  if (kind === "air_quality") {
+    const { of, from } = AIR[name as keyof typeof AIR];
+    const value = day[of] ?? null;
+    return value === null ? null : value >= from;
+  }
   if (kind !== "weather") return null;
   const { of, from = -Infinity, to = Infinity } = WEATHER[name as WeatherRule];
-  const value = day[of];
+  const value = day[of] ?? null;
   return value === null ? null : value >= from && value <= to;
 }
 

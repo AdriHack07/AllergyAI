@@ -370,6 +370,8 @@
         "ragweed": "Ragweed pollen"
       },
       "aqi_poor": "Poor air quality",
+      "fine_dust": "Fine dust",
+      "ozone": "High ozone",
       "weather": {
         "humidity_high": "High humidity",
         "cold": "Cold weather",
@@ -606,6 +608,8 @@
     "limits": "Limits",
     "basis": "Based on {{episodes}} and {{fineDays}}.",
     "fromPollen": "Counted from a daily average of {{value}} grains/m³.",
+    "fromFineDust": "Counted from a daily average of {{value}} µg/m³.",
+    "fromOzone": "Counted when the highest hour reached {{value}} µg/m³.",
     "fromAqi": "Counted when the day reached {{value}} on the European air quality index.",
     "coincidence": "This may be associated with your symptoms, or it may be coincidence.",
     "disclaimer": "This is not a diagnosis. These patterns can be wrong. If you are worried, talk to a doctor.",
