@@ -58,6 +58,7 @@ function Routes() {
       </Stack.Protected>
       <Stack.Protected guard={signedIn}>
         <Stack.Screen name="consent" />
+        <Stack.Screen name="setup" />
         <Stack.Screen name="usage" />
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="report" />
