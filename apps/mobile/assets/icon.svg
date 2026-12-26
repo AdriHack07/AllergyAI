@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#2F9A69"/><stop offset="1" stop-color="#1E7A52"/></linearGradient></defs>
+  <rect width="100" height="100" fill="url(#g)"/>
+  <g fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round">
+    <path d="M50 95Q34 60 24 42"/><path d="M50 95Q66 60 76 42"/><path d="M50 95V26"/>
+  </g>
+  <g fill="#F2B84B">
+    <ellipse cx="24" cy="42" rx="10" ry="6.5" transform="rotate(-32 24 42)"/>
+    <ellipse cx="76" cy="42" rx="10" ry="6.5" transform="rotate(32 76 42)"/>
+    <ellipse cx="50" cy="26" rx="10" ry="6.5"/>
+  </g>
+  <path d="M-4 104V74Q26 66 50 94V104Z" fill="#fff"/>
+  <path d="M104 104V74Q74 66 50 94V104Z" fill="#CFE5D8"/>
+</svg>
