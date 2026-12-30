@@ -89,7 +89,10 @@ jobs:
         if: steps.gate.outputs.run == 'true'
         with: { node-version-file: .nvmrc, cache: pnpm }
       - if: steps.gate.outputs.run == 'true'
-        run: supabase start && supabase db reset && supabase test db
+        run: |
+          # Ports 54320-54329 lie in the range Linux hands out at random; keep them for Supabase.
+          sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
+          supabase start && supabase db reset && supabase test db
       # Integration tests against the running local stack (AAI-012 email OTP via Mailpit).
       # Runs only once supabase/integration exists, so this works before and after AAI-012 merges.
       - if: steps.gate.outputs.run == 'true' && hashFiles('supabase/integration/vitest.config.ts') != ''
@@ -113,6 +116,7 @@ jobs:
         with: { version: 3.6.0 } # pinned: "latest" hits the GitHub API rate limit (flaky db job)
       - if: steps.gate.outputs.run == 'true'
         run: |
+          sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329 # as in the db job
           pnpm install --frozen-lockfile
           pnpm exec playwright install --with-deps chromium
           supabase start

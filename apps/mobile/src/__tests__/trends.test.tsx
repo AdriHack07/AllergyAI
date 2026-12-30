@@ -94,6 +94,7 @@ const episode = (over: Partial<EpisodeInput>): EpisodeInput => ({
 const mockHomeDays = jest.fn<Promise<HomeDays | null>, []>();
 jest.mock("../features/analysis/homeDays", () => ({
   loadHomeDays: () => mockHomeDays(),
+  cachedHomeDays: () => null,
 }));
 
 let premium = premiumStore(true);
@@ -274,6 +275,14 @@ describe("Analysis (AAI-074)", () => {
     premium = premiumStore(true);
   });
 
+  it("shows entries at once while the air at home is still being looked up", async () => {
+    mockHomeDays.mockReturnValue(new Promise(() => undefined));
+    const backend = createMockBackend(memoryStore());
+    await backend.createEpisode(episode({}));
+    await renderAnalysis(backend);
+    expect(await screen.findByText("1 episode")).toBeTruthy();
+  });
+
   it("credits the data source once under pollen values and triggers (AAI-024)", async () => {
     await renderAnalysis(await pattern());
     expect(await screen.findByTestId("context-attribution")).toHaveTextContent(
@@ -352,6 +361,15 @@ describe("Analysis (AAI-074)", () => {
     expect(await screen.findByTestId("factor-pollen.birch")).toBeTruthy();
     expect(screen.queryByTestId("answer")).toBeNull();
     expect(screen.getByTestId("progress")).toBeTruthy();
+  });
+
+  it("doesn't say that nothing stood out before there is enough to compare", async () => {
+    const backend = createMockBackend(memoryStore());
+    await backend.createEpisode(episode({}));
+    await renderAnalysis(backend);
+    expect(await screen.findByTestId("progress")).toBeTruthy();
+    expect(screen.queryByText(/^Nothing stood out/)).toBeNull();
+    expect(screen.getAllByText("Possible triggers")).toHaveLength(1);
   });
 
   it("claims nothing without fine days", async () => {

@@ -381,6 +381,7 @@ function History({
               id={entry.checkIn.id}
               at={entry.at}
               timezone={entry.checkIn.timezone}
+              exposures={entry.checkIn.exposures}
               onDelete={async () => {
                 const r = await checkInStore().remove(entry.checkIn.id);
                 if (r.ok) await reload();

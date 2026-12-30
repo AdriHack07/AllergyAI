@@ -1,8 +1,10 @@
-import { Tabs } from "expo-router";
+import { Tabs, useRouter } from "expo-router";
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { type IconName } from "../../src/components/Icon";
 import { TabBar, TabBarSpace } from "../../src/components/TabBar";
 import { ConsentGate } from "../../src/consent/ConsentGate";
+import { useReminders } from "../../src/reminders";
 import { useTheme } from "../../src/theme/useTheme";
 
 const TABS = ["log", "timeline", "trends", "settings"] as const;
@@ -17,6 +19,16 @@ const TAB_ICONS: Record<(typeof TABS)[number], IconName> = {
 export default function TabsLayout() {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const router = useRouter();
+  const { onOpened } = useReminders();
+  // The reminder asks how today was, so tapping it leads to Today, wherever the app was left.
+  useEffect(
+    () =>
+      onOpened(() => {
+        router.navigate("/log");
+      }),
+    [onOpened, router],
+  );
   return (
     <ConsentGate>
       <TabBarSpace.Provider value>

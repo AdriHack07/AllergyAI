@@ -43,7 +43,7 @@ Levels 1 to 3 use the severity scale colours, from apricot to terracotta. Green 
 
 - **Fine:** one tap saves a check-in. The title says so. Tapping Fine again takes it back.
 - **After saving,** good day or bad: "What else was there today?" with the five "Around you" chips, "A cold", "Allergy medicine" (AAI-170) and "None of these". Optional, each tap saves at once, gone on the next visit (AAI-152). While it stands beside the "It's over" card, the flower steps aside so the page fits.
-- **The first goal** (AAI-192): until the fifth day with an entry, saving also shows a face for each day so far and "Day 2 of your first 5". The days need not be in a row, and a gap costs nothing. On the fifth day a button opens the look back (`/first-days`): the five faces, how many days were fine, the most frequent symptom, and what is still needed to compare. It uses only what the person entered and names nothing that could be a trigger. Free for everyone; gone from the sixth day.
+- **The first goal** (AAI-192): until the fifth day with an entry, saving also shows a face for each day so far and "Day 2 of 5". The days need not be in a row, and a gap costs nothing. On the fifth day a button opens the look back (`/first-days`): the five faces, how many days were fine, the most frequent symptom, and what is still needed to compare. It uses only what the person entered and names nothing that could be a trigger. Free for everyone; gone from the sixth day.
 - **A bit, Bad, Awful:** opens the logging popup with that face chosen.
 
 **The logging popup** is a bottom sheet with an x (also: drag down, tap outside, Escape).
@@ -107,7 +107,7 @@ Welcome also leads to a **sample analysis** (AAI-191), as does the Analysis tab 
 1. **Where's home?** "Use my location" is the one green button; or search for a city. Choosing saves and goes on. It is asked because "Fine" is one tap and has no place of its own.
 2. **When should we ask?** Four times to pick from, 6 PM chosen. Only the button "Remind me at 6 PM" opens the system's permission question. A "no" there goes on to Today without a reminder.
 
-The reminder is one notification a day, planned on the phone (no server, no push). A day with an entry stays quiet; an entry made in the widget (§9) counts once the app has been opened. The text names no symptom, because it can show on the lock screen. After 14 days without opening the app it stops. Profile > Reminder changes the time or switches it off. Where nothing can be planned (web), the question and the row are left out; the demo shows them and says that nothing will ring.
+The reminder is one notification a day, planned on the phone (no server, no push). A day with an entry stays quiet; an entry made in the widget (§9) counts once the app has been opened. The text names no symptom, because it can show on the lock screen. After 14 days without opening the app it stops. Profile > Reminder changes the time or switches it off. Tapping it opens Today, wherever the app was left. Where nothing can be planned (web), the question and the row are left out; the demo shows them and says that nothing will ring.
 
 ## 9. The iPhone widget
 

@@ -115,7 +115,7 @@ const makeStyles = ({ colors }: Theme) =>
   StyleSheet.create({
     secondary: { color: colors.textSecondary },
     days: { flexDirection: "row", flexWrap: "wrap", rowGap: 12 },
-    day: { flexGrow: 1, minWidth: 56, alignItems: "center", gap: 4 },
+    day: { flexGrow: 1, minWidth: 48, alignItems: "center", gap: 4 },
     word: { textAlign: "center" },
     line: { marginTop: 8 },
   });

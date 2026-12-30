@@ -55,9 +55,7 @@ describe("the first goal (AAI-192)", () => {
     await screen.findByTestId("face-0");
     expect(screen.queryByTestId("first-goal")).toBeNull();
     await tapFine();
-    expect(
-      await screen.findByRole("img", { name: "Day 2 of your first 5" }),
-    ).toBeTruthy();
+    expect(await screen.findByRole("img", { name: "Day 2 of 5" })).toBeTruthy();
   });
 
   it("the fifth day opens the look back, which names no trigger", async () => {

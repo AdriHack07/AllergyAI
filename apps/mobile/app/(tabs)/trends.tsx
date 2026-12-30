@@ -251,6 +251,8 @@ function Analysis({
     symptom === null ? t("trends.allSymptoms") : symptomLabel(symptom, locale);
 
   const answer = answerOf(result.factors);
+  // "Nothing stood out" is an answer only once there is enough to compare.
+  const enough = enoughToCompare(result.episodes.length, result.fineDays);
   const rest = result.factors.filter((f) => f !== answer);
   const factorContext = {
     withUnlogged: result.unloggedDays > 0,
@@ -339,7 +341,7 @@ function Analysis({
             {...factorContext}
           />
         ) : (
-          !enoughToCompare(result.episodes.length, result.fineDays) && (
+          !enough && (
             <NotYet
               episodes={result.episodes.length}
               fineDays={result.fineDays}
@@ -404,7 +406,7 @@ function Analysis({
 
       {paid && (
         <>
-          {(answer === null || rest.length > 0) && (
+          {(rest.length > 0 || (answer === null && enough)) && (
             <FactorList
               // A new filter starts again with the first few.
               key={`${String(weeks)} ${symptom ?? ""}`}
