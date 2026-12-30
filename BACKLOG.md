@@ -666,7 +666,7 @@ Milestone check: on a real iPhone, a symptom logged in the widget shows in Histo
 
 ### AAI-120 iPhone widget
 Deps: 038, 071
-- DECISIONS D41, `docs/design/FLOW-V2.md` §8. Code in `apps/mobile/src/widgets/`.
+- DECISIONS D41, `docs/design/FLOW-V2.md` §9. Code in `apps/mobile/src/widgets/`.
 AC:
 - [ ] Tests: two taps make one episode, one tap on Fine makes a check-in, a log is stored once, nothing is stored without consent.
 - [ ] Test: Awful and Other open the app; no red-flag symptom, past entry, place or trigger reaches the widget.
@@ -748,3 +748,24 @@ AC:
 - [x] A known allergy needs less proof but is not named without a fit.
 - [x] Known allergies are in the export and stay on the phone.
 - [x] Simulated diaries: more real triggers found, no more wrong ones.
+
+## Milestone Habit — first run and reminder
+
+### AAI-180 Setup after consent
+Deps: 013, 014 · FLOW-V2.md §8
+- Home and reminder time, each skippable, then Today.
+AC:
+- [x] Answers are saved and shown in Profile; both can be skipped (`setup.test.tsx`, `e2e-mock/consent.spec.ts`).
+
+### AAI-181 Daily reminder on the phone
+Deps: 180 · DECISIONS D62
+AC:
+- [x] Quiet on days with an entry; two weeks ahead at most; gone without consent, when off, or when denied (`reminders.test.tsx`).
+- [x] No push entitlement in the iOS build (`store-config.test.ts`).
+- [ ] On a real iPhone: it arrives, opens Today, and stays away after logging.
+
+### AAI-182 Progress and missed days
+Deps: 073, 074
+AC:
+- [x] Analysis shows how many entries and fine days are still needed, counting days, not taps (`trends.test.tsx`).
+- [x] A fine day of the last week can be filled in from History (`timeline.test.tsx`).

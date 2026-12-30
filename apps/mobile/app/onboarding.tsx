@@ -1,13 +1,13 @@
 import { useRouter } from "expo-router";
-import { StyleSheet, Text } from "react-native";
+import { StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../src/auth";
-import { Card } from "../src/components/Card";
+import { Flower } from "../src/components/Flower";
 import { PrimaryButton } from "../src/components/PrimaryButton";
 import { Screen } from "../src/components/Screen";
-import { type Theme } from "../src/theme/tokens";
+import { Text } from "../src/components/Text";
+import type { Theme } from "../src/theme/tokens";
 import { useStyles } from "../src/theme/useStyles";
-import { textStyle } from "../src/theme/typography";
 
 export default function Onboarding() {
   const styles = useStyles(makeStyles);
@@ -15,10 +15,9 @@ export default function Onboarding() {
   const router = useRouter();
   const { state } = useAuth();
   return (
-    <Screen title={t("onboarding.title")}>
-      <Card>
-        <Text style={styles.body}>{t("onboarding.body")}</Text>
-      </Card>
+    <Screen title={t("onboarding.title")} fill>
+      <Text style={styles.body}>{t("onboarding.body")}</Text>
+      <Flower level={0} />
       <PrimaryButton
         label={t("onboarding.continue")}
         onPress={() => {
@@ -31,5 +30,5 @@ export default function Onboarding() {
 
 const makeStyles = ({ colors }: Theme) =>
   StyleSheet.create({
-    body: { ...textStyle("body"), color: colors.text },
+    body: { color: colors.text, paddingHorizontal: 4 },
   });

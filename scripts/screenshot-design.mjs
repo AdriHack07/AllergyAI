@@ -70,6 +70,10 @@ for (const colorScheme of ["light", "dark"]) {
   await id("consent-health_data").click();
   await id("consent-ai_processing").click();
   await id("consent-continue").click();
+  await id("place-search").waitFor();
+  await id("setup-skip").click();
+  await id("setup-remind").waitFor();
+  await id("setup-skip").click();
   await id("face-0").waitFor();
 
   await page.goto("/settings");

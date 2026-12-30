@@ -1,7 +1,6 @@
 ---
 // Base plus the shared header and footer. Pages bring their own <main>.
 import Base from "./Base.astro";
-import PollenGrain from "../components/world/PollenGrain.astro";
 import { content, withBase } from "../content.js";
 import { FAQ, HOME, type Lang, type PagePaths } from "../pages-list.js";
 import site from "../site.json";
@@ -21,7 +20,7 @@ const link = (path: string) => withBase(import.meta.env.BASE_URL, path);
 <Base lang={lang} title={title} description={description} paths={paths}>
   <header class="wrap site-header">
     <a class="logo" href={link(HOME[lang])}>
-      <span class="mark" aria-hidden="true"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><PollenGrain x={10} y={10} r={7} /></svg></span>
+      <img class="mark" src={link("/icon.svg")} alt="" width="36" height="36" />
       {site.name}
     </a>
     <nav aria-label={t.languageNav}>
@@ -61,12 +60,9 @@ const link = (path: string) => withBase(import.meta.env.BASE_URL, path);
     text-decoration: none;
   }
   .mark {
-    display: grid;
-    place-items: center;
     width: 36px;
     height: 36px;
-    border-radius: 12px;
-    background: var(--color-primary);
+    border-radius: 9px;
   }
   .site-header nav {
     display: flex;

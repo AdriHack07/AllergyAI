@@ -37,6 +37,11 @@ describe("store build configuration", () => {
     expect(de.ios.NSLocationWhenInUseUsageDescription).toContain("1 km");
   });
 
+  it("only plans reminders on the phone, without the push entitlement", () => {
+    const notifications = plugins.find(([n]) => n === "expo-notifications");
+    expect(notifications?.[1]).toEqual({ enableRemoteNotifications: false });
+  });
+
   it("keeps health entries out of Android cloud backup", () => {
     expect(appJson.expo.android.allowBackup).toBe(false);
   });

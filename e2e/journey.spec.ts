@@ -7,6 +7,7 @@ import {
   expectNoSeriousA11yViolations,
   openLog,
   quickLog,
+  skipSetup,
 } from "../e2e-mock/helpers.js";
 import {
   localServiceRoleKey,
@@ -114,6 +115,7 @@ test("onboarding, consent, three episodes, edit, delete, report, export, sign ou
     await byTestId(page, "consent-health_data").click();
     await byTestId(page, "consent-ai_processing").click();
     await byTestId(page, "consent-continue").click();
+    await skipSetup(page, { reminder: false });
     await expect(heading(page, "How are you feeling?")).toBeVisible();
     await expectNoSeriousA11yViolations(page);
     userId = await page.evaluate(() => {

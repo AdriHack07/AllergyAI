@@ -2,6 +2,7 @@ export const PROFILE_PAGES = [
   "language",
   "units",
   "home",
+  "reminder",
   "allergies",
   "privacy",
   "data",

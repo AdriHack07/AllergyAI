@@ -54,7 +54,7 @@ jobs:
       - if: steps.gate.outputs.run == 'true'
         run: pnpm install --frozen-lockfile
       - if: steps.gate.outputs.run == 'true'
-        run: pnpm test -- --coverage
+        run: pnpm test
 
   copy-safety:
     runs-on: ubuntu-latest

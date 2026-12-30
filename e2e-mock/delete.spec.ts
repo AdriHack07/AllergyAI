@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import {
   byTestId,
   expectNoSeriousA11yViolations,
+  skipSetup,
   withPremium,
 } from "./helpers.js";
 
@@ -42,6 +43,7 @@ test("Settings: delete everything, with confirmation", async ({ page }) => {
   await byTestId(page, "consent-health_data").click();
   await byTestId(page, "consent-ai_processing").click();
   await byTestId(page, "consent-continue").click();
+  await skipSetup(page);
   await expect(byTestId(page, "face-0")).toBeVisible();
 
   await page.goto("/timeline");

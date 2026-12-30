@@ -16,11 +16,13 @@ import {
   UnitsPage,
 } from "../../src/features/settings/PreferencePages";
 import { PrivacyPage } from "../../src/features/settings/PrivacyPage";
+import { ReminderPage } from "../../src/features/settings/ReminderPage";
 
 const PAGES: Record<ProfilePage, { title: string; Body: ComponentType }> = {
   language: { title: "settings.language", Body: LanguagePage },
   units: { title: "settings.units", Body: UnitsPage },
   home: { title: "settings.home", Body: HomePage },
+  reminder: { title: "reminder.title", Body: ReminderPage },
   allergies: { title: "settings.allergies", Body: AllergiesPage },
   privacy: { title: "settings.privacy", Body: PrivacyPage },
   data: { title: "settings.yourData", Body: DataPage },
