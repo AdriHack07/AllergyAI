@@ -1,8 +1,14 @@
-import { fireEvent, renderRouter, screen } from "expo-router/testing-library";
+import {
+  act,
+  fireEvent,
+  renderRouter,
+  screen,
+} from "expo-router/testing-library";
 import { Slot } from "expo-router";
 import ProfilePageScreen from "../../app/profile/[page]";
 import SettingsScreen from "../../app/(tabs)/settings";
 import SetupScreen from "../../app/setup";
+import TabsLayout from "../../app/(tabs)/_layout";
 import TodayScreen from "../../app/(tabs)/log";
 import { AppProviders } from "../AppProviders";
 import { createMockAuth } from "../auth/mock";
@@ -63,6 +69,37 @@ async function open(notifier: Notifier | null, url = "/setup") {
   );
   return profiles;
 }
+
+it("a tap on the reminder leads to Today from any tab", async () => {
+  const { notifier, tap } = fakeNotifier();
+  await renderRouter(
+    {
+      _layout: () => (
+        <AppProviders
+          locale="en"
+          auth={createMockAuth()}
+          backend={createMockBackend(memoryStore(), undefined, null, "local")}
+          consentStore={createGrantedMockConsentStore(["health_data"])}
+          premiumStore={premiumStore(false)}
+          notifier={notifier}
+        >
+          <Slot />
+        </AppProviders>
+      ),
+      "(tabs)/_layout": TabsLayout,
+      "(tabs)/log": TodayScreen,
+      "(tabs)/settings": SettingsScreen,
+    },
+    { initialUrl: "/settings" },
+  );
+  await screen.findByTestId("open-language");
+  await act(async () => {
+    tap();
+    await Promise.resolve();
+  });
+  expect(await today()).toBeTruthy();
+  expect(screen).toHavePathname("/log");
+});
 
 const today = () =>
   screen.findByRole("header", { name: "How are you feeling?" });

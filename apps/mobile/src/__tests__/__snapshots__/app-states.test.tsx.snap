@@ -391,7 +391,7 @@ exports[`app states (de) noEpisodes 1`] = `
       ]
     }
   >
-    Noch keine Episoden
+    Noch keine Einträge
   </Text>
   <Text
     allowFontScaling={true}

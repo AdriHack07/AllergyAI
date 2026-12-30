@@ -34,6 +34,8 @@ interface RemindersValue {
   /** A time is chosen, but notifications are switched off in the phone's settings. */
   blocked: boolean;
   set: (time: ReminderTime | null) => Promise<SetReminderResult>;
+  /** Runs `listener` when a reminder is tapped. Returns the way to stop. */
+  onOpened: (listener: () => void) => () => void;
 }
 
 const OFF: RemindersValue = {
@@ -42,6 +44,7 @@ const OFF: RemindersValue = {
   time: null,
   blocked: false,
   set: () => Promise.resolve("failed"),
+  onOpened: () => () => undefined,
 };
 
 const RemindersContext = createContext<RemindersValue>(OFF);
@@ -142,10 +145,23 @@ export function RemindersProvider({
     [notifier],
   );
 
+  const onOpened = useCallback(
+    (listener: () => void) =>
+      notifier?.onOpened(listener) ?? OFF.onOpened(listener),
+    [notifier],
+  );
+
   const demo = !notifier && backend.mode === "mock";
   const value = useMemo(
-    () => ({ available: notifier !== null || demo, demo, time, blocked, set }),
-    [notifier, demo, time, blocked, set],
+    () => ({
+      available: notifier !== null || demo,
+      demo,
+      time,
+      blocked,
+      set,
+      onOpened,
+    }),
+    [notifier, demo, time, blocked, set, onOpened],
   );
   return (
     <RemindersContext.Provider value={value}>

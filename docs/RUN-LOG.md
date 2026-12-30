@@ -259,3 +259,12 @@ Adrien saw only "Close pull request" on #50: main had moved on and branch protec
 - #183 AAI-180 to AAI-182: home and reminder time after consent, a daily reminder planned on the phone (D62), progress to the first comparison, and "I felt fine" for missed days. Adrien approved the screens.
 
 **Open**: the reminder on a real iPhone.
+
+## 2026-12-30 — Second bug hunt
+
+**AAI-183**
+- An edit made from the card on Today was undone by the next tap on "What else was there today?". Fixed, with a test.
+- What was around on a fine day now shows in History, and moves over when a symptom corrects "Fine".
+- With Premium, History and Analysis waited for the weather service before showing an entry or a delete. They now show at once.
+- Tapping the daily reminder opens Today. Export files carry the person's own date.
+- German wording: "Eintrag" instead of "Episode" in logging and History, and smoother sentences. Consent, emergency and legal texts are untouched.

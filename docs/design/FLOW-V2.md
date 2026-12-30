@@ -103,7 +103,7 @@ Welcome, consent, the usage question where counting is built in (AAI-114), then 
 1. **Where's home?** Use my location, or search for a city. Choosing saves and goes on. It is asked because "Fine" is one tap and has no place of its own.
 2. **When should we ask?** Four times to pick from, 6 PM chosen. Only the button "Remind me at 6 PM" opens the system's permission question. A "no" there goes on to Today without a reminder.
 
-The reminder is one notification a day, planned on the phone (no server, no push). A day with an entry stays quiet; an entry made in the widget (§9) counts once the app has been opened. The text names no symptom, because it can show on the lock screen. After 14 days without opening the app it stops. Profile > Reminder changes the time or switches it off. Where nothing can be planned (web), the question and the row are left out; the demo shows them and says that nothing will ring.
+The reminder is one notification a day, planned on the phone (no server, no push). A day with an entry stays quiet; an entry made in the widget (§9) counts once the app has been opened. The text names no symptom, because it can show on the lock screen. After 14 days without opening the app it stops. Profile > Reminder changes the time or switches it off. Tapping it opens Today, wherever the app was left. Where nothing can be planned (web), the question and the row are left out; the demo shows them and says that nothing will ring.
 
 ## 9. The iPhone widget
 
