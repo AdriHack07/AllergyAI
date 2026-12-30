@@ -101,6 +101,8 @@ A short list without the profile card: language, units, home, reminder and known
 
 Welcome, consent, the usage question where counting is built in (AAI-114), then two optional questions, each on its own screen with **Not now**, then Today. Every later start opens Today directly.
 
+Welcome also leads to a **sample analysis** (AAI-191), as does the Analysis tab until it has an answer of its own. Its entries are made up and it says so twice, in a tag and in the line under the title. They run through the same code as real ones, so the sample can't promise more than the app does. It never reads the person's entries, so it needs no consent.
+
 1. **Where's home?** "Use my location" is the one green button; or search for a city. Choosing saves and goes on. It is asked because "Fine" is one tap and has no place of its own.
 2. **When should we ask?** Four times to pick from, 6 PM chosen. Only the button "Remind me at 6 PM" opens the system's permission question. A "no" there goes on to Today without a reminder.
 

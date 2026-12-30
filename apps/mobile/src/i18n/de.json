@@ -24,6 +24,12 @@
     "body": "Erfasse Symptome und sieh mögliche Muster mit Wetter, Pollen und Luftqualität. Diese App gibt keine medizinischen Ratschläge.",
     "continue": "Weiter"
   },
+  "example": {
+    "open": "Beispiel ansehen",
+    "title": "Eine Beispiel-Analyse",
+    "note": "Erfundene Einträge, nicht deine. Deine eigene Analyse kann anders aussehen oder nichts Klares finden.",
+    "back": "Zurück"
+  },
   "placeholder": {
     "comingSoon": "Dieser Bildschirm ist noch nicht fertig."
   },

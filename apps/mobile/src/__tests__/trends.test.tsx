@@ -215,6 +215,7 @@ describe("Analysis while locked", () => {
       /birch|pollen|outdoors|confidence|\d of \d/i,
     );
     expect(screen.queryByTestId("open-report")).toBeNull();
+    expect(screen.getByTestId("open-example")).toBeTruthy();
     expect(screen.queryByTestId("context-attribution")).toBeNull();
   });
 
@@ -343,6 +344,7 @@ describe("Analysis (AAI-074)", () => {
     expect(answer.getByText(/^.+ to .+$/)).toBeTruthy();
     expect(screen.getAllByTestId("factor-pollen.birch")).toHaveLength(1);
     expect(screen.getByText("Other possible triggers")).toBeTruthy();
+    expect(screen.queryByTestId("open-example")).toBeNull();
   });
 
   it("puts no trigger forward while the evidence is too thin (AAI-190)", async () => {

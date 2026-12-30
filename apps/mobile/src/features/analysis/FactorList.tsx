@@ -38,8 +38,14 @@ export const answerOf = (factors: readonly Factor[]): Factor | null =>
 export function Answer({
   factor,
   period,
+  fixed,
   ...context
-}: { factor: Factor; period: string } & FactorContext) {
+}: {
+  factor: Factor;
+  period: string;
+  /** Leads nowhere: the sample analysis has no page behind it. */
+  fixed?: boolean;
+} & FactorContext) {
   const styles = useStyles(makeStyles);
   const { t } = useTranslation();
   return (
@@ -52,7 +58,7 @@ export function Answer({
           {period}
         </Text>
       </View>
-      <FactorLink factor={factor} large {...context} />
+      <FactorLink factor={factor} large fixed={fixed} {...context} />
     </View>
   );
 }
@@ -106,15 +112,42 @@ export function FactorList({
 function FactorLink({
   factor,
   large = false,
+  fixed = false,
   withUnlogged,
   episodes,
   weeks,
   symptom,
-}: { factor: Factor; large?: boolean } & FactorContext) {
+}: { factor: Factor; large?: boolean; fixed?: boolean } & FactorContext) {
   const styles = useStyles(makeStyles);
   const { colors } = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
+  const text = (
+    <View style={[styles.factorText, large && styles.largeText]}>
+      <View style={styles.between}>
+        <Text
+          variant={large ? "largeTitle" : "headline"}
+          style={[styles.shrink, large && styles.answer]}
+        >
+          {triggerLabel(factor.triggerId, episodes, t)}
+        </Text>
+        <Text variant={large ? "subhead" : "footnote"} style={styles.secondary}>
+          {t(`analysis.band.${factor.band}`)}
+        </Text>
+      </View>
+      <ShareBar
+        share={factor.episodes}
+        text={episodesText(factor.episodes, t)}
+        tone="episodes"
+      />
+      <ShareBar
+        share={factor.otherDays}
+        text={otherDaysText(factor, withUnlogged, t)}
+        tone="fine"
+      />
+    </View>
+  );
+  if (fixed) return text;
   return (
     <Pressable
       role="link"
@@ -135,32 +168,7 @@ function FactorLink({
         focused && focusRing(colors.focus),
       ]}
     >
-      <View style={[styles.factorText, large && styles.largeText]}>
-        <View style={styles.between}>
-          <Text
-            variant={large ? "largeTitle" : "headline"}
-            style={[styles.shrink, large && styles.answer]}
-          >
-            {triggerLabel(factor.triggerId, episodes, t)}
-          </Text>
-          <Text
-            variant={large ? "subhead" : "footnote"}
-            style={styles.secondary}
-          >
-            {t(`analysis.band.${factor.band}`)}
-          </Text>
-        </View>
-        <ShareBar
-          share={factor.episodes}
-          text={episodesText(factor.episodes, t)}
-          tone="episodes"
-        />
-        <ShareBar
-          share={factor.otherDays}
-          text={otherDaysText(factor, withUnlogged, t)}
-          tone="fine"
-        />
-      </View>
+      {text}
       <Icon name="chevronRight" size={16} color={colors.chevron} />
     </Pressable>
   );
@@ -194,7 +202,7 @@ const makeStyles = ({ colors }: Theme) =>
       borderTopWidth: StyleSheet.hairlineWidth,
       borderTopColor: colors.separator,
     },
-    factorText: { flex: 1, gap: 4 },
+    factorText: { flexGrow: 1, flexShrink: 1, gap: 4 },
     largeText: { gap: 8 },
     answer: { fontSize: 28, lineHeight: 34 },
     showAll: {

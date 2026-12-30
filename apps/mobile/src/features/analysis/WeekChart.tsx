@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Animated,
   Platform,
@@ -7,6 +8,7 @@ import {
   type GestureResponderEvent,
   type KeyDownEvent,
 } from "react-native";
+import { Text } from "../../components/Text";
 import { useGrow } from "../../theme/grow";
 import { haptics } from "../../theme/motion";
 import { illustration, type Theme } from "../../theme/tokens";
@@ -157,6 +159,26 @@ export function WeekChart({
   );
 }
 
+/** Names the two rows of bars. */
+export function ChartLegend({ pollen }: { pollen: string }) {
+  const styles = useStyles(makeStyles);
+  const { t } = useTranslation();
+  const item = (text: string, bar: object) => (
+    <View style={styles.legendItem}>
+      <View style={[styles.swatch, bar]} />
+      <Text variant="footnote" style={styles.legendText}>
+        {text}
+      </Text>
+    </View>
+  );
+  return (
+    <View style={styles.legend}>
+      {item(t("trends.weeklyTitle"), styles.symptomsBar)}
+      {item(t("analysis.averageOf", { pollen }), styles.pollenBar)}
+    </View>
+  );
+}
+
 const makeStyles = ({ colors }: Theme) =>
   StyleSheet.create({
     chart: { minHeight: EPISODES_HEIGHT },
@@ -171,5 +193,10 @@ const makeStyles = ({ colors }: Theme) =>
       transformOrigin: "bottom",
     },
     stub: { height: STUB, backgroundColor: colors.fill },
+    legend: { flexDirection: "row", flexWrap: "wrap", columnGap: 16 },
+    legendItem: { flexDirection: "row", alignItems: "center", gap: 6 },
+    legendText: { color: colors.textSecondary },
+    swatch: { width: 10, height: 10, borderRadius: 3 },
+    symptomsBar: { backgroundColor: colors.symptoms },
     pollenBar: { backgroundColor: illustration.pollen },
   });

@@ -40,7 +40,7 @@ import {
   useEntries,
   useKnownAllergies,
 } from "../../src/features/analysis/useEntries";
-import { WeekChart } from "../../src/features/analysis/WeekChart";
+import { ChartLegend, WeekChart } from "../../src/features/analysis/WeekChart";
 import {
   Attribution,
   fromContext,
@@ -54,7 +54,6 @@ import { usePremium } from "../../src/premium";
 import { PremiumGate } from "../../src/premium/PremiumGate";
 import { focusRing } from "../../src/theme/focusRing";
 import {
-  illustration,
   MIN_TOUCH_TARGET,
   radii,
   type PressState,
@@ -126,10 +125,29 @@ export default function AnalysisScreen() {
             }
           />
         )}
+        <ExampleRow />
         <HomeMissing />
       </Screen>
     );
   return <Analysis {...state} now={state.readAt} />;
+}
+
+/** The sample analysis, for as long as there is no answer of one's own to see. */
+function ExampleRow() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  return (
+    <ListGroup>
+      <ListRow
+        icon="search"
+        label={t("example.open")}
+        onPress={() => {
+          router.push("/example");
+        }}
+        testID="open-example"
+      />
+    </ListGroup>
+  );
 }
 
 /** What is still needed before anything can be compared, for everyone. */
@@ -380,18 +398,7 @@ function Analysis({
             {picked.pollenText}
           </Text>
         ) : (
-          <View style={styles.legend}>
-            <Legend
-              color={colors.symptoms}
-              text={t("trends.weeklyTitle")}
-              style={styles}
-            />
-            <Legend
-              color={illustration.pollen}
-              text={t("analysis.averageOf", { pollen: pollenName })}
-              style={styles}
-            />
-          </View>
+          <ChartLegend pollen={pollenName} />
         )}
       </View>
 
@@ -409,31 +416,13 @@ function Analysis({
           {fullReport}
         </>
       )}
+      {status !== "loading" && (!paid || answer === null) && <ExampleRow />}
       <HomeMissing />
       {status === "locked" &&
         (reportCredits > 0 || hasBoughtReport()) &&
         fullReport}
       {showsContext && <Attribution entries={[...episodes, ...checkIns]} />}
     </Screen>
-  );
-}
-
-function Legend({
-  color,
-  text,
-  style,
-}: {
-  color: string;
-  text: string;
-  style: ReturnType<typeof makeStyles>;
-}) {
-  return (
-    <View style={style.legendItem}>
-      <View style={[style.swatch, { backgroundColor: color }]} />
-      <Text variant="footnote" style={style.secondary}>
-        {text}
-      </Text>
-    </View>
   );
 }
 
@@ -471,9 +460,6 @@ const makeStyles = ({ colors }: Theme) =>
       justifyContent: "space-between",
       columnGap: 8,
     },
-    legend: { flexDirection: "row", flexWrap: "wrap", columnGap: 16 },
-    legendItem: { flexDirection: "row", alignItems: "center", gap: 6 },
-    swatch: { width: 10, height: 10, borderRadius: 3 },
     disclaimer: {
       color: colors.textSecondary,
       textAlign: "center",

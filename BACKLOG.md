@@ -779,3 +779,9 @@ AC:
 - [x] Analysis opens with the possible trigger that has the most evidence, or with none if the evidence is too thin; the free version shows no trigger (`trends.test.tsx`).
 - [x] Symptom levels and symptom bars are warm; green is only for what can be tapped; text on them has at least 4.5:1 (`tokens.test.ts`).
 - [x] "Where's home?" has one main button, and "Not now" is plain text.
+
+### AAI-191 Sample analysis
+Deps: 190 · FLOW-V2.md §8
+AC:
+- [x] One tap from Welcome, before consent, and from Analysis while it has no answer (`example.test.tsx`).
+- [x] Marked as an example with made-up entries; the "not a diagnosis" line and counterevidence are on it; nothing the person logged is read.

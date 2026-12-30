@@ -37,6 +37,7 @@ test("axe: zero serious/critical violations on every route (signed in)", async (
     "/profile/privacy",
     "/profile/data",
     "/about-analysis",
+    "/example",
     "/onboarding",
     "/paywall",
     "/usage",
