@@ -85,7 +85,7 @@ export async function render(script, out, lang = "de") {
      "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
      "-vf", "scale=in_range=pc:out_range=tv:out_color_matrix=bt709",
      "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
-     "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
+     "-af", "volume=4dB,alimiter=limit=0.84:level=disabled", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
      "-movflags", "+faststart", "-shortest", join(out, "video.mp4")],
     { stdio: ["pipe", "inherit", "inherit"] },
   );
