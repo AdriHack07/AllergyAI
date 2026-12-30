@@ -26,3 +26,6 @@ apps/mobile/android/
 
 # Drawn by `pnpm store:screenshots`
 apps/mobile/store-screenshots/
+video-out/
+__pycache__/
+voice/

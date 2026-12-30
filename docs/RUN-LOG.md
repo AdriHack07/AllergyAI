@@ -267,3 +267,10 @@ Adrien saw only "Close pull request" on #50: main had moved on and branch protec
 - #183 AAI-180 to AAI-182: home and reminder time after consent, a daily reminder planned on the phone (D62), progress to the first comparison, and "I felt fine" for missed days. Adrien approved the screens.
 
 **Open**: the reminder on a real iPhone.
+
+## 2026-12-30 — Video machine (Claude)
+
+- Adrien asked for a fully automated marketing engine: research, content, filming, editing, posting. Built in PR 145: `scripts/marketing/video/`, workflow `marketing-video`, eight German scripts, `docs/marketing/VIDEO.md`. Off until the repo variable `MARKETING_VIDEO` is set.
+- Not yet tried for real: posting through Buffer and writing with Gemini. Both need a key.
+
+**Needs Adrien:** Buffer, Instagram, TikTok and YouTube accounts, and the tone of the videos.

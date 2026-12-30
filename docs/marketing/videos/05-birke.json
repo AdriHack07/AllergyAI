@@ -1,0 +1,89 @@
+{
+  "id": "05-birke",
+  "from": "02-20",
+  "until": "04-05",
+  "title": "Die Birke hat keinen Kalender.",
+  "caption": "Meist geht es in Wien Ende März los, bei mildem Wetter schon Mitte März, sonst im April. Die Birke richtet sich nach dem Wetter.\n\nQuelle: MedUni Wien, Pollenservice Wien.",
+  "facts": ["birch-start", "weather-not-calendar"],
+  "scenes": [
+    {
+      "type": "flower",
+      "ground": "yellow",
+      "mood": 1,
+      "say": [
+        {
+          "text": "Wann blüht die *Birke?*"
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "ground": "mint",
+      "mood": 1,
+      "say": [
+        {
+          "text": "Mitte März?"
+        },
+        {
+          "text": "Ende März?"
+        },
+        {
+          "text": "Im *April?*"
+        }
+      ]
+    },
+    {
+      "type": "flower",
+      "ground": "green",
+      "mood": 1,
+      "say": [
+        {
+          "text": "Kommt aufs *Jahr* an."
+        }
+      ]
+    },
+    {
+      "type": "flower",
+      "ground": "mint",
+      "mood": 2,
+      "say": [
+        {
+          "text": "Sie schaut aufs Wetter."
+        },
+        {
+          "text": "Nicht auf den *Kalender.*"
+        }
+      ]
+    },
+    {
+      "type": "app",
+      "ground": "yellow",
+      "clip": "log",
+      "taps": 2,
+      "say": [
+        {
+          "text": "Also fang an,"
+        },
+        {
+          "text": "bevor sie anfängt."
+        },
+        {
+          "text": "Zwei *Fingertipps.*"
+        }
+      ]
+    },
+    {
+      "type": "end",
+      "ground": "green",
+      "say": [
+        {
+          "text": "{{name}}.",
+          "voice": "Anter."
+        },
+        {
+          "text": "Bald fürs iPhone."
+        }
+      ]
+    }
+  ]
+}

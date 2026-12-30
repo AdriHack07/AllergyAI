@@ -23,7 +23,7 @@ schemas/           JSON Schemas that are the contract (hypothesis report etc.)
 fixtures/          Golden episodes, recorded provider responses, recorded LLM responses
 config/            banned-phrases.json, red-flags.json, lighthouse budgets
 docs/              privacy threat model, data lifecycle, known limitations, ADRs; docs/design/ = UI design system + FLOW-V2.md (screens and logging; build from both) + LANDING.md (landing page spec) + DELIGHT-BACKLOG.md (parked ideas: don't build until moved into BACKLOG.md); docs/marketing/ = marketing engine (posts, articles, emails, weekly routine)
-scripts/           repo checks (banned phrases, safety lock, eval runner, seeds); scripts/marketing/ = weekly post picker + images; scripts/grind/ = grinder test + preview server
+scripts/           repo checks (banned phrases, safety lock, eval runner, seeds); scripts/marketing/ = weekly post picker + images; scripts/marketing/video/ = video machine; scripts/grind/ = grinder test + preview server
 grind.json         Night Grinder manifest (kind web, install/test/build/start, protected paths)
 ```
 

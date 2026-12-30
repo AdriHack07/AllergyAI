@@ -1,0 +1,87 @@
+{
+  "id": "03-hasel",
+  "from": "01-20",
+  "until": "02-28",
+  "title": "Winter? Der Hasel ist das egal.",
+  "caption": "Ein paar sonnige Tage um die 5 Grad können reichen, und die Hasel beginnt zu blühen. Rinnt die Nase, kann es trotzdem einfach ein Schnupfen sein. Aufschreiben hilft beim Vergleichen.\n\nQuellen: gesundheit.gv.at; MedUni Wien, Pollenservice Wien.",
+  "facts": ["hazel-start", "hazel-2026"],
+  "scenes": [
+    {
+      "type": "flower",
+      "ground": "mint",
+      "mood": 1,
+      "say": [
+        {
+          "text": "Es ist *Winter.*"
+        }
+      ]
+    },
+    {
+      "type": "flower",
+      "ground": "yellow",
+      "mood": 2,
+      "action": "sneeze",
+      "say": [
+        {
+          "text": "Der Hasel ist das egal."
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "ground": "mint",
+      "mood": 1,
+      "say": [
+        {
+          "text": "Ein paar Sonnentage."
+        },
+        {
+          "text": "Um die fünf Grad."
+        },
+        {
+          "text": "Mehr *braucht sie nicht.*"
+        }
+      ]
+    },
+    {
+      "type": "flower",
+      "ground": "green",
+      "mood": 2,
+      "say": [
+        {
+          "text": "Oder ist es doch nur ein *Schnupfen?*"
+        }
+      ]
+    },
+    {
+      "type": "app",
+      "ground": "mint",
+      "clip": "log",
+      "taps": 2,
+      "say": [
+        {
+          "text": "Gesicht antippen."
+        },
+        {
+          "text": "Niesen antippen."
+        },
+        {
+          "text": "Dann kannst du *vergleichen.*"
+        }
+      ]
+    },
+    {
+      "type": "end",
+      "ground": "green",
+      "say": [
+        {
+          "text": "{{name}}.",
+          "voice": "Anter."
+        },
+        {
+          "text": "Bald fürs iPhone."
+        }
+      ]
+    }
+  ]
+}

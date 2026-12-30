@@ -1,6 +1,8 @@
 # Marketing engine
 
-A small routine that brings people to the sign-up list, timed by the pollen season. It costs nothing to run and no AI tokens. DECISIONS D27.
+A small routine that brings people to the sign-up list, timed by the pollen season. It costs nothing to run. DECISIONS D27.
+
+It has two parts: the videos, made and posted by a machine twice a week ([VIDEO.md](VIDEO.md)), and the older picture posts below, which a person pastes.
 
 ## How it runs
 
@@ -24,10 +26,11 @@ The code is in `supabase/functions/waitlist` and is tested, but it is not deploy
 |---|---|---|
 | Sign-up list (`emails/`) | The only audience we own. Everything else points here. | Automatic once AAI-041 is live |
 | Search articles (`apps/web/src/content/articles/`) | Answer what people look up each season | None after publishing |
-| Instagram (`posts/`) | Shows the tone and the app | About 5 minutes a week |
+| Short videos on Instagram, TikTok and YouTube (`videos/`) | Reach people who have never heard of us | None, or a minute per video while drafts are approved |
+| Picture posts on Instagram (`posts/`) | Shows the tone and the app | About 5 minutes a week |
 | Local press and printed cards | One push at the start of birch season | One afternoon a year |
 
-Not used: paid ads, influencers, TikTok, cold email. In Austria, unrequested advertising email needs prior consent even between businesses, and [cooperation requests count as advertising](https://www.wko.at/internetrecht/e-mail-fax-telefonwerbung-telekommunikationsgesetz-detail).
+Not used: paid ads, influencers, cold email. In Austria, unrequested advertising email needs prior consent even between businesses, and [cooperation requests count as advertising](https://www.wko.at/internetrecht/e-mail-fax-telefonwerbung-telekommunikationsgesetz-detail).
 
 ## Season
 
