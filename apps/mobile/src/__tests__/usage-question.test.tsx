@@ -39,6 +39,12 @@ const consent = async () => {
   await fireEvent.press(screen.getByTestId("consent-continue"));
 };
 
+/** Home and reminder follow (AAI-180); both can be skipped. */
+const skipSetup = async () => {
+  await fireEvent.press(await screen.findByTestId("setup-skip"));
+  await fireEvent.press(await screen.findByTestId("setup-skip"));
+};
+
 afterEach(() => {
   setUsage(null);
 });
@@ -52,6 +58,7 @@ describe("usage question", () => {
     await consent();
     await fireEvent.press(await screen.findByTestId(button));
     expect(u.choice()).toBe(choice);
+    await skipSetup();
     expect(
       await screen.findByRole("header", { name: "How are you feeling?" }),
     ).toBeTruthy();
@@ -60,15 +67,17 @@ describe("usage question", () => {
   it("isn't asked again, nor in builds that send nothing", async () => {
     useMode("on").choose(false);
     await consent();
+    await skipSetup();
     expect(
       await screen.findByRole("header", { name: "How are you feeling?" }),
     ).toBeTruthy();
     expect(screen.queryByTestId("usage-yes")).toBeNull();
   });
 
-  it("goes straight to Log when the feature is off", async () => {
+  it("asks nothing about usage when the feature is off", async () => {
     useMode("off");
     await consent();
+    await skipSetup();
     expect(
       await screen.findByRole("header", { name: "How are you feeling?" }),
     ).toBeTruthy();

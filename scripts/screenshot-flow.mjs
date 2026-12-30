@@ -59,6 +59,12 @@ async function walk(colorScheme) {
   await id("consent-health_data").click();
   await id("consent-ai_processing").click();
   await id("consent-continue").click();
+  await id("place-search").waitFor();
+  await shot("setup-home");
+  await id("setup-skip").click();
+  await id("setup-remind").waitFor();
+  await shot("setup-reminder");
+  await id("setup-skip").click();
   await id("face-0").waitFor();
   await shot("today");
   await id("face-3").tap();

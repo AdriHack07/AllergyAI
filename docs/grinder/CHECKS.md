@@ -24,7 +24,7 @@ Each check passes only if every expected result is observed. Untested or partial
 
 **C05 Signed-out guard.** Input: fresh user navigates directly to `/log`, `/timeline` and `/settings`. Expected: each redirects to onboarding/sign-in; no episode data or log form is shown.
 
-**C06 Consent.** Input: after first sign-in, look at the consent screen; try to continue without ticking anything; then tick only the health-data box. Expected: separate, unticked checkboxes for (1) health-data processing (required), (2) sending derived data to the AI provider (optional for logging), (3) photo storage (optional); continue is impossible without (1); with only (1) ticked the Log screen opens.
+**C06 Consent.** Input: after first sign-in, look at the consent screen; try to continue without ticking anything; then tick only the health-data box. Expected: separate, unticked checkboxes for (1) health-data processing (required), (2) sending derived data to the AI provider (optional for logging), (3) photo storage (optional); continue is impossible without (1); with only (1) ticked setup opens (home, then reminder), each with "Not now", and then the Log screen.
 
 **C07 Quick log.** Input: on Today, tap the "A bit" face, then the sneezing symptom (code `sneezing`). Expected: saved with these two taps and no Save button; the popup title says "Saved"; after closing, History shows "Sneezing" and "A bit" (as text, not colour only) under today's date without opening anything.
 

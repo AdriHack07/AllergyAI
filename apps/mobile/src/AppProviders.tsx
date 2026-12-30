@@ -7,6 +7,7 @@ import { ConsentProvider, type ConsentStore } from "./consent";
 import { createI18n, type Locale } from "./i18n";
 import { PremiumProvider, type PremiumStore } from "./premium";
 import { PreferencesProvider, type ProfileStore } from "./profile";
+import { RemindersProvider, type Notifier } from "./reminders";
 import { WidgetSync } from "./widgets/WidgetSync";
 
 export function AppProviders({
@@ -16,6 +17,7 @@ export function AppProviders({
   profileStore,
   consentStore,
   premiumStore,
+  notifier,
   children,
 }: {
   locale?: Locale;
@@ -24,6 +26,7 @@ export function AppProviders({
   profileStore?: ProfileStore;
   consentStore?: ConsentStore;
   premiumStore?: PremiumStore;
+  notifier?: Notifier | null;
   children: ReactNode;
 }) {
   const i18n = useMemo(() => createI18n(locale), [locale]);
@@ -35,8 +38,10 @@ export function AppProviders({
             <PreferencesProvider store={profileStore}>
               <PremiumProvider store={premiumStore}>
                 <BackendProvider backend={backend}>
-                  <WidgetSync />
-                  {children}
+                  <RemindersProvider notifier={notifier}>
+                    <WidgetSync />
+                    {children}
+                  </RemindersProvider>
                 </BackendProvider>
               </PremiumProvider>
             </PreferencesProvider>

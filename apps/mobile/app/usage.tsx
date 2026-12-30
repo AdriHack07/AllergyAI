@@ -23,7 +23,7 @@ export default function UsageScreen() {
   const answer = (yes: boolean) => {
     usage().choose(yes);
     if (router.canGoBack()) router.back();
-    else router.replace("/log");
+    else router.replace("/setup");
   };
 
   return (

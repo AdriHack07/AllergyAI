@@ -16,6 +16,7 @@
       "expo-localization",
       "expo-sqlite",
       ["expo-secure-store", { "faceIDPermission": false }],
+      ["expo-notifications", { "enableRemoteNotifications": false }],
       [
         "expo-location",
         {
