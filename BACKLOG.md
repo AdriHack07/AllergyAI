@@ -777,3 +777,4 @@ AC:
 - [x] What was around on a fine day shows in History (`timeline.test.tsx`), and a symptom that corrects "Fine" keeps it (`log-screen.test.tsx`).
 - [x] A tap on the reminder opens Today (`setup.test.tsx`).
 - [x] Export files carry the local date (`buildExport.test.ts`).
+- [x] With Premium, entries show and deletes take effect at once on a slow or missing connection; the air at home follows (`trends.test.tsx`, `homeDays.test.ts`).

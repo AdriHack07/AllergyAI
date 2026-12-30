@@ -93,6 +93,7 @@ const episode = (over: Partial<EpisodeInput>): EpisodeInput => ({
 const mockHomeDays = jest.fn<Promise<HomeDays | null>, []>();
 jest.mock("../features/analysis/homeDays", () => ({
   loadHomeDays: () => mockHomeDays(),
+  cachedHomeDays: () => null,
 }));
 
 let premium = premiumStore(true);
@@ -270,6 +271,14 @@ describe("Progress to the first comparison (AAI-182)", () => {
 describe("Analysis (AAI-074)", () => {
   beforeEach(() => {
     premium = premiumStore(true);
+  });
+
+  it("shows entries at once while the air at home is still being looked up", async () => {
+    mockHomeDays.mockReturnValue(new Promise(() => undefined));
+    const backend = createMockBackend(memoryStore());
+    await backend.createEpisode(episode({}));
+    await renderAnalysis(backend);
+    expect(await screen.findByText("1 episode")).toBeTruthy();
   });
 
   it("credits the data source once under pollen values and triggers (AAI-024)", async () => {
