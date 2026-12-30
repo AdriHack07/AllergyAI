@@ -65,6 +65,12 @@ entrypoint = "./functions/dist/weather/index.js"
 verify_jwt = false
 entrypoint = "./functions/dist/usage/index.js"
 
+# Signed-in users only; the function checks the token itself (getUser), which also works
+# with asymmetric signing keys and lets the browser's preflight through.
+[functions.context-snapshot]
+verify_jwt = false
+entrypoint = "./functions/dist/context-snapshot/index.js"
+
 # Local mail catcher (Mailpit) for OTP emails in dev and the auth integration test.
 [local_smtp]
 enabled = true

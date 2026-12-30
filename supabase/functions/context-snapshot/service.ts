@@ -7,6 +7,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { ContextSnapshot, Coords, err, ok, type Result } from "core";
 import {
   buildSnapshot,
+  requestHash,
+  SNAPSHOT_VARIABLES,
   type ContextCache,
   type SnapshotRecord,
   type WeatherProvider,
@@ -32,10 +34,20 @@ function storedCoords(row: EpisodeRow) {
   return parsed.success ? parsed.data : null;
 }
 
+type StoredSnapshot = Pick<
+  SnapshotRecord,
+  "status" | "reason" | "request_hash"
+>;
+
+/** A failed lookup that may work now; a place without data stays without. */
+const retryable = (s: StoredSnapshot) =>
+  s.status === "unavailable" &&
+  (s.reason === "provider_unavailable" || s.reason === "rate_limited");
+
 /**
- * Creates the snapshot for one episode, once. Calling it again returns the stored one
- * (idempotent). A provider failure is stored as status "unavailable"; the episode is
- * never changed.
+ * Creates the one snapshot of an episode. Calling it again keeps the stored one (idempotent),
+ * unless the episode's time or place changed or the last lookup failed. A provider failure
+ * is stored as status "unavailable"; the episode is never changed.
  */
 export async function snapshotEpisode(
   admin: SupabaseClient,
@@ -45,15 +57,6 @@ export async function snapshotEpisode(
 ): Promise<
   Result<{ created: boolean; status: SnapshotRecord["status"] }, SnapshotError>
 > {
-  const existing = await admin
-    .from("context_snapshots")
-    .select("status")
-    .eq("episode_id", episodeId)
-    .maybeSingle<{ status: SnapshotRecord["status"] }>();
-  if (existing.error) return err("storage_unavailable");
-  if (existing.data)
-    return ok({ created: false, status: existing.data.status });
-
   const episode = await admin
     .from("episodes")
     .select("id, user_id, started_at, location_lat, location_lon")
@@ -62,22 +65,35 @@ export async function snapshotEpisode(
   if (episode.error) return err("storage_unavailable");
   if (!episode.data) return err("not_found");
   const e = episode.data;
+  const started_at = new Date(e.started_at).toISOString();
+  const location = storedCoords(e);
 
-  const record = await buildSnapshot(
-    {
-      started_at: new Date(e.started_at).toISOString(),
-      location: storedCoords(e),
-    },
-    provider,
-    now,
-  );
-  const inserted = await admin
+  const existing = await admin
+    .from("context_snapshots")
+    .select("status, reason, request_hash")
+    .eq("episode_id", episodeId)
+    .maybeSingle<StoredSnapshot>();
+  if (existing.error) return err("storage_unavailable");
+  const stored = existing.data;
+  if (stored && !retryable(stored)) {
+    const hash = location
+      ? await requestHash(
+          { ...location, at: started_at, variables: SNAPSHOT_VARIABLES },
+          provider.name,
+        )
+      : "";
+    if (stored.request_hash === hash)
+      return ok({ created: false, status: stored.status });
+  }
+
+  const record = await buildSnapshot({ started_at, location }, provider, now);
+  const written = await admin
     .from("context_snapshots")
     .upsert(
       { episode_id: e.id, user_id: e.user_id, ...record },
-      { onConflict: "episode_id", ignoreDuplicates: true },
+      { onConflict: "episode_id" },
     );
-  if (inserted.error) return err("storage_unavailable");
+  if (written.error) return err("storage_unavailable");
   return ok({ created: true, status: record.status });
 }
 

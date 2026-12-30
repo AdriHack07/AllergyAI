@@ -28,6 +28,22 @@ Secrets (Dashboard → Edge Functions → Secrets): `OPEN_METEO_API_KEY`, and `U
 
 To undo a function: deploy the previous commit. To switch it off: `supabase functions delete weather`; the app then saves entries without weather and fills it in later.
 
+## Context snapshots (AAI-023)
+
+`context-snapshot` is for signed-in users. The app calls it after saving or editing an entry and again at its next start for entries still without weather. It checks the token itself (`verify_jwt = false` lets the browser's preflight through), health-data consent and that the entry is the caller's, and allows 120 calls per user and hour. Calls to Open-Meteo share the weather function's daily limit. Logs hold error codes only.
+
+It is not deployed yet: no released build has accounts. When one does: `pnpm functions:build`, then `supabase functions deploy context-snapshot --project-ref ijpbphtgjmeofvrmhhww --use-api`.
+
+Locally, `supabase start` leaves functions off. Serve them with fixture weather:
+
+```
+pnpm functions:build && supabase functions serve --env-file e2e/functions.env
+```
+
+`CONTEXT_PROVIDER=mock` works only when the function's `SUPABASE_URL` is a local address, so setting it on the hosted project does nothing.
+
+Shared by functions that act for a user, in `functions/_shared`: `authenticate()` (`runtime.ts`) and `hasHealthConsent` (`auth.ts`), `withCors` (`http.ts`), and the Open-Meteo call limits (`quota.ts`).
+
 ## Demo data (AAI-034)
 
 `pnpm seed:demo` adds the local demo user `demo@allergyai.test` with 30 sample episodes and their context (a spring birch-season shape). Run it again and nothing is added. It refuses any non-local URL and any `SUPABASE_PROJECT_REF` equal to `PRODUCTION_PROJECT_REF`. Sign in as the demo user with a code from Mailpit (http://127.0.0.1:54324). The demo web build has the same entries behind Settings → "Add sample entries".

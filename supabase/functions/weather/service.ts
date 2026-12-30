@@ -6,7 +6,6 @@
  * per network address and a daily limit on calls to Open-Meteo.
  * Never log the request body, the address or the headers here.
  */
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { IanaTimezone, isRoundedDegree, roundLocation } from "core";
 import {
   createOpenMeteoPlaceSearch,
@@ -15,9 +14,11 @@ import {
 } from "providers";
 import { z } from "zod";
 import { json } from "../_shared/http";
+import { quotaFetch, takeDailyQuota, type TakeQuota } from "../_shared/quota";
 
 const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;
+export { createQuota, type TakeQuota } from "../_shared/quota";
 /** The Forecast API reaches back 92 days; older days need a dearer Open-Meteo plan. */
 export const MAX_AGE_MS = 90 * 24 * HOUR_MS;
 export const MAX_BODY_CHARS = 500;
@@ -57,24 +58,6 @@ const Body = z.discriminatedUnion("kind", [
     language: z.enum(["en", "de"]),
   }),
 ]);
-
-/** Counts one use of `bucket`; false when the limit is reached or can't be checked. */
-export type TakeQuota = (
-  bucket: string,
-  max: number,
-  ttlSeconds: number,
-) => Promise<boolean>;
-
-export function createQuota(admin: SupabaseClient): TakeQuota {
-  return async (bucket, max, ttlSeconds) => {
-    const response = await admin.rpc("take_quota", {
-      p_bucket: bucket,
-      p_max: max,
-      p_ttl_seconds: ttlSeconds,
-    });
-    return !response.error && response.data === true;
-  };
-}
 
 /** The caller's network: an IPv4 address, or the /64 that one IPv6 customer gets. */
 export function networkOf(address: string): string {
@@ -133,17 +116,8 @@ export function createWeatherHandler(
   const doFetch = deps.fetch ?? ((url, init) => globalThis.fetch(url, init));
 
   const dayQuota = (name: string, max: number) =>
-    takeQuota(
-      `${name}:${new Date(now()).toISOString().slice(0, 10)}`,
-      max,
-      24 * 3600,
-    );
-  /** Every call to Open-Meteo counts against the daily limit, so the bill can't run away. */
-  const upstream = async (url: string, init: { signal: AbortSignal }) => {
-    return (await dayQuota("u", MAX_UPSTREAM_PER_DAY))
-      ? doFetch(url, init)
-      : new Response(null, { status: 429 });
-  };
+    takeDailyQuota(takeQuota, name, max, now);
+  const upstream = quotaFetch(takeQuota, MAX_UPSTREAM_PER_DAY, doFetch, now);
   const provider = createOpenMeteoProvider({
     apiKey,
     cache,

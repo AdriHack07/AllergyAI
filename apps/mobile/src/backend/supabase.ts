@@ -1,4 +1,8 @@
-import type { PostgrestError, SupabaseClient } from "@supabase/supabase-js";
+import {
+  FunctionRegion,
+  type PostgrestError,
+  type SupabaseClient,
+} from "@supabase/supabase-js";
 import { ContextSnapshot, detectRedFlags, err, ok, type Result } from "core";
 import {
   StoredEpisode,
@@ -7,6 +11,8 @@ import {
   type EpisodeInput,
 } from "./types";
 import { removeEpisodePhotos } from "./photos";
+import { isWaiting } from "./contextLookup";
+import { SnapshotRequests, type SnapshotOutcome } from "./snapshotRequests";
 
 const SELECT = `id, started_at, timezone, duration_minutes, severity, onset_to_peak_minutes,
   location_lat, location_lon, location_source, notes, red_flag, created_at, updated_at,
@@ -38,10 +44,18 @@ interface EpisodeRow {
   }[];
 }
 
-/** The stored context snapshot, if valid; anything malformed shows as "no context". */
+/**
+ * The stored context snapshot, if valid; anything malformed shows as "no context". So does
+ * a snapshot left over from before the place was removed or added by an edit.
+ */
 function snapshotOf(row: EpisodeRow): ContextSnapshot | null {
+  if (row.location_lat === null) return null;
   const parsed = ContextSnapshot.safeParse(row.context_snapshots?.variables);
-  return parsed.success ? parsed.data : null;
+  if (!parsed.success) return null;
+  const stale =
+    parsed.data.status === "unavailable" &&
+    parsed.data.reason === "no_location";
+  return stale ? null : parsed.data;
 }
 
 /** Maps a row to the app model; red-flag rules are re-derived deterministically from the data. */
@@ -112,6 +126,28 @@ export function toPayload(input: EpisodeInput, idempotencyKey?: string) {
   };
 }
 
+async function requestSnapshot(
+  client: SupabaseClient,
+  episodeId: string,
+): Promise<SnapshotOutcome> {
+  const response: { data: unknown; error: unknown } =
+    await client.functions.invoke(
+      "context-snapshot",
+      // Health data stays in the EU (DECISIONS D2).
+      { body: { episode_id: episodeId }, region: FunctionRegion.EuCentral1 },
+    );
+  const { data, error } = response;
+  if (!error)
+    return (data as { created?: boolean } | null)?.created
+      ? "stored"
+      : "unchanged";
+  // Deleted meanwhile: there is nothing left to try.
+  const reply = (error as { context?: unknown }).context;
+  return reply instanceof Response && reply.status === 404
+    ? "unchanged"
+    : "failed";
+}
+
 /**
  * Supabase backend (AAI-016/017). Row Level Security limits every call to the signed-in user.
  * Takes the client as a parameter so it stays free of React Native imports (integration tests).
@@ -128,6 +164,8 @@ export function createSupabaseBackend(client: SupabaseClient | null): Backend {
       deleteEpisode: notConfigured,
     };
   }
+
+  const snapshots = new SnapshotRequests((id) => requestSnapshot(client, id));
 
   const getOne = async (
     id: string,
@@ -157,23 +195,38 @@ export function createSupabaseBackend(client: SupabaseClient | null): Backend {
     const { data, error } = response;
     if (error) return err(mapPostgrestError(error));
     if (typeof data !== "string") return err("storage_corrupt");
+    // Not awaited: the weather never holds up or fails a save. An edit is always sent,
+    // because it may have moved the entry or removed its place.
+    if (id !== null || input.location !== null) void snapshots.request(data);
     return getOne(data);
+  };
+
+  const listEpisodes = async (): Promise<
+    Result<StoredEpisode[], BackendError>
+  > => {
+    const { data, error } = await client
+      .from("episodes")
+      .select(SELECT)
+      .order("started_at", { ascending: false })
+      .overrideTypes<EpisodeRow[], { merge: false }>();
+    if (error) return err(mapPostgrestError(error));
+    const episodes = data.map(rowToEpisode);
+    return episodes.every((e) => e !== null)
+      ? ok(episodes)
+      : err("storage_corrupt");
   };
 
   return {
     mode: "supabase",
-    async listEpisodes() {
-      const { data, error } = await client
-        .from("episodes")
-        .select(SELECT)
-        .order("started_at", { ascending: false })
-        .overrideTypes<EpisodeRow[], { merge: false }>();
-      if (error) return err(mapPostgrestError(error));
-      const episodes = data.map(rowToEpisode);
-      return episodes.every((e) => e !== null)
-        ? ok(episodes)
-        : err("storage_corrupt");
+    listEpisodes,
+    async retryContext() {
+      const stored = await listEpisodes();
+      await snapshots.catchUp(
+        stored.ok ? stored.value.filter(isWaiting).map((e) => e.id) : [],
+      );
     },
+    onContextChange: (listener) => snapshots.onChange(listener),
+    contextSettled: () => snapshots.settled(),
     getEpisode: getOne,
     createEpisode: (input, options) =>
       save(null, input, options?.idempotencyKey),
