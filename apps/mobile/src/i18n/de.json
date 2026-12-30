@@ -30,6 +30,16 @@
     "note": "Erfundene Einträge, nicht deine. Deine eigene Analyse kann anders aussehen oder nichts Klares finden.",
     "back": "Zurück"
   },
+  "firstDays": {
+    "open": "Deine ersten fünf Tage ansehen",
+    "title": "Deine ersten fünf Tage",
+    "progress": "Tag {{count}} von deinen ersten {{need}}",
+    "symptomDays_one": "{{count}} Tag mit Beschwerden",
+    "symptomDays_other": "{{count}} Tage mit Beschwerden",
+    "most_one": "Am häufigsten: {{symptom}} (an {{count}} Tag)",
+    "most_other": "Am häufigsten: {{symptom}} (an {{count}} Tagen)",
+    "next": "Als Nächstes: genug für einen Vergleich"
+  },
   "placeholder": {
     "comingSoon": "Dieser Bildschirm ist noch nicht fertig."
   },

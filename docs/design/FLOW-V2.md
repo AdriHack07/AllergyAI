@@ -43,6 +43,7 @@ Levels 1 to 3 use the severity scale colours, from apricot to terracotta. Green 
 
 - **Fine:** one tap saves a check-in. The title says so. Tapping Fine again takes it back.
 - **After saving,** good day or bad: "What else was there today?" with the five "Around you" chips, "A cold", "Allergy medicine" (AAI-170) and "None of these". Optional, each tap saves at once, gone on the next visit (AAI-152). While it stands beside the "It's over" card, the flower steps aside so the page fits.
+- **The first goal** (AAI-192): until the fifth day with an entry, saving also shows a face for each day so far and "Day 2 of your first 5". The days need not be in a row, and a gap costs nothing. On the fifth day a button opens the look back (`/first-days`): the five faces, how many days were fine, the most frequent symptom, and what is still needed to compare. It uses only what the person entered and names nothing that could be a trigger. Free for everyone; gone from the sixth day.
 - **A bit, Bad, Awful:** opens the logging popup with that face chosen.
 
 **The logging popup** is a bottom sheet with an x (also: drag down, tap outside, Escape).

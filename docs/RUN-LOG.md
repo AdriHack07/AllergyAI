@@ -259,3 +259,9 @@ Adrien saw only "Close pull request" on #50: main had moved on and branch protec
 - #183 AAI-180 to AAI-182: home and reminder time after consent, a daily reminder planned on the phone (D62), progress to the first comparison, and "I felt fine" for missed days. Adrien approved the screens.
 
 **Open**: the reminder on a real iPhone.
+
+## 2026-12-30 (night): design changes from the app comparison
+
+- AAI-190: Analysis opens with the answer, warm colours for symptoms, one clear button on "Where's home?", a new welcome title.
+- AAI-191: a sample analysis with made-up entries, one tap from Welcome.
+- AAI-192: the first five days, with a look back that names no trigger.

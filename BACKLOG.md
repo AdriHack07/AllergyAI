@@ -785,3 +785,9 @@ Deps: 190 · FLOW-V2.md §8
 AC:
 - [x] One tap from Welcome, before consent, and from Analysis while it has no answer (`example.test.tsx`).
 - [x] Marked as an example with made-up entries; the "not a diagnosis" line and counterevidence are on it; nothing the person logged is read.
+
+### AAI-192 The first five days
+Deps: 190 · FLOW-V2.md §4
+AC:
+- [x] A day count after each entry, in a row or not, and a look back on the fifth day (`first-days.test.tsx`, `firstDays.test.ts`).
+- [x] The look back names no possible trigger, for free and paid users alike.

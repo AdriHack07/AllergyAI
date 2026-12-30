@@ -30,6 +30,16 @@
     "note": "Made-up entries, not yours. Your own analysis can look different, or find nothing clear.",
     "back": "Back"
   },
+  "firstDays": {
+    "open": "See your first five days",
+    "title": "Your first five days",
+    "progress": "Day {{count}} of your first {{need}}",
+    "symptomDays_one": "{{count}} day with symptoms",
+    "symptomDays_other": "{{count}} days with symptoms",
+    "most_one": "Most often: {{symptom}} (on {{count}} day)",
+    "most_other": "Most often: {{symptom}} (on {{count}} days)",
+    "next": "Next: enough to compare"
+  },
   "placeholder": {
     "comingSoon": "This screen is not built yet."
   },

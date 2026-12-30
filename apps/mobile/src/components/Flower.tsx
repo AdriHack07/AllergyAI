@@ -157,5 +157,5 @@ export function Flower({ level }: { level: Level }) {
 }
 
 const styles = StyleSheet.create({
-  box: { flex: 1, minHeight: 110, maxHeight: 340, alignSelf: "stretch" },
+  box: { flex: 1, minHeight: 72, maxHeight: 340, alignSelf: "stretch" },
 });
