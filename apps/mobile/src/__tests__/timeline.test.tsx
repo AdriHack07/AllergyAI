@@ -230,7 +230,8 @@ describe("History", () => {
     setCheckInStore(store);
     await store.create({
       checked_at: new Date().toISOString(),
-      timezone: "Europe/Vienna",
+      // The device's own, or it is already tomorrow there for some hours a night.
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       exposures: [{ category: "animal", item: "animals" }],
       location: null,
     });
