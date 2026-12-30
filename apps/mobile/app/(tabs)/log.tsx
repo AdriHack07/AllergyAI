@@ -143,9 +143,29 @@ export default function TodayScreen() {
     } else if (state.kind === "saved" && !edited) {
       // The same event as for "Fine", on purpose: see packages/core/src/usage.ts.
       track("entry_saved", {});
-      // A symptom right after "Fine" corrects that tap.
-      if (!isOld()) await removeCheckIn();
-      setOutcome({ kind: "logged", episode: state.episode });
+      let { episode } = state;
+      // A symptom right after "Fine" corrects that tap. What was around stays true.
+      if (!isOld()) {
+        const around = outcome.kind === "fine" ? outcome.checkIn : null;
+        if (around?.exposures_noted && episode.exposures.length === 0) {
+          const r = await backend.updateEpisode(episode.id, {
+            ...episodeInputOf(episode),
+            exposures: around.exposures,
+            exposures_noted: true,
+          });
+          if (r.ok) episode = r.value;
+        }
+        await removeCheckIn();
+      }
+      setOutcome({ kind: "logged", episode });
+    } else if (state.kind === "saved") {
+      // "What was around" writes the entry back; with the old one it would undo the edit.
+      const { episode } = state;
+      setStored((now) =>
+        now.kind === "logged" && now.episode.id === episode.id
+          ? { ...now, episode }
+          : now,
+      );
     }
     await load();
   };

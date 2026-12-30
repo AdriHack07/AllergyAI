@@ -769,3 +769,11 @@ Deps: 073, 074
 AC:
 - [x] Analysis shows how many entries and fine days are still needed, counting days, not taps (`trends.test.tsx`).
 - [x] A fine day of the last week can be filled in from History (`timeline.test.tsx`).
+
+### AAI-183 Second bug hunt
+Deps: 090, 152, 181
+AC:
+- [x] An edit survives the next answer to "What else was there today?" (`log-screen.test.tsx`).
+- [x] What was around on a fine day shows in History (`timeline.test.tsx`), and a symptom that corrects "Fine" keeps it (`log-screen.test.tsx`).
+- [x] A tap on the reminder opens Today (`setup.test.tsx`).
+- [x] Export files carry the local date (`buildExport.test.ts`).
