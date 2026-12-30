@@ -20,7 +20,7 @@
     "settings": "Profil"
   },
   "onboarding": {
-    "title": "Willkommen",
+    "title": "Was könnte hinter deinen schlechten Tagen stecken?",
     "body": "Erfasse Symptome und sieh mögliche Muster mit Wetter, Pollen und Luftqualität. Diese App gibt keine medizinischen Ratschläge.",
     "continue": "Weiter"
   },
@@ -570,6 +570,7 @@
     "noPollen": "keine Pollendaten",
     "factor": "Möglicher Auslöser",
     "factors": "Mögliche Auslöser",
+    "otherFactors": "Weitere mögliche Auslöser",
     "noFactors": "Rund um diese Episoden ist noch nichts aufgefallen. Ergänze beim Eintragen den Ort oder was um dich herum war.",
     "showAll": "Alle {{count}} zeigen",
     "ofEpisodes_one": "{{with}} von {{count}} Episode",

@@ -21,7 +21,11 @@ import { Screen } from "../../src/components/Screen";
 import { Segments } from "../../src/components/Segments";
 import { StateMessage } from "../../src/components/StateMessage";
 import { Text } from "../../src/components/Text";
-import { FactorList } from "../../src/features/analysis/FactorList";
+import {
+  Answer,
+  answerOf,
+  FactorList,
+} from "../../src/features/analysis/FactorList";
 import {
   enoughToCompare,
   HomeMissing,
@@ -228,6 +232,15 @@ function Analysis({
   const subject =
     symptom === null ? t("trends.allSymptoms") : symptomLabel(symptom, locale);
 
+  const answer = answerOf(result.factors);
+  const rest = result.factors.filter((f) => f !== answer);
+  const factorContext = {
+    withUnlogged: result.unloggedDays > 0,
+    episodes,
+    weeks,
+    symptom,
+  };
+
   const fullReport = (
     <ListGroup>
       <ListRow
@@ -300,6 +313,25 @@ function Analysis({
           ))}
         </View>
       )}
+      <PremiumGate episodes={result.episodes.length} fineDays={result.fineDays}>
+        {answer ? (
+          <Answer
+            factor={answer}
+            period={windowText(result.window, locale, t)}
+            {...factorContext}
+          />
+        ) : (
+          !enoughToCompare(result.episodes.length, result.fineDays) && (
+            <NotYet
+              episodes={result.episodes.length}
+              fineDays={result.fineDays}
+            />
+          )
+        )}
+      </PremiumGate>
+      <Text variant="footnote" style={styles.disclaimer}>
+        {t("analysis.disclaimer")}
+      </Text>
       <Segments
         label={t("analysis.period")}
         options={WEEK_OPTIONS.map((w) => ({
@@ -350,7 +382,7 @@ function Analysis({
         ) : (
           <View style={styles.legend}>
             <Legend
-              color={colors.primary}
+              color={colors.symptoms}
               text={t("trends.weeklyTitle")}
               style={styles}
             />
@@ -363,32 +395,25 @@ function Analysis({
         )}
       </View>
 
-      <PremiumGate episodes={result.episodes.length} fineDays={result.fineDays}>
-        {!enoughToCompare(result.episodes.length, result.fineDays) && (
-          <NotYet
-            episodes={result.episodes.length}
-            fineDays={result.fineDays}
-          />
-        )}
-        <FactorList
-          // A new filter starts again with the first few.
-          key={`${String(weeks)} ${symptom ?? ""}`}
-          factors={result.factors}
-          withUnlogged={result.unloggedDays > 0}
-          episodes={episodes}
-          weeks={weeks}
-          symptom={symptom}
-        />
-        {fullReport}
-      </PremiumGate>
+      {paid && (
+        <>
+          {(answer === null || rest.length > 0) && (
+            <FactorList
+              // A new filter starts again with the first few.
+              key={`${String(weeks)} ${symptom ?? ""}`}
+              title={t(answer ? "analysis.otherFactors" : "analysis.factors")}
+              factors={rest}
+              {...factorContext}
+            />
+          )}
+          {fullReport}
+        </>
+      )}
       <HomeMissing />
       {status === "locked" &&
         (reportCredits > 0 || hasBoughtReport()) &&
         fullReport}
       {showsContext && <Attribution entries={[...episodes, ...checkIns]} />}
-      <Text variant="footnote" style={styles.disclaimer}>
-        {t("analysis.disclaimer")}
-      </Text>
     </Screen>
   );
 }

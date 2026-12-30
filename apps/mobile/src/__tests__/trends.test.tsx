@@ -4,6 +4,7 @@ import {
   renderRouter,
   screen,
   waitFor,
+  within,
 } from "expo-router/testing-library";
 import {
   type ContextSnapshot,
@@ -331,6 +332,24 @@ describe("Analysis (AAI-074)", () => {
     expect(screen.getByText("no fine days yet")).toBeTruthy();
     expect(screen.getByText("Not enough evidence")).toBeTruthy();
     expect(screen.getByText(/^This is not a diagnosis\./)).toBeTruthy();
+  });
+
+  it("opens with the best supported trigger, and only with one that has evidence (AAI-190)", async () => {
+    await renderAnalysis(await pattern());
+    const answer = within(await screen.findByTestId("answer"));
+    expect(answer.getByText("Birch pollen")).toBeTruthy();
+    expect(answer.getByText("7 of 8 episodes")).toBeTruthy();
+    expect(answer.getByText("Moderate confidence")).toBeTruthy();
+    expect(answer.getByText(/^.+ to .+$/)).toBeTruthy();
+    expect(screen.getAllByTestId("factor-pollen.birch")).toHaveLength(1);
+    expect(screen.getByText("Other possible triggers")).toBeTruthy();
+  });
+
+  it("puts no trigger forward while the evidence is too thin (AAI-190)", async () => {
+    await renderAnalysis(await pattern(0));
+    expect(await screen.findByTestId("factor-pollen.birch")).toBeTruthy();
+    expect(screen.queryByTestId("answer")).toBeNull();
+    expect(screen.getByTestId("progress")).toBeTruthy();
   });
 
   it("claims nothing without fine days", async () => {

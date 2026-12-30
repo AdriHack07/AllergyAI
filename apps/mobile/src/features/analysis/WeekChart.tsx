@@ -167,7 +167,7 @@ const makeStyles = ({ colors }: Theme) =>
     pollen: { height: POLLEN_HEIGHT, justifyContent: "flex-end" },
     bar: {
       borderRadius: 5,
-      backgroundColor: colors.primary,
+      backgroundColor: colors.symptoms,
       transformOrigin: "bottom",
     },
     stub: { height: STUB, backgroundColor: colors.fill },

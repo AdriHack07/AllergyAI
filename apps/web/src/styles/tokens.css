@@ -18,9 +18,9 @@
   --color-fill: #e5e4e0;
   --color-focus: #e8a400;
   --severity-0: #fbe7a6;
-  --severity-1: #bfe0cd;
-  --severity-2: #5fae86;
-  --severity-3: #1e5c40;
+  --severity-1: #f6c48f;
+  --severity-2: #e58f62;
+  --severity-3: #96432a;
 
   /* Illustrations only, never text (docs/design/LANDING.md §3). */
   --sun: #f7ebc1;

@@ -769,3 +769,13 @@ Deps: 073, 074
 AC:
 - [x] Analysis shows how many entries and fine days are still needed, counting days, not taps (`trends.test.tsx`).
 - [x] A fine day of the last week can be filled in from History (`timeline.test.tsx`).
+
+## Milestone Clarity — the answer at a glance
+
+### AAI-190 Answer first, warm colours, clear buttons
+Deps: 074, 180 · FLOW-V2.md §3, §6, §8
+- Asked for by Adrien on 2026-12-30, after the comparison with ten AI apps.
+AC:
+- [x] Analysis opens with the possible trigger that has the most evidence, or with none if the evidence is too thin; the free version shows no trigger (`trends.test.tsx`).
+- [x] Symptom levels and symptom bars are warm; green is only for what can be tapped; text on them has at least 4.5:1 (`tokens.test.ts`).
+- [x] "Where's home?" has one main button, and "Not now" is plain text.

@@ -20,7 +20,7 @@
     "settings": "Profile"
   },
   "onboarding": {
-    "title": "Welcome",
+    "title": "What might be behind your bad days?",
     "body": "Log symptoms and see possible patterns with weather, pollen and air quality. This app does not give medical advice.",
     "continue": "Continue"
   },
@@ -570,6 +570,7 @@
     "noPollen": "no pollen data",
     "factor": "Possible trigger",
     "factors": "Possible triggers",
+    "otherFactors": "Other possible triggers",
     "noFactors": "Nothing stood out around these episodes yet. Add a place or what was around you when you log.",
     "showAll": "Show all {{count}}",
     "ofEpisodes_one": "{{with}} of {{count}} episode",
