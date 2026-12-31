@@ -1,0 +1,15 @@
+---
+// AAI-042: /en/privacy/, /de/imprint/, ... Left out of every build until approved (src/legal.ts).
+import Legal from "../../layouts/Legal.astro";
+import { builtLegalPages, type LegalPage } from "../../legal.js";
+import type { Lang } from "../../pages-list.js";
+
+export function getStaticPaths() {
+  return (["en", "de"] as const).flatMap((lang) =>
+    builtLegalPages(process.env.LEGAL_PREVIEW).map((page) => ({ params: { lang, page } })),
+  );
+}
+const { lang, page } = Astro.params as { lang: Lang; page: LegalPage };
+---
+
+<Legal lang={lang} page={page} />
