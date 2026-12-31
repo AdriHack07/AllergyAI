@@ -1,0 +1,112 @@
+---
+// Privacy policy, terms and legal notice (AAI-042). Text: content/legal, details: operator.json.
+import Page from "./Page.astro";
+import { LEGAL_APPROVED, legalBlocks, legalContent, legalPaths, legalText, type LegalPage } from "../legal.js";
+import type { Lang } from "../pages-list.js";
+import site from "../site.json";
+
+interface Props {
+  lang: Lang;
+  page: LegalPage;
+}
+const { lang, page } = Astro.props;
+const t = legalContent(lang);
+const doc = t[page];
+---
+
+<Page
+  lang={lang}
+  title={`${doc.title} | ${site.name}`}
+  description={legalText(doc.description)}
+  paths={legalPaths(page)}
+  noindex={!LEGAL_APPROVED}
+>
+  <main class="legal">
+    {!LEGAL_APPROVED && <p class="draft" data-legal-draft>{t.banner}</p>}
+    <h1>{doc.title}</h1>
+    <p class="updated">{t.updated}</p>
+    {
+      Object.entries(doc.sections).map(([id, section]) => (
+        <section aria-labelledby={id}>
+          <h2 id={id}>{section.heading}</h2>
+          {legalBlocks(section.body, lang).map((block) =>
+            block.kind === "list" ? (
+              <ul>
+                {block.lines.map((line) => (
+                  <li>{line.map((p) => (p.missing ? <mark>{p.text}</mark> : p.text))}</li>
+                ))}
+              </ul>
+            ) : (
+              <p>
+                {block.lines.map((line, i) => (
+                  <>
+                    {i > 0 && <br />}
+                    {line.map((p) => (p.missing ? <mark>{p.text}</mark> : p.text))}
+                  </>
+                ))}
+              </p>
+            ),
+          )}
+        </section>
+      ))
+    }
+  </main>
+</Page>
+
+<style>
+  .legal {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: clamp(24px, 4vw, 56px) 24px 0;
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+  h1 {
+    margin: 0 0 12px;
+    font-size: clamp(36px, 6vw, 54px);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+  h2 {
+    margin: 48px 0 12px;
+    font-size: 26px;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+  }
+  p,
+  ul {
+    margin: 0 0 16px;
+    color: var(--color-text-body);
+  }
+  ul {
+    padding-left: 22px;
+  }
+  li + li {
+    margin-top: 8px;
+  }
+  .updated {
+    color: var(--color-text-quiet);
+  }
+  .draft {
+    margin-bottom: 32px;
+    padding: 16px 20px;
+    border-radius: 18px;
+    background: var(--color-danger-soft);
+    color: var(--color-on-danger-soft);
+    font-weight: 700;
+  }
+  mark {
+    padding: 0 4px;
+    border-radius: 4px;
+    background: #ffe9a8;
+    color: var(--color-text);
+  }
+  @media print {
+    .legal {
+      max-width: none;
+    }
+    h2 {
+      break-after: avoid;
+    }
+  }
+</style>
