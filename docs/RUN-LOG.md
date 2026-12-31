@@ -274,3 +274,8 @@ Adrien saw only "Close pull request" on #50: main had moved on and branch protec
 - AAI-190: Analysis opens with the answer, warm colours for symptoms, one clear button on "Where's home?", a new welcome title.
 - AAI-191: a sample analysis with made-up entries, one tap from Welcome.
 - AAI-192: the first five days, with a look back that names no trigger.
+
+## 2026-12-31: store screenshots for the new design
+
+- All 12 App Store screenshots redrawn after #193 (warm faces, answer-first Analysis). The script now skips the setup questions that came with #183; without that it stopped.
+- The listing texts still match the app. The privacy label says what the paid analysis sends since #184.
