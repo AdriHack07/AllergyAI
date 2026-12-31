@@ -15,6 +15,7 @@ Colours, type and shapes come from `DESIGN-SYSTEM.md` (Clear Bloom, D19). This f
 - Moving sky (idea 2): the page itself turns dark at the privacy section, and its text turns light with it.
 - Shake the birch (idea 6) needs a screen of 1100 px or more, because phones crop the tree. Pollen grains (idea 5) work without JavaScript.
 - Privacy copy names optional usage counts ("only if you agree").
+- 2026-12-31: faces and the Patterns bars use the warm symptom colours of AAI-190; green stays for the page and for what can be tapped. `tokens.test.ts` keeps the faces equal to the app.
 - Tests: `pnpm --filter web e2e` after a build. Not in CI yet; adding it changes `.github/**`, which needs Adrien.
 - The v2 hero is built. v2 or v3 for the hero is still Adrien's open choice.
 
