@@ -18,6 +18,21 @@ It invents people whose triggers we choose, a Vienna-like year of pollen and wea
 
 After 8 weeks of typical logging: wrong 53 % → 6 %, found 55 % → 36 %. After 4 weeks hardly anything is named (7 %).
 
+## AAI-170, 2026-12-25
+
+Severity, three-day pollen, colds, medicine and known allergies (DECISIONS D63). 200 diaries per person type, 12 weeks, seed 21000000, against the version before. The world changed too (stronger reactions now feel worse), so compare only within this table.
+
+| Logging | Real trigger found | Named something wrong |
+|---|---|---|
+| Keen | 80 % → 83 % | 10 % → 10 % |
+| Typical | 51 % → 58 % | 6 % → 6 % |
+| Bad days only | 47 % → 52 % | 10 % → 10 % |
+| Keen, 6 of 10 days with a cold marked | 79 % → 85 % | 9 % → 6 % |
+
+- Severity helps only if stronger reactions do feel worse. Where they don't, it costs about 2 points (typical, 12 weeks).
+- A known allergy raised finds from 59 % to 66 %; a wrong one changed the share of wrong names from 7 % to 8 % (100 diaries, before the final version).
+- Medicine that nobody marks costs a third of the finds (61 % → 42 %); marking 7 of 10 such days brings it to 49 %.
+
 ## What stays weak
 
 - **Animals and cleaning products** need many answers to "Around you": found in about 1 of 6 typical diaries after 12 weeks, 7 of 10 keen ones.

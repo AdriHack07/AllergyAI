@@ -8,7 +8,7 @@ import {
   type HomeDays,
 } from "core";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { StoredEpisode } from "../src/backend";
@@ -26,7 +26,10 @@ import {
   weeksFrom,
   windowText,
 } from "../src/features/analysis/texts";
-import { useEntries } from "../src/features/analysis/useEntries";
+import {
+  useEntries,
+  useKnownAllergies,
+} from "../src/features/analysis/useEntries";
 import { Attribution, fromContext } from "../src/features/context/Attribution";
 import { symptomLabel } from "../src/features/episodes/format";
 import { dayKeyIn } from "../src/features/history/calendar";
@@ -78,7 +81,8 @@ function Trigger() {
         </PremiumGate>
       </Screen>
     );
-  if (state.kind === "ready") return <Detail {...state} back={back} />;
+  if (state.kind === "ready")
+    return <Detail {...state} now={state.readAt} back={back} />;
   return (
     <Screen title={t("analysis.factor")} back={back}>
       {state.kind === "loading" ? (
@@ -100,11 +104,13 @@ function Trigger() {
 function Detail({
   episodes,
   checkIns,
+  now,
   homeDays,
   back,
 }: {
   episodes: StoredEpisode[];
   checkIns: CheckIn[];
+  now: Date;
   homeDays: HomeDays | null;
   back: ScreenBack;
 }) {
@@ -116,8 +122,8 @@ function Detail({
     weeks?: string;
     symptom?: string;
   }>();
-  const [now] = useState(() => new Date());
   const symptom = params.symptom ?? null;
+  const known = useKnownAllergies();
   const result = analyse({
     episodes,
     checkIns,
@@ -125,6 +131,7 @@ function Detail({
     weeks: weeksFrom(params.weeks),
     symptom,
     dayOf: dayKeyIn,
+    known,
     ...(homeDays ? { homeDays: homeDays.days } : {}),
   });
   const factor = result.factors.find((f) => f.triggerId === params.id);
@@ -259,7 +266,8 @@ function Detail({
         </Section>
         <Section title={t("analysis.limits")}>
           {[
-            `${windowText(result.window, locale, t)}.`,
+            // German dates already end in a full stop: "23. Apr."
+            windowText(result.window, locale, t).replace(/\.?$/, "."),
             t("analysis.basis", {
               episodes: t("trends.episodes", {
                 count: result.episodes.length,
@@ -281,6 +289,15 @@ function Detail({
                 ]),
             ...(withoutData > 0
               ? [t("trends.withoutData", { count: withoutData })]
+              : []),
+            ...(result.coldDays > 0
+              ? [t("analysis.coldDays", { count: result.coldDays })]
+              : []),
+            ...(result.medicineDays > 0
+              ? [t("analysis.medicineDays", { count: result.medicineDays })]
+              : []),
+            ...(known.includes(factor.triggerId)
+              ? [t("analysis.knownAlready")]
               : []),
             t("analysis.coincidence"),
           ].join(" ")}

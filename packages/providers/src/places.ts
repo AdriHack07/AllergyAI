@@ -5,6 +5,8 @@ import { MOCK_CITY_FIXTURES } from "./mock.js";
 export interface Place {
   id: string;
   name: string;
+  /** State or province, to tell towns with the same name apart. */
+  region?: string;
   country: string;
   /** Place centroid, already rounded to 2 dp. */
   coords: RoundedCoords;
@@ -12,7 +14,8 @@ export interface Place {
 
 /** Manual location fallback (AAI-015): city search. See createOpenMeteoPlaceSearch. */
 export interface PlaceSearch {
-  search(query: string): Promise<Place[]>;
+  /** Null when the search could not run (no connection, service down). */
+  search(query: string): Promise<Place[] | null>;
 }
 
 const fold = (s: string): string =>
@@ -44,6 +47,7 @@ const GeocodingBody = z.object({
         id: z.number(),
         name: z.string(),
         country: z.string().optional(),
+        admin1: z.string().optional(),
         latitude: z.number(),
         longitude: z.number(),
       }),
@@ -64,8 +68,7 @@ export interface OpenMeteoPlaceSearchOptions {
 }
 
 /**
- * City search with Open-Meteo Geocoding. Only the typed text is sent. Any failure reads as
- * "nothing found", because a location is always optional.
+ * City search with Open-Meteo Geocoding. Only the typed text is sent.
  */
 export function createOpenMeteoPlaceSearch(
   options: OpenMeteoPlaceSearchOptions = {},
@@ -90,17 +93,19 @@ export function createOpenMeteoPlaceSearch(
       }, timeoutMs);
       try {
         const response = await doFetch(url, { signal: controller.signal });
-        if (response.status !== 200) return [];
+        if (response.status !== 200) return null;
         const body = GeocodingBody.safeParse(await response.json());
-        if (!body.success) return [];
+        if (!body.success) return null;
         return (body.data.results ?? []).map((r) => ({
           id: String(r.id),
           name: r.name,
+          // Vienna in Vienna says nothing new.
+          ...(r.admin1 && r.admin1 !== r.name ? { region: r.admin1 } : {}),
           country: r.country ?? "",
           coords: roundLocation({ lat: r.latitude, lon: r.longitude }),
         }));
       } catch {
-        return [];
+        return null;
       } finally {
         clearTimeout(timer);
       }

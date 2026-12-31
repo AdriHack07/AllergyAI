@@ -2,6 +2,7 @@ import { Redirect } from "expo-router";
 import type { ReactNode } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { ContextCatchUp } from "../backend";
 import { useTheme } from "../theme/useTheme";
 import { useConsent } from "./index";
 
@@ -26,7 +27,12 @@ export function ConsentGate({ children }: { children: ReactNode }) {
   if (state.status === "error" || !state.active.has("health_data")) {
     return <Redirect href="/consent" />;
   }
-  return <>{children}</>;
+  return (
+    <>
+      <ContextCatchUp />
+      {children}
+    </>
+  );
 }
 
 const styles = StyleSheet.create({

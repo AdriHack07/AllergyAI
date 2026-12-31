@@ -30,6 +30,8 @@ export default defineConfig({
   ],
   use: {
     baseURL: BASE_URL,
+    // Popups close at once, so a step never meets one that is still sliding out.
+    contextOptions: { reducedMotion: "reduce" },
     actionTimeout: 15_000,
     trace: "retain-on-failure",
     screenshot: "only-on-failure",

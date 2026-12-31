@@ -3,6 +3,7 @@ import { createMemoryCache } from "providers";
 import { describe, expect, it } from "vitest";
 import {
   createWeatherHandler,
+  MAX_LONG_RANGES_PER_DAY,
   MAX_PER_ADDRESS_PER_HOUR,
   MAX_UPSTREAM_PER_DAY,
   networkOf,
@@ -135,6 +136,57 @@ describe("weather function", () => {
       "customer-api.open-meteo.com",
     );
     expect(calls.some((u) => u.hostname.includes("archive"))).toBe(false);
+  });
+
+  describe("whole days", () => {
+    const DAYS = {
+      kind: "days",
+      lat: 48.21,
+      lon: 16.37,
+      from: "2026-04-14",
+      to: "2026-04-14",
+      timezone: "Europe/Vienna",
+    };
+
+    it("sums them up and stores nothing", async () => {
+      const stored: string[] = [];
+      const cache = createMemoryCache(() => NOW);
+      const { post, calls } = setup({
+        cache: {
+          get: (key) => cache.get(key),
+          set: (key) => {
+            stored.push(key);
+            return Promise.resolve();
+          },
+        },
+      });
+      const response = await post(DAYS);
+      expect(response.status).toBe(200);
+      expect(await response.json()).toMatchObject({
+        days: [{ date: "2026-04-14" }],
+      });
+      expect(calls).toHaveLength(2);
+      expect(stored).toEqual([]);
+    });
+
+    it.each([
+      [400, { ...DAYS, timezone: "Mars/Base" }],
+      [400, { ...DAYS, lat: 48.208176 }],
+      [422, { ...DAYS, from: "2026-04-15" }],
+      [422, { ...DAYS, to: "2026-04-20" }],
+      [422, { ...DAYS, from: "2026-01-01" }],
+    ])("answers %i to %o", async (status, body) => {
+      const { post, calls } = setup();
+      expect((await post(body)).status).toBe(status);
+      expect(calls).toEqual([]);
+    });
+
+    it("has its own limit for long ranges", async () => {
+      const { post, counts } = setup();
+      counts.set("l:2026-04-14", MAX_LONG_RANGES_PER_DAY);
+      expect((await post({ ...DAYS, from: "2026-02-01" })).status).toBe(429);
+      expect((await post(DAYS)).status).toBe(200);
+    });
   });
 
   it("limits each address without storing it", async () => {

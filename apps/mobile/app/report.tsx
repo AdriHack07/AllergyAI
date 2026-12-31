@@ -16,7 +16,10 @@ import { Card } from "../src/components/Card";
 import { Screen } from "../src/components/Screen";
 import { useConsent } from "../src/consent";
 import { ConsentGate } from "../src/consent/ConsentGate";
-import { useHomeDays } from "../src/features/analysis/useEntries";
+import {
+  useHomeDays,
+  useKnownAllergies,
+} from "../src/features/analysis/useEntries";
 import { Attribution } from "../src/features/context/Attribution";
 import { StateMessage } from "../src/components/StateMessage";
 import { formatDateTime } from "../src/features/episodes/format";
@@ -33,6 +36,7 @@ import {
   type SavedReport,
 } from "../src/features/report/store";
 import { isLocale } from "../src/i18n";
+import { dateTag } from "../src/i18n/region";
 import { usePremium } from "../src/premium";
 import { PremiumGate } from "../src/premium/PremiumGate";
 import { type Theme } from "../src/theme/tokens";
@@ -71,6 +75,7 @@ function Report() {
   const [state, setState] = useState<State>({ kind: "loading" });
   const [busy, setBusy] = useState(false);
   const homeDays = useHomeDays();
+  const knownAllergies = useKnownAllergies();
 
   const load = useCallback(() => {
     if (!isOnDevice(backend.mode)) return;
@@ -158,6 +163,7 @@ function Report() {
         checkIns,
         backend.mode,
         known,
+        knownAllergies,
       ),
       basis,
       created_at: new Date().toISOString(),
@@ -203,7 +209,7 @@ function Report() {
 
   const byId = new Map(episodes.map((e) => [e.id, e]));
   const upToDate = saved.basis === basis;
-  const shortDay = new Intl.DateTimeFormat(locale, {
+  const shortDay = new Intl.DateTimeFormat(dateTag(locale), {
     day: "numeric",
     month: "short",
   });

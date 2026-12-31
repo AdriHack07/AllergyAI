@@ -6,7 +6,7 @@ import { useStyles } from "../theme/useStyles";
 import { Text } from "./Text";
 
 /** Rough advance width of one title character, as a share of the font size. */
-const CHAR_WIDTH = 0.58;
+const CHAR_WIDTH = 0.62;
 const SCREEN_PADDING = 40;
 
 /**

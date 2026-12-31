@@ -7,6 +7,7 @@ import {
   expectNoSeriousA11yViolations,
   openLog,
   quickLog,
+  skipSetup,
 } from "../e2e-mock/helpers.js";
 import {
   localServiceRoleKey,
@@ -38,7 +39,10 @@ const heading = (page: Page, name: string) =>
 async function expectSignedOut(page: Page): Promise<void> {
   for (const route of ["/log", "/timeline", "/report", "/settings"]) {
     await page.goto(route);
-    await expect(heading(page, "Welcome"), route).toBeVisible();
+    await expect(
+      heading(page, "What might be behind your bad days?"),
+      route,
+    ).toBeVisible();
     await expect(byTestId(page, "face-0"), route).toHaveCount(0);
   }
 }
@@ -102,7 +106,9 @@ test("onboarding, consent, three episodes, edit, delete, report, export, sign ou
 
   await test.step("onboarding and email-code sign-in", async () => {
     await page.goto("/");
-    await expect(heading(page, "Welcome")).toBeVisible();
+    await expect(
+      heading(page, "What might be behind your bad days?"),
+    ).toBeVisible();
     await page.getByRole("button", { name: "Continue" }).click();
     await signIn(page);
   });
@@ -114,6 +120,7 @@ test("onboarding, consent, three episodes, edit, delete, report, export, sign ou
     await byTestId(page, "consent-health_data").click();
     await byTestId(page, "consent-ai_processing").click();
     await byTestId(page, "consent-continue").click();
+    await skipSetup(page, { reminder: false });
     await expect(heading(page, "How are you feeling?")).toBeVisible();
     await expectNoSeriousA11yViolations(page);
     userId = await page.evaluate(() => {
@@ -254,7 +261,7 @@ test("onboarding, consent, three episodes, edit, delete, report, export, sign ou
       "throat_swelling",
     ]);
     await expect(byTestId(page, "export-result")).toHaveText(
-      "Your file is ready. Check your downloads.",
+      "Your file is ready.",
     );
     await expectNoSeriousA11yViolations(page);
   });
@@ -264,7 +271,9 @@ test("onboarding, consent, three episodes, edit, delete, report, export, sign ou
     await expect(byTestId(page, "wipe")).toHaveCount(0);
     await page.goto("/settings");
     await byTestId(page, "sign-out").click();
-    await expect(heading(page, "Welcome")).toBeVisible();
+    await expect(
+      heading(page, "What might be behind your bad days?"),
+    ).toBeVisible();
     await expectSignedOut(page);
   });
 });

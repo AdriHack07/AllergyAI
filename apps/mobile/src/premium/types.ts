@@ -24,7 +24,8 @@ export type PremiumError = "unavailable" | "network" | "failed";
 
 /**
  * Buying and checking Premium. The store account is the only record of a subscription or
- * an unused report: the app saves neither and sends nothing anywhere (DECISIONS D40).
+ * an unused report: the app saves neither and sends nothing anywhere (DECISIONS D40),
+ * except one count without an id if the person agreed to share usage counts (D32).
  */
 export interface PremiumStore {
   readonly mode: "demo" | "app_store" | "none";

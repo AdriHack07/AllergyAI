@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import { MIN_TOUCH_TARGET, type Theme } from "../theme/tokens";
 import { typeScale } from "../theme/typography";
+import { haptics } from "../theme/motion";
 import { useStyles } from "../theme/useStyles";
 import { useTheme } from "../theme/useTheme";
 import { Icon, type IconName } from "./Icon";
@@ -102,6 +103,7 @@ export function TabBar({
                   canPreventDefault: true,
                 });
                 if (!focused && !event.defaultPrevented) {
+                  haptics.selection();
                   navigateToTab(route.key);
                 }
               }}

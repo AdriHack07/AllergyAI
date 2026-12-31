@@ -6,10 +6,11 @@ import {
 } from "core";
 import type { StoredEpisode } from "../../backend";
 import { createI18n } from "../../i18n";
-import { buildDemoReport } from "./demoReport";
+import { buildDemoReport, triggerLabel } from "./demoReport";
 import { episodeBasis } from "./store";
 
 jest.mock("expo-localization", () => ({
+  getCalendars: jest.fn(() => [{ uses24hourClock: null }]),
   getLocales: jest.fn(() => [{ languageCode: "en", regionCode: "AT" }]),
 }));
 
@@ -64,6 +65,12 @@ describe("demo report (AAI-029 on the mock backend)", () => {
     );
   });
 
+  it("names the popup's exposures in the person's language", () => {
+    const name = (id: string) => triggerLabel(id, [], createI18n("de").t);
+    expect(name("exposure.cleaning_products")).toBe("Putzmittel");
+    expect(name("exposure.outdoors")).toBe("Draußen");
+  });
+
   it("takes red flags from the episodes, not from the draft", () => {
     const episodes = stored(4);
     const first = episodes[0];
@@ -74,6 +81,13 @@ describe("demo report (AAI-029 on the mock backend)", () => {
       present: true,
       matched_rules: ["breathing"],
     });
+  });
+
+  it("names the app's own chips in the reader's language", () => {
+    const label = (locale: "en" | "de") =>
+      triggerLabel("household.cleaning_products", [], createI18n(locale).t);
+    expect(label("en")).toBe("Cleaning products");
+    expect(label("de")).toBe("Putzmittel");
   });
 
   it("labels logged exposures with the text the user typed", () => {

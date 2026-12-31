@@ -1,12 +1,14 @@
 import type { CheckIn } from "core";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { useBackend, type StoredEpisode } from "../../src/backend";
+import { isOnDevice, useBackend, type StoredEpisode } from "../../src/backend";
 import { checkInStore } from "../../src/checkins/store";
 import { AppState } from "../../src/components/AppState";
+import { Button } from "../../src/components/Button";
 import { Icon } from "../../src/components/Icon";
+import { fitTitleSize } from "../../src/components/LargeTitle";
 import { Screen } from "../../src/components/Screen";
 import { StateMessage } from "../../src/components/StateMessage";
 import { Text } from "../../src/components/Text";
@@ -24,10 +26,14 @@ import {
   weekOf,
 } from "../../src/features/history/calendar";
 import { EpisodeCard, FineCard } from "../../src/features/history/EntryCard";
+import { deviceTimezone } from "../../src/features/log/form";
 import { LogSheet } from "../../src/features/log/LogSheet";
 import type { SaveState } from "../../src/features/log/saver";
 import { isLocale } from "../../src/i18n";
+import { dateTag } from "../../src/i18n/region";
+import { usePreferences } from "../../src/profile";
 import { focusRing } from "../../src/theme/focusRing";
+import { haptics } from "../../src/theme/motion";
 import {
   MIN_TOUCH_TARGET,
   type PressState,
@@ -35,6 +41,13 @@ import {
 } from "../../src/theme/tokens";
 import { useStyles } from "../../src/theme/useStyles";
 import { useTheme } from "../../src/theme/useTheme";
+import { track } from "../../src/usage";
+
+/** How far back a fine day can still be filled in; older ones are guesses. */
+const FILL_IN_DAYS = 7;
+
+/** Both arrows, the chevron and the gaps between them. */
+const HEADER_BUTTONS = 2 * MIN_TOUCH_TARGET + 20 + 3 * 8;
 
 /** History (FLOW-V2.md §5): a week or month of faces, and the chosen day in full. */
 export default function HistoryScreen() {
@@ -108,6 +121,7 @@ function History({
   const styles = useStyles(makeStyles);
   const { colors } = useTheme();
   const { t, i18n } = useTranslation();
+  const { width, fontScale } = useWindowDimensions();
   const locale = isLocale(i18n.language) ? i18n.language : "en";
   const backend = useBackend();
   // The report links to an episode; History opens on its day.
@@ -122,24 +136,52 @@ function History({
   const latest = [...days.keys()].reduce((a, b) => (a > b ? a : b), today);
 
   const linked = episodes.find((e) => e.id === linkedId);
-  const [picked, setPicked] = useState<{ link?: string; day: string }>({
-    day: today,
+  // Null is today, whichever day that is: the app can stay open overnight.
+  const [picked, setPicked] = useState<{ link?: string; day: string | null }>({
+    day: null,
   });
   // A new link wins until the person picks another day.
   const selected =
     linked && picked.link !== linked.id
       ? dayKeyIn(linked.started_at, linked.timezone)
-      : picked.day;
+      : (picked.day ?? today);
   const select = useCallback(
     (day: string) => {
-      setPicked({ link: linkedId, day });
+      setPicked({ link: linkedId, day: day === today ? null : day });
     },
-    [linkedId],
+    [linkedId, today],
   );
 
   /** Any day of the month on show, or null while the week is. */
   const [month, setMonth] = useState<string | null>(null);
   const [editing, setEditing] = useState<StoredEpisode | null>(null);
+
+  const { profile } = usePreferences();
+  const [fillFailed, setFillFailed] = useState<string | null>(null);
+  const [filling, setFilling] = useState(false);
+  // Check-ins are stored on the device only until the table exists (AAI-044).
+  const canFillIn =
+    isOnDevice(backend.mode) &&
+    selected <= today &&
+    selected > addDays(today, -FILL_IN_DAYS);
+  const fillInFine = async () => {
+    setFilling(true);
+    const now = new Date();
+    const [y = 0, m = 1, d = 1] = selected.split("-").map(Number);
+    const noon = new Date(y, m - 1, d, 12);
+    const r = await checkInStore().create({
+      checked_at: (noon < now ? noon : now).toISOString(),
+      timezone: deviceTimezone(),
+      exposures: [],
+      location: profile.home
+        ? { lat: profile.home.lat, lon: profile.home.lon, source: "home" }
+        : null,
+    });
+    setFillFailed(r.ok ? null : selected);
+    if (r.ok) haptics.success();
+    await reload();
+    setFilling(false);
+  };
 
   const turnWeek = useCallback(
     (weeks: 1 | -1) => {
@@ -164,20 +206,20 @@ function History({
   };
 
   const shown = month ?? selected;
-  const monthName = new Intl.DateTimeFormat(locale, {
+  const monthName = new Intl.DateTimeFormat(dateTag(locale), {
     month: "long",
     ...(shown.slice(0, 4) === today.slice(0, 4) ? {} : { year: "numeric" }),
     timeZone: "UTC",
   }).format(dateOfKey(shown));
+  // The arrows sit beside it, so a long month at large text gets smaller, not cut.
+  const titleSize = fitTitleSize(monthName, width - HEADER_BUTTONS, fontScale);
   const label = dayLabel(selected, locale, new Date());
   const entries = days.get(selected) ?? [];
   const levelOf = (day: string) => dayLevel(days.get(day));
   const sources = new Set(
     entries.flatMap((e) =>
       e.kind === "episode" && e.episode.context?.status === "ok"
-        ? [
-            `${t("context.source")}: ${e.episode.context.source}. ${e.episode.context.attribution}`,
-          ]
+        ? [`${t("context.source")}: ${e.episode.context.attribution}`]
         : [],
     ),
   );
@@ -210,6 +252,8 @@ function History({
               )}
               aria-expanded={month !== null}
               onPress={() => {
+                if (month === null)
+                  track("feature_used", { feature: "history_calendar" });
                 setMonth(month === null ? selected : null);
               }}
               testID="history-title"
@@ -218,7 +262,13 @@ function History({
                 focused && focusRing(colors.focus),
               ]}
             >
-              <Text variant="largeTitle" style={styles.title}>
+              <Text
+                variant="largeTitle"
+                style={[
+                  styles.title,
+                  { fontSize: titleSize, lineHeight: titleSize * 1.2 },
+                ]}
+              >
                 {monthName}
               </Text>
               <View style={month !== null && styles.flipped}>
@@ -297,6 +347,20 @@ function History({
             {t("history.none")}
           </Text>
         )}
+        {entries.length === 0 && canFillIn && (
+          <Button
+            label={t("history.addFine")}
+            variant="secondary"
+            disabled={filling}
+            onPress={() => void fillInFine()}
+            testID="history-add-fine"
+          />
+        )}
+        {fillFailed === selected && (
+          <Text style={[styles.secondary, styles.dayTitle]} role="alert">
+            {`⚠ ${t("today.failed")}`}
+          </Text>
+        )}
         {entries.map((entry) =>
           entry.kind === "episode" ? (
             <EpisodeCard
@@ -317,6 +381,7 @@ function History({
               id={entry.checkIn.id}
               at={entry.at}
               timezone={entry.checkIn.timezone}
+              exposures={entry.checkIn.exposures}
               onDelete={async () => {
                 const r = await checkInStore().remove(entry.checkIn.id);
                 if (r.ok) await reload();

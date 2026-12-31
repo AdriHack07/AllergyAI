@@ -1,4 +1,13 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import {
   Animated,
   KeyboardAvoidingView,
@@ -32,11 +41,19 @@ const nativeDriver = Platform.OS !== "web";
  */
 export const MIN_HEIGHT_FOR_PINNED_BANNER = 600;
 const TITLE_SIZE = 24;
+const CLOSE_MS = 200;
+
+const CloseSheet = createContext<() => void>(() => undefined);
+/** For a button inside a sheet that closes it the way the x does. */
+export const useCloseSheet = () => useContext(CloseSheet);
 
 interface SheetProps {
   open: boolean;
   title: string;
+  /** Once it has slid out of view. */
   onClose: () => void;
+  /** At once on closing, before it slides out: the place to keep what was entered. */
+  onDismiss?: () => void;
   /** Above the title and outside the scrolling part (emergency message). */
   banner?: ReactNode;
   /** Decorative content in the free space above the sheet; the page behind is hidden. */
@@ -61,6 +78,7 @@ export function Sheet({ open, ...props }: SheetProps) {
 function OpenSheet({
   title,
   onClose,
+  onDismiss,
   banner,
   above,
   covered = false,
@@ -87,6 +105,45 @@ function OpenSheet({
       }).start();
   }, [offset, reduced]);
 
+  const [closing, setClosing] = useState(false);
+  // Latest handlers, so a parent rendering anew does not restart a drag.
+  const handlers = useRef({ onClose, onDismiss });
+  useEffect(() => {
+    handlers.current = { onClose, onDismiss };
+  });
+  const gone = useRef(false);
+  useEffect(() => {
+    gone.current = false;
+    return () => {
+      gone.current = true;
+    };
+  }, []);
+  const started = useRef(false);
+  const dismiss = useCallback(() => {
+    if (started.current) return;
+    started.current = true;
+    handlers.current.onDismiss?.();
+    if (reduced) {
+      handlers.current.onClose();
+      return;
+    }
+    setClosing(true);
+    Animated.timing(offset, {
+      toValue: height,
+      duration: CLOSE_MS,
+      easing: (time) => time * time,
+      useNativeDriver: nativeDriver,
+    }).start(() => {
+      // Taken away meanwhile, e.g. for an emergency message: nothing left to close.
+      if (!gone.current) handlers.current.onClose();
+    });
+  }, [height, offset, reduced]);
+  const shade = offset.interpolate({
+    inputRange: [0, Math.max(1, height)],
+    outputRange: [1, 0],
+    extrapolate: "clamp",
+  });
+
   const drag = useMemo(() => {
     const settle = () => {
       Animated.spring(offset, {
@@ -100,13 +157,13 @@ function OpenSheet({
         offset.setValue(Math.max(0, g.dy));
       },
       onPanResponderRelease: (_, g) => {
-        if (g.dy > DRAG_CLOSE || g.vy > 0.8) onClose();
+        if (g.dy > DRAG_CLOSE || g.vy > 0.8) dismiss();
         else settle();
       },
       // The system took the gesture over: don't leave the sheet half-way.
       onPanResponderTerminate: settle,
     });
-  }, [offset, onClose]);
+  }, [offset, dismiss]);
 
   const hasBanner = banner !== undefined && banner !== null;
   // Then the message, the title and the content scroll as one, message first.
@@ -147,7 +204,7 @@ function OpenSheet({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t("common.close")}
-          onPress={onClose}
+          onPress={dismiss}
           testID="sheet-close"
           style={({ focused }: PressState) => [
             styles.close,
@@ -167,7 +224,7 @@ function OpenSheet({
       transparent
       visible
       animationType="none"
-      onRequestClose={onClose}
+      onRequestClose={dismiss}
       testID="sheet-modal"
       // react-native-web puts these on its own dialog element.
       {...(Platform.OS === "web"
@@ -179,9 +236,17 @@ function OpenSheet({
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         {/* The x does the same, so the scrim stays out of the tab order. */}
+        <Animated.View
+          style={[
+            styles.scrim,
+            above !== undefined && styles.backdrop,
+            { opacity: shade },
+          ]}
+          pointerEvents="none"
+        />
         <Pressable
-          style={[styles.scrim, above !== undefined && styles.backdrop]}
-          onPress={onClose}
+          style={StyleSheet.absoluteFill}
+          onPress={dismiss}
           tabIndex={-1}
           aria-hidden
           accessibilityElementsHidden
@@ -189,12 +254,15 @@ function OpenSheet({
           testID="sheet-scrim"
         />
         {above !== undefined && (
-          <View
-            style={[styles.above, { paddingTop: insets.top + 12 }]}
+          <Animated.View
+            style={[
+              styles.above,
+              { paddingTop: insets.top + 12, opacity: shade },
+            ]}
             pointerEvents="none"
           >
             {above}
-          </View>
+          </Animated.View>
         )}
         <Animated.View
           {...(Platform.OS === "web"
@@ -202,6 +270,8 @@ function OpenSheet({
             : { role: "dialog" as const, "aria-label": title })}
           accessibilityViewIsModal
           testID={testID}
+          // A tap while it leaves would change something nobody sees.
+          pointerEvents={closing ? "none" : "auto"}
           style={[
             styles.sheet,
             { maxHeight: height * 0.94, transform: [{ translateY: offset }] },
@@ -216,10 +286,13 @@ function OpenSheet({
               paddingBottom: Math.max(20, insets.bottom),
             }}
             keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
           >
             {bannerScrolls && bannerView}
             {bannerScrolls && header}
-            <View style={styles.content}>{children}</View>
+            <CloseSheet.Provider value={dismiss}>
+              <View style={styles.content}>{children}</View>
+            </CloseSheet.Provider>
           </ScrollView>
         </Animated.View>
       </KeyboardAvoidingView>
@@ -238,7 +311,8 @@ const makeStyles = ({ colors }: Theme) =>
       width: "100%",
       maxWidth: 560,
       alignSelf: "center",
-      flexShrink: 0,
+      // Gives way to the keyboard; the content scrolls.
+      flexShrink: 1,
       backgroundColor: colors.bg,
       borderTopLeftRadius: 34,
       borderTopRightRadius: 34,

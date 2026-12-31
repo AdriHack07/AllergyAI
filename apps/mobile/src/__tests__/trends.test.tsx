@@ -4,6 +4,7 @@ import {
   renderRouter,
   screen,
   waitFor,
+  within,
 } from "expo-router/testing-library";
 import {
   type ContextSnapshot,
@@ -15,16 +16,19 @@ import { AppProviders } from "../AppProviders";
 import { createMockBackend, memoryStore } from "../backend/mock";
 import type { Backend, EpisodeInput } from "../backend";
 import { createMockAuth } from "../auth/mock";
+import type { KnownAllergy } from "../profile";
 import { createMockProfileStore } from "../profile/mock";
 import { createMockCheckInStore, setCheckInStore } from "../checkins/store";
 import { createGrantedMockConsentStore } from "../consent/mock";
 import { Animated, StyleSheet } from "react-native";
+import { MIN_EPISODES, MIN_FINE_DAYS } from "../premium/config";
 import { premiumStore } from "../test-utils/premium";
 import { useReducedMotion } from "../theme/motion";
 import TrendsScreen from "../../app/(tabs)/trends";
 import TriggerScreen from "../../app/trigger";
 
 jest.mock("expo-localization", () => ({
+  getCalendars: jest.fn(() => [{ uses24hourClock: null }]),
   getLocales: jest.fn(() => [{ languageCode: "en", regionCode: "AT" }]),
 }));
 
@@ -90,6 +94,7 @@ const episode = (over: Partial<EpisodeInput>): EpisodeInput => ({
 const mockHomeDays = jest.fn<Promise<HomeDays | null>, []>();
 jest.mock("../features/analysis/homeDays", () => ({
   loadHomeDays: () => mockHomeDays(),
+  cachedHomeDays: () => null,
 }));
 
 let premium = premiumStore(true);
@@ -105,14 +110,19 @@ async function renderAnalysis(
   backend: Backend,
   locale: "en" | "de" = "en",
   initialUrl = "/trends",
+  known: KnownAllergy[] = [],
+  hasHome = true,
 ) {
   const auth = createMockAuth();
   const profileStore = createMockProfileStore(memoryStore());
   await profileStore.save({
     locale,
     units: "metric",
+    knownAllergies: known,
     timezone: "Europe/Vienna",
-    home: { ...roundLocation({ lat: 48.21, lon: 16.37 }), placeName: "Vienna" },
+    home: hasHome
+      ? { ...roundLocation({ lat: 48.21, lon: 16.37 }), placeName: "Vienna" }
+      : null,
   });
   const consentStore = createGrantedMockConsentStore();
   await renderRouter(
@@ -193,7 +203,7 @@ describe("Analysis while locked", () => {
   });
 
   it("keeps the weekly count and filters but gives no trigger away", async () => {
-    await renderAnalysis(await pattern());
+    await renderAnalysis(await pattern(MIN_FINE_DAYS));
     expect(await screen.findByTestId("premium-locked")).toBeTruthy();
     expect(screen.getByTestId("week-total")).toHaveTextContent("8 episodes");
     const chart = screen.getByTestId("trend-weekly");
@@ -206,19 +216,71 @@ describe("Analysis while locked", () => {
       /birch|pollen|outdoors|confidence|\d of \d/i,
     );
     expect(screen.queryByTestId("open-report")).toBeNull();
+    expect(screen.getByTestId("open-example")).toBeTruthy();
     expect(screen.queryByTestId("context-attribution")).toBeNull();
   });
 
   it("a direct link to a trigger shows the locked state only", async () => {
-    await renderAnalysis(await pattern(), "en", "/trigger?id=pollen.birch");
+    await renderAnalysis(
+      await pattern(MIN_FINE_DAYS),
+      "en",
+      "/trigger?id=pollen.birch",
+    );
     expect(await screen.findByTestId("premium-locked")).toBeTruthy();
     expect(JSON.stringify(screen.toJSON())).not.toMatch(/birch|of \d+/i);
+  });
+});
+
+describe("Progress to the first comparison (AAI-182)", () => {
+  it("counts fine days, not taps, before the first symptom", async () => {
+    for (const day of [1, 1, 2])
+      await checkIns.create({
+        checked_at: daysAgo(day),
+        timezone: "Europe/Vienna",
+        exposures: [],
+        location: null,
+      });
+    await renderAnalysis(
+      createMockBackend(memoryStore()),
+      "en",
+      "/trends",
+      [],
+      false,
+    );
+    expect(
+      await screen.findByRole("img", {
+        name: `Fine days: 2 of ${String(MIN_FINE_DAYS)}`,
+      }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("img", {
+        name: `Entries with symptoms: 0 of ${String(MIN_EPISODES)}`,
+      }),
+    ).toBeTruthy();
+    expect(screen.queryByTestId("state-noEpisodes")).toBeNull();
+    // Without a home these days have no weather to compare.
+    expect(screen.getByTestId("progress-home")).toBeTruthy();
+  });
+
+  it("is gone once there is enough", async () => {
+    premium = premiumStore(true);
+    await renderAnalysis(await pattern(MIN_FINE_DAYS));
+    expect(await screen.findByTestId("factor-pollen.birch")).toBeTruthy();
+    expect(screen.queryByTestId("progress")).toBeNull();
   });
 });
 
 describe("Analysis (AAI-074)", () => {
   beforeEach(() => {
     premium = premiumStore(true);
+  });
+
+  it("shows entries at once while the air at home is still being looked up", async () => {
+    mockHomeDays.mockReturnValue(new Promise(() => undefined));
+    const backend = createMockBackend(memoryStore());
+    await backend.createEpisode(episode({}));
+    await renderAnalysis(backend);
+    expect(await screen.findByText("1 episode")).toBeTruthy();
   });
 
   it("credits the data source once under pollen values and triggers (AAI-024)", async () => {
@@ -280,6 +342,34 @@ describe("Analysis (AAI-074)", () => {
     expect(screen.getByText("no fine days yet")).toBeTruthy();
     expect(screen.getByText("Not enough evidence")).toBeTruthy();
     expect(screen.getByText(/^This is not a diagnosis\./)).toBeTruthy();
+  });
+
+  it("opens with the best supported trigger, and only with one that has evidence (AAI-190)", async () => {
+    await renderAnalysis(await pattern());
+    const answer = within(await screen.findByTestId("answer"));
+    expect(answer.getByText("Birch pollen")).toBeTruthy();
+    expect(answer.getByText("7 of 8 episodes")).toBeTruthy();
+    expect(answer.getByText("Moderate confidence")).toBeTruthy();
+    expect(answer.getByText(/^.+ to .+$/)).toBeTruthy();
+    expect(screen.getAllByTestId("factor-pollen.birch")).toHaveLength(1);
+    expect(screen.getByText("Other possible triggers")).toBeTruthy();
+    expect(screen.queryByTestId("open-example")).toBeNull();
+  });
+
+  it("puts no trigger forward while the evidence is too thin (AAI-190)", async () => {
+    await renderAnalysis(await pattern(0));
+    expect(await screen.findByTestId("factor-pollen.birch")).toBeTruthy();
+    expect(screen.queryByTestId("answer")).toBeNull();
+    expect(screen.getByTestId("progress")).toBeTruthy();
+  });
+
+  it("doesn't say that nothing stood out before there is enough to compare", async () => {
+    const backend = createMockBackend(memoryStore());
+    await backend.createEpisode(episode({}));
+    await renderAnalysis(backend);
+    expect(await screen.findByTestId("progress")).toBeTruthy();
+    expect(screen.queryByText(/^Nothing stood out/)).toBeNull();
+    expect(screen.getAllByText("Possible triggers")).toHaveLength(1);
   });
 
   it("claims nothing without fine days", async () => {
@@ -355,7 +445,11 @@ describe("Analysis (AAI-074)", () => {
   });
 
   it("the detail page says when days without an entry were compared (AAI-151)", async () => {
-    const day = (n: number) => daysAgo(n).slice(0, 10);
+    // The local date, as the app stores it: the UTC one is a day off just after midnight.
+    const day = (n: number) =>
+      new Date(daysAgo(n)).toLocaleDateString("en-CA", {
+        timeZone: "Europe/Vienna",
+      });
     mockHomeDays.mockResolvedValue({
       home: roundLocation({ lat: 48.21, lon: 16.37 }),
       // Two days between the entries on which nothing was logged.
@@ -373,6 +467,37 @@ describe("Analysis (AAI-074)", () => {
       ),
     ).toBeTruthy();
     expect(screen.getByText("0 of 6 other days")).toBeTruthy();
+  });
+
+  it("the detail page says which days were left out, and why less proof was enough (AAI-170)", async () => {
+    const backend = await pattern();
+    await backend.createEpisode(
+      episode({
+        context: ctx(0),
+        started_at: daysAgo(17),
+        exposures: [{ category: "other", item: "cold_or_flu" }],
+      }),
+      { keepContext: true },
+    );
+    await checkIns.create(
+      {
+        checked_at: daysAgo(10),
+        timezone: "Europe/Vienna",
+        exposures: [{ category: "other", item: "allergy_medicine" }],
+        location: null,
+      },
+      ctx(300),
+    );
+    await renderAnalysis(backend, "en", "/trigger?id=pollen.birch", [
+      "pollen.birch",
+    ]);
+    const limits = await screen.findByText(/1 day with a cold was left out\./);
+    expect(limits).toHaveTextContent(
+      /1 fine day with allergy medicine was left out, because medicine can hide symptoms\./,
+    );
+    expect(limits).toHaveTextContent(/It is on your list of known allergies/);
+    expect(screen.getByText("7 of 8 episodes")).toBeTruthy();
+    expect(screen.getByText("0 of 4 fine days")).toBeTruthy();
   });
 
   it("a link to something not in the entries says so", async () => {

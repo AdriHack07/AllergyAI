@@ -125,7 +125,11 @@ export const UsageCount = z
     props: z.record(z.string().max(40), z.string().max(40)),
     n: z.int().min(1).max(1000),
   })
-  .refine((c) => isAllowedUsage(c.name, c.props), "not on the usage list");
+  .refine((c) => isAllowedUsage(c.name, c.props), "not on the usage list")
+  .refine(
+    (c) => c.n === 1 || Object.hasOwn(USAGE_EVENTS, c.name),
+    "steps and tests count once per phone",
+  );
 export type UsageCount = z.infer<typeof UsageCount>;
 
 export const MAX_COUNTS = 300;

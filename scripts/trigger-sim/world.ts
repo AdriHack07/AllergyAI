@@ -1,4 +1,6 @@
 import {
+  COLD,
+  MEDICINE,
   POLLEN_TYPES,
   roundLocation,
   type CheckIn,
@@ -73,6 +75,14 @@ export interface Person {
   /** Says what was around on this share of episodes and of fine check-ins. */
   notesBad: number;
   notesFine: number;
+  /** Reacts to the pollen of three days, not of one. */
+  reactsLate?: boolean;
+  /** Marks this share of the days with a cold (also of a bad spell). */
+  marksCold?: number;
+  /** Takes medicine on this share of days on which it would help; it hides 7 of 10 reactions. */
+  medicine?: number;
+  /** Marks this share of the days with medicine. */
+  marksMedicine?: number;
 }
 
 const DAY_MS = 86_400_000;
@@ -171,12 +181,13 @@ const REACTS_AT: Record<PollenType, number> = {
 const EFFECT = 0.85;
 
 /** Chance that this trigger alone makes the day a bad one. */
-function strength(trigger: string, day: Day): number {
+function strength(trigger: string, day: Day, recent: readonly Day[]): number {
   const [kind, name = ""] = trigger.split(".", 2);
   if (kind === "pollen") {
-    const level =
-      (day.pollen[name as PollenType] / REACTS_AT[name as PollenType]) *
-      (day.outdoors ? 1.4 : 0.8);
+    const type = name as PollenType;
+    const grains =
+      recent.reduce((sum, d) => sum + d.pollen[type], 0) / recent.length;
+    const level = (grains / REACTS_AT[type]) * (day.outdoors ? 1.4 : 0.8);
     return (EFFECT * level ** 1.5) / (1 + level ** 1.5);
   }
   if (trigger === "weather.cold") return day.temperature <= 5 ? 0.6 : 0;
@@ -213,6 +224,8 @@ export function simulate(
   count: number,
 ): Diary {
   const r = rng(seed);
+  // Its own dice, so that a new habit doesn't change the rest of the diary.
+  const extra = rng(seed + 1);
   const days = makeDays(r, startDay, count);
   const episodes: Episode[] = [];
   const checkIns: CheckIn[] = [];
@@ -224,15 +237,28 @@ export function simulate(
     if (coldLeft === 0 && r() < 0.012) coldLeft = 5;
     const cold = coldLeft > 0;
     if (cold) coldLeft -= 1;
+    const spell =
+      person.badSpell !== undefined &&
+      i >= person.badSpell[0] &&
+      i < person.badSpell[1];
+    const recent = person.reactsLate
+      ? days.slice(Math.max(0, i - 2), i + 1)
+      : [day];
+    const reaction =
+      1 -
+      person.triggers.reduce((p, t) => p * (1 - strength(t, day, recent)), 1);
+    // People take something when the reaction, or anything else, would be felt.
+    const felt = 1 - (1 - reaction) * (spell ? 0.4 : 1) * (cold ? 0.3 : 1);
+    const medicine = extra() < (person.medicine ?? 0) * felt;
     const well =
-      (1 -
-        person.background -
-        (person.badSpell && i >= person.badSpell[0] && i < person.badSpell[1]
-          ? 0.5
-          : 0)) *
+      (1 - person.background - (spell ? 0.5 : 0)) *
       (cold ? 0.3 : 1) *
-      person.triggers.reduce((p, t) => p * (1 - strength(t, day)), 1);
+      (1 - reaction * (medicine ? 0.3 : 1));
     const bad = r() > well;
+    const marks = [
+      ...((cold || spell) && extra() < (person.marksCold ?? 0) ? [COLD] : []),
+      ...(medicine && extra() < (person.marksMedicine ?? 0) ? [MEDICINE] : []),
+    ];
     away = r() < (away ? 0.6 : 0.08);
     const logs = r() < (bad ? person.logsBad : person.logsFine) && !away;
     if (!logs) return;
@@ -249,7 +275,7 @@ export function simulate(
       : [];
     const shared = {
       timezone: "UTC",
-      exposures,
+      exposures: [...exposures, ...marks],
       ...(noted ? { exposures_noted: true } : {}),
       location: { ...HOME, source: "home" as const },
       context: contextAt(day, hour),
@@ -263,7 +289,11 @@ export function simulate(
       episodes.push({
         id: `e${String(i)}-${String(again)}`,
         started_at: new Date(Date.parse(at) + again * 3_600_000).toISOString(),
-        severity: 1 + Math.floor(r() * 3),
+        // Stronger reactions feel worse; everything else is mostly mild.
+        severity: Math.min(
+          3,
+          Math.max(1, Math.round(0.4 + 2 * r() + 1.4 * reaction)),
+        ),
         duration_minutes: null,
         onset_to_peak_minutes: null,
         symptoms: ["sneezing"],

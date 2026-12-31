@@ -55,7 +55,9 @@ describe("on-phone release (D28)", () => {
     expect(backend.mode).toBe("local");
     const saved = await backend.createEpisode(input);
     if (!saved.ok) throw new Error(saved.error);
-    expect(saved.value.context?.status).toBe("unavailable");
+    await backend.contextSettled?.();
+    const now = await backend.getEpisode(saved.value.id);
+    expect(now.ok && now.value.context?.status).toBe("unavailable");
     await backend.retryContext?.();
     offline = false;
     await backend.retryContext?.();

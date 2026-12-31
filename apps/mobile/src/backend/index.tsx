@@ -1,16 +1,19 @@
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
   type ReactNode,
 } from "react";
+import { checkInStore } from "../checkins/store";
+import { useReturn } from "../useReturn";
 import { browserStore, createMockBackend } from "./mock";
 import { createOutboxBackend, nextDelay, type OutboxBackend } from "./outbox";
 import { getSupabaseClient } from "../supabase/client";
 import { createSupabaseBackend } from "./supabase";
 import { contextProvider } from "./provider";
-import { buildMode, type Backend } from "./types";
+import { buildMode, isOnDevice, type Backend } from "./types";
 
 export * from "./types";
 
@@ -43,9 +46,6 @@ export function BackendProvider({
 }) {
   const value = useMemo(() => backend ?? createBackend(), [backend]);
   useOutboxSync(value);
-  useEffect(() => {
-    void value.retryContext?.();
-  }, [value]);
   return (
     <BackendContext.Provider value={value}>{children}</BackendContext.Provider>
   );
@@ -55,6 +55,21 @@ export function useBackend(): Backend {
   const backend = useContext(BackendContext);
   if (!backend) throw new Error("useBackend outside BackendProvider");
   return backend;
+}
+
+/**
+ * Looks up weather that is still missing, at every start and return to the app (phones
+ * keep an app open for days). Render it only while health-data consent is active.
+ */
+export function ContextCatchUp() {
+  const backend = useBackend();
+  const catchUp = useCallback(() => {
+    void backend.retryContext?.();
+    if (isOnDevice(backend.mode)) void checkInStore().retryContext?.();
+  }, [backend]);
+  useEffect(catchUp, [catchUp]);
+  useReturn(catchUp);
+  return null;
 }
 
 function isOutbox(b: Backend): b is OutboxBackend {

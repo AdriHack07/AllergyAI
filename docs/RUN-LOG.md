@@ -180,6 +180,11 @@ Adrien saw only "Close pull request" on #50: main had moved on and branch protec
 - Follow-ups: the live model leaves out some missing-information items (G06, G09) and counterevidence (G16). Photo storage cleanup on account deletion waits for AAI-021.
 - Not built: the Deno entry files and the app calling the report, export and delete endpoints. Both need the hosted Supabase project.
 
+## 2026-12-22 — iPhone widget, AAI-120 (Claude)
+
+- Compiled on a GitHub Mac on 22 Dec: the extension is in the app, and the app hands it its content and faces. Nobody has seen or tapped it on a Home Screen yet; that needs a real iPhone.
+- Known: the widget gallery shows its name and description in English only.
+
 ## 2026-12-22 — landing page v2, AAI-055 to AAI-062 (Claude)
 
 - Merged: PR 148 (the page, questions page, English and German) and PR 153 (try-it phone, moving sky, pollen guide, birch, pollen year). Live at https://adrihack07.github.io/AllergyAI/landing/.
@@ -231,3 +236,75 @@ Adrien saw only "Close pull request" on #50: main had moved on and branch protec
 - AAI-038: store texts, product names and review notes in `store/`, uploaded with `eas metadata:push` from `apps/mobile/store.config.js`; screenshots with `pnpm store:screenshots`.
 
 **Needs Adrien**: approve the store texts and screenshots; the steps in `docs/APP-STORE.md`.
+
+## 2026-12-25 — Iteration machine
+
+- #149, #177 (AAI-110 to AAI-112): plan, counting and test logic, and the collector, which runs on the hosted project in Frankfurt. The app doesn't send to it yet.
+- AAI-113, AAI-114, AAI-116: counting in the app and the usage question. Off in store builds until `EXPO_PUBLIC_USAGE_URL` is set in `eas.json`.
+- AAI-115: the weekly readout opens at most one `iteration` issue. Off until the repository variable `USAGE_URL` is set. CI now keeps Supabase's ports free (the `db` job had failed twice on a taken port).
+
+**Needs Adrien**: the wording of the usage question; then the readout token and the go-ahead to switch counting on, once the privacy policy covers it.
+
+## 2026-12-24 (day): bug hunt on the on-phone version
+
+**PR 178 (AAI-090)**
+- Entries are stored first and the weather is looked up after, so a slow or missing connection loses nothing.
+- "Fine" on a new day no longer replaces yesterday's check-in; edits keep the exact time and the weather; export and delete stay reachable after consent is withdrawn.
+- Apple's date picker, durations in hours, dates and clock as the phone is set, popups that slide out, a city search that says when it is offline, room for very large text.
+- Compiled and opened in the iPhone simulator (`ios-simulator` workflow). Not yet tried on a real iPhone: keyboard in popups, haptics, real text sizes.
+
+## 2026-12-25 — First run and reminder
+
+- #174 AAI-090: every start opens Today; it used to open Welcome.
+- #183 AAI-180 to AAI-182: home and reminder time after consent, a daily reminder planned on the phone (D62), progress to the first comparison, and "I felt fine" for missed days. Adrien approved the screens.
+
+**Open**: the reminder on a real iPhone.
+
+## 2026-12-30 — Second bug hunt
+
+**AAI-183**
+- An edit made from the card on Today was undone by the next tap on "What else was there today?". Fixed, with a test.
+- What was around on a fine day now shows in History, and moves over when a symptom corrects "Fine".
+- With Premium, History and Analysis waited for the weather service before showing an entry or a delete. They now show at once.
+- Tapping the daily reminder opens Today. Export files carry the person's own date.
+- German wording: "Eintrag" instead of "Episode" in logging and History, and smoother sentences. Consent, emergency and legal texts are untouched.
+
+## 2026-12-30 (night): design changes from the app comparison
+
+- AAI-190: Analysis opens with the answer, warm colours for symptoms, one clear button on "Where's home?", a new welcome title.
+- AAI-191: a sample analysis with made-up entries, one tap from Welcome.
+- AAI-192: the first five days, with a look back that names no trigger.
+
+## 2026-12-31: store screenshots for the new design
+
+- All 12 App Store screenshots redrawn after #193 (warm faces, answer-first Analysis). The script now skips the setup questions that came with #183; without that it stopped.
+- The listing texts still match the app. The privacy label says what the paid analysis sends since #184.
+
+## 2026-12-31 — weekly run, 00:23 Vienna (Claude)
+
+**Merged by this run**: nothing but this entry. #192 and #193 were merged by their own threads.
+
+**Waiting for Adrien** (one stack for the account version, all checks run in CI; merge in this order)
+- #194 AAI-023: an entry gets its weather from the server (`context-snapshot`).
+- #198 AAI-029: the AI report is made and shown in the account version (`generate-report`).
+- #199 AAI-032, AAI-033, AAI-037: export and account deletion (`export-data`, `delete-account`); `pnpm e2e` now walks the whole journey, from sign-in to deletion.
+- #200 AAI-044: "I felt fine" days are stored in the account. Not `needs-human` itself, but it builds on #199. Exports read all rows, not only the first 1000.
+- `needs-human` because the four functions check the sign-in token themselves (`verify_jwt = false`), like `weather`.
+- Older: #91, #145, #175, #189.
+
+Nothing was deployed. The first App Store release (on the phone, D28) and the demo behave as before.
+
+**Before the account version ships**
+- `supabase db push`, deploy the four functions, set `GEMINI_API_KEY` on a paid Google plan (D25).
+- The server doesn't check that a report was paid for; only the app does (D40). Build that check first.
+- The Privacy page still says that export and deletion "will be added here" (consent-related copy, so left alone).
+- A new check-in alone doesn't turn "Generate again" back on. Photos are not in the export.
+
+**Blocked**
+- AAI-021 (rest): where a photo goes in the logging popup is a design choice.
+- AAI-041, AAI-063, AAI-064: legal texts, domain, email sender, Open-Meteo plan.
+- AAI-131: App Store Connect account.
+
+**Open**: the nightly live AI check failed on 26, 29 and 30 December (on the 30th: missing information in G06 and G09, counterevidence in G16, three calls unanswered; the other two weren't read). #189 rewrites the prompt.
+
+**Needs Adrien** (new): a yes to the stack above.

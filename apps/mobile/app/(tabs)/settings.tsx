@@ -14,9 +14,12 @@ import type { ProfilePage } from "../../src/features/settings/pages";
 import { legalUrl, type LegalPage } from "../../src/legal";
 import { PremiumRow } from "../../src/premium/PremiumRow";
 import { usePreferences } from "../../src/profile";
+import { useReminders } from "../../src/reminders";
+import { reminderTimeText } from "../../src/reminders/times";
 import { type Theme } from "../../src/theme/tokens";
 import { useStyles } from "../../src/theme/useStyles";
 import { textStyle } from "../../src/theme/typography";
+import { usage } from "../../src/usage";
 
 /** Profile (FLOW-V2.md §7): a short list; every setting opens its own page. */
 export default function ProfileScreen() {
@@ -26,6 +29,7 @@ export default function ProfileScreen() {
   const { client, state } = useAuth();
   const { profile } = usePreferences();
   const backend = useBackend();
+  const reminders = useReminders();
   const [samplesAdded, setSamplesAdded] = useState<number | null | undefined>(
     undefined,
   );
@@ -83,8 +87,28 @@ export default function ProfileScreen() {
           "home",
           "home",
           t("settings.homeShort"),
-          profile.home?.placeName ?? t("settings.notSet"),
+          profile.home
+            ? (profile.home.placeName ?? t("log.location.current"))
+            : t("settings.notSet"),
         )}
+        {reminders.available &&
+          row(
+            "reminder",
+            "clock",
+            t("reminder.title"),
+            reminders.time
+              ? reminderTimeText(reminders.time, profile.locale)
+              : t("reminder.off"),
+          )}
+        {backend.mode !== "supabase" &&
+          row(
+            "allergies",
+            "leaf",
+            t("settings.allergies"),
+            profile.knownAllergies?.length
+              ? String(profile.knownAllergies.length)
+              : t("settings.notSet"),
+          )}
       </ListGroup>
       <ListGroup>
         <PremiumRow />
@@ -92,6 +116,16 @@ export default function ProfileScreen() {
       <ListGroup>
         {row("privacy", "shield", t("settings.privacy"))}
         {row("data", "share", t("settings.yourData"))}
+        {usage().mode !== "off" && (
+          <ListRow
+            icon="bars"
+            label={t("usage.row")}
+            onPress={() => {
+              router.push("/usage");
+            }}
+            testID="usage-row"
+          />
+        )}
         {legalRow("privacy", "report")}
         {legalRow("imprint", "info")}
       </ListGroup>

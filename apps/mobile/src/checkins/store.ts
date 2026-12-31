@@ -1,6 +1,12 @@
 import { CheckIn, err, ok, type Result } from "core";
 import type { WeatherProvider } from "providers";
 import { z } from "zod";
+import {
+  ContextLookup,
+  isWaiting,
+  sameSpot,
+  type Spot,
+} from "../backend/contextLookup";
 import { browserStore, type KeyValueStore } from "../backend/mock";
 import { contextProvider } from "../backend/provider";
 
@@ -25,7 +31,18 @@ export interface CheckInStore {
   ): Promise<Result<CheckIn, CheckInError>>;
   /** Deleting an id that is already gone succeeds (idempotent). */
   remove(id: string): Promise<Result<null, CheckInError>>;
+  /** Looks up weather for check-ins that have a place but no weather yet. */
+  retryContext?(): Promise<void>;
+  /** Runs `listener` when a lookup completed a check-in. Returns the way to stop. */
+  onContextChange?(listener: () => void): () => void;
+  /** Resolves once no lookup is running (tests). */
+  contextSettled?(): Promise<void>;
 }
+
+const spotOf = (c: CheckIn): Spot => ({
+  at: c.checked_at,
+  location: c.location,
+});
 
 const List = z.array(CheckIn);
 
@@ -57,6 +74,24 @@ export function createMockCheckInStore(
       return err("storage_corrupt");
     }
   };
+  const lookup =
+    provider &&
+    new ContextLookup(provider, (id, spot, context) => {
+      const r = read();
+      const found = r.ok ? r.value.find((c) => c.id === id) : undefined;
+      if (!r.ok || !found || !sameSpot(spotOf(found), spot)) return false;
+      try {
+        store.setItem(
+          DEMO_CHECKINS_KEY,
+          JSON.stringify(
+            r.value.map((c) => (c.id === id ? { ...c, context } : c)),
+          ),
+        );
+        return true;
+      } catch {
+        return false;
+      }
+    });
   return {
     list() {
       const r = read();
@@ -70,31 +105,36 @@ export function createMockCheckInStore(
           : r,
       );
     },
-    async create(input, given) {
-      let context: CheckIn["context"] = given ?? null;
-      if (!given && input.location && provider) {
-        const c = await provider.getContext({
-          lat: input.location.lat,
-          lon: input.location.lon,
-          at: input.checked_at,
-          variables: ["weather", "pollen", "air_quality"],
-        });
-        context = c.ok ? c.value : null;
-      }
-      const parsed = CheckIn.safeParse({ ...input, id: newId(), context });
-      if (!parsed.success) return err("invalid_input");
+    create(input, given) {
+      const parsed = CheckIn.safeParse({
+        ...input,
+        id: newId(),
+        context: given ?? null,
+      });
+      if (!parsed.success) return Promise.resolve(err("invalid_input"));
       const r = read();
-      if (!r.ok) return r;
+      if (!r.ok) return Promise.resolve(r);
       try {
         store.setItem(
           DEMO_CHECKINS_KEY,
           JSON.stringify([...r.value, parsed.data]),
         );
       } catch {
-        return err("storage_unavailable");
+        return Promise.resolve(err("storage_unavailable" as const));
       }
-      return ok(parsed.data);
+      if (isWaiting(parsed.data))
+        void lookup?.start(parsed.data.id, spotOf(parsed.data));
+      return Promise.resolve(ok(parsed.data));
     },
+    async retryContext() {
+      const r = read();
+      if (!lookup || !r.ok) return;
+      await lookup.catchUp(
+        r.value.filter(isWaiting).map((c) => ({ id: c.id, spot: spotOf(c) })),
+      );
+    },
+    contextSettled: () => lookup?.settled() ?? Promise.resolve(),
+    onContextChange: (listener) => lookup?.onChange(listener) ?? (() => {}),
     setAround(id, { exposures, exposures_noted }) {
       const r = read();
       if (!r.ok) return Promise.resolve(r);

@@ -4,11 +4,11 @@ Standing instructions for any AI coding agent working in this repository (whatev
 
 ## What we are building
 
-AllergyAI is a mobile symptom logger plus a cautious hypothesis engine. It combines symptom episodes with time, coarse location and public weather/pollen/air-quality data to rank **possible** triggers. It is **not** a diagnostic or emergency medical tool, and nothing in the code, copy or output may suggest otherwise.
+The product is called **Anther** (D10); AllergyAI is the repository and working name, and stays in ids such as the bundle id and storage keys. It is a mobile symptom logger plus a cautious hypothesis engine. It combines symptom episodes with time, coarse location and public weather/pollen/air-quality data to rank **possible** triggers. It is **not** a diagnostic or emergency medical tool, and nothing in the code, copy or output may suggest otherwise.
 
 Done for the MVP means: a new user can log an episode, see environmental context, receive a cautious evidence report, understand its limitations, and export or delete their data with no hidden side effects.
 
-Out of scope until Adrien says otherwise: the marketing engine, training our own model, medication advice, clinician portals, payments other than the App Store subscription (DECISIONS D40), push notifications, native-only features without a web fallback.
+Out of scope until Adrien says otherwise: the marketing engine, training our own model, medication advice, clinician portals, payments other than the App Store subscription (DECISIONS D40), push notifications (the daily reminder is planned on the phone, D62), native-only features without a web fallback.
 
 ## Repository layout
 

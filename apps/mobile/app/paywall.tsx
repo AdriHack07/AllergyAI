@@ -33,12 +33,18 @@ import {
 } from "../src/theme/tokens";
 import { useStyles } from "../src/theme/useStyles";
 import { useTheme } from "../src/theme/useTheme";
+import { track, useVariant } from "../src/usage";
 
 type Message = PremiumError | "pending" | "nothingToRestore";
 const BENEFITS = {
   subscription: ["unlimited", "live", "pollen"],
   report: ["one", "counts", "kept"],
 } as const;
+
+/** Test `paywall_layout`. Its own component, so only people who see the offer are counted. */
+function Example() {
+  return useVariant("paywall_layout") === "benefits" ? null : <ExampleCard />;
+}
 
 /**
  * The paywall (DECISIONS D40). Price, period, renewal, what you get, restore and the
@@ -67,6 +73,7 @@ export default function Paywall() {
   }, [load]);
 
   const close = () => {
+    if (status === "locked") track("paywall_action", { action: "dismissed" });
     if (router.canGoBack()) router.back();
     else router.replace("/trends");
   };
@@ -86,8 +93,13 @@ export default function Paywall() {
   const benefits = plan?.id === "report" ? "report" : "subscription";
   const buy = (p: Plan) =>
     act(async () => {
+      track("paywall_action", { action: "start_purchase" });
       const r = await store.buy(p.id);
-      if (!r.ok) return r.error;
+      if (!r.ok) {
+        track("paywall_action", { action: "failed" });
+        return r.error;
+      }
+      if (r.value !== "pending") track("paywall_action", { action: r.value });
       if (r.value === "purchased" && p.id === "report")
         router.dismissTo("/report");
       return r.value === "pending" ? "pending" : null;
@@ -96,7 +108,9 @@ export default function Paywall() {
     act(async () => {
       const r = await store.restore();
       if (!r.ok) return r.error;
-      return r.value ? null : "nothingToRestore";
+      if (!r.value) return "nothingToRestore";
+      track("paywall_action", { action: "restored" });
+      return null;
     });
   const manage = () =>
     act(async () => {
@@ -161,7 +175,7 @@ export default function Paywall() {
           </>
         ) : (
           <>
-            <ExampleCard />
+            {status === "locked" && <Example />}
             <View style={styles.benefits}>
               {BENEFITS[benefits].map((key) => (
                 <View key={key} style={styles.benefit}>

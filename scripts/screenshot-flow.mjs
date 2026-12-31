@@ -59,6 +59,12 @@ async function walk(colorScheme) {
   await id("consent-health_data").click();
   await id("consent-ai_processing").click();
   await id("consent-continue").click();
+  await id("place-search").waitFor();
+  await shot("setup-home");
+  await id("setup-skip").click();
+  await id("setup-remind").waitFor();
+  await shot("setup-reminder");
+  await id("setup-skip").click();
   await id("face-0").waitFor();
   await shot("today");
   await id("face-3").tap();
@@ -93,6 +99,10 @@ async function walk(colorScheme) {
   await id("add-samples").click();
   await id("samples-result").waitFor();
   await shot("profile");
+  await id("open-allergies").tap();
+  await id("allergy-pollen.birch").tap();
+  await shot("profile-allergies");
+  await page.goto("/settings");
   const episode = await page.evaluate(
     () =>
       JSON.parse(localStorage.getItem("allergyai.demo.v1.episodes") ?? "[]")[3]

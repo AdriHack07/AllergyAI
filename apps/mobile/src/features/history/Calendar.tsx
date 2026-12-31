@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import { Face, type Level } from "../../components/Face";
 import { Text } from "../../components/Text";
 import { isLocale } from "../../i18n";
+import { dateTag } from "../../i18n/region";
 import { focusRing } from "../../theme/focusRing";
 import { haptics } from "../../theme/motion";
 import {
@@ -40,11 +41,11 @@ function useDayTexts() {
   const { t, i18n } = useTranslation();
   const locale = isLocale(i18n.language) ? i18n.language : "en";
   return useMemo(() => {
-    const narrow = new Intl.DateTimeFormat(locale, {
+    const narrow = new Intl.DateTimeFormat(dateTag(locale), {
       weekday: "narrow",
       timeZone: "UTC",
     });
-    const full = new Intl.DateTimeFormat(locale, {
+    const full = new Intl.DateTimeFormat(dateTag(locale), {
       dateStyle: "full",
       timeZone: "UTC",
     });
@@ -102,7 +103,11 @@ export function WeekStrip({
               aria-hidden
               importantForAccessibility="no-hide-descendants"
             >
-              <Text variant="footnote" style={styles.weekday}>
+              <Text
+                variant="footnote"
+                maxFontSizeMultiplier={MAX_SCALE}
+                style={styles.weekday}
+              >
                 {texts.weekday(day)}
               </Text>
               {level === null ? (
@@ -110,7 +115,9 @@ export function WeekStrip({
               ) : (
                 <Face level={level} size={FACE} />
               )}
-              <Text variant="headline">{String(Number(day.slice(8)))}</Text>
+              <Text variant="headline" maxFontSizeMultiplier={MAX_SCALE}>
+                {String(Number(day.slice(8)))}
+              </Text>
             </View>
             <Pressable
               role="button"
@@ -161,6 +168,7 @@ export function MonthGrid({
           <Text
             key={day}
             variant="footnote"
+            maxFontSizeMultiplier={MAX_SCALE}
             style={[styles.cell, styles.weekday]}
           >
             {texts.weekday(day)}
@@ -202,7 +210,7 @@ export function MonthGrid({
                   >
                     <Text
                       variant="headline"
-                      maxFontSizeMultiplier={1.4}
+                      maxFontSizeMultiplier={MAX_SCALE}
                       style={tone && { color: tone.text }}
                     >
                       {String(Number(day.slice(8)))}
@@ -229,6 +237,8 @@ export function MonthGrid({
 }
 
 const FACE = 34;
+/** Seven columns share the width; the chosen day is spelled out below at full size. */
+const MAX_SCALE = 1.4;
 
 const makeStyles = ({ colors }: Theme) =>
   StyleSheet.create({

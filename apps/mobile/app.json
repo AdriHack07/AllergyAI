@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "AllergyAI",
+    "name": "Anther",
     "slug": "allergyai",
     "scheme": "allergyai",
     "version": "1.0.0",
@@ -16,6 +16,7 @@
       "expo-localization",
       "expo-sqlite",
       ["expo-secure-store", { "faceIDPermission": false }],
+      ["expo-notifications", { "enableRemoteNotifications": false }],
       [
         "expo-location",
         {
@@ -34,6 +35,25 @@
           "dark": {
             "backgroundColor": "#121412"
           }
+        }
+      ],
+      [
+        "expo-widgets",
+        {
+          "widgets": [
+            {
+              "name": "LogWidget",
+              "displayName": "Quick log",
+              "description": "How are you feeling?",
+              "ios": {
+                "supportedFamilies": [
+                  "systemMedium",
+                  "systemSmall",
+                  "accessoryCircular"
+                ]
+              }
+            }
+          ]
         }
       ]
     ],

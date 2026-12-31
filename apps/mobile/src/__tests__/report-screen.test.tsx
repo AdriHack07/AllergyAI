@@ -21,6 +21,7 @@ import AboutAnalysis, { ABOUT_SECTIONS } from "../../app/about-analysis";
 // The report is paid (FLOW-V2.md §6); the locked state is tested at the end.
 let premium = premiumStore(true);
 jest.mock("expo-localization", () => ({
+  getCalendars: jest.fn(() => [{ uses24hourClock: null }]),
   getLocales: jest.fn(() => [{ languageCode: "en", regionCode: "AT" }]),
 }));
 
@@ -136,7 +137,7 @@ describe("Report tab (AAI-029, demo backend)", () => {
     expect(await screen.findByText("About this analysis")).toBeTruthy();
     for (const key of ABOUT_SECTIONS)
       expect(screen.getByTestId(`about-${key}`)).toBeTruthy();
-    await fireEvent.press(screen.getByTestId("about-back"));
+    await fireEvent.press(screen.getByTestId("screen-back"));
     expect(await screen.findByTestId("report-status")).toBeTruthy();
   });
 

@@ -660,6 +660,18 @@ Deps: 113, 074
 AC:
 - [ ] Test: a symptom entry and a "Fine" check-in produce identical counts.
 
+## Milestone Widget — iPhone
+
+Milestone check: on a real iPhone, a symptom logged in the widget shows in History after opening the app.
+
+### AAI-120 iPhone widget
+Deps: 038, 071
+- DECISIONS D41, `docs/design/FLOW-V2.md` §9. Code in `apps/mobile/src/widgets/`.
+AC:
+- [ ] Tests: two taps make one episode, one tap on Fine makes a check-in, a log is stored once, nothing is stored without consent.
+- [ ] Test: Awful and Other open the app; no red-flag symptom, past entry, place or trigger reaches the widget.
+- [ ] The widget compiles and shows in the iPhone simulator, light and dark.
+
 ## Milestone Premium — Paywall
 
 Milestone check: on a real iPhone in Apple's sandbox, buying opens the analysis, restoring brings it back after reinstalling, and an expired subscription locks it again.
@@ -720,3 +732,71 @@ Deps: 071
 AC:
 - [x] "Fine" is still stored by one tap, before any answer.
 - [x] "None of these" is stored as an answer and differs from no answer.
+
+### AAI-153 Whole days through the weather function
+Deps: 140, 151
+- `kind: "days"` in `supabase/functions/weather`; `getDays` in the proxy provider. Without it the paid analysis has only the days stored with entries.
+AC:
+- [x] The app gets up to 90 whole days at one rounded place; other ranges and unknown time zones are refused; nothing is stored on the server.
+- [x] Long ranges have their own daily limit.
+
+### AAI-170 Severity, three-day pollen, colds, medicine and known allergies
+Deps: 152
+- DECISIONS D63. More of what the person knows flows into the on-phone analysis.
+AC:
+- [x] Days with a cold and fine days with medicine are left out, and the detail page says so.
+- [x] A known allergy needs less proof but is not named without a fit.
+- [x] Known allergies are in the export and stay on the phone.
+- [x] Simulated diaries: more real triggers found, no more wrong ones.
+
+## Milestone Habit — first run and reminder
+
+### AAI-180 Setup after consent
+Deps: 013, 014 · FLOW-V2.md §8
+- Home and reminder time, each skippable, then Today.
+AC:
+- [x] Answers are saved and shown in Profile; both can be skipped (`setup.test.tsx`, `e2e-mock/consent.spec.ts`).
+
+### AAI-181 Daily reminder on the phone
+Deps: 180 · DECISIONS D62
+AC:
+- [x] Quiet on days with an entry; two weeks ahead at most; gone without consent, when off, or when denied (`reminders.test.tsx`).
+- [x] No push entitlement in the iOS build (`store-config.test.ts`).
+- [ ] On a real iPhone: it arrives, opens Today, and stays away after logging.
+
+### AAI-182 Progress and missed days
+Deps: 073, 074
+AC:
+- [x] Analysis shows how many entries and fine days are still needed, counting days, not taps (`trends.test.tsx`).
+- [x] A fine day of the last week can be filled in from History (`timeline.test.tsx`).
+
+### AAI-183 Second bug hunt
+Deps: 090, 152, 181
+AC:
+- [x] An edit survives the next answer to "What else was there today?" (`log-screen.test.tsx`).
+- [x] What was around on a fine day shows in History (`timeline.test.tsx`), and a symptom that corrects "Fine" keeps it (`log-screen.test.tsx`).
+- [x] A tap on the reminder opens Today (`setup.test.tsx`).
+- [x] Export files carry the local date (`buildExport.test.ts`).
+- [x] With Premium, entries show and deletes take effect at once on a slow or missing connection; the air at home follows (`trends.test.tsx`, `homeDays.test.ts`).
+
+## Milestone Clarity — the answer at a glance
+
+### AAI-190 Answer first, warm colours, clear buttons
+Deps: 074, 180 · FLOW-V2.md §3, §6, §8
+- Asked for by Adrien on 2026-12-30, after the comparison with ten AI apps.
+AC:
+- [x] Analysis opens with the possible trigger that has the most evidence, or with none if the evidence is too thin; the free version shows no trigger (`trends.test.tsx`).
+- [x] Symptom levels and symptom bars are warm; green is only for what can be tapped; text on them has at least 4.5:1 (`tokens.test.ts`).
+- [x] "Where's home?" has one main button, and "Not now" is plain text.
+
+### AAI-191 Sample analysis
+Deps: 190 · FLOW-V2.md §8
+AC:
+- [x] One tap from Welcome, before consent, and from Analysis while it has no answer (`example.test.tsx`).
+- [x] Marked as an example with made-up entries; the "not a diagnosis" line and counterevidence are on it; nothing the person logged is read.
+
+### AAI-192 The first five days
+Deps: 190 · FLOW-V2.md §4
+AC:
+- [x] A day count after each entry, in a row or not, and a look back on the fifth day (`first-days.test.tsx`, `firstDays.test.ts`).
+- [x] The look back names no possible trigger, for free and paid users alike.

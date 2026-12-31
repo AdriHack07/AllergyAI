@@ -70,6 +70,12 @@
                   "type": "null"
                 }
               ]
+            },
+            "known_allergies": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
             }
           },
           "required": [
@@ -79,6 +85,17 @@
             "home"
           ],
           "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "reminder": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^\\d{2}:\\d{2}$"
         },
         {
           "type": "null"

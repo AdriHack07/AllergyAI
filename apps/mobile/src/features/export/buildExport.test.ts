@@ -8,6 +8,7 @@ import { saveReport, setReportStore } from "../report/store";
 import { buildExport, exportFileName, exportText } from "./buildExport";
 
 jest.mock("expo-localization", () => ({
+  getCalendars: jest.fn(() => [{ uses24hourClock: null }]),
   getLocales: jest.fn(() => [{ languageCode: "en", regionCode: "AT" }]),
 }));
 
@@ -17,6 +18,7 @@ const profile = {
   units: "metric" as const,
   timezone: "Europe/Vienna",
   home: { ...roundLocation({ lat: 48.21, lon: 16.37 }), placeName: "Vienna" },
+  knownAllergies: ["pollen.birch" as const],
 };
 
 async function seeded(count: number) {
@@ -56,6 +58,7 @@ describe("export on the demo build (AAI-032)", () => {
       listed.value.map((e) => e.id).sort(),
     );
     expect(bundle.profile?.home?.place_name).toBe("Vienna");
+    expect(bundle.profile?.known_allergies).toEqual(["pollen.birch"]);
     expect(bundle.reports).toHaveLength(1);
     expect(bundle.attribution.length).toBeGreaterThan(0);
   });
@@ -75,6 +78,10 @@ describe("export on the demo build (AAI-032)", () => {
     );
     expect(exportFileName("csv", now)).toBe(
       "allergyai-episodes-2026-05-20.csv",
+    );
+    // The person's own date, not the one in UTC.
+    expect(exportFileName("json", new Date(2026, 4, 20, 0, 30))).toBe(
+      "allergyai-export-2026-05-20.json",
     );
   });
 

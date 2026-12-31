@@ -12,6 +12,7 @@ jest.mock("../consent/create", () => ({
 }));
 
 jest.mock("expo-localization", () => ({
+  getCalendars: jest.fn(() => [{ uses24hourClock: null }]),
   getLocales: jest.fn(() => [{ languageCode: "en" }]),
 }));
 
@@ -28,7 +29,9 @@ describe("auth guard (AAI-012)", () => {
     async (url) => {
       await renderRouter("./app", { initialUrl: url });
       expect(
-        await screen.findByRole("header", { name: "Welcome" }),
+        await screen.findByRole("header", {
+          name: "What might be behind your bad days?",
+        }),
       ).toBeTruthy();
       expect(screen.queryByRole("header", { name: "Profile" })).toBeNull();
     },
@@ -73,6 +76,10 @@ describe("auth guard (AAI-012)", () => {
     await act(async () => {
       await mockAuth.signOut();
     });
-    expect(await screen.findByRole("header", { name: "Welcome" })).toBeTruthy();
+    expect(
+      await screen.findByRole("header", {
+        name: "What might be behind your bad days?",
+      }),
+    ).toBeTruthy();
   });
 });

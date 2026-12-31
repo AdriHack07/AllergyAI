@@ -1,6 +1,7 @@
-import { err, ok, type ContextSnapshot, type Result } from "core";
-import type { ProviderError, WeatherProvider } from "providers";
+import { err, ok, type Result } from "core";
+import type { WeatherProvider } from "providers";
 import { z } from "zod";
+import { ContextLookup, isWaiting, sameSpot, type Spot } from "./contextLookup";
 import {
   StoredEpisode,
   type Backend,
@@ -36,9 +37,6 @@ export function browserStore(): KeyValueStore {
   return memoryStore();
 }
 
-/** Entries looked up again per app start. */
-const MAX_RETRIES = 20;
-
 const StoredList = z.array(StoredEpisode);
 
 let counter = 0;
@@ -53,33 +51,19 @@ function newId(): string {
  * On-device backend: the demo preview and offline E2E (DECISIONS D13/D14) and the
  * on-phone release (D28). Data stays on this device; every read is validated with zod.
  */
-function unavailable(error: ProviderError): ContextSnapshot {
-  return {
-    status: "unavailable",
-    reason:
-      error.kind === "rate_limited" ? "rate_limited" : "provider_unavailable",
-  };
-}
+const spotOf = (e: EpisodeInput): Spot => ({
+  at: e.started_at,
+  location: e.location,
+});
 
 export function createMockBackend(
   store: KeyValueStore = browserStore(),
   now: () => Date = () => new Date(),
-  /** Simulates the server-side context snapshot (AAI-023) when set. */
+  /** Looks up the weather of entries with a place, after they are stored. */
   provider: WeatherProvider | null = null,
   mode: "mock" | "local" = "mock",
 ): Backend {
-  /** Attaches weather/pollen/air-quality context for episodes with a location. */
-  const withContext = async (input: EpisodeInput): Promise<EpisodeInput> => {
-    if (!input.location) return { ...input, context: null };
-    if (!provider) return input;
-    const r = await provider.getContext({
-      lat: input.location.lat,
-      lon: input.location.lon,
-      at: input.started_at,
-      variables: ["weather", "pollen", "air_quality"],
-    });
-    return { ...input, context: r.ok ? r.value : unavailable(r.error) };
-  };
+  let last: { raw: string; episodes: StoredEpisode[] } | null = null;
   const read = (): Result<StoredEpisode[], BackendError> => {
     let raw: string | null;
     try {
@@ -88,9 +72,13 @@ export function createMockBackend(
       return err("storage_unavailable");
     }
     if (raw === null) return ok([]);
+    // Every tap reads the list; checking months of entries again each time is slow.
+    if (last?.raw === raw) return ok(last.episodes);
     try {
       const parsed = StoredList.safeParse(JSON.parse(raw));
-      return parsed.success ? ok(parsed.data) : err("storage_corrupt");
+      if (!parsed.success) return err("storage_corrupt");
+      last = { raw, episodes: parsed.data };
+      return ok(parsed.data);
     } catch {
       return err("storage_corrupt");
     }
@@ -122,6 +110,22 @@ export function createMockBackend(
     return parsed.success ? ok(parsed.data) : err("invalid_input");
   };
 
+  const lookup =
+    provider &&
+    new ContextLookup(provider, (id, spot, context) => {
+      const r = read();
+      const found = r.ok ? r.value.find((e) => e.id === id) : undefined;
+      // Deleted, moved or answered in the meantime.
+      if (!r.ok || !found || !sameSpot(spotOf(found), spot)) return false;
+      if (found.context?.status === "ok") return false;
+      return write(r.value.map((e) => (e.id === id ? { ...e, context } : e)))
+        .ok;
+    });
+  /** Looks up what is missing, after the entry is stored. */
+  const complete = (episode: StoredEpisode) => {
+    if (isWaiting(episode)) void lookup?.start(episode.id, spotOf(episode));
+  };
+
   const newestFirst = (a: StoredEpisode, b: StoredEpisode): number =>
     b.started_at.localeCompare(a.started_at);
 
@@ -137,58 +141,47 @@ export function createMockBackend(
       const found = r.value.find((e) => e.id === id);
       return Promise.resolve(found ? ok(found) : err("not_found"));
     },
-    async createEpisode(input, options) {
+    createEpisode(input, options) {
+      const given = options?.keepContext === true || !lookup;
       const episode = build(
-        options?.keepContext ? input : await withContext(input),
+        given ? input : { ...input, context: null },
         newId(),
         now().toISOString(),
       );
-      if (!episode.ok) return episode;
+      if (!episode.ok) return Promise.resolve(episode);
       const r = read();
-      if (!r.ok) return r;
+      if (!r.ok) return Promise.resolve(r);
       const w = write([...r.value, episode.value]);
-      return w.ok ? ok(episode.value) : w;
+      if (!w.ok) return Promise.resolve(w);
+      complete(episode.value);
+      return Promise.resolve(ok(episode.value));
     },
-    async updateEpisode(id, input) {
-      const before = read();
-      if (!before.ok) return before;
-      const existing = before.value.find((e) => e.id === id);
-      if (!existing) return err("not_found");
-      const sameContext =
-        existing.context?.status === "ok" &&
-        existing.started_at === input.started_at &&
-        JSON.stringify(existing.location) === JSON.stringify(input.location);
-      const enriched = sameContext
-        ? { ...input, context: existing.context }
-        : await withContext(input);
-      const episode = build(enriched, id, existing.created_at);
-      if (!episode.ok) return episode;
+    updateEpisode(id, input) {
       const r = read();
-      if (!r.ok) return r;
+      if (!r.ok) return Promise.resolve(r);
+      const existing = r.value.find((e) => e.id === id);
+      if (!existing) return Promise.resolve(err("not_found"));
+      const context = !lookup
+        ? input.context
+        : sameSpot(spotOf(existing), spotOf(input))
+          ? existing.context
+          : null;
+      const episode = build({ ...input, context }, id, existing.created_at);
+      if (!episode.ok) return Promise.resolve(episode);
       const w = write(r.value.map((e) => (e.id === id ? episode.value : e)));
-      return w.ok ? ok(episode.value) : w;
+      if (!w.ok) return Promise.resolve(w);
+      complete(episode.value);
+      return Promise.resolve(ok(episode.value));
     },
     async retryContext() {
-      const before = read();
-      if (!provider || !before.ok) return;
-      const waiting = before.value
-        .filter((e) => e.location && e.context?.status === "unavailable")
-        .slice(-MAX_RETRIES);
-      for (const episode of waiting) {
-        const { context } = await withContext(episode);
-        if (context?.status !== "ok") continue;
-        const r = read();
-        if (!r.ok) return;
-        write(
-          r.value.map((e) =>
-            // Skip an entry that was edited while the lookup ran.
-            e.id === episode.id && e.updated_at === episode.updated_at
-              ? { ...e, context, updated_at: now().toISOString() }
-              : e,
-          ),
-        );
-      }
+      const r = read();
+      if (!lookup || !r.ok) return;
+      await lookup.catchUp(
+        r.value.filter(isWaiting).map((e) => ({ id: e.id, spot: spotOf(e) })),
+      );
     },
+    contextSettled: () => lookup?.settled() ?? Promise.resolve(),
+    onContextChange: (listener) => lookup?.onChange(listener) ?? (() => {}),
     deleteEpisode(id) {
       const r = read();
       if (!r.ok) return Promise.resolve(r);

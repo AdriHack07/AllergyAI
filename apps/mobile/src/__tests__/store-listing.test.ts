@@ -2,7 +2,12 @@ import listing from "../../../../store/listing.json";
 import captions from "../../../../store/screenshots.json";
 import { buildStoreConfig } from "../../store.config";
 import { legalUrl } from "../legal";
-import { PRODUCT_IDS, TERMS_URL } from "../premium/config";
+import {
+  MIN_EPISODES,
+  MIN_FINE_DAYS,
+  PRODUCT_IDS,
+  TERMS_URL,
+} from "../premium/config";
 
 const ready = { site: "https://example.test/app/" };
 const LANGS = ["en", "de"] as const;
@@ -52,6 +57,12 @@ describe("store listing", () => {
         expect(product[lang].description.length).toBeLessThanOrEqual(45);
         expect(group[lang]).toBe("Premium");
       }
+  });
+
+  it("tells App Review how many entries a single report needs", () => {
+    expect(listing.review).toContain(
+      `${String(MIN_EPISODES)} entries with symptoms and ${String(MIN_FINE_DAYS)} fine check-ins`,
+    );
   });
 
   it("has every screenshot headline in both languages", () => {

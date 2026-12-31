@@ -2,7 +2,7 @@
 
 Status: draft by the build agent (AAI-009), not legal advice. Review with a privacy lawyer before public launch (DECISIONS D6). Update this file in the same PR as any change to what data we collect, where it goes, or who can read it.
 
-Scope: the AllergyAI mobile app (Expo, also built for web), the Supabase EU project (Postgres, Auth, Storage, Edge Functions), the LLM call to Google (Gemini API), the weather/pollen calls to Open-Meteo, the public demo preview on GitHub Pages (DECISIONS D14), and the landing page.
+Scope: the Anther mobile app (Expo, also built for web), the Supabase EU project (Postgres, Auth, Storage, Edge Functions), the LLM call to Google (Gemini API), the weather/pollen calls to Open-Meteo, the public demo preview on GitHub Pages (DECISIONS D14), and the landing page.
 
 Method: STRIDE per asset (Spoofing, Tampering, Repudiation, Information disclosure, Denial of service, Elevation of privilege). "Owner" is who keeps the mitigation true: **Agent** = whichever coding agent works the backlog (enforced by code, tests and CI), **Adrien** = account, setting or legal step only he can take.
 

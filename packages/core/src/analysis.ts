@@ -5,7 +5,15 @@ import {
   type DayObservation,
   type FitVerdict,
 } from "./evidence.js";
-import { HIGH_POLLEN, POOR_AQI, triggersOf } from "./features.js";
+import {
+  COLD,
+  hasCold,
+  HIGH_POLLEN,
+  MEDICINE,
+  POOR_AQI,
+  tookMedicine,
+  triggersOf,
+} from "./features.js";
 import { dayContext, hadFactor, MEASURED, valuesOf } from "./days.js";
 import {
   POLLEN_TYPES,
@@ -64,6 +72,9 @@ export interface Analysis {
   fineDays: number;
   /** Days without any entry that were compared with as well (AAI-151). */
   unloggedDays: number;
+  /** Days left out because of a cold, and fine days left out because of medicine (AAI-170). */
+  coldDays: number;
+  medicineDays: number;
   factors: Factor[];
 }
 
@@ -109,6 +120,11 @@ const WEIGHT: Partial<Record<TriggerCategory, number>> = {
   air_quality: 0.3,
 };
 
+/** What the person says they react to needs less proof, but still has to fit. */
+const KNOWN_WEIGHT = 4;
+/** How much a mild or an awful day differs from a bad one. */
+const SEVERITY_STEP = 0.3;
+
 type Observed = Pick<Episode, "exposures" | "exposures_noted" | "context">;
 
 /** Factors that were there on the day of an entry. */
@@ -125,7 +141,10 @@ function knows(e: Observed, triggerId: string): boolean {
   if (MEASURED.some((m) => m.triggerId === triggerId))
     return hadFactor(valuesOf(e.context), triggerId) !== null;
   // Saying what was around is optional, so an empty list alone says nothing.
-  return e.exposures.length > 0 || e.exposures_noted === true;
+  // A cold or medicine alone doesn't answer what was around either.
+  return e.exposures.length === 0
+    ? e.exposures_noted === true
+    : e.exposures.some((x) => x.item !== COLD.item && x.item !== MEDICINE.item);
 }
 
 /** Pollen on a scale where each step doubles it, from an eighth of "high" to twice it. */
@@ -149,6 +168,38 @@ function valueOn(entries: readonly Observed[], triggerId: string) {
   );
 }
 
+/**
+ * Looks up the pollen level at home over a day and the two before it. Null for a day whose
+ * entry has another level than home had: the person was somewhere else.
+ */
+function recentPollen(homeDays: readonly DayRecord[]) {
+  const byDate = new Map(
+    homeDays.map((d) => [d.date, d.values.pollen_mean_grains_m3]),
+  );
+  return (day: string, triggerId: string, own: number): number | null => {
+    const variable = factorVariable(triggerId);
+    if (variable?.kind !== "pollen") return null;
+    const { type } = variable;
+    const grains = [0, 1, 2].map(
+      (back) =>
+        byDate.get(
+          new Date(Date.parse(day) - back * DAY_MS).toISOString().slice(0, 10),
+        )?.[type],
+    );
+    const [today] = grains;
+    if (
+      today === undefined ||
+      Math.abs(pollenLevel(today, HIGH_POLLEN[type]) - own) > 1e-9
+    )
+      return null;
+    const there = grains.filter((g) => g !== undefined);
+    return pollenLevel(
+      there.reduce((sum, g) => sum + g, 0) / there.length,
+      HIGH_POLLEN[type],
+    );
+  };
+}
+
 export interface AnalysisInput {
   episodes: readonly Episode[];
   checkIns: readonly CheckIn[];
@@ -164,6 +215,8 @@ export interface AnalysisInput {
    * compared with too, so people who only log bad days still get an answer about pollen.
    */
   homeDays?: readonly DayRecord[];
+  /** Trigger ids the person says they already know they react to (AAI-170). */
+  known?: readonly string[];
 }
 
 /**
@@ -206,7 +259,19 @@ export function analyse(input: AnalysisInput): Analysis {
     input.dayOf,
   );
 
-  const seen = episodes.map((e) => ({ entry: e, triggers: factorsOf(e) }));
+  // With a cold, symptoms say nothing about triggers, and neither does the day.
+  const coldDays = new Set([
+    ...all.filter(hasCold).map((e) => input.dayOf(e.started_at, e.timezone)),
+    ...[...fine].filter(([, cs]) => cs.some(hasCold)).map(([day]) => day),
+  ]);
+  for (const day of coldDays) fine.delete(day);
+  const medicineDays = [...fine].filter(([, cs]) => cs.some(tookMedicine));
+  for (const [day] of medicineDays) fine.delete(day);
+  const judged = episodes.filter(
+    (e) => !coldDays.has(input.dayOf(e.started_at, e.timezone)),
+  );
+
+  const seen = judged.map((e) => ({ entry: e, triggers: factorsOf(e) }));
   const categories = new Map<string, TriggerCategory>();
   for (const s of seen)
     for (const [id, category] of s.triggers) categories.set(id, category);
@@ -228,32 +293,57 @@ export function analyse(input: AnalysisInput): Analysis {
     .map(({ date, values }) => ({
       day: date,
       sick: false,
+      load: 0,
       entries: [{ exposures: [], context: dayContext(values) }],
     }));
 
   // One observation a day, in order, so that neighbouring days can be recognised.
   const byDay = new Map<string, Episode[]>();
-  for (const e of episodes) {
+  for (const e of judged) {
     const day = input.dayOf(e.started_at, e.timezone);
     byDay.set(day, [...(byDay.get(day) ?? []), e]);
   }
   const days = [
-    ...[...byDay].map(([day, entries]) => ({ day, sick: true, entries })),
-    ...[...fine].map(([day, entries]) => ({ day, sick: false, entries })),
+    ...[...byDay].map(([day, entries]) => ({
+      day,
+      sick: true,
+      load:
+        1 + SEVERITY_STEP * (Math.max(...entries.map((e) => e.severity)) - 2),
+      entries,
+    })),
+    ...[...fine].map(([day, entries]) => ({
+      day,
+      sick: false,
+      load: 0,
+      entries,
+    })),
     ...unlogged,
   ].sort((a, b) => a.day.localeCompare(b.day));
-  const observations = days.map(({ sick, entries }): DayObservation => {
-    const values = new Map(
-      [...categories.keys()].map((id) => [id, valueOn(entries, id)]),
-    );
-    return { sick, value: (id) => values.get(id) ?? null };
-  });
+  const recentAt = recentPollen(input.homeDays ?? []);
+  const observations = days.map(
+    ({ day, sick, load, entries }): DayObservation => {
+      const ids = [...categories.keys()];
+      const values = new Map(ids.map((id) => [id, valueOn(entries, id)]));
+      const value = (id: string) => values.get(id) ?? null;
+      return {
+        sick,
+        load,
+        value,
+        recent: (id) => {
+          const own = value(id);
+          return own === null ? null : (recentAt(day, id, own) ?? own);
+        },
+      };
+    },
+  );
   const verdicts = weighEvidence(
     observations,
     [...categories].map(([triggerId, category]) => ({
       triggerId,
       graded: category === "pollen",
-      weight: WEIGHT[category] ?? 1,
+      weight:
+        (WEIGHT[category] ?? 1) *
+        (input.known?.includes(triggerId) ? KNOWN_WEIGHT : 1),
     })),
   );
 
@@ -284,7 +374,7 @@ export function analyse(input: AnalysisInput): Analysis {
       category,
       episodes: {
         with: withIt.length,
-        known: episodes.filter((e) => knows(e, triggerId)).length,
+        known: judged.filter((e) => knows(e, triggerId)).length,
       },
       episodeIds: withIt.map((s) => s.entry.id),
       otherDays,
@@ -320,6 +410,8 @@ export function analyse(input: AnalysisInput): Analysis {
     episodes,
     fineDays: fine.size,
     unloggedDays: unlogged.length,
+    coldDays: coldDays.size,
+    medicineDays: medicineDays.length,
     factors,
   };
 }

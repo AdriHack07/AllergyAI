@@ -100,6 +100,8 @@ interface ListRowProps {
   selected?: boolean;
   /** One choice of several: a radio with a check mark instead of a chevron. */
   radio?: boolean;
+  /** One of several that can be on together: a checkbox with the same check mark. */
+  checkbox?: boolean;
   disabled?: boolean;
   testID?: string;
 }
@@ -112,12 +114,14 @@ export function ListRow({
   onPress,
   selected,
   radio = false,
+  checkbox = false,
   disabled = false,
   testID,
 }: ListRowProps) {
   const styles = useStyles(makeStyles);
   const { colors } = useTheme();
   const { scale, onPressIn, onPressOut } = usePressScale();
+  const choice = radio || checkbox;
   const name = value === undefined ? label : `${label}, ${value}`;
   const content = (
     <>
@@ -135,7 +139,7 @@ export function ListRow({
         {value !== undefined && <Text style={styles.secondary}>{value}</Text>}
       </View>
       {selected === true && <Icon name="check" color={colors.primary} />}
-      {onPress && !radio && (
+      {onPress && !choice && (
         <Icon name="chevronRight" size={16} color={colors.chevron} />
       )}
     </>
@@ -150,11 +154,11 @@ export function ListRow({
   return (
     <Animated.View style={{ transform: [{ scale }] }}>
       <Pressable
-        role={radio ? "radio" : "button"}
+        role={radio ? "radio" : checkbox ? "checkbox" : "button"}
         // With a value the two visible texts are the name, so voice control matches them.
         aria-label={value === undefined ? label : undefined}
-        aria-selected={radio ? undefined : selected}
-        aria-checked={radio ? selected === true : undefined}
+        aria-selected={choice ? undefined : selected}
+        aria-checked={choice ? selected === true : undefined}
         aria-disabled={disabled}
         disabled={disabled}
         onPress={onPress}

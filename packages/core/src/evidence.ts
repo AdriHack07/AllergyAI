@@ -7,18 +7,29 @@
 export interface DayObservation {
   /** A day with symptoms; otherwise a day to compare with. */
   sick: boolean;
+  /** How bad it was: 0 on a day to compare with, about 1 on a usual sick day. */
+  load: number;
   /**
    * The factor on that day: 0 or 1 for "there or not", a level for pollen, null when the
    * day can't tell.
    */
   value: (triggerId: string) => number | null;
+  /** A graded factor averaged with the two days before, because some people react late. */
+  recent: (triggerId: string) => number | null;
 }
+
+type Value = DayObservation["value"];
+/** One day as the arithmetic below reads it. */
+type Reading = Pick<DayObservation, "sick" | "load" | "value">;
 
 export interface Candidate {
   triggerId: string;
   /** Values are levels, so more is more; otherwise only 0 and 1. */
   graded: boolean;
-  /** Share of the chance budget. Lower for factors that rarely matter by themselves. */
+  /**
+   * Share of the chance budget. Lower for factors that rarely matter by themselves, higher
+   * for what the person already knows they react to.
+   */
   weight: number;
 }
 
@@ -120,53 +131,78 @@ function zOf(r: number, n: number, used: number): number {
 }
 
 /** Columns of the days on which every named factor is known. */
-function columns(days: readonly DayObservation[], ids: readonly string[]) {
+function columns(days: readonly Reading[], ids: readonly string[]) {
   const rows = days.flatMap((d) => {
     const values = ids.map((id) => d.value(id)).filter((v) => v !== null);
-    return values.length === ids.length
-      ? [{ sick: d.sick ? 1 : 0, values }]
-      : [];
+    return values.length === ids.length ? [{ load: d.load, values }] : [];
   });
   return {
-    sick: rows.map((r) => r.sick),
+    load: rows.map((r) => r.load),
     of: ids.map((_, i) => rows.map((r) => r.values[i] ?? 0)),
   };
 }
 
-/** z of the link between a graded factor and sick days. */
-function gradedZ(days: readonly DayObservation[], id: string): number {
-  const { sick, of } = columns(days, [id]);
+/** z of the link between a graded factor and how bad the days were. */
+function gradedZ(days: readonly Reading[], id: string): number {
+  const { load, of } = columns(days, [id]);
   const values = of[0] ?? [];
   // A season and a bad week both last, so neighbouring days are not separate evidence.
-  const alike = persistence(sick) * persistence(values);
+  const alike = persistence(load) * persistence(values);
   const separate = (values.length * (1 - alike)) / (1 + alike);
-  return zOf(correlation(sick, values), separate, 0);
+  return zOf(correlation(load, values), separate, 0);
 }
 
 /** z of what `id` still adds once `given` is held fixed (partial correlation). */
 export function addedZ(
-  days: readonly DayObservation[],
+  days: readonly Reading[],
   id: string,
   given: string,
 ): number {
-  const { sick, of } = columns(days, [id, given]);
+  const { load, of } = columns(days, [id, given]);
   const [a = [], b = []] = of;
   const [sa, sb, ab] = [
-    correlation(sick, a),
-    correlation(sick, b),
+    correlation(load, a),
+    correlation(load, b),
     correlation(a, b),
   ];
   const left = (1 - sb ** 2) * (1 - ab ** 2);
   return left < 1e-9
     ? 0
-    : zOf((sa - sb * ab) / Math.sqrt(left), sick.length, 1);
+    : zOf((sa - sb * ab) / Math.sqrt(left), load.length, 1);
+}
+
+/**
+ * Reads each graded factor the way that fits better: that day alone, or with the two days
+ * before. The simulated diaries show no more false names from having this choice.
+ */
+function bestReadings(
+  days: readonly DayObservation[],
+  candidates: readonly Candidate[],
+): Reading[] {
+  const late = new Set(
+    candidates
+      .filter(
+        ({ graded, triggerId }) =>
+          graded &&
+          gradedZ(
+            days.map((d) => ({ ...d, value: d.recent })),
+            triggerId,
+          ) > gradedZ(days, triggerId),
+      )
+      .map((c) => c.triggerId),
+  );
+  return days.map((d) => {
+    const value: Value = (id) => (late.has(id) ? d.recent(id) : d.value(id));
+    return { sick: d.sick, load: d.load, value };
+  });
 }
 
 /** Judges all factors together: what looks convincing depends on how many were tried. */
 export function weighEvidence(
-  days: readonly DayObservation[],
+  observed: readonly DayObservation[],
   candidates: readonly Candidate[],
 ): Map<string, FitVerdict> {
+  const days = bestReadings(observed, candidates);
   const testable = candidates.filter(({ triggerId }) => {
     const known = days.filter((d) => d.value(triggerId) !== null);
     const sick = known.filter((d) => d.sick).length;

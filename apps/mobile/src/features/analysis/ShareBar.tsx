@@ -44,7 +44,7 @@ const makeStyles = ({ colors }: Theme) =>
       overflow: "hidden",
       backgroundColor: colors.fill,
     },
-    fill: { height: "100%", borderRadius: 4, backgroundColor: colors.primary },
+    fill: { height: "100%", borderRadius: 4, backgroundColor: colors.symptoms },
     fine: { backgroundColor: illustration.pollen },
-    text: { width: 122, color: colors.textSecondary },
+    text: { width: 132, color: colors.textSecondary },
   });

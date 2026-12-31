@@ -6,8 +6,10 @@ import { type Theme } from "../../theme/tokens";
 import { useStyles } from "../../theme/useStyles";
 import { textStyle } from "../../theme/typography";
 import { ListGroup, ListRow } from "../../components/ListGroup";
-import { usePreferences, type Profile } from "../../profile";
+import { KNOWN_ALLERGIES, usePreferences, type Profile } from "../../profile";
+import { triggerLabel } from "../report/demoReport";
 import { LocationPicker } from "../location/LocationPicker";
+import { track } from "../../usage";
 import { LANGUAGES } from "./languages";
 
 function useChange() {
@@ -41,7 +43,10 @@ export function LanguagePage() {
             label={l.label}
             selected={profile.locale === l.code}
             radio
-            onPress={() => void change({ locale: l.code })}
+            onPress={() => {
+              track("feature_used", { feature: "language" });
+              void change({ locale: l.code });
+            }}
             testID={`locale-${l.code}`}
           />
         ))}
@@ -106,6 +111,40 @@ export function HomePage() {
         }
       />
       <Text style={styles.footnote}>{t("settings.homeHint")}</Text>
+      {failed && <SaveFailed />}
+    </View>
+  );
+}
+
+/** AAI-170: what is already known needs less proof in the analysis. */
+export function AllergiesPage() {
+  const styles = useStyles(makeStyles);
+  const { t } = useTranslation();
+  const { profile, change, failed } = useChange();
+  const known = profile.knownAllergies ?? [];
+  return (
+    <View style={styles.group}>
+      <View role="group" aria-label={t("settings.allergies")}>
+        <ListGroup>
+          {KNOWN_ALLERGIES.map((id) => (
+            <ListRow
+              key={id}
+              label={triggerLabel(id, [], t)}
+              selected={known.includes(id)}
+              checkbox
+              onPress={() =>
+                void change({
+                  knownAllergies: KNOWN_ALLERGIES.filter((a) =>
+                    a === id ? !known.includes(a) : known.includes(a),
+                  ),
+                })
+              }
+              testID={`allergy-${id}`}
+            />
+          ))}
+        </ListGroup>
+      </View>
+      <Text style={styles.footnote}>{t("settings.allergiesHint")}</Text>
       {failed && <SaveFailed />}
     </View>
   );

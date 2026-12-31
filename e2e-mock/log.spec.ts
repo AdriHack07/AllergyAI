@@ -35,7 +35,7 @@ test("C09 validation: nothing is saved without a symptom; a future start shows a
   await openLog(page, "sneezing", 1);
   await byTestId(page, "add-time").click();
   await byTestId(page, "custom-start").fill(
-    localDateTime(new Date(Date.now() + 2 * 3600_000)),
+    localDateTime(new Date(Date.now() + 2 * 3600_000)).replace(" ", "T"),
   );
   await byTestId(page, "part-done").click();
   await expect(

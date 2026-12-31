@@ -13,8 +13,13 @@ import type { Backend, EpisodeInput } from "../backend";
 import { createMockBackend, memoryStore } from "../backend/mock";
 import { createMockCheckInStore, setCheckInStore } from "../checkins/store";
 import { createMockProfileStore } from "../profile/mock";
+import { watchAppState } from "../test-utils/appState";
+import { reduceMotion } from "../test-utils/motion";
+import { setUsage } from "../usage";
+import { createUsage, USAGE_KEY } from "../usage/store";
 
 jest.mock("expo-localization", () => ({
+  getCalendars: jest.fn(() => [{ uses24hourClock: null }]),
   getLocales: jest.fn(() => [{ languageCode: "en", regionCode: "DE" }]),
 }));
 
@@ -22,6 +27,7 @@ async function renderLog(
   backend: Backend,
   locale: "en" | "de" = "en",
   home: string | null = null,
+  url = "/log",
 ) {
   const profileStore = createMockProfileStore(memoryStore());
   if (home !== null)
@@ -45,7 +51,7 @@ async function renderLog(
       ),
       log: LogScreen,
     },
-    { initialUrl: "/log" },
+    { initialUrl: url },
   );
 }
 
@@ -73,8 +79,12 @@ const episode = (patch: Partial<EpisodeInput> = {}): EpisodeInput => ({
 
 let checkIns = createMockCheckInStore(memoryStore());
 beforeEach(() => {
+  reduceMotion();
   checkIns = createMockCheckInStore(memoryStore());
   setCheckInStore(checkIns);
+});
+afterEach(() => {
+  jest.useRealTimers();
 });
 afterAll(() => {
   setCheckInStore(null);
@@ -221,7 +231,7 @@ describe("Today", () => {
     await press("part-done");
     await press("add-time");
     await press("earlier-120");
-    await fireEvent.changeText(screen.getByTestId("duration"), "45");
+    await press("duration-60");
     await press("part-done");
     await press("add-note");
     await fireEvent.changeText(
@@ -233,7 +243,7 @@ describe("Today", () => {
     await screen.findByText("Feel better soon");
     const [e] = await stored(backend);
     expect(e).toMatchObject({
-      duration_minutes: 45,
+      duration_minutes: 60,
       notes: "Visited a friend with a cat",
       exposures: [{ category: "animal", item: "animals" }],
     });
@@ -241,22 +251,24 @@ describe("Today", () => {
     expect(Math.round(ago / 60_000)).toBe(120);
   });
 
-  it("explains a start time in the future and keeps the old one", async () => {
+  it("takes the start time from the iPhone's own date picker", async () => {
     const backend = createMockBackend(memoryStore());
     await renderLog(backend, "de");
     await press("face-1");
     await press("symptom-sneezing");
     await press("add-time");
-    await fireEvent.changeText(
-      screen.getByTestId("custom-start"),
-      "2099-01-01 08:00",
-    );
+    const picker = await screen.findByTestId("custom-start");
+    // The picker offers nothing still to come.
+    expect(picker.props.maximumDate).toBeLessThanOrEqual(Date.now());
+    const at = new Date(Date.now() - 26 * 3600_000);
+    at.setSeconds(0, 0);
+    await fireEvent(picker, "onChange", {
+      nativeEvent: { timestamp: at.getTime(), utcOffset: 0 },
+    });
     await press("part-done");
-    expect(
-      await screen.findByText(/Der Beginn kann nicht in der Zukunft liegen/),
-    ).toBeTruthy();
-    const [e] = await stored(backend);
-    expect(Date.parse(e?.started_at ?? "")).toBeLessThanOrEqual(Date.now());
+    await press("sheet-close");
+    await screen.findByText("Gute Besserung");
+    expect((await stored(backend))[0]?.started_at).toBe(at.toISOString());
   });
 
   it("ends an ongoing episode with its duration", async () => {
@@ -269,6 +281,40 @@ describe("Today", () => {
     await waitFor(() => {
       expect(screen.queryByTestId("ongoing")).toBeNull();
     });
+  });
+
+  it("keeps an edit when what was around is answered after it", async () => {
+    const backend = createMockBackend(memoryStore());
+    await renderLog(backend);
+    await press("face-1");
+    await press("symptom-sneezing");
+    await press("sheet-close");
+    await press("ongoing-open");
+    await press("symptom-itchy_eyes");
+    await press("sheet-close");
+    await screen.findByText(/Sneezing, Itchy eyes/);
+    await press("around-animals");
+    expect((await stored(backend))[0]).toMatchObject({
+      symptoms: ["sneezing", "itchy_eyes"],
+      exposures: [{ category: "animal", item: "animals" }],
+    });
+  });
+
+  it("carries what was around over when a symptom corrects Fine", async () => {
+    const backend = createMockBackend(memoryStore());
+    await renderLog(backend);
+    await press("face-0");
+    await press("around-animals");
+    await press("face-2");
+    await press("symptom-sneezing");
+    await press("sheet-close");
+    await screen.findByText("Feel better soon");
+    expect((await stored(backend))[0]).toMatchObject({
+      exposures: [{ category: "animal", item: "animals" }],
+      exposures_noted: true,
+    });
+    const list = await checkIns.list();
+    expect(list.ok && list.value).toEqual([]);
   });
 
   it("keeps the last symptom of an entry that is only edited", async () => {
@@ -291,6 +337,36 @@ describe("Today", () => {
     expect(await screen.findByText("How are you feeling?")).toBeTruthy();
     list = await checkIns.list();
     expect(list.ok && list.value).toEqual([]);
+  });
+
+  it("starts afresh the next day: Fine is a new check-in, the old one stays", async () => {
+    const leaveAndReturn = watchAppState();
+    await renderLog(createMockBackend(memoryStore()));
+    await press("face-0");
+    expect(await screen.findByText("Lovely. Enjoy it!")).toBeTruthy();
+    // A look at another app doesn't end the visit.
+    await leaveAndReturn();
+    expect(screen.getByText("Lovely. Enjoy it!")).toBeTruthy();
+
+    // renderRouter turns fake timers on.
+    jest.setSystemTime(Date.now() + 20 * 3_600_000);
+    await leaveAndReturn();
+    expect(await screen.findByText("How are you feeling?")).toBeTruthy();
+    await press("face-0");
+    expect(await screen.findByText("Lovely. Enjoy it!")).toBeTruthy();
+    const list = await checkIns.list();
+    expect(list.ok && list.value).toHaveLength(2);
+  });
+
+  it("opens the popup with the face that was tapped in the widget", async () => {
+    const backend = createMockBackend(memoryStore());
+    await renderLog(backend, "en", null, "/log?level=3");
+    await press("symptom-sneezing");
+    // Closing forgets the widget's face, so the popup stays closed.
+    await press("sheet-close");
+    expect(await screen.findByTestId("around")).toBeTruthy();
+    expect(screen.queryByTestId("symptom-sneezing")).toBeNull();
+    expect((await stored(backend))[0]?.severity).toBe(3);
   });
 
   it("asks what was around only after saving, and stores the answer (AAI-152)", async () => {
@@ -324,6 +400,18 @@ describe("Today", () => {
     expect((await only())?.exposures_noted).toBe(false);
   });
 
+  it("keeps a cold and medicine with the entry (AAI-170)", async () => {
+    await renderLog(createMockBackend(memoryStore()));
+    await press("face-0");
+    await press("around-cold_or_flu");
+    await press("around-allergy_medicine");
+    const list = await checkIns.list();
+    expect(list.ok && list.value[0]?.exposures).toEqual([
+      { category: "other", item: "cold_or_flu" },
+      { category: "other", item: "allergy_medicine" },
+    ]);
+  });
+
   it("asks the same after symptoms, and keeps quick taps", async () => {
     const backend = createMockBackend(memoryStore());
     await renderLog(backend);
@@ -353,5 +441,35 @@ describe("Today", () => {
       "afternoon",
       "evening",
     ]);
+  });
+});
+
+describe("usage counts", () => {
+  afterEach(() => {
+    setUsage(null);
+  });
+
+  // D32: nobody may be able to tell from the counts whether someone felt ill.
+  it("are the same for a symptom entry and for Fine", async () => {
+    const countsAfter = async (...taps: string[]) => {
+      const storage = memoryStore();
+      const usage = createUsage({
+        mode: "demo",
+        storage,
+        meta: () => ({ app_version: "1.0.0", locale: "en", platform: "ios" }),
+      });
+      usage.choose(true);
+      setUsage(usage);
+      await renderLog(createMockBackend(memoryStore()));
+      for (const id of taps) await press(id);
+      await waitFor(() => {
+        expect(storage.getItem(USAGE_KEY)).toContain("entry_saved");
+      });
+      await screen.unmount();
+      return JSON.parse(storage.getItem(USAGE_KEY) ?? "null") as unknown;
+    };
+    const fine = await countsAfter("face-0");
+    const ill = await countsAfter("face-3", "symptom-sneezing", "sheet-close");
+    expect(ill).toEqual(fine);
   });
 });

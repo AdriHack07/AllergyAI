@@ -10,13 +10,17 @@ import {
 import { err, ok } from "core";
 import { AppProviders } from "../AppProviders";
 import type { PremiumStore } from "../premium";
+import { MIN_EPISODES, MIN_FINE_DAYS } from "../premium/config";
 import { createDemoPremiumStore } from "../premium/demo";
 import { createNoPremiumStore } from "../premium/none";
 import { PremiumGate } from "../premium/PremiumGate";
 import { memoryStore } from "../backend/mock";
+import { setUsage } from "../usage";
+import { createUsage, USAGE_KEY } from "../usage/store";
 import Paywall from "../../app/paywall";
 
 jest.mock("expo-localization", () => ({
+  getCalendars: jest.fn(() => [{ uses24hourClock: null }]),
   getLocales: jest.fn(() => [{ languageCode: "en", regionCode: "AT" }]),
 }));
 
@@ -51,7 +55,17 @@ describe("PremiumGate", () => {
 
   it("says so when there is too little to compare", async () => {
     await render(demo(), 2, 1);
-    expect(await screen.findByText(/You have 2 and 1\./)).toBeTruthy();
+    expect(await screen.findByText("Needed to compare:")).toBeTruthy();
+    expect(
+      screen.getByRole("img", {
+        name: `Entries with symptoms: 2 of ${String(MIN_EPISODES)}`,
+      }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("img", {
+        name: `Fine days: 1 of ${String(MIN_FINE_DAYS)}`,
+      }),
+    ).toBeTruthy();
   });
 
   it("stays locked when the store can't be asked", async () => {
@@ -167,5 +181,40 @@ describe("Paywall", () => {
     await open(createNoPremiumStore());
     expect(await screen.findByText(/can't be bought here/)).toBeTruthy();
     expect(screen.queryByTestId("paywall-restore")).toBeNull();
+  });
+});
+
+describe("usage counts on the paywall", () => {
+  afterEach(() => {
+    setUsage(null);
+  });
+
+  it("counts steps without plan or price, and only after a yes", async () => {
+    const storage = memoryStore();
+    const u = createUsage({
+      mode: "demo",
+      storage,
+      meta: () => ({ app_version: "1.0.0", locale: "en", platform: "ios" }),
+    });
+    setUsage(u);
+    await render({ ...demo(), buy: () => Promise.resolve(ok("cancelled")) });
+    await fireEvent.press(
+      await screen.findByRole("button", { name: /Premium/ }),
+    );
+    await fireEvent.press(await screen.findByTestId("paywall-buy"));
+    expect(storage.getItem(USAGE_KEY)).toBeNull();
+    u.choose(true);
+    await fireEvent.press(await screen.findByTestId("paywall-buy"));
+    await fireEvent.press(await screen.findByTestId("paywall-close"));
+    const { counts } = JSON.parse(storage.getItem(USAGE_KEY) ?? "{}") as {
+      counts: { name: string; props: Record<string, string> }[];
+    };
+    expect(
+      counts.filter((c) => c.name === "paywall_action").map((c) => c.props),
+    ).toEqual([
+      { action: "start_purchase" },
+      { action: "cancelled" },
+      { action: "dismissed" },
+    ]);
   });
 });

@@ -7,7 +7,7 @@
  * Never log the request body, the address or the headers here.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { isRoundedDegree, roundLocation } from "core";
+import { IanaTimezone, isRoundedDegree, roundLocation } from "core";
 import {
   createOpenMeteoPlaceSearch,
   createOpenMeteoProvider,
@@ -17,13 +17,19 @@ import { z } from "zod";
 import { json } from "../_shared/http";
 
 const HOUR_MS = 3_600_000;
+const DAY_MS = 24 * HOUR_MS;
 /** The Forecast API reaches back 92 days; older days need a dearer Open-Meteo plan. */
 export const MAX_AGE_MS = 90 * 24 * HOUR_MS;
 export const MAX_BODY_CHARS = 500;
 /** Many phones can share one address (mobile networks), and each app start may ask 20 times. */
 export const MAX_PER_ADDRESS_PER_HOUR = 300;
-/** Open-Meteo's Standard plan has 1,000,000 calls a month. One entry costs two. */
-export const MAX_UPSTREAM_PER_DAY = 30_000;
+/**
+ * Open-Meteo's Standard plan has 1,000,000 calls a month. One entry costs two. A range of more
+ * than two weeks counts as several calls, about 18 for 90 days, so those have their own limit.
+ */
+export const MAX_UPSTREAM_PER_DAY = 14_000;
+export const MAX_LONG_RANGES_PER_DAY = 1_000;
+const LONG_RANGE_DAYS = 14;
 /** Shorter than the app's own 4 s, so the app gets an answer instead of a timeout. */
 const UPSTREAM_TIMEOUT_MS = 3_000;
 
@@ -35,6 +41,15 @@ const Body = z.discriminatedUnion("kind", [
     lat: degree(90),
     lon: degree(180),
     at: z.iso.datetime(),
+  }),
+  // Whole days at home for the paid analysis (AAI-151).
+  z.strictObject({
+    kind: z.literal("days"),
+    lat: degree(90),
+    lon: degree(180),
+    from: z.iso.date(),
+    to: z.iso.date(),
+    timezone: IanaTimezone.max(64),
   }),
   z.strictObject({
     kind: z.literal("places"),
@@ -117,10 +132,15 @@ export function createWeatherHandler(
   const now = deps.now ?? Date.now;
   const doFetch = deps.fetch ?? ((url, init) => globalThis.fetch(url, init));
 
+  const dayQuota = (name: string, max: number) =>
+    takeQuota(
+      `${name}:${new Date(now()).toISOString().slice(0, 10)}`,
+      max,
+      24 * 3600,
+    );
   /** Every call to Open-Meteo counts against the daily limit, so the bill can't run away. */
   const upstream = async (url: string, init: { signal: AbortSignal }) => {
-    const day = new Date(now()).toISOString().slice(0, 10);
-    return (await takeQuota(`u:${day}`, MAX_UPSTREAM_PER_DAY, 24 * 3600))
+    return (await dayQuota("u", MAX_UPSTREAM_PER_DAY))
       ? doFetch(url, init)
       : new Response(null, { status: 429 });
   };
@@ -167,6 +187,27 @@ export function createWeatherHandler(
         timeoutMs: UPSTREAM_TIMEOUT_MS,
       });
       return json(200, { places: await search.search(body.data.query) });
+    }
+
+    if (body.data.kind === "days") {
+      const { lat, lon, from, to, timezone } = body.data;
+      const start = Date.parse(from);
+      const end = Date.parse(to);
+      if (start > end || end > now() + DAY_MS || start < now() - 92 * DAY_MS)
+        return json(422, { error: "time_out_of_range" });
+      const long = (end - start) / DAY_MS >= LONG_RANGE_DAYS;
+      if (long && !(await dayQuota("l", MAX_LONG_RANGES_PER_DAY)))
+        return json(429, { error: "rate_limited" });
+      const days = await provider.getDays?.({
+        ...roundLocation({ lat, lon }),
+        from,
+        to,
+        timezone,
+      });
+      if (days?.ok) return json(200, { days: days.value });
+      return days?.error.kind === "rate_limited"
+        ? json(429, { error: "rate_limited" })
+        : json(502, { error: "weather_unavailable" });
     }
 
     const { lat, lon, at } = body.data;
