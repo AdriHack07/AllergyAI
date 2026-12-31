@@ -71,6 +71,11 @@ entrypoint = "./functions/dist/usage/index.js"
 verify_jwt = false
 entrypoint = "./functions/dist/context-snapshot/index.js"
 
+# Signed-in users only, as context-snapshot (AAI-029).
+[functions.generate-report]
+verify_jwt = false
+entrypoint = "./functions/dist/generate-report/index.js"
+
 # Local mail catcher (Mailpit) for OTP emails in dev and the auth integration test.
 [local_smtp]
 enabled = true

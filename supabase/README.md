@@ -42,6 +42,14 @@ pnpm functions:build && supabase functions serve --env-file e2e/functions.env
 
 `CONTEXT_PROVIDER=mock` works only when the function's `SUPABASE_URL` is a local address, so setting it on the hosted project does nothing.
 
+## Reports (AAI-029)
+
+`generate-report` is for signed-in users with both health-data and AI consent; `reserve_inference` enforces the daily limit and the monthly spend guard. The app's report screen calls it and then reads `reports`. It checks the token itself, like `context-snapshot`, and logs ids and codes only. Without the model key it answers "unavailable" and books nothing. The bundle carries the prompt files (`scripts/build-functions.mjs`).
+
+It is not deployed yet. When a build with accounts ships: set the `GEMINI_API_KEY` secret, `pnpm functions:build`, then `supabase functions deploy generate-report --project-ref ijpbphtgjmeofvrmhhww --use-api`. The function does not check that the caller has paid; only the app does (DECISIONS D40), so decide on that first.
+
+Locally, `LLM_PROVIDER=mock` in the env file answers with a stand-in that only says there is not enough evidence. Like `CONTEXT_PROVIDER`, it does nothing on the hosted project.
+
 Shared by functions that act for a user, in `functions/_shared`: `authenticate()` (`runtime.ts`) and `hasHealthConsent` (`auth.ts`), `withCors` (`http.ts`), and the Open-Meteo call limits (`quota.ts`).
 
 ## Demo data (AAI-034)

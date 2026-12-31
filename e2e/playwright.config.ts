@@ -66,6 +66,8 @@ export default defineConfig({
         EXPO_PUBLIC_BACKEND: "supabase",
         EXPO_PUBLIC_SUPABASE_URL: supabase.apiUrl,
         EXPO_PUBLIC_SUPABASE_ANON_KEY: supabase.anonKey,
+        // No store on the web: the demo one, so the paid report can be tested.
+        EXPO_PUBLIC_PREMIUM: "demo",
       },
       reuseExistingServer: false,
       timeout: 300_000,

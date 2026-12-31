@@ -545,6 +545,134 @@ exports[`app states (de) offline 1`] = `
 </View>
 `;
 
+exports[`app states (de) reportLimit 1`] = `
+<View
+  style={
+    {
+      "backgroundColor": "#FFFFFF",
+      "borderRadius": 22,
+      "gap": 8,
+      "padding": 24,
+    }
+  }
+  testID="state-reportLimit"
+>
+  <View
+    accessibilityElementsHidden={true}
+    aria-hidden={true}
+    importantForAccessibility="no-hide-descendants"
+  >
+    <RNSVGSvgView
+      align="xMidYMid"
+      bbHeight={32}
+      bbWidth={32}
+      fill="none"
+      focusable={false}
+      height={32}
+      meetOrSlice={0}
+      minX={0}
+      minY={0}
+      stroke="#6C6C70"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={2}
+      style={
+        [
+          {
+            "backgroundColor": "transparent",
+            "borderWidth": 0,
+          },
+          {
+            "flex": 0,
+            "height": 32,
+            "width": 32,
+          },
+        ]
+      }
+      vbHeight={24}
+      vbWidth={24}
+      width={32}
+    >
+      <RNSVGGroup
+        fill={null}
+        propList={
+          [
+            "fill",
+            "stroke",
+            "strokeWidth",
+            "strokeLinecap",
+            "strokeLinejoin",
+          ]
+        }
+        stroke={
+          {
+            "payload": 4285295728,
+            "type": 0,
+          }
+        }
+        strokeLinecap={1}
+        strokeLinejoin={1}
+        strokeWidth={2}
+      >
+        <RNSVGPath
+          d="M7 3h7l4 4v14H7zM10 12h5M10 16h5"
+          fill={
+            {
+              "payload": 4278190080,
+              "type": 0,
+            }
+          }
+        />
+      </RNSVGGroup>
+    </RNSVGSvgView>
+  </View>
+  <Text
+    allowFontScaling={true}
+    aria-level={2}
+    role="heading"
+    style={
+      [
+        {
+          "color": "#1C1C1E",
+        },
+        {
+          "fontSize": 17,
+          "fontWeight": "600",
+          "letterSpacing": -0.4,
+          "lineHeight": 22,
+        },
+        {
+          "color": "#1C1C1E",
+        },
+      ]
+    }
+  >
+    Tageslimit für Berichte erreicht
+  </Text>
+  <Text
+    allowFontScaling={true}
+    style={
+      [
+        {
+          "color": "#1C1C1E",
+        },
+        {
+          "fontSize": 17,
+          "fontWeight": "400",
+          "letterSpacing": -0.4,
+          "lineHeight": 22,
+        },
+        {
+          "color": "#6C6C70",
+        },
+      ]
+    }
+  >
+    Morgen kannst du wieder Berichte erstellen. Deine Einträge sind unverändert.
+  </Text>
+</View>
+`;
+
 exports[`app states (de) reportUnavailable 1`] = `
 <View
   style={
@@ -1342,6 +1470,134 @@ exports[`app states (en) offline 1`] = `
     }
   >
     Your episodes can't be loaded from your account right now. Anything you log is kept on this device and sent when you're back online.
+  </Text>
+</View>
+`;
+
+exports[`app states (en) reportLimit 1`] = `
+<View
+  style={
+    {
+      "backgroundColor": "#FFFFFF",
+      "borderRadius": 22,
+      "gap": 8,
+      "padding": 24,
+    }
+  }
+  testID="state-reportLimit"
+>
+  <View
+    accessibilityElementsHidden={true}
+    aria-hidden={true}
+    importantForAccessibility="no-hide-descendants"
+  >
+    <RNSVGSvgView
+      align="xMidYMid"
+      bbHeight={32}
+      bbWidth={32}
+      fill="none"
+      focusable={false}
+      height={32}
+      meetOrSlice={0}
+      minX={0}
+      minY={0}
+      stroke="#6C6C70"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={2}
+      style={
+        [
+          {
+            "backgroundColor": "transparent",
+            "borderWidth": 0,
+          },
+          {
+            "flex": 0,
+            "height": 32,
+            "width": 32,
+          },
+        ]
+      }
+      vbHeight={24}
+      vbWidth={24}
+      width={32}
+    >
+      <RNSVGGroup
+        fill={null}
+        propList={
+          [
+            "fill",
+            "stroke",
+            "strokeWidth",
+            "strokeLinecap",
+            "strokeLinejoin",
+          ]
+        }
+        stroke={
+          {
+            "payload": 4285295728,
+            "type": 0,
+          }
+        }
+        strokeLinecap={1}
+        strokeLinejoin={1}
+        strokeWidth={2}
+      >
+        <RNSVGPath
+          d="M7 3h7l4 4v14H7zM10 12h5M10 16h5"
+          fill={
+            {
+              "payload": 4278190080,
+              "type": 0,
+            }
+          }
+        />
+      </RNSVGGroup>
+    </RNSVGSvgView>
+  </View>
+  <Text
+    allowFontScaling={true}
+    aria-level={2}
+    role="heading"
+    style={
+      [
+        {
+          "color": "#1C1C1E",
+        },
+        {
+          "fontSize": 17,
+          "fontWeight": "600",
+          "letterSpacing": -0.4,
+          "lineHeight": 22,
+        },
+        {
+          "color": "#1C1C1E",
+        },
+      ]
+    }
+  >
+    Daily report limit reached
+  </Text>
+  <Text
+    allowFontScaling={true}
+    style={
+      [
+        {
+          "color": "#1C1C1E",
+        },
+        {
+          "fontSize": 17,
+          "fontWeight": "400",
+          "letterSpacing": -0.4,
+          "lineHeight": 22,
+        },
+        {
+          "color": "#6C6C70",
+        },
+      ]
+    }
+  >
+    You can create more reports tomorrow. Your entries are unchanged.
   </Text>
 </View>
 `;

@@ -3,12 +3,23 @@ import {
   type PostgrestError,
   type SupabaseClient,
 } from "@supabase/supabase-js";
-import { ContextSnapshot, detectRedFlags, err, ok, type Result } from "core";
+import {
+  ContextSnapshot,
+  detectRedFlags,
+  err,
+  HypothesisReport,
+  ok,
+  type Result,
+} from "core";
+import { z } from "zod";
 import {
   StoredEpisode,
   type Backend,
   type BackendError,
   type EpisodeInput,
+  type ReportApi,
+  type ReportFailure,
+  StoredReport,
 } from "./types";
 import { removeEpisodePhotos } from "./photos";
 import { isWaiting } from "./contextLookup";
@@ -148,6 +159,67 @@ async function requestSnapshot(
     : "failed";
 }
 
+const Generated = z.object({ id: z.string(), report: HypothesisReport });
+
+const REPORT_FAILURES: Partial<Record<number, ReportFailure>> = {
+  403: "consent_required",
+  409: "no_episodes",
+  429: "rate_limited",
+};
+
+/** Reads stored reports (owner-only RLS) and asks generate-report for new ones. */
+export function createReportApi(client: SupabaseClient): ReportApi {
+  const read = async (id?: string) => {
+    const rows = client.from("reports").select("report, created_at");
+    const { data, error } = await (
+      id === undefined
+        ? rows.order("created_at", { ascending: false }).limit(1)
+        : rows.eq("id", id)
+    ).maybeSingle<{ report: unknown; created_at: string }>();
+    const failure: ReportFailure =
+      error?.code === "" ? "offline" : "unavailable";
+    if (error) return err(failure);
+    if (!data) return ok(null);
+    const parsed = StoredReport.safeParse({
+      report: data.report,
+      created_at: new Date(data.created_at).toISOString(),
+    });
+    return parsed.success ? ok(parsed.data) : err("unavailable" as const);
+  };
+
+  return {
+    latest: () => read(),
+    async generate(locale) {
+      const response: { data: unknown; error: unknown } =
+        await client.functions.invoke("generate-report", {
+          body: { locale },
+          region: FunctionRegion.EuCentral1,
+        });
+      if (response.error) {
+        // Without an HTTP reply the request never arrived.
+        const reply = (response.error as { context?: unknown }).context;
+        return err(
+          reply instanceof Response
+            ? (REPORT_FAILURES[reply.status] ?? "unavailable")
+            : "offline",
+        );
+      }
+      const parsed = Generated.safeParse(response.data);
+      if (!parsed.success) return err("unavailable");
+      // The server's time decides what counts as newer than this report.
+      const stored = await read(parsed.data.id);
+      return ok(
+        stored.ok && stored.value
+          ? stored.value
+          : {
+              report: parsed.data.report,
+              created_at: new Date().toISOString(),
+            },
+      );
+    },
+  };
+}
+
 /**
  * Supabase backend (AAI-016/017). Row Level Security limits every call to the signed-in user.
  * Takes the client as a parameter so it stays free of React Native imports (integration tests).
@@ -218,6 +290,7 @@ export function createSupabaseBackend(client: SupabaseClient | null): Backend {
 
   return {
     mode: "supabase",
+    reports: createReportApi(client),
     listEpisodes,
     async retryContext() {
       const stored = await listEpisodes();

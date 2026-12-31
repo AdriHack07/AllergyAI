@@ -14,11 +14,18 @@ import type { PremiumStore } from "./types";
 
 export * from "./types";
 
-/** EXPO_PUBLIC_BACKEND=mock buys nothing; every other build asks the platform's store. */
+/**
+ * EXPO_PUBLIC_BACKEND=mock buys nothing; every other build asks the platform's store. The
+ * account E2E build has no store either, so EXPO_PUBLIC_PREMIUM=demo gives it the demo
+ * one, and only against a Supabase stack on the same machine.
+ */
 export function createPremiumStore(
   mode = process.env.EXPO_PUBLIC_BACKEND as string | undefined,
+  premium = process.env.EXPO_PUBLIC_PREMIUM as string | undefined,
+  url = process.env.EXPO_PUBLIC_SUPABASE_URL as string | undefined,
 ): PremiumStore {
-  return mode === "mock"
+  const localStack = /^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url ?? "");
+  return mode === "mock" || (premium === "demo" && localStack)
     ? createDemoPremiumStore()
     : createNativePremiumStore();
 }

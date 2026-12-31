@@ -12,6 +12,7 @@ export const STATE_KINDS = {
   syncFailed: "sync",
   contextUnavailable: "cloud",
   reportUnavailable: "report",
+  reportLimit: "report",
   consentMissing: "lock",
 } as const satisfies Record<string, IconName>;
 export type StateKind = keyof typeof STATE_KINDS;

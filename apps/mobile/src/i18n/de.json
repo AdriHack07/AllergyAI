@@ -284,6 +284,10 @@
       "title": "Auswertungen sind noch nicht verfügbar",
       "body": "Die Auswertungen werden noch gebaut. Erfasse weiter: Jede Episode macht eine spätere Auswertung aussagekräftiger."
     },
+    "reportLimit": {
+      "title": "Tageslimit für Berichte erreicht",
+      "body": "Morgen kannst du wieder Berichte erstellen. Deine Einträge sind unverändert."
+    },
     "consentMissing": {
       "title": "Einwilligung für Auswertungen nötig",
       "body": "Für Auswertungen werden Zusammenfassungen deiner Einträge an einen KI-Anbieter gesendet; dafür braucht es deine Einwilligung. Du kannst sie im Profil geben. Erfassen funktioniert auch ohne."
