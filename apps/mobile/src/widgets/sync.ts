@@ -1,4 +1,4 @@
-import { isOnDevice, type Backend } from "../backend";
+import type { Backend } from "../backend";
 import type { KeyValueStore } from "../backend/mock";
 import type { CheckInStore } from "../checkins/store";
 import { quickSymptoms } from "../features/log/symptoms";
@@ -60,8 +60,6 @@ async function storeLog(log: WidgetLog, deps: SyncDeps): Promise<boolean> {
   const timezone = log.timezone || deviceTimezone();
   const location = homeLocation(deps.profile.home);
   if (log.level === 0) {
-    // As on Today: check-ins have no server table yet (AAI-044).
-    if (!isOnDevice(deps.backend.mode)) return true;
     const r = await deps.checkIns.create({
       checked_at: log.at,
       timezone,

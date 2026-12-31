@@ -3,7 +3,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { isOnDevice, useBackend, type StoredEpisode } from "../../src/backend";
+import { useBackend, type StoredEpisode } from "../../src/backend";
 import { checkInStore } from "../../src/checkins/store";
 import { Button } from "../../src/components/Button";
 import { EmergencyBanner } from "../../src/components/EmergencyBanner";
@@ -42,7 +42,7 @@ const OUTCOME_MS = 10 * 60_000;
 type Outcome = { at: number } & Result;
 type Result =
   | { kind: "none" }
-  | { kind: "fine"; checkIn: CheckIn | null }
+  | { kind: "fine"; checkIn: CheckIn }
   | { kind: "logged"; episode: StoredEpisode }
   | { kind: "over" }
   | { kind: "failed" };
@@ -98,7 +98,7 @@ export default function TodayScreen() {
   const ongoing = findOngoing(episodes, new Date());
 
   const removeCheckIn = async () => {
-    if (outcome.kind === "fine" && outcome.checkIn !== null)
+    if (outcome.kind === "fine")
       await checkInStore().remove(outcome.checkIn.id);
   };
 
@@ -110,11 +110,6 @@ export default function TodayScreen() {
     if (outcome.kind === "fine" && !isOld()) {
       await removeCheckIn();
       setOutcome({ kind: "none" });
-      return;
-    }
-    // Check-ins are stored on the device only until the table exists (AAI-044).
-    if (!isOnDevice(backend.mode)) {
-      setOutcome({ kind: "fine", checkIn: null });
       return;
     }
     const r = await checkInStore().create({
@@ -173,7 +168,7 @@ export default function TodayScreen() {
 
   /** What was around; only entries that were just saved ask for it. */
   const setAround = async (around: Around) => {
-    if (outcome.kind === "fine" && outcome.checkIn) {
+    if (outcome.kind === "fine") {
       const { checkIn } = outcome;
       setOutcome({ kind: "fine", checkIn: { ...checkIn, ...around } });
       const r = await checkInStore().setAround(checkIn.id, around);
@@ -219,10 +214,7 @@ export default function TodayScreen() {
     outcome.kind !== "fine" && ongoing ? toLevel(ongoing.severity) : 0;
   const [eyebrow, heading] =
     outcome.kind === "fine"
-      ? [
-          outcome.checkIn === null ? "" : t("log.savedTitle"),
-          t("today.fineTitle"),
-        ]
+      ? [t("log.savedTitle"), t("today.fineTitle")]
       : outcome.kind === "logged"
         ? [t("log.savedTitle"), t("today.loggedTitle")]
         : [
@@ -236,7 +228,7 @@ export default function TodayScreen() {
     <Screen
       title={t("nav.log")}
       heading={heading}
-      eyebrow={eyebrow || undefined}
+      eyebrow={eyebrow}
       banner={ongoing?.red_flag ? <EmergencyBanner /> : null}
       fill
     >

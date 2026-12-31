@@ -1,5 +1,5 @@
 import { CheckIn, err, ok, type Result } from "core";
-import type { WeatherProvider } from "providers";
+import { createProxyProvider, type WeatherProvider } from "providers";
 import { z } from "zod";
 import {
   ContextLookup,
@@ -8,7 +8,10 @@ import {
   type Spot,
 } from "../backend/contextLookup";
 import { browserStore, type KeyValueStore } from "../backend/mock";
-import { contextProvider } from "../backend/provider";
+import { contextProvider, weatherUrl } from "../backend/provider";
+import { buildMode } from "../backend/types";
+import { getSupabaseClient } from "../supabase/client";
+import { createSyncedCheckInStore } from "./supabase";
 
 export const DEMO_CHECKINS_KEY = "allergyai.demo.v1.checkins";
 
@@ -16,7 +19,10 @@ export type CheckInInput = Omit<CheckIn, "id" | "context">;
 export type CheckInError =
   "storage_unavailable" | "storage_corrupt" | "invalid_input";
 
-/** Symptom-free check-ins (AAI-044). Demo build: this browser; Supabase table later. */
+/**
+ * Symptom-free check-ins (AAI-044). Demo and on-phone builds: this device. With accounts:
+ * the `check_ins` table, saved on the device first (./supabase.ts).
+ */
 export interface CheckInStore {
   list(): Promise<Result<CheckIn[], CheckInError>>;
   /** `context`: keep this (sample) context instead of fetching one. */
@@ -24,7 +30,7 @@ export interface CheckInStore {
     input: CheckInInput,
     context?: CheckIn["context"],
   ): Promise<Result<CheckIn, CheckInError>>;
-  /** Adds what was around (AAI-152); the rest of a check-in never changes. */
+  /** Adds what was around (AAI-152), the only thing a person can change. */
   setAround(
     id: string,
     around: Pick<CheckIn, "exposures" | "exposures_noted">,
@@ -37,6 +43,8 @@ export interface CheckInStore {
   onContextChange?(listener: () => void): () => void;
   /** Resolves once no lookup is running (tests). */
   contextSettled?(): Promise<void>;
+  /** Accounts only: sends what is waiting on this device; says how much still is. */
+  flush?(): Promise<{ remaining: number }>;
 }
 
 const spotOf = (c: CheckIn): Spot => ({
@@ -170,9 +178,31 @@ export function createMockCheckInStore(
 
 let current: CheckInStore | null = null;
 
-/** The store the app uses (demo build). */
+/** With accounts the app asks our weather function for a check-in's air itself. */
+function accountProvider(): WeatherProvider | null {
+  const url = weatherUrl();
+  return (
+    contextProvider() ??
+    (url ? createProxyProvider({ url, timeoutMs: 4000 }) : null)
+  );
+}
+
+function createAppStore(): CheckInStore {
+  const client = buildMode() === "supabase" ? getSupabaseClient() : null;
+  if (!client) return createMockCheckInStore(browserStore(), contextProvider());
+  const device = browserStore();
+  return createSyncedCheckInStore({
+    client,
+    device,
+    local: createMockCheckInStore(device),
+    localKey: DEMO_CHECKINS_KEY,
+    provider: accountProvider(),
+  });
+}
+
+/** The store the app uses. */
 export function checkInStore(): CheckInStore {
-  current ??= createMockCheckInStore(browserStore(), contextProvider());
+  current ??= createAppStore();
   return current;
 }
 

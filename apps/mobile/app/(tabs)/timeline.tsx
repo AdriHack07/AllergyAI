@@ -3,7 +3,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { isOnDevice, useBackend, type StoredEpisode } from "../../src/backend";
+import { useBackend, type StoredEpisode } from "../../src/backend";
 import { checkInStore } from "../../src/checkins/store";
 import { AppState } from "../../src/components/AppState";
 import { Button } from "../../src/components/Button";
@@ -159,11 +159,8 @@ function History({
   const { profile } = usePreferences();
   const [fillFailed, setFillFailed] = useState<string | null>(null);
   const [filling, setFilling] = useState(false);
-  // Check-ins are stored on the device only until the table exists (AAI-044).
   const canFillIn =
-    isOnDevice(backend.mode) &&
-    selected <= today &&
-    selected > addDays(today, -FILL_IN_DAYS);
+    selected <= today && selected > addDays(today, -FILL_IN_DAYS);
   const fillInFine = async () => {
     setFilling(true);
     const now = new Date();

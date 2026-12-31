@@ -12,7 +12,7 @@ import {
 import { AppState } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../auth";
-import { isOnDevice, useBackend, type Backend } from "../backend";
+import { useBackend, type Backend } from "../backend";
 import { checkInStore } from "../checkins/store";
 import { useConsent } from "../consent";
 import { localDayKey } from "../features/episodes/format";
@@ -54,7 +54,7 @@ export const useReminders = (): RemindersValue => useContext(RemindersContext);
 async function hasEntryToday(backend: Backend, now: Date): Promise<boolean> {
   const [episodes, checkIns] = await Promise.all([
     backend.listEpisodes(),
-    isOnDevice(backend.mode) ? checkInStore().list() : null,
+    checkInStore().list(),
   ]);
   const today = localDayKey(now);
   const isToday = (iso: string) => localDayKey(new Date(iso)) === today;
@@ -64,7 +64,7 @@ async function hasEntryToday(backend: Backend, now: Date): Promise<boolean> {
       episodes.value.some(
         (e) => isToday(e.started_at) || isToday(e.created_at),
       )) ||
-    (checkIns?.ok === true && checkIns.value.some((c) => isToday(c.checked_at)))
+    (checkIns.ok && checkIns.value.some((c) => isToday(c.checked_at)))
   );
 }
 

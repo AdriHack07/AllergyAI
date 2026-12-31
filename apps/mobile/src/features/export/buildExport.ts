@@ -83,10 +83,14 @@ const reminderText = (time: ReturnType<typeof loadReminder>): string | null =>
   time &&
   [time.hour, time.minute].map((n) => String(n).padStart(2, "0")).join(":");
 
-/** Check-ins and the reminder time are kept on the device in every build. */
+/**
+ * The server's copy, plus what only this device holds: the reminder time and check-ins
+ * still waiting to be sent.
+ */
 async function accountExport(
   account: AccountApi,
 ): ReturnType<typeof buildExport> {
+  await checkInStore().flush?.();
   const server = await account.exportData();
   if (!server.ok) return server;
   const local = await checkInStore().list();

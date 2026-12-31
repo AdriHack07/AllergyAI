@@ -5,7 +5,10 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { createSupabaseBackend } from "../../apps/mobile/src/backend/supabase";
 import { createSupabaseConsentStore } from "../../apps/mobile/src/consent/supabase";
-import { createExportHandler } from "../functions/export-data/service";
+import {
+  createExportHandler,
+  exportData,
+} from "../functions/export-data/service";
 import { localServiceRoleKey, localSupabase, signInFreshUser } from "./local";
 
 // AAI-032: the export holds every row of the caller and none of anyone else's.
@@ -93,6 +96,72 @@ describe("export-data on local Supabase", () => {
       const csv = await (await get("?format=csv")).text();
       expect(csv).toContain("mine-note");
       expect(csv).not.toContain("other-note");
+    },
+  );
+
+  it(
+    "pages past the server's limit of 1000 rows per request",
+    { timeout: 120_000 },
+    async () => {
+      const { apiUrl, anonKey, mailpitUrl } = localSupabase();
+      const admin = createClient(apiUrl, localServiceRoleKey(), options);
+      const user = createClient(apiUrl, anonKey, options);
+      await signInFreshUser(user, mailpitUrl);
+      await createSupabaseConsentStore(user).grant(["health_data"]);
+      const userId = (await user.auth.getUser()).data.user?.id ?? "";
+      const many = Array.from({ length: 1001 }, (_, i) =>
+        new Date(Date.UTC(2026, 0, 1, 0, i)).toISOString(),
+      );
+      const episodes = await user
+        .from("episodes")
+        .insert(
+          many.map((at) => ({
+            started_at: at,
+            timezone: "UTC",
+            severity: 1,
+          })),
+        )
+        .select("id")
+        .overrideTypes<{ id: string }[], { merge: false }>();
+      expect(episodes.error).toBeNull();
+      // The insert's reply is cut at 1000 rows too; the last one is fetched by its time.
+      const last = await user
+        .from("episodes")
+        .select("id")
+        .eq("started_at", many[1000])
+        .single<{ id: string }>();
+      const ids = new Set([
+        ...(episodes.data ?? []).map((e) => e.id),
+        last.data?.id ?? "",
+      ]);
+      const symptoms = await user
+        .from("episode_symptoms")
+        .insert(
+          [...ids].map((id) => ({ episode_id: id, symptom_code: "sneezing" })),
+        );
+      expect(symptoms.error).toBeNull();
+      const checkIns = await user
+        .from("check_ins")
+        .insert(many.map((at) => ({ checked_at: at, timezone: "UTC" })));
+      expect(checkIns.error).toBeNull();
+      const report = safeFallbackReport(
+        extractFeatures({
+          episodes: [],
+          locale: "en",
+          asOf: "2026-04-15T00:00:00Z",
+        }),
+        { present: false, matched_rules: [] },
+      );
+      const reports = await admin
+        .from("reports")
+        .insert(many.map(() => ({ user_id: userId, report })));
+      expect(reports.error).toBeNull();
+
+      const bundle = await exportData(user);
+      if (!bundle.ok) throw new Error(bundle.error);
+      expect(bundle.value.episodes).toHaveLength(1001);
+      expect(bundle.value.check_ins).toHaveLength(1001);
+      expect(bundle.value.reports).toHaveLength(1001);
     },
   );
 });

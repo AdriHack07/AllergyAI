@@ -2,7 +2,6 @@ import { roundLocation, type CheckIn, type HomeDays } from "core";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 import {
-  isOnDevice,
   useBackend,
   type BackendError,
   type StoredEpisode,
@@ -80,8 +79,7 @@ export function useEntries(): {
     const isStale = () => run !== latest.current;
     const [episodes, checkIns] = await Promise.all([
       backend.listEpisodes(),
-      // Check-ins exist in the demo build only until the table does (AAI-044).
-      isOnDevice(backend.mode) ? checkInStore().list() : null,
+      checkInStore().list(),
     ]);
     // A slower, older read must not bring back what was deleted since.
     if (isStale()) return;
@@ -91,7 +89,7 @@ export function useEntries(): {
     }
     const entries = {
       episodes: episodes.value,
-      checkIns: checkIns?.ok ? checkIns.value : [],
+      checkIns: checkIns.ok ? checkIns.value : [],
     };
     const show = (known: HomeDays | null) => {
       setState({
@@ -113,9 +111,7 @@ export function useEntries(): {
       const changed = () => void reload();
       const stop = [
         backend.onContextChange?.(changed),
-        isOnDevice(backend.mode)
-          ? checkInStore().onContextChange?.(changed)
-          : undefined,
+        checkInStore().onContextChange?.(changed),
       ];
       return () => {
         for (const end of stop) end?.();

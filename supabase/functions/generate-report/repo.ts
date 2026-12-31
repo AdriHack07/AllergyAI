@@ -3,47 +3,23 @@
  * diary reads to their rows; `admin` (service role) writes the report and the audit row.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { CheckIn, err, ok } from "core";
+import { err, ok } from "core";
 import { z } from "zod";
 import { createSupabaseBackend } from "../../../apps/mobile/src/backend/supabase";
+import { loadServerCheckIns } from "../../../apps/mobile/src/checkins/supabase";
 import { createSupabaseConsentStore } from "../../../apps/mobile/src/consent/supabase";
 import type { ReportRepo } from "./service";
-
-const iso = (v: unknown) =>
-  typeof v === "string" ? new Date(v).toISOString() : v;
-const CheckIns = z.array(CheckIn);
 
 /** The signed-in user's episodes and check-ins (RLS limits the rows). */
 export async function loadDiary(
   user: SupabaseClient,
 ): ReturnType<ReportRepo["loadDiary"]> {
-  const episodes = await createSupabaseBackend(user).listEpisodes();
-  const rows = await user
-    .from("check_ins")
-    .select(
-      "id, checked_at, timezone, exposures, location_lat, location_lon, location_source, context",
-    )
-    .overrideTypes<Record<string, unknown>[], { merge: false }>();
-  if (!episodes.ok || rows.error) return err("storage_unavailable");
-  const checkIns = CheckIns.safeParse(
-    rows.data.map((r) => ({
-      id: r.id,
-      checked_at: iso(r.checked_at),
-      timezone: r.timezone,
-      exposures: r.exposures,
-      location:
-        r.location_lat === null
-          ? null
-          : {
-              lat: Number(r.location_lat),
-              lon: Number(r.location_lon),
-              source: r.location_source,
-            },
-      context: r.context,
-    })),
-  );
-  if (!checkIns.success) return err("storage_unavailable");
-  return ok({ episodes: episodes.value, checkIns: checkIns.data });
+  const [episodes, checkIns] = await Promise.all([
+    createSupabaseBackend(user).listEpisodes(),
+    loadServerCheckIns(user),
+  ]);
+  if (!episodes.ok || !checkIns.ok) return err("storage_unavailable");
+  return ok({ episodes: episodes.value, checkIns: checkIns.value });
 }
 
 export function createSupabaseReportRepo(
