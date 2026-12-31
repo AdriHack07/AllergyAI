@@ -22,6 +22,7 @@ import {
   type ReportFailure,
   StoredReport,
 } from "./types";
+import { allRows } from "./pages";
 import { removeEpisodePhotos } from "./photos";
 import { isWaiting } from "./contextLookup";
 import { SnapshotRequests, type SnapshotOutcome } from "./snapshotRequests";
@@ -277,15 +278,19 @@ export function createSupabaseBackend(client: SupabaseClient | null): Backend {
   const listEpisodes = async (): Promise<
     Result<StoredEpisode[], BackendError>
   > => {
-    const { data, error } = await client
-      .from("episodes")
-      .select(SELECT)
-      .order("started_at", { ascending: false })
-      .overrideTypes<EpisodeRow[], { merge: false }>();
+    const { data, error } = await allRows((from, to) =>
+      client
+        .from("episodes")
+        .select(SELECT, { count: "exact" })
+        .order("created_at")
+        .order("id")
+        .range(from, to)
+        .overrideTypes<EpisodeRow[], { merge: false }>(),
+    );
     if (error) return err(mapPostgrestError(error));
     const episodes = data.map(rowToEpisode);
     return episodes.every((e) => e !== null)
-      ? ok(episodes)
+      ? ok(episodes.sort((a, b) => b.started_at.localeCompare(a.started_at)))
       : err("storage_corrupt");
   };
 

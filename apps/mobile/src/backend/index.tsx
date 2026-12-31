@@ -13,7 +13,7 @@ import { createOutboxBackend, nextDelay, type OutboxBackend } from "./outbox";
 import { getSupabaseClient } from "../supabase/client";
 import { createSupabaseBackend } from "./supabase";
 import { contextProvider } from "./provider";
-import { buildMode, isOnDevice, type Backend } from "./types";
+import { buildMode, type Backend } from "./types";
 
 export * from "./types";
 
@@ -65,7 +65,7 @@ export function ContextCatchUp() {
   const backend = useBackend();
   const catchUp = useCallback(() => {
     void backend.retryContext?.();
-    if (isOnDevice(backend.mode)) void checkInStore().retryContext?.();
+    void checkInStore().retryContext?.();
   }, [backend]);
   useEffect(catchUp, [catchUp]);
   useReturn(catchUp);
@@ -76,7 +76,7 @@ function isOutbox(b: Backend): b is OutboxBackend {
   return "flush" in b && "pendingCount" in b;
 }
 
-/** Retries queued episodes with backoff, and right away when the device comes online. */
+/** Retries queued episodes and check-ins with backoff, and right away when the device comes online. */
 function useOutboxSync(backend: Backend) {
   useEffect(() => {
     if (!isOutbox(backend)) return;
@@ -90,7 +90,11 @@ function useOutboxSync(backend: Backend) {
     };
     const run = async () => {
       if (stopped()) return;
-      const { remaining } = await backend.flush();
+      const sent = await Promise.all([
+        backend.flush(),
+        checkInStore().flush?.(),
+      ]);
+      const remaining = sent[0].remaining + (sent[1]?.remaining ?? 0);
       failures = remaining > 0 ? failures + 1 : 0;
       if (!stopped())
         schedule(remaining > 0 ? nextDelay(failures) : IDLE_CHECK_MS);

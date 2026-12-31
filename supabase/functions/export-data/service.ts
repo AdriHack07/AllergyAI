@@ -12,6 +12,7 @@ import {
   ok,
   type Result,
 } from "core";
+import { allRows } from "../../../apps/mobile/src/backend/pages";
 import { createSupabaseConsentStore } from "../../../apps/mobile/src/consent/supabase";
 import { createSupabaseProfileStore } from "../../../apps/mobile/src/profile/supabase";
 import { bearerToken, json } from "../_shared/http";
@@ -25,14 +26,18 @@ export async function exportData(
     loadDiary(user),
     createSupabaseProfileStore(user).load(),
     createSupabaseConsentStore(user).list(),
-    user
-      .from("reports")
-      .select("created_at, report")
-      .order("created_at")
-      .overrideTypes<
-        { created_at: string; report: unknown }[],
-        { merge: false }
-      >(),
+    allRows((from, to) =>
+      user
+        .from("reports")
+        .select("created_at, report", { count: "exact" })
+        .order("created_at")
+        .order("id")
+        .range(from, to)
+        .overrideTypes<
+          { created_at: string; report: unknown }[],
+          { merge: false }
+        >(),
+    ),
   ]);
   if (!diary.ok || !profile.ok || !consents.ok || reports.error)
     return err("storage_unavailable");

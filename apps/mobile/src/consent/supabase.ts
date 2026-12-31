@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { CONSENT_VERSION, ConsentRecord, err, ok } from "core";
 import { z } from "zod";
+import { allRows } from "../backend/pages";
 import type { ConsentStore } from "./types";
 
 const Rows = z.array(ConsentRecord);
@@ -27,10 +28,17 @@ export function createSupabaseConsentStore(
   }
   return {
     async list() {
-      const { data, error } = await client
-        .from("consents")
-        .select("consent_type, version, granted_at, withdrawn_at")
-        .overrideTypes<Record<string, unknown>[], { merge: false }>();
+      const { data, error } = await allRows((from, to) =>
+        client
+          .from("consents")
+          .select("consent_type, version, granted_at, withdrawn_at", {
+            count: "exact",
+          })
+          .order("granted_at")
+          .order("id")
+          .range(from, to)
+          .overrideTypes<Record<string, unknown>[], { merge: false }>(),
+      );
       if (error) return err("storage_unavailable");
       const parsed = Rows.safeParse(data.map(normalise));
       return parsed.success ? ok(parsed.data) : err("storage_unavailable");

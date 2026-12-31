@@ -105,7 +105,7 @@ test("signed out: health screens are closed", async ({ page }) => {
   await expectNoSeriousA11yViolations(page);
 });
 
-test("onboarding, consent, three episodes, edit, delete, report, export, delete account", async ({
+test("onboarding, consent, three episodes, edit, delete, report, fine day, export, delete account", async ({
   page,
 }) => {
   test.setTimeout(180_000);
@@ -281,6 +281,14 @@ test("onboarding, consent, three episodes, edit, delete, report, export, delete 
     await expect(byTestId(page, "report-generate-again")).toBeDisabled();
   });
 
+  await test.step("a fine day is saved to the account", async () => {
+    await page.goto("/log");
+    await byTestId(page, "face-0").click();
+    await expect
+      .poll(async () => (await rows("check_ins", "user_id", userId)).length)
+      .toBe(1);
+  });
+
   await test.step("export: the server's copy of the logged entries", async () => {
     await page.goto("/settings");
     await expectNoSeriousA11yViolations(page);
@@ -292,8 +300,10 @@ test("onboarding, consent, three episodes, edit, delete, report, export, delete 
     const bundle = JSON.parse(await readFile(await json.path(), "utf8")) as {
       source: string;
       episodes: { symptoms: string[] }[];
+      check_ins: unknown[];
     };
     expect(bundle.source).toBe("server");
+    expect(bundle.check_ins).toHaveLength(1);
     expect(bundle.episodes.flatMap((e) => e.symptoms).sort()).toEqual([
       "itchy_eyes",
       "throat_swelling",
@@ -314,7 +324,7 @@ test("onboarding, consent, three episodes, edit, delete, report, export, delete 
     await expect(byTestId(page, "wipe-done")).toHaveText(
       "Your account and your data were deleted.",
     );
-    const tables = ["episodes", "profiles", "consents", "reports"];
+    const tables = ["episodes", "check_ins", "profiles", "consents", "reports"];
     for (const table of [...tables, "context_snapshots", "inference_audit"])
       expect(await rows(table, "user_id", userId), table).toEqual([]);
     for (const id of ids)
