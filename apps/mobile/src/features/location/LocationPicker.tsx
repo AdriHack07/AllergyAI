@@ -51,6 +51,8 @@ interface LocationPickerProps {
   placeSearch?: PlaceSearch;
   /** Heading above the picker; defaults to the Log screen's question, null hides it. */
   label?: string | null;
+  /** Using the phone's location is the main action of the screen. */
+  main?: boolean;
 }
 
 type Search =
@@ -63,6 +65,7 @@ export function LocationPicker({
   locate = locateDevice,
   placeSearch,
   label,
+  main = false,
 }: LocationPickerProps) {
   const styles = useStyles(makeStyles);
   const { colors } = useTheme();
@@ -151,7 +154,7 @@ export function LocationPicker({
             ? t("log.location.locating")
             : t("log.location.useMine")
         }
-        variant="secondary"
+        variant={main ? "primary" : "secondary"}
         onPress={() => void useDevice()}
         testID="location-use-mine"
       />

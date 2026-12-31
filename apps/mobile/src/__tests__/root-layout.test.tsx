@@ -40,12 +40,16 @@ describe("root layout", () => {
     expect(
       await screen.findByRole("header", { name: "How are you feeling?" }),
     ).toBeTruthy();
-    expect(screen.queryByRole("header", { name: "Welcome" })).toBeNull();
+    expect(
+      screen.queryByRole("header", {
+        name: "What might be behind your bad days?",
+      }),
+    ).toBeNull();
   });
 
   it.each([
-    ["en", "Welcome", "Continue"],
-    ["de", "Willkommen", "Weiter"],
+    ["en", "What might be behind your bad days?", "Continue"],
+    ["de", "Was könnte hinter deinen schlechten Tagen stecken?", "Weiter"],
   ])("renders onboarding in %s", async (languageCode, title, cta) => {
     mockConsents = newUser();
     mockedGetLocales.mockReturnValue([{ languageCode }]);
@@ -58,7 +62,11 @@ describe("root layout", () => {
     mockConsents = newUser();
     mockedGetLocales.mockReturnValue([{ languageCode: "fr" }]);
     await renderRouter("./app", { initialUrl: "/" });
-    expect(await screen.findByRole("header", { name: "Welcome" })).toBeTruthy();
+    expect(
+      await screen.findByRole("header", {
+        name: "What might be behind your bad days?",
+      }),
+    ).toBeTruthy();
   });
 
   it("renders a tab placeholder screen", async () => {

@@ -40,6 +40,29 @@ function saved({ home, timezone, store }: HomeDaysRequest): DayRecord[] {
   }
 }
 
+const asHomeDays = (
+  { home, provider }: HomeDaysRequest,
+  days: DayRecord[],
+): HomeDays | null =>
+  !provider || days.length === 0
+    ? null
+    : {
+        home,
+        days,
+        source: provider.name,
+        attribution: provider.attribution ?? provider.name,
+      };
+
+const dayBefore = ({ now, timezone }: HomeDaysRequest, n: number) =>
+  dayKeyIn(new Date(now.getTime() - n * DAY_MS).toISOString(), timezone);
+
+const recent = (request: HomeDaysRequest): DayRecord[] =>
+  saved(request).filter((d) => d.date >= dayBefore(request, KEEP_DAYS));
+
+/** What is already on the phone, without asking anyone. */
+export const cachedHomeDays = (request: HomeDaysRequest): HomeDays | null =>
+  asHomeDays(request, recent(request));
+
 /**
  * Pollen, weather and air quality at home for each of the last 90 days, up to yesterday
  * (AAI-151). Asks only for days it doesn't have yet, so usually one short request a day.
@@ -48,23 +71,19 @@ function saved({ home, timezone, store }: HomeDaysRequest): DayRecord[] {
 export async function loadHomeDays(
   request: HomeDaysRequest,
 ): Promise<HomeDays | null> {
-  const { home, timezone, now, provider, store } = request;
+  const { home, timezone, provider, store } = request;
   if (!provider?.getDays) return null;
-  const dayBefore = (n: number) =>
-    dayKeyIn(new Date(now.getTime() - n * DAY_MS).toISOString(), timezone);
-  const first = dayBefore(KEEP_DAYS);
-  const yesterday = dayBefore(1);
-  let days = saved(request).filter((d) => d.date >= first);
+  let days = recent(request);
   const have = new Set(days.map((d) => d.date));
   let from: string | null = null;
   for (let n = KEEP_DAYS; n >= 1 && from === null; n--)
-    if (!have.has(dayBefore(n))) from = dayBefore(n);
+    if (!have.has(dayBefore(request, n))) from = dayBefore(request, n);
   if (from !== null) {
     const r = await provider.getDays({
       ...home,
       timezone,
       from,
-      to: yesterday,
+      to: dayBefore(request, 1),
     });
     if (r.ok) {
       const fresh = new Set(r.value.map((d) => d.date));
@@ -79,12 +98,5 @@ export async function loadHomeDays(
       }
     }
   }
-  return days.length === 0
-    ? null
-    : {
-        home,
-        days,
-        source: provider.name,
-        attribution: provider.attribution ?? provider.name,
-      };
+  return asHomeDays(request, days);
 }

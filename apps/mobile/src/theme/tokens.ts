@@ -25,6 +25,8 @@ export const lightColors = {
   focus: "#E8A400",
   scrim: "#00000066",
   backdrop: "#D8E8DF",
+  /** Bars that count days with symptoms. Green stays for what can be tapped. */
+  symptoms: "#C4623A",
 } as const;
 
 export type ThemeColors = Record<keyof typeof lightColors, string>;
@@ -51,6 +53,7 @@ export const darkColors: ThemeColors = {
   focus: "#F5C451",
   scrim: "#00000099",
   backdrop: "#0A1510",
+  symptoms: "#E9935F",
 };
 
 /** The flower and the faces: fixed picture colours, the same in both schemes. */
@@ -61,6 +64,7 @@ export const illustration = {
   ink: "#3B2F08",
   nose: "#E0694A",
   tear: "#7CC4E8",
+  leaf: "#5FAE86",
 } as const;
 
 export interface SeverityColors {
@@ -78,16 +82,16 @@ export type SeverityScale = readonly [
 
 export const lightSeverity: SeverityScale = [
   { fill: "#FBE7A6", text: "#4A3A05" },
-  { fill: "#BFE0CD", text: "#1C1C1E" },
-  { fill: "#5FAE86", text: "#1C1C1E" },
-  { fill: "#1E5C40", text: "#FFFFFF" },
+  { fill: "#F6C48F", text: "#3F2408" },
+  { fill: "#E58F62", text: "#2B1205" },
+  { fill: "#96432A", text: "#FFFFFF" },
 ];
 
 export const darkSeverity: SeverityScale = [
   { fill: "#4A4326", text: "#FBE7A6" },
-  { fill: "#2F5A44", text: "#F2F2EE" },
-  { fill: "#4FA37A", text: "#08261A" },
-  { fill: "#A6E3C2", text: "#08261A" },
+  { fill: "#70482A", text: "#FBE3CC" },
+  { fill: "#D9855A", text: "#2B1205" },
+  { fill: "#F6C9AE", text: "#3A1608" },
 ];
 
 /** The only spacing steps the spec allows (4 pt grid). */

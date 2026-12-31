@@ -2,7 +2,7 @@ import { err, ok, roundLocation, type DayRecord } from "core";
 import type { DaysRequest, WeatherProvider } from "providers";
 import { memoryStore } from "../../backend/mock";
 import { APP_STORAGE_PREFIX } from "../deletion/demoWipe";
-import { HOME_DAYS_KEY, loadHomeDays } from "./homeDays";
+import { cachedHomeDays, HOME_DAYS_KEY, loadHomeDays } from "./homeDays";
 
 const home = roundLocation({ lat: 48.21, lon: 16.37 });
 const record = (date: string): DayRecord => ({
@@ -73,6 +73,22 @@ describe("loadHomeDays (AAI-151)", () => {
     // Under the app's own prefix, so "delete everything" removes it.
     expect(HOME_DAYS_KEY.startsWith(APP_STORAGE_PREFIX)).toBe(true);
     expect(store.getItem(HOME_DAYS_KEY)).not.toBeNull();
+  });
+
+  it("gives what is on the phone without asking", async () => {
+    const { asked, load, store } = setup();
+    const cached = () =>
+      cachedHomeDays({
+        home,
+        timezone: "Europe/Vienna",
+        now: new Date("2026-05-22T12:00:00Z"),
+        provider: { name: "test", getContext: jest.fn() },
+        store,
+      });
+    expect(cached()).toBeNull();
+    await load("2026-05-20T12:00:00Z");
+    expect(cached()?.days).toHaveLength(88);
+    expect(asked).toHaveLength(1);
   });
 
   it("uses what it has without a connection, and nothing after a move", async () => {

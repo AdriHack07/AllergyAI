@@ -13,6 +13,8 @@ export interface Notifier {
   /** An id that is already planned is replaced. */
   schedule(id: string, at: Date, text: ReminderText): Promise<void>;
   cancel(id: string): Promise<void>;
+  /** Runs `listener` when a reminder is tapped. Returns the way to stop. */
+  onOpened(listener: () => void): () => void;
   /** Removes reminders already shown, once the app is open. */
   clearShown(): Promise<void>;
 }

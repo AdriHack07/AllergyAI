@@ -22,7 +22,7 @@ export interface PillButtonProps {
   disabled?: boolean;
 }
 
-export type ButtonVariant = "primary" | "secondary" | "danger";
+export type ButtonVariant = "primary" | "secondary" | "plain" | "danger";
 
 /** The full-pill button behind `PrimaryButton` and `Button`. */
 export function PillButton({
@@ -41,6 +41,7 @@ export function PillButton({
     : {
         primary: colors.onPrimary,
         secondary: colors.onPrimarySoft,
+        plain: colors.primary,
         danger: colors.onDangerFill,
       }[variant];
   return (
@@ -93,6 +94,8 @@ const makeStyles = ({ colors, shadows }: Theme) =>
       boxShadow: shadows.primaryButton,
     },
     secondary: { backgroundColor: colors.primarySoft },
+    /** Text only: the quiet way out beside a main action. */
+    plain: {},
     danger: { backgroundColor: colors.dangerFill },
     disabled: { backgroundColor: colors.fill, boxShadow: "none" },
     text: { textAlign: "center", flexShrink: 1 },

@@ -117,7 +117,7 @@ beforeEach(reduceMotion);
 describe("History", () => {
   it.each([
     ["en", "No episodes yet", "Log your first episode"],
-    ["de", "Noch keine Episoden", "Erste Episode erfassen"],
+    ["de", "Noch keine Einträge", "Ersten Eintrag machen"],
   ] as const)(
     "shows a translated empty state (%s)",
     async (locale, title, cta) => {
@@ -223,6 +223,21 @@ describe("History", () => {
     expect(screen.queryByTestId("history-add-fine")).toBeNull();
     const list = await store.list();
     expect(list.ok && list.value).toHaveLength(1);
+  });
+
+  it("shows what was around on a fine day", async () => {
+    const store = createMockCheckInStore(memoryStore());
+    setCheckInStore(store);
+    await store.create({
+      checked_at: new Date().toISOString(),
+      // The device's own, or it is already tomorrow there for some hours a night.
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      exposures: [{ category: "animal", item: "animals" }],
+      location: null,
+    });
+    await renderApp(createMockBackend(memoryStore()), "/timeline");
+    expect(await screen.findByText("You felt fine")).toBeTruthy();
+    expect(screen.getByText("Animals")).toBeTruthy();
   });
 
   it("puts an entry on the day it was where it was logged", async () => {
@@ -502,7 +517,7 @@ describe("Conditions around an entry (AAI-024)", () => {
   it("is translated", async () => {
     await show(ok, undefined, "de");
     expect(await screen.findByText("Hoch")).toBeTruthy();
-    expect(screen.getByText("52 % feucht")).toBeTruthy();
+    expect(screen.getByText("52 % Feuchte")).toBeTruthy();
   });
 
   it("maps AQI to EEA bands", () => {

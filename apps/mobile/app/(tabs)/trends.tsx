@@ -21,7 +21,11 @@ import { Screen } from "../../src/components/Screen";
 import { Segments } from "../../src/components/Segments";
 import { StateMessage } from "../../src/components/StateMessage";
 import { Text } from "../../src/components/Text";
-import { FactorList } from "../../src/features/analysis/FactorList";
+import {
+  Answer,
+  answerOf,
+  FactorList,
+} from "../../src/features/analysis/FactorList";
 import {
   enoughToCompare,
   HomeMissing,
@@ -36,7 +40,7 @@ import {
   useEntries,
   useKnownAllergies,
 } from "../../src/features/analysis/useEntries";
-import { WeekChart } from "../../src/features/analysis/WeekChart";
+import { ChartLegend, WeekChart } from "../../src/features/analysis/WeekChart";
 import {
   Attribution,
   fromContext,
@@ -50,7 +54,6 @@ import { usePremium } from "../../src/premium";
 import { PremiumGate } from "../../src/premium/PremiumGate";
 import { focusRing } from "../../src/theme/focusRing";
 import {
-  illustration,
   MIN_TOUCH_TARGET,
   radii,
   type PressState,
@@ -122,10 +125,29 @@ export default function AnalysisScreen() {
             }
           />
         )}
+        <ExampleRow />
         <HomeMissing />
       </Screen>
     );
   return <Analysis {...state} now={state.readAt} />;
+}
+
+/** The sample analysis, for as long as there is no answer of one's own to see. */
+function ExampleRow() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  return (
+    <ListGroup>
+      <ListRow
+        icon="search"
+        label={t("example.open")}
+        onPress={() => {
+          router.push("/example");
+        }}
+        testID="open-example"
+      />
+    </ListGroup>
+  );
 }
 
 /** What is still needed before anything can be compared, for everyone. */
@@ -228,6 +250,17 @@ function Analysis({
   const subject =
     symptom === null ? t("trends.allSymptoms") : symptomLabel(symptom, locale);
 
+  const answer = answerOf(result.factors);
+  // "Nothing stood out" is an answer only once there is enough to compare.
+  const enough = enoughToCompare(result.episodes.length, result.fineDays);
+  const rest = result.factors.filter((f) => f !== answer);
+  const factorContext = {
+    withUnlogged: result.unloggedDays > 0,
+    episodes,
+    weeks,
+    symptom,
+  };
+
   const fullReport = (
     <ListGroup>
       <ListRow
@@ -300,6 +333,25 @@ function Analysis({
           ))}
         </View>
       )}
+      <PremiumGate episodes={result.episodes.length} fineDays={result.fineDays}>
+        {answer ? (
+          <Answer
+            factor={answer}
+            period={windowText(result.window, locale, t)}
+            {...factorContext}
+          />
+        ) : (
+          !enough && (
+            <NotYet
+              episodes={result.episodes.length}
+              fineDays={result.fineDays}
+            />
+          )
+        )}
+      </PremiumGate>
+      <Text variant="footnote" style={styles.disclaimer}>
+        {t("analysis.disclaimer")}
+      </Text>
       <Segments
         label={t("analysis.period")}
         options={WEEK_OPTIONS.map((w) => ({
@@ -348,67 +400,31 @@ function Analysis({
             {picked.pollenText}
           </Text>
         ) : (
-          <View style={styles.legend}>
-            <Legend
-              color={colors.primary}
-              text={t("trends.weeklyTitle")}
-              style={styles}
-            />
-            <Legend
-              color={illustration.pollen}
-              text={t("analysis.averageOf", { pollen: pollenName })}
-              style={styles}
-            />
-          </View>
+          <ChartLegend pollen={pollenName} />
         )}
       </View>
 
-      <PremiumGate episodes={result.episodes.length} fineDays={result.fineDays}>
-        {!enoughToCompare(result.episodes.length, result.fineDays) && (
-          <NotYet
-            episodes={result.episodes.length}
-            fineDays={result.fineDays}
-          />
-        )}
-        <FactorList
-          // A new filter starts again with the first few.
-          key={`${String(weeks)} ${symptom ?? ""}`}
-          factors={result.factors}
-          withUnlogged={result.unloggedDays > 0}
-          episodes={episodes}
-          weeks={weeks}
-          symptom={symptom}
-        />
-        {fullReport}
-      </PremiumGate>
+      {paid && (
+        <>
+          {(rest.length > 0 || (answer === null && enough)) && (
+            <FactorList
+              // A new filter starts again with the first few.
+              key={`${String(weeks)} ${symptom ?? ""}`}
+              title={t(answer ? "analysis.otherFactors" : "analysis.factors")}
+              factors={rest}
+              {...factorContext}
+            />
+          )}
+          {fullReport}
+        </>
+      )}
+      {status !== "loading" && (!paid || answer === null) && <ExampleRow />}
       <HomeMissing />
       {status === "locked" &&
         (reportCredits > 0 || hasBoughtReport()) &&
         fullReport}
       {showsContext && <Attribution entries={[...episodes, ...checkIns]} />}
-      <Text variant="footnote" style={styles.disclaimer}>
-        {t("analysis.disclaimer")}
-      </Text>
     </Screen>
-  );
-}
-
-function Legend({
-  color,
-  text,
-  style,
-}: {
-  color: string;
-  text: string;
-  style: ReturnType<typeof makeStyles>;
-}) {
-  return (
-    <View style={style.legendItem}>
-      <View style={[style.swatch, { backgroundColor: color }]} />
-      <Text variant="footnote" style={style.secondary}>
-        {text}
-      </Text>
-    </View>
   );
 }
 
@@ -446,9 +462,6 @@ const makeStyles = ({ colors }: Theme) =>
       justifyContent: "space-between",
       columnGap: 8,
     },
-    legend: { flexDirection: "row", flexWrap: "wrap", columnGap: 16 },
-    legendItem: { flexDirection: "row", alignItems: "center", gap: 6 },
-    swatch: { width: 10, height: 10, borderRadius: 3 },
     disclaimer: {
       color: colors.textSecondary,
       textAlign: "center",
