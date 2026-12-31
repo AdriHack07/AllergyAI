@@ -14,18 +14,11 @@ const line = [
 const eyes = level === 1 ? [17, 31, 20, 2.2] : level === 2 ? [16, 32, 23, 1.9] : null;
 ---
 
-<svg class="face" data-level={level} aria-hidden="true" width={size} height={size} viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill={`var(--severity-${String(level)})`} /><path d={line} fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />{eyes && <><circle cx={eyes[0]} cy={eyes[2]} r={eyes[3]} fill="currentColor" /><circle cx={eyes[1]} cy={eyes[2]} r={eyes[3]} fill="currentColor" /></>}{level === 3 && <path d="M14 24c2 3 2.5 4 0 6c-2.500-2-2-3 0-6zM34 24c2 3 2.5 4 0 6c-2.500-2-2-3 0-6z" fill="var(--tear)" />}</svg>
+<svg class="face" data-level={level} style={`color:var(--severity-text-${String(level)})`} aria-hidden="true" width={size} height={size} viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill={`var(--severity-${String(level)})`} /><path d={line} fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />{eyes && <><circle cx={eyes[0]} cy={eyes[2]} r={eyes[3]} fill="currentColor" /><circle cx={eyes[1]} cy={eyes[2]} r={eyes[3]} fill="currentColor" /></>}{level === 3 && <path d="M14 24c2 3 2.5 4 0 6c-2.500-2-2-3 0-6zM34 24c2 3 2.5 4 0 6c-2.500-2-2-3 0-6z" fill="var(--tear)" />}</svg>
 
 <style>
   .face {
     display: block;
     flex: none;
-    color: var(--color-text);
-  }
-  .face[data-level="0"] {
-    color: #4a3a05;
-  }
-  .face[data-level="3"] {
-    color: #fff;
   }
 </style>

@@ -20,9 +20,25 @@
     "settings": "Profil"
   },
   "onboarding": {
-    "title": "Willkommen",
+    "title": "Was könnte hinter deinen schlechten Tagen stecken?",
     "body": "Erfasse Symptome und sieh mögliche Muster mit Wetter, Pollen und Luftqualität. Diese App gibt keine medizinischen Ratschläge.",
     "continue": "Weiter"
+  },
+  "example": {
+    "open": "Beispiel ansehen",
+    "title": "Eine Beispiel-Analyse",
+    "note": "Erfundene Einträge, nicht deine. Deine eigene Analyse kann anders aussehen oder nichts Klares finden.",
+    "back": "Zurück"
+  },
+  "firstDays": {
+    "open": "Deine ersten fünf Tage ansehen",
+    "title": "Deine ersten fünf Tage",
+    "progress": "Tag {{count}} von {{need}}",
+    "symptomDays_one": "{{count}} Tag mit Beschwerden",
+    "symptomDays_other": "{{count}} Tage mit Beschwerden",
+    "most_one": "Am häufigsten: {{symptom}} (an {{count}} Tag)",
+    "most_other": "Am häufigsten: {{symptom}} (an {{count}} Tagen)",
+    "next": "Als Nächstes: genug für einen Vergleich"
   },
   "placeholder": {
     "comingSoon": "Dieser Bildschirm ist noch nicht fertig."
@@ -56,13 +72,13 @@
       "cleaning_products": "Putzmittel",
       "new_cosmetics": "Neue Kosmetik",
       "cold_or_flu": "Erkältung",
-      "allergy_medicine": "Allergie-Medikament"
+      "allergy_medicine": "Allergiemittel"
     },
     "notes": "Notizen (optional)",
     "notesHint": "Bitte lass Namen und andere persönliche Angaben weg.",
     "save": "Speichern",
     "saving": "Wird gespeichert…",
-    "saveFailed": "Die Episode konnte nicht gespeichert werden. Deine Eingaben sind noch da, bitte versuch es erneut.",
+    "saveFailed": "Der Eintrag konnte nicht gespeichert werden. Deine Angaben sind noch da, bitte versuch es noch einmal.",
     "errors": {
       "symptomRequired": "Wähle mindestens eine Beschwerde.",
       "severityRequired": "Wähle, wie stark es ist.",
@@ -84,7 +100,7 @@
       "searchPlaceholder": "z. B. Wien",
       "noResults": "Keine passende Stadt gefunden.",
       "chosen": "Gewählter Ort",
-      "offline": "Die Ortssuche ist gerade nicht möglich. Bitte prüfe deine Verbindung.",
+      "offline": "Die Ortssuche ist gerade nicht möglich. Bitte prüf deine Verbindung.",
       "openSettings": "Einstellungen öffnen"
     },
     "savedOffline": "Auf diesem Gerät gespeichert. Es wird an dein Konto gesendet, sobald du online bist.",
@@ -100,7 +116,7 @@
     "troubleBreathing": "Atemnot oder Schwellung?",
     "tapHint": "Einmal tippen, schon gespeichert",
     "other": "Anderes",
-    "otherTitle": "Etwas anderes",
+    "otherTitle": "Andere Beschwerden",
     "moreCount": "{{count}} weitere",
     "add": {
       "location": "Ort",
@@ -110,7 +126,7 @@
     "around": "Um dich herum",
     "howLong": "Wie lange?",
     "minutes": "{{count}} Min.",
-    "keepOne": "Mindestens ein Symptom muss bleiben. Zum Entfernen den Eintrag löschen.",
+    "keepOne": "Mindestens eine Beschwerde muss bleiben. Wenn du den Eintrag nicht mehr brauchst, lösche ihn.",
     "hours": "{{count}} Std.",
     "exactStart": "Genauer Beginn"
   },
@@ -126,18 +142,18 @@
   "timeline": {
     "today": "Heute",
     "yesterday": "Gestern",
-    "emptyAction": "Erste Episode erfassen",
-    "loadFailedTitle": "Episoden konnten nicht geladen werden",
-    "loadFailedBody": "Beim Lesen deiner Einträge ist etwas schiefgelaufen. Es wurde nichts gelöscht. Bitte versuch es erneut.",
+    "emptyAction": "Ersten Eintrag machen",
+    "loadFailedTitle": "Deine Einträge konnten nicht geladen werden",
+    "loadFailedBody": "Beim Lesen deiner Einträge ist etwas schiefgelaufen. Es wurde nichts gelöscht. Bitte versuch es noch einmal.",
     "notSynced": "Noch nicht synchronisiert"
   },
   "episode": {
     "redFlagIndicator": "Notfallhinweis angezeigt",
     "edit": "Bearbeiten",
     "delete": "Löschen",
-    "deleteConfirm": "Diese Episode löschen? Das kann nicht rückgängig gemacht werden.",
+    "deleteConfirm": "Diesen Eintrag löschen? Das kann nicht rückgängig gemacht werden.",
     "deleteYes": "Ja, löschen",
-    "deleteFailed": "Die Episode konnte nicht gelöscht werden. Bitte versuch es erneut."
+    "deleteFailed": "Der Eintrag konnte nicht gelöscht werden. Bitte versuch es noch einmal."
   },
   "context": {
     "title": "Wetter, Pollen und Luftqualität",
@@ -156,7 +172,7 @@
       "grass": "Gräser",
       "mugwort": "Beifuß",
       "olive": "Olive",
-      "ragweed": "Ragweed"
+      "ragweed": "Ambrosia"
     },
     "pollenOutOfCoverage": "Keine Pollendaten für diesen Ort: Pollenvorhersagen gibt es nur für Europa.",
     "pollenUnavailable": "Keine Pollendaten für diesen Zeitpunkt.",
@@ -164,7 +180,7 @@
     "aqi": "Europäischer Luftqualitätsindex",
     "aqiBand": {
       "good": "gut",
-      "fair": "ausreichend",
+      "fair": "ordentlich",
       "moderate": "mäßig",
       "poor": "schlecht",
       "veryPoor": "sehr schlecht",
@@ -173,10 +189,10 @@
     "notAvailable": "Nicht verfügbar",
     "source": "Quelle",
     "state": {
-      "noLocation": "Für diese Episode wurde kein Ort gespeichert, daher gibt es keine Wetter-, Pollen- oder Luftqualitätsdaten. Über „Bearbeiten“ kannst du einen Ort hinzufügen.",
-      "pending": "Wetter-, Pollen- und Luftqualitätsdaten sind noch nicht geladen.",
-      "unavailable": "Wetter-, Pollen- und Luftqualitätsdaten konnten für diese Episode nicht geladen werden. Es wird nichts geschätzt.",
-      "outOfCoverage": "Für diesen Ort gibt es keine Wetter-, Pollen- oder Luftqualitätsdaten."
+      "noLocation": "Dieser Eintrag hat keinen Ort, daher gibt es keine Daten zu Wetter, Pollen und Luftqualität. Über „Bearbeiten“ kannst du einen Ort hinzufügen.",
+      "pending": "Wetter, Pollen und Luftqualität sind noch nicht geladen.",
+      "unavailable": "Wetter, Pollen und Luftqualität konnten für diesen Eintrag nicht geladen werden. Es wird nichts geschätzt.",
+      "outOfCoverage": "Für diesen Ort gibt es keine Daten zu Wetter, Pollen und Luftqualität."
     }
   },
   "auth": {
@@ -194,9 +210,9 @@
       "invalid_email": "Bitte gib eine gültige E-Mail-Adresse ein.",
       "invalid_code": "Dieser Code hat nicht funktioniert. Prüfe ihn oder fordere einen neuen an.",
       "rate_limited": "Zu viele Versuche. Bitte warte eine Minute und versuche es erneut.",
-      "network": "Keine Verbindung. Bitte versuche es erneut.",
+      "network": "Keine Verbindung. Bitte versuch es noch einmal.",
       "not_configured": "Diese Version ist noch mit keinem Server verbunden, daher ist die Anmeldung nicht verfügbar.",
-      "unknown": "Die Anmeldung hat nicht funktioniert. Bitte versuche es erneut."
+      "unknown": "Die Anmeldung hat nicht funktioniert. Bitte versuch es noch einmal."
     },
     "demoHint": "Demo: Es wird keine E-Mail verschickt. Gib beliebige 6 Ziffern ein."
   },
@@ -205,13 +221,12 @@
     "units": "Einheiten",
     "metric": "Metrisch (°C, km/h, mm)",
     "imperial": "Imperial (°F, mph, in)",
-    "home": "Wohnort (optional)",
     "metricShort": "Metrisch",
     "imperialShort": "Imperial",
     "homeShort": "Zuhause",
-    "notSet": "Nicht gesetzt",
+    "notSet": "Keine Angabe",
     "homeHint": "Wird für Wetter und Pollen genutzt, wenn ein Eintrag keinen Ort hat. Auf etwa 1 km gerundet gespeichert.",
-    "saveFailed": "Diese Einstellung konnte nicht gespeichert werden. Bitte versuche es erneut.",
+    "saveFailed": "Diese Einstellung konnte nicht gespeichert werden. Bitte versuch es noch einmal.",
     "account": "Konto",
     "privacy": "Datenschutz und Einwilligung",
     "consentGiven": "{{name}}: Einwilligung erteilt",
@@ -225,11 +240,11 @@
     "samplesAdded_one": "{{count}} Beispieleintrag hinzugefügt.",
     "samplesAdded_other": "{{count}} Beispieleinträge hinzugefügt.",
     "yourData": "Deine Daten",
-    "exportHint": "Eine Kopie von allem, was über dich gespeichert ist: deine Einträge mit ihren Wetterdaten, deine Einstellungen und dein letzter Bericht. JSON enthält alles; CSV hat eine Zeile pro Eintrag, für Tabellen.",
+    "exportHint": "Eine Kopie von allem, was über dich gespeichert ist: deine Einträge mit ihren Wetterdaten, deine Einstellungen und dein letzter Bericht. JSON enthält alles, CSV für Tabellen nur die Einträge mit Beschwerden.",
     "exportJson": "Alle meine Daten exportieren (JSON)",
     "exportCsv": "Meine Einträge exportieren (CSV)",
     "exportDone": "Deine Datei ist fertig.",
-    "exportFailed": "Die Datei konnte nicht erstellt werden. Bitte versuche es erneut.",
+    "exportFailed": "Die Datei konnte nicht erstellt werden. Bitte versuch es noch einmal.",
     "wipeTitle": "Alles löschen",
     "wipeHint": "Löscht alle deine Einträge, Berichte und Einstellungen von diesem Gerät. Exportiere deine Daten vorher, wenn du eine Kopie behalten möchtest.",
     "wipe": "Alles löschen",
@@ -243,7 +258,7 @@
       "imprint": "Impressum"
     },
     "wipeYes": "Ja, alles löschen",
-    "wipeFailed": "Deine Daten konnten nicht gelöscht werden. Bitte versuche es erneut.",
+    "wipeFailed": "Deine Daten konnten nicht gelöscht werden. Bitte versuch es noch einmal.",
     "wipeDone": "Alles wurde von diesem Gerät gelöscht.",
     "onPhone": "Deine Einträge bleiben auf diesem Handy.",
     "withdrawHintLocal": "Ein Widerruf stoppt die weitere Verarbeitung sofort.",
@@ -253,7 +268,7 @@
   },
   "states": {
     "noEpisodes": {
-      "title": "Noch keine Episoden",
+      "title": "Noch keine Einträge",
       "body": "Wenn du Beschwerden erfasst, erscheinen sie hier."
     },
     "offline": {
@@ -472,10 +487,10 @@
       "of": "{{n}} von {{total}}"
     },
     "benefit": {
-      "unlimited": "Unbegrenzt volle Berichte, zum Beispiel für dein Arztgespräch",
+      "unlimited": "Vollständige Berichte, so oft du willst, zum Beispiel für dein Arztgespräch",
       "live": "Mögliche Auslöser, aktuell mit jedem Eintrag",
       "pollen": "Pollenarten neben deinen Beschwerden",
-      "one": "Ein voller Bericht mit allen Einträgen bis jetzt",
+      "one": "Ein vollständiger Bericht mit allen Einträgen bis jetzt",
       "counts": "Mögliche Auslöser, und was dagegen spricht",
       "kept": "Bleibt ohne Abo auf diesem Handy"
     },
@@ -508,7 +523,7 @@
       "monthlyTrial_other": "{{count}} Tage gratis, danach {{price}} im Monat. Verlängert sich, bis du in deinen Apple-Kontoeinstellungen kündigst, spätestens einen Tag vor der nächsten Abbuchung.",
       "report": "{{price}} einmalig, kein Abo. Der Bericht wird nur auf diesem Handy gespeichert und kann auf keinem anderen wiederhergestellt werden."
     },
-    "limits": "Das ist keine Diagnose. Das Ergebnis kann auch sein, dass es zu wenig Hinweise gibt. Eintragen, Verlauf und Export bleiben gratis.",
+    "limits": "Das ist keine Diagnose. Das Ergebnis kann auch sein, dass es zu wenige Hinweise gibt. Eintragen, Verlauf und Export bleiben gratis.",
     "demoNote": "Demo: es wird nichts abgebucht.",
     "restore": "Kauf wiederherstellen",
     "termsLink": "Nutzungsbedingungen",
@@ -516,7 +531,7 @@
     "manage": "Abo verwalten",
     "endDemo": "Premium beenden (Demo)",
     "activeTitle": "Premium ist aktiv",
-    "activeBody": "Mögliche Auslöser und der volle Bericht sind in der Analyse offen.",
+    "activeBody": "Mögliche Auslöser und der vollständige Bericht sind in der Analyse offen.",
     "message": {
       "pending": "Dein Kauf wartet auf eine Freigabe. Er öffnet sich, sobald er freigegeben ist.",
       "nothingToRestore": "Für dieses Apple-Konto wurde kein aktives Abo gefunden.",
@@ -554,7 +569,7 @@
       "high": "Hoch"
     },
     "air": "Luft, {{band}}",
-    "humid": "{{value}} % feucht",
+    "humid": "{{value}} % Feuchte",
     "units": "Luft als Europäischer Luftqualitätsindex.",
     "showMonth": "{{month}}, Monat zeigen",
     "showWeek": "{{month}}, Woche zeigen",
@@ -577,6 +592,7 @@
     "noPollen": "keine Pollendaten",
     "factor": "Möglicher Auslöser",
     "factors": "Mögliche Auslöser",
+    "otherFactors": "Weitere mögliche Auslöser",
     "noFactors": "Rund um diese Episoden ist noch nichts aufgefallen. Ergänze beim Eintragen den Ort oder was um dich herum war.",
     "showAll": "Alle {{count}} zeigen",
     "ofEpisodes_one": "{{with}} von {{count}} Episode",
@@ -643,7 +659,7 @@
     "skip": "Jetzt nicht",
     "home": {
       "title": "Wo bist du zu Hause?",
-      "subtitle": "Für Pollen und Wetter um dich herum."
+      "subtitle": "Für Pollen und Wetter bei dir."
     },
     "reminder": {
       "title": "Wann sollen wir fragen?",
@@ -655,8 +671,8 @@
     "title": "Erinnerung",
     "off": "Aus",
     "body": "Geht's dir gut, reicht ein Tipp.",
-    "hint": "Einmal am Tag, und nicht an Tagen, an denen du schon eingetragen hast. Nach zwei Wochen ohne Öffnen der App hört sie auf.",
-    "blocked": "Mitteilungen für diese App sind in den Einstellungen deines Handys aus.",
+    "hint": "Einmal am Tag, aber nicht an Tagen, an denen du schon eingetragen hast. Wenn du die App zwei Wochen lang nicht öffnest, hört sie auf.",
+    "blocked": "Mitteilungen für diese App sind in den Einstellungen deines Handys ausgeschaltet.",
     "openSettings": "Einstellungen öffnen",
     "demo": "Demo: Die Erinnerung kommt nur in der Handy-App."
   },

@@ -152,6 +152,10 @@ async function capture(
   await page.getByRole("button", { name: /^(Continue|Weiter)$/ }).click();
   await byId(page, "consent-health_data").click();
   await byId(page, "consent-continue").click();
+  // Setup: the home place, then the reminder.
+  await byId(page, "setup-skip").click();
+  await byId(page, "setup-remind").waitFor();
+  await byId(page, "setup-skip").click();
   await byId(page, "face-0").waitFor();
   await seed(page);
 

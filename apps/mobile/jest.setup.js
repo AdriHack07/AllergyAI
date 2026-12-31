@@ -18,6 +18,7 @@ jest.mock("expo-notifications", () => ({
   scheduleNotificationAsync: () => Promise.resolve(""),
   cancelScheduledNotificationAsync: () => Promise.resolve(),
   dismissAllNotificationsAsync: () => Promise.resolve(),
+  addNotificationResponseReceivedListener: () => ({ remove: () => undefined }),
 }));
 
 // The widget lives outside the app and needs the native build; tests pass their own bridge.

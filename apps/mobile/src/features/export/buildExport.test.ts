@@ -79,6 +79,10 @@ describe("export on the demo build (AAI-032)", () => {
     expect(exportFileName("csv", now)).toBe(
       "allergyai-episodes-2026-05-20.csv",
     );
+    // The person's own date, not the one in UTC.
+    expect(exportFileName("json", new Date(2026, 4, 20, 0, 30))).toBe(
+      "allergyai-export-2026-05-20.json",
+    );
   });
 
   it("reports a storage failure instead of an empty file", async () => {

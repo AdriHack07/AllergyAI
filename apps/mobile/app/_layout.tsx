@@ -53,6 +53,7 @@ function Routes() {
       <Stack.Screen name="index" />
       <Stack.Screen name="onboarding" />
       <Stack.Screen name="about-analysis" />
+      <Stack.Screen name="example" />
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="sign-in" />
       </Stack.Protected>
@@ -64,6 +65,7 @@ function Routes() {
         <Stack.Screen name="report" />
         <Stack.Screen name="paywall" options={{ presentation: "modal" }} />
         <Stack.Screen name="trigger" />
+        <Stack.Screen name="first-days" />
         <Stack.Screen name="profile/[page]" />
       </Stack.Protected>
     </Stack>

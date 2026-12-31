@@ -23,11 +23,16 @@ describe("trigger analysis on simulated diaries", () => {
     expect(birch?.topRight).toBeGreaterThanOrEqual(0.9);
   });
 
-  it("helps people who only log bad days, once the air at home is known", () => {
-    const found = (run?: typeof entriesOnly) =>
-      average(scoreAll("badDaysOnly", 8, 40, run)).found;
-    expect(found()).toBeGreaterThan(2 * found(entriesOnly));
-  });
+  // Scores 80 rounds of diaries, 3 to 5 s, so the default limit of 5 s failed on a busy machine.
+  it(
+    "helps people who only log bad days, once the air at home is known",
+    { timeout: 30_000 },
+    () => {
+      const found = (run?: typeof entriesOnly) =>
+        average(scoreAll("badDaysOnly", 8, 40, run)).found;
+      expect(found()).toBeGreaterThan(2 * found(entriesOnly));
+    },
+  );
 
   it("gives the same diary for the same seed", () => {
     const [scenario] = SCENARIOS;

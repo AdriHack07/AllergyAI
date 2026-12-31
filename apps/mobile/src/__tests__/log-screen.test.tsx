@@ -283,6 +283,40 @@ describe("Today", () => {
     });
   });
 
+  it("keeps an edit when what was around is answered after it", async () => {
+    const backend = createMockBackend(memoryStore());
+    await renderLog(backend);
+    await press("face-1");
+    await press("symptom-sneezing");
+    await press("sheet-close");
+    await press("ongoing-open");
+    await press("symptom-itchy_eyes");
+    await press("sheet-close");
+    await screen.findByText(/Sneezing, Itchy eyes/);
+    await press("around-animals");
+    expect((await stored(backend))[0]).toMatchObject({
+      symptoms: ["sneezing", "itchy_eyes"],
+      exposures: [{ category: "animal", item: "animals" }],
+    });
+  });
+
+  it("carries what was around over when a symptom corrects Fine", async () => {
+    const backend = createMockBackend(memoryStore());
+    await renderLog(backend);
+    await press("face-0");
+    await press("around-animals");
+    await press("face-2");
+    await press("symptom-sneezing");
+    await press("sheet-close");
+    await screen.findByText("Feel better soon");
+    expect((await stored(backend))[0]).toMatchObject({
+      exposures: [{ category: "animal", item: "animals" }],
+      exposures_noted: true,
+    });
+    const list = await checkIns.list();
+    expect(list.ok && list.value).toEqual([]);
+  });
+
   it("keeps the last symptom of an entry that is only edited", async () => {
     const backend = createMockBackend(memoryStore());
     await backend.createEpisode(episode());

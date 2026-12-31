@@ -26,7 +26,7 @@ const nativeDriver = Platform.OS !== "web";
 
 /** Mirrors how the person feels. Decorative; the title says it in words. */
 export function Flower({ level }: { level: Level }) {
-  const { colors, severity, scheme } = useTheme();
+  const { colors, scheme } = useTheme();
   const reduced = useReducedMotion();
   const [sway] = useState(() => new Animated.Value(0));
   const [bounce] = useState(() => new Animated.Value(1));
@@ -110,7 +110,7 @@ export function Flower({ level }: { level: Level }) {
         />
         <Path
           d="M101 166c1-19 16-31 40-32-2 20-17 33-40 32z"
-          fill={severity[2].fill}
+          fill={illustration.leaf}
         />
         <G transform={`rotate(${String(HEAD_TILT[level])} 100 150)`}>
           <G
@@ -157,5 +157,5 @@ export function Flower({ level }: { level: Level }) {
 }
 
 const styles = StyleSheet.create({
-  box: { flex: 1, minHeight: 110, maxHeight: 340, alignSelf: "stretch" },
+  box: { flex: 1, minHeight: 72, maxHeight: 340, alignSelf: "stretch" },
 });

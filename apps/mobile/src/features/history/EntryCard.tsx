@@ -1,4 +1,9 @@
-import { HIGH_POLLEN, POLLEN_TYPES, type ContextSnapshot } from "core";
+import {
+  HIGH_POLLEN,
+  POLLEN_TYPES,
+  type ContextSnapshot,
+  type Exposure,
+} from "core";
 import { useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -156,6 +161,13 @@ function Frame({
   );
 }
 
+/** What was around, in the words of the buttons that stored it. */
+function useExposureNames() {
+  const { t } = useTranslation();
+  return (exposures: readonly Exposure[]) =>
+    exposures.map((e) => t(`log.exposure.${e.item}`, { defaultValue: e.item }));
+}
+
 /** One episode, complete: nothing hides behind a tap (FLOW-V2.md §5). */
 export function EpisodeCard({
   episode,
@@ -169,15 +181,11 @@ export function EpisodeCard({
   const styles = useStyles(makeStyles);
   const { t, i18n } = useTranslation();
   const locale = isLocale(i18n.language) ? i18n.language : "en";
+  const exposures = useExposureNames();
   // Only coordinates are stored, so a place other than home has no name to show.
   const place =
     episode.location?.source === "home" ? [t("history.atHome")] : [];
-  const around = [
-    ...place,
-    ...episode.exposures.map((e) =>
-      t(`log.exposure.${e.item}`, { defaultValue: e.item }),
-    ),
-  ].join(", ");
+  const around = [...place, ...exposures(episode.exposures)].join(", ");
   return (
     <Frame
       level={toLevel(episode.severity)}
@@ -227,15 +235,18 @@ export function FineCard({
   at,
   timezone,
   id,
+  exposures,
   onDelete,
 }: {
   at: string;
   timezone: string;
   id: string;
+  exposures: readonly Exposure[];
   onDelete: () => Promise<boolean>;
 }) {
   const { t, i18n } = useTranslation();
   const locale = isLocale(i18n.language) ? i18n.language : "en";
+  const around = useExposureNames()(exposures).join(", ");
   return (
     <Frame
       level={0}
@@ -244,7 +255,9 @@ export function FineCard({
       deleteQuestion={t("history.deleteFine")}
       onDelete={onDelete}
       testID={`checkin-item-${id}`}
-    />
+    >
+      {around !== "" && <Text variant="callout">{around}</Text>}
+    </Frame>
   );
 }
 
