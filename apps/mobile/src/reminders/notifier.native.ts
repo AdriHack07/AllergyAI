@@ -41,6 +41,13 @@ export function createNotifier(): Notifier | null {
       });
     },
     cancel: (id) => Notifications.cancelScheduledNotificationAsync(id),
+    onOpened: (listener) => {
+      const subscription =
+        Notifications.addNotificationResponseReceivedListener(listener);
+      return () => {
+        subscription.remove();
+      };
+    },
     clearShown: () => Notifications.dismissAllNotificationsAsync(),
   };
 }
