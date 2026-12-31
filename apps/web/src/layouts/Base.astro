@@ -11,8 +11,10 @@ interface Props {
   description: string;
   /** This page's path in each language; defaults to the home pages. */
   paths?: PagePaths;
+  /** Keeps the page out of search results (legal drafts). */
+  noindex?: boolean;
 }
-const { lang, title, description, paths = HOME } = Astro.props;
+const { lang, title, description, paths = HOME, noindex = false } = Astro.props;
 const href = (path: string) => new URL(path, site.url).href;
 const base = import.meta.env.BASE_URL;
 const font = (file: string) => withBase(base, `/fonts/${file}.woff2`);
@@ -32,6 +34,7 @@ const fontCss =
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={href(paths[lang])} />
     <link rel="alternate" hreflang="en" href={href(paths.en)} />
     <link rel="alternate" hreflang="de" href={href(paths.de)} />
