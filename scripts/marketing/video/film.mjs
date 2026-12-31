@@ -45,6 +45,11 @@ const CLIPS = {
     await tap(byId(page, "open-data"));
     await hold(2.6);
   },
+  /** The app's own sample analysis (made-up entries, labelled as an example). */
+  analysis: async ({ page, hold }) => {
+    await open(page, "/example");
+    await hold(4.5);
+  },
 };
 export const CLIP_NAMES = Object.keys(CLIPS);
 

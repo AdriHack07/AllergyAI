@@ -1,0 +1,74 @@
+{
+  "id": "app-03-kein-muster",
+  "kind": "app",
+  "from": "01-10",
+  "until": "12-31",
+  "title": "Einmal niesen ist noch kein Muster.",
+  "caption": "Viele Apps klingen gern sicher. {{name}} sagt lieber, was noch fehlt. Unter drei Einträgen steht da: noch nicht genug Hinweise. Danach zeigt das Allergietagebuch mögliche Auslöser, und auch, was dagegen spricht.",
+  "facts": [],
+  "scenes": [
+    {
+      "type": "flower",
+      "ground": "mint",
+      "mood": 2,
+      "action": "sneeze",
+      "say": [
+        {
+          "text": "*Hatschi!*"
+        },
+        {
+          "text": "Warum schon wieder?"
+        }
+      ]
+    },
+    {
+      "type": "flower",
+      "ground": "yellow",
+      "mood": 1,
+      "say": [
+        {
+          "text": "Einmal niesen ist noch *kein Muster.*"
+        }
+      ]
+    },
+    {
+      "type": "app",
+      "ground": "green",
+      "clip": "log",
+      "taps": 2,
+      "say": [
+        {
+          "text": "*{{name}}* ist ein Allergietagebuch.",
+          "voice": "Anter ist ein Allergietagebuch."
+        },
+        {
+          "text": "Du sammelst, was du *spürst.*"
+        }
+      ]
+    },
+    {
+      "type": "app",
+      "ground": "mint",
+      "clip": "analysis",
+      "taps": 0,
+      "say": [
+        {
+          "text": "Dann siehst du *mögliche Auslöser.*"
+        },
+        {
+          "text": "Und was *dagegen* spricht."
+        }
+      ]
+    },
+    {
+      "type": "flower",
+      "ground": "yellow",
+      "mood": 0,
+      "say": [
+        {
+          "text": "Damit hast du beim Arzt etwas *zum Zeigen.*"
+        }
+      ]
+    }
+  ]
+}

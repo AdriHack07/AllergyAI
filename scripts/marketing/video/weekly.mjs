@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // The video machine: research, script, film, voice, edit, post (docs/marketing/VIDEO.md).
-//   node scripts/marketing/video/weekly.mjs [--date YYYY-MM-DD] [--out dir]
+//   node scripts/marketing/video/weekly.mjs [--date YYYY-MM-DD] [--kind tip|app] [--out dir]
 //
 // MARKETING_VIDEO decides what happens with the result:
 //   (not set)  nothing runs in the workflow; by hand it makes the video and stops
 //   issue      opens a GitHub issue with the video and the text to post by hand
 //   draft      also puts it into Buffer as drafts to approve
 //   live       Buffer posts it by itself
+// MARKETING_STAGE decides what the videos ask for: soon (default), list or store (ending.mjs).
 import {
   appendFileSync,
   mkdirSync,
@@ -17,11 +18,15 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { fetchPollen, issueTitle, pickPost } from "../weekly.mjs";
 import { loadScripts, problems } from "./check.mjs";
+import { STAGES, endScene, fullCaption } from "./ending.mjs";
 import { createBuffer } from "./publish.mjs";
 import { render } from "./render.mjs";
 import { writeScript } from "./write.mjs";
 
 const LABEL = "marketing-video";
+/** Marks the videos that ask for something, so the next ones give again. */
+const APP_LABEL = "marketing-video-app";
+export const TIPS_PER_APP_VIDEO = 3;
 const MODES = ["issue", "draft", "live"];
 
 /** Next 18:00 in Vienna, when people are home. */
@@ -39,23 +44,46 @@ export function dueAt(now) {
   throw new Error("no 18:00 found");
 }
 
+/** Three helpful videos, then one about the app. `issues` come newest first. */
+export function dueKind(issues) {
+  const last = issues.slice(0, TIPS_PER_APP_VIDEO);
+  const asked = last.some((i) => i.labels?.some((l) => l.name === APP_LABEL));
+  return last.length < TIPS_PER_APP_VIDEO || asked ? "tip" : "app";
+}
+
 /** Hand-written scripts first, then new ones from the research. */
-export async function chooseScript({ date, pollen, usedTitles, results, key }) {
-  const ready = pickPost(loadScripts(), date, pollen, usedTitles);
-  if (ready) return ready;
-  return writeScript(
-    {
+export async function chooseScript({
+  date,
+  kind,
+  pollen,
+  usedTitles,
+  results,
+  key,
+}) {
+  const ready = (wanted) =>
+    pickPost(
+      loadScripts().filter((s) => s.kind === wanted),
       date,
+      pollen,
+      usedTitles,
+    );
+  const script = ready(kind) ?? (await writeScript(research(kind), { key }));
+  // An extra tip never hurts; an extra app video would break the rhythm.
+  return script ?? (kind === "app" ? ready("tip") : null);
+
+  function research(wanted) {
+    return {
+      date,
+      kind: wanted,
       pollen_vienna_next_days_grains_per_m3: pollen,
       recent_titles: usedTitles.slice(0, 40),
       how_earlier_videos_did: results,
-    },
-    { key },
-  );
+    };
+  }
 }
 
-export function issueText({ script, name, posted, mode, runUrl }) {
-  const said = script.scenes
+export function issueText({ script, stage, name, posted, mode, runUrl }) {
+  const said = [...script.scenes, endScene(script, stage)]
     .flatMap((s) => s.say.map((l) => l.text.replaceAll("*", "")))
     .join(" ");
   const intro = posted
@@ -69,7 +97,7 @@ export function issueText({ script, name, posted, mode, runUrl }) {
   return [
     intro,
     `Video: [download](${runUrl}) (at the bottom, under Artifacts)`,
-    `**${script.title}**\n\n\`\`\`text\n${script.caption}\n\`\`\``,
+    `**${script.title}**\n\n\`\`\`text\n${fullCaption(script, stage)}\n\`\`\``,
     `Spoken: ${said}`,
   ]
     .join("\n\n")
@@ -97,6 +125,9 @@ async function main() {
   const mode = env.MARKETING_VIDEO || null;
   if (mode && !MODES.includes(mode))
     throw new Error(`MARKETING_VIDEO must be one of ${MODES.join(", ")}`);
+  const stage = env.MARKETING_STAGE || "soon";
+  if (!STAGES.includes(stage))
+    throw new Error(`MARKETING_STAGE must be one of ${STAGES.join(", ")}`);
   const buffer = env.BUFFER_API_KEY ? createBuffer(env.BUFFER_API_KEY) : null;
   if ((mode === "draft" || mode === "live") && !buffer)
     throw new Error(
@@ -116,8 +147,10 @@ async function main() {
     return;
   }
 
+  const kind = option("--kind") ?? dueKind(issues);
   const script = await chooseScript({
     date,
+    kind,
     pollen: await fetchPollen(),
     usedTitles: issues.map((i) => i.title),
     results: buffer ? await buffer.results() : [],
@@ -134,8 +167,8 @@ async function main() {
   const { name } = JSON.parse(readFileSync("apps/web/src/site.json", "utf8"));
   const fill = (s) => s.replaceAll("{{name}}", name);
   writeFileSync(join(out, "script.json"), JSON.stringify(script, null, 2));
-  writeFileSync(join(out, "caption.txt"), fill(script.caption));
-  const video = await render(script, out);
+  writeFileSync(join(out, "caption.txt"), fill(fullCaption(script, stage)));
+  const video = await render(script, out, stage);
   console.log(`${script.id}: ${video.seconds.toFixed(1)} s, ${video.file}`);
   if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, "made=true\n");
   if (!mode) return;
@@ -146,7 +179,7 @@ async function main() {
       : await buffer.post({
           file: video.file,
           title: fill(script.title),
-          caption: fill(script.caption),
+          caption: fill(fullCaption(script, stage)),
           coverMs: Math.round(video.cover * 1000),
           dueAt: dueAt(new Date()),
           draft: mode === "draft",
@@ -158,12 +191,13 @@ async function main() {
       title: issueTitle(script, date.slice(0, 4)),
       body: issueText({
         script,
+        stage,
         name,
         posted,
         mode,
         runUrl: `https://github.com/${repo}/actions/runs/${env.GITHUB_RUN_ID}`,
       }),
-      labels: [LABEL],
+      labels: script.kind === "app" ? [LABEL, APP_LABEL] : [LABEL],
       assignees: [repo.split("/")[0]],
     }),
   });

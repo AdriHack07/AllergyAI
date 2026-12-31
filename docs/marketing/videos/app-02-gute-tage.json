@@ -1,0 +1,68 @@
+{
+  "id": "app-02-gute-tage",
+  "kind": "app",
+  "from": "01-10",
+  "until": "12-31",
+  "title": "Heute war nichts. Schreib's auf.",
+  "caption": "Erst mit den guten Tagen kannst du die schlechten vergleichen. In {{name}}, dem Allergietagebuch, geht das mit einem Fingertipp.\n\nWie war dein Tag heute?",
+  "facts": [],
+  "scenes": [
+    {
+      "type": "flower",
+      "ground": "yellow",
+      "mood": 1,
+      "say": [
+        {
+          "text": "Du rätselst, *warum* du niest?"
+        }
+      ]
+    },
+    {
+      "type": "flower",
+      "ground": "green",
+      "mood": 0,
+      "say": [
+        {
+          "text": "Dann schreib auf, wann du *nicht* niest."
+        }
+      ]
+    },
+    {
+      "type": "app",
+      "ground": "mint",
+      "clip": "today",
+      "taps": 0,
+      "say": [
+        {
+          "text": "In *{{name}},* dem Allergietagebuch,",
+          "voice": "In Anter, dem Allergietagebuch,"
+        },
+        {
+          "text": "reicht dafür ein *Fingertipp.*"
+        }
+      ]
+    },
+    {
+      "type": "app",
+      "ground": "yellow",
+      "clip": "history",
+      "taps": 1,
+      "say": [
+        {
+          "text": "Gute und schlechte Tage, *nebeneinander.*"
+        }
+      ]
+    },
+    {
+      "type": "app",
+      "ground": "mint",
+      "clip": "analysis",
+      "taps": 0,
+      "say": [
+        {
+          "text": "So werden *mögliche Auslöser* sichtbar."
+        }
+      ]
+    }
+  ]
+}

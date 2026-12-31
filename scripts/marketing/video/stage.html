@@ -41,6 +41,9 @@
     display: grid;
     place-items: center;
   }
+  .app.paid-clip .words {
+    height: 230px;
+  }
   .app .line {
     grid-area: 1/1;
   }
@@ -126,32 +129,87 @@
   .paid {
     position: absolute;
     left: 50%;
-    top: 462px;
+    top: 434px;
     transform: translateX(-50%);
-    font: 34px/1 Label;
+    white-space: nowrap;
+    font: 32px/1 Label;
     padding: 14px 26px;
     border-radius: 99px;
     background: #ffffffd0;
     color: #145238;
   }
+  /* A tip: a big drawing on a white disc, with its number. */
+  .tip .words {
+    font-size: 100px;
+  }
+  .tip .line {
+    margin-bottom: 26px;
+  }
+  .disc {
+    position: absolute;
+    left: 50%;
+    top: 860px;
+    width: 680px;
+    height: 680px;
+    margin-left: -340px;
+    border-radius: 50%;
+    background: #fff;
+  }
+  .disc svg {
+    position: absolute;
+    inset: 90px;
+    width: 500px;
+    height: 500px;
+    overflow: visible;
+  }
+  .number {
+    position: absolute;
+    left: 14px;
+    top: 14px;
+    width: 156px;
+    height: 156px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font: 92px/1 Title;
+    background: #e8705a;
+    color: #fff;
+  }
+  .button {
+    position: absolute;
+    left: 50%;
+    top: 1160px;
+    padding: 34px 70px;
+    border-radius: 99px;
+    font: 56px/1 Label;
+    white-space: nowrap;
+    background: #fff;
+    color: #145238;
+    box-shadow: 0 24px 60px #0b2a1c40;
+  }
+  .button svg {
+    height: 52px;
+    margin: -6px 22px -6px -6px;
+    vertical-align: middle;
+  }
   .end .icon {
     position: absolute;
     left: 50%;
-    top: 470px;
-    width: 340px;
-    margin-left: -170px;
-    border-radius: 78px;
+    top: 300px;
+    width: 300px;
+    margin-left: -150px;
+    border-radius: 69px;
     box-shadow: 0 30px 70px #0b2a1c55;
   }
   .end .words {
-    top: 900px;
+    top: 680px;
     font-size: 96px;
   }
   .small {
     position: absolute;
     left: 90px;
     right: 90px;
-    top: 1330px;
+    top: 1370px;
     text-align: center;
     font: 34px/1.5 Label;
     opacity: 0.85;
@@ -242,10 +300,236 @@
     list: (s) =>
       words(s.say) +
       flower(s.mood, s.ground === "green" ? "#B9DCC8" : "#1E7A52"),
+    tip: (s) =>
+      `${words(s.say)}<div class="disc"><svg viewBox="0 0 100 100">${DRAWING[s.icon]}</svg>${s.n ? `<b class="number">${s.n}</b>` : ""}</div>`,
     app: (s) =>
-      `${words(s.say)}${s.paid ? `<p class="paid">${data.paid}</p>` : ""}<div class="phone"><div class="screen"><canvas width="804" height="1636"></canvas>${BAR}<div class="finger"></div></div></div>`,
+      `${words(s.say)}${data.paid[s.clip] ? `<p class="paid">${data.paid[s.clip]}</p>` : ""}<div class="phone"><div class="screen"><canvas width="804" height="1636"></canvas>${BAR}<div class="finger"></div></div></div>`,
     end: (s) =>
-      `<img class="icon" src="${data.icon}">${words(s.say)}<p class="small">${data.small}</p>`,
+      `<img class="icon" src="${data.icon}">${words(s.say)}<div class="button"><svg viewBox="0 0 24 24">${line(SIGN[s.button], "#1E7A52", 3)}</svg>${s.button}</div><p class="small">${s.small.join("<br>")}</p>`,
+  };
+
+  const line = (d, colour, width = 5) =>
+    `<path d="${d}" fill="none" stroke="${colour}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const shape = (d, colour) => `<path d="${d}" fill="${colour}"/>`;
+  const dots = (list, r = 3.2, colour = "#E9B93A") =>
+    list
+      .map(
+        ([x, y]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${colour}"/>`,
+      )
+      .join("");
+  const [LEAF, LIGHT, SUN, NOSE, SKY, INK] = [
+    "#1E7A52",
+    "#5FAE86",
+    "#F2C94C",
+    "#E8705A",
+    "#7DB9E8",
+    "#3D3210",
+  ];
+  const DRAWING = {
+    tissue:
+      shape(
+        "M30 52C24 30 40 34 44 14C54 26 60 10 68 22C78 34 70 40 74 52Z",
+        "#D8E8DF",
+      ) +
+      `<rect x="10" y="48" width="80" height="42" rx="9" fill="${LEAF}"/><rect x="28" y="45" width="48" height="8" rx="4" fill="#145238"/>` +
+      shape("M50 60C58 70 60 74 50 82C40 74 42 70 50 60Z", SKY),
+    eye:
+      shape("M4 50C24 18 76 18 96 50C76 82 24 82 4 50Z", "#D8E8DF") +
+      `<circle cx="50" cy="50" r="20" fill="${LEAF}"/><circle cx="50" cy="50" r="9" fill="${INK}"/><circle cx="57" cy="43" r="4" fill="#fff"/>` +
+      line("M16 24L22 32M36 13L39 23M64 13L61 23M84 24L78 32", NOSE),
+    calendar:
+      `<rect x="8" y="16" width="84" height="76" rx="12" fill="#D8E8DF"/><path d="M8 40V28a12 12 0 0 1 12-12h60a12 12 0 0 1 12 12v12z" fill="${LEAF}"/>` +
+      line("M30 8V24M70 8V24", INK, 6) +
+      dots(
+        [
+          [26, 54],
+          [42, 54],
+          [58, 54],
+          [74, 54],
+          [26, 68],
+          [42, 68],
+          [58, 68],
+        ],
+        5,
+        LIGHT,
+      ) +
+      dots(
+        [
+          [74, 68],
+          [26, 81],
+          [42, 81],
+        ],
+        5,
+        NOSE,
+      ),
+    catkin:
+      line("M8 14C34 6 66 12 94 8", "#8A6B3F", 6) +
+      [24, 48, 72]
+        .map(
+          (x, i) =>
+            `<rect x="${x - 7}" y="${13 + i}" width="14" height="${50 + (i % 2) * 14}" rx="7" fill="${SUN}"/>` +
+            line(
+              `M${x - 4} ${26 + i}h8M${x - 4} ${36 + i}h8M${x - 4} ${46 + i}h8`,
+              "#D9AC2B",
+              2.5,
+            ),
+        )
+        .join("") +
+      dots([
+        [22, 82],
+        [40, 90],
+        [58, 80],
+        [78, 88],
+        [88, 72],
+      ]),
+    birch:
+      `<circle cx="50" cy="34" r="30" fill="${LIGHT}"/><circle cx="28" cy="46" r="19" fill="${LEAF}"/><circle cx="73" cy="47" r="18" fill="${LEAF}"/>` +
+      `<rect x="43" y="46" width="14" height="50" rx="4" fill="#F3F2EE" stroke="#CFCBC0" stroke-width="1.5"/>` +
+      line("M44 62h6M51 72h5M44 82h7", INK, 3) +
+      line("M8 96H92", LEAF),
+    grass:
+      line(
+        "M30 96C30 70 26 50 16 34M50 96C50 66 50 44 50 26M70 96C70 70 74 50 84 34M40 96C38 80 36 72 30 64M60 96C62 80 64 72 70 64",
+        LEAF,
+      ) +
+      [
+        [16, 30, -24],
+        [50, 20, 0],
+        [84, 30, 24],
+      ]
+        .map(
+          ([x, y, a]) =>
+            `<ellipse cx="${x}" cy="${y}" rx="6.5" ry="17" fill="${SUN}" transform="rotate(${a} ${x} ${y})"/>`,
+        )
+        .join("") +
+      dots([
+        [33, 14],
+        [68, 10],
+        [34, 40],
+        [66, 42],
+      ]),
+    weed:
+      line("M50 96V20M50 70L26 54M50 70L74 54M50 48L30 34M50 48L70 34", LEAF) +
+      [
+        [50, 18, 0],
+        [24, 48, -40],
+        [76, 48, 40],
+        [28, 30, -40],
+        [72, 30, 40],
+      ]
+        .map(
+          ([x, y, a]) =>
+            `<ellipse cx="${x}" cy="${y}" rx="6" ry="15" fill="${LIGHT}" transform="rotate(${a} ${x} ${y})"/>`,
+        )
+        .join("") +
+      dots([
+        [12, 66],
+        [88, 68],
+        [12, 20],
+        [88, 16],
+        [40, 6],
+        [64, 84],
+      ]),
+    notebook:
+      `<rect x="16" y="8" width="66" height="84" rx="8" fill="${LEAF}"/><rect x="28" y="16" width="46" height="68" rx="3" fill="#fff"/>` +
+      line("M36 32h30M36 45h30M36 58h18", LIGHT) +
+      `<g transform="rotate(38 74 68)"><rect x="69" y="38" width="11" height="42" rx="2" fill="${SUN}"/><path d="M69 80h11l-5.500 11z" fill="${INK}"/></g>`,
+    shower:
+      line("M14 94V20a12 12 0 0 1 24 0v6", "#9AA8A0", 7) +
+      shape("M16 40a22 14 0 0 1 44 0z", LEAF) +
+      line("M24 50L20 62M38 50V64M52 50L56 62", SKY) +
+      `<circle cx="70" cy="76" r="17" fill="${SUN}"/>` +
+      shape("M52 74C52 50 88 50 88 74C80 64 62 64 52 74Z", "#8A6B3F") +
+      line("M64 77v2M76 77v2M65 85c3 3 7 3 10 0", INK, 2.5),
+    shirt:
+      shape(
+        "M34 12L6 28L16 48L26 43V90H74V43L84 48L94 28L66 12C62 24 38 24 34 12Z",
+        LIGHT,
+      ) +
+      dots(
+        [
+          [38, 46],
+          [58, 38],
+          [48, 60],
+          [64, 68],
+          [36, 76],
+          [56, 80],
+        ],
+        3.6,
+      ),
+    laundry:
+      line("M4 18C34 28 66 28 96 18", INK, 3.5) +
+      shape("M14 24L10 34L15 39L19 36V66H43V36L47 39L52 34L44 25Z", LIGHT) +
+      shape("M60 26H86V74H75L73 44L71 74H60Z", SKY) +
+      line("M22 20v9M40 22v9M63 22v9M83 19v9", NOSE, 4) +
+      shape("M30 74C35 81 36 85 30 90C24 85 25 81 30 74Z", SKY),
+    field:
+      `<circle cx="76" cy="24" r="14" fill="${SUN}"/>` +
+      shape("M0 70C24 52 54 56 100 68V96H0Z", LIGHT) +
+      shape("M0 82C36 70 64 78 100 84V96H0Z", LEAF) +
+      shape("M16 44L36 28L56 44V68H16Z", "#F3F2EE") +
+      shape("M10 46L36 24L62 46Z", NOSE) +
+      `<rect x="30" y="50" width="12" height="18" fill="#8A6B3F"/>`,
+    city:
+      `<path d="M78 8a16 16 0 1 0 14 24a18 18 0 0 1-14-24z" fill="${SUN}"/>` +
+      `<rect x="6" y="40" width="26" height="54" fill="${LIGHT}"/><rect x="34" y="16" width="28" height="78" fill="${LEAF}"/><rect x="64" y="50" width="30" height="44" fill="${LIGHT}"/>` +
+      [
+        [13, 48],
+        [22, 48],
+        [13, 62],
+        [41, 26],
+        [51, 40],
+        [41, 54],
+        [51, 68],
+        [71, 60],
+        [83, 74],
+      ]
+        .map(
+          ([x, y]) =>
+            `<rect x="${x}" y="${y}" width="5" height="7" fill="${SUN}"/>`,
+        )
+        .join(""),
+    window:
+      `<rect x="26" y="8" width="60" height="80" rx="4" fill="${SKY}"/><rect x="26" y="8" width="60" height="80" rx="4" fill="none" stroke="${LEAF}" stroke-width="7"/>` +
+      `<path d="M26 8L6 18V98L26 88Z" fill="#D8E8DF" stroke="${LEAF}" stroke-width="6" stroke-linejoin="round"/>` +
+      line(
+        "M42 34c8-8 14 6 22-2s8-2 10-2M42 54c8-8 14 6 22-2s8-2 10-2",
+        "#fff",
+      ),
+    rain:
+      `<circle cx="34" cy="40" r="20" fill="#C9D6D0"/><circle cx="58" cy="32" r="24" fill="#C9D6D0"/><circle cx="76" cy="44" r="16" fill="#C9D6D0"/><rect x="32" y="40" width="46" height="20" rx="8" fill="#C9D6D0"/>` +
+      line(
+        "M30 70L25 82M46 70L41 82M62 70L57 82M78 70L73 82M38 86L35 94M70 86L67 94",
+        SKY,
+      ),
+    apple:
+      shape(
+        "M50 32C30 18 10 32 12 56C14 80 32 98 50 90C68 98 86 80 88 56C90 32 70 18 50 32Z",
+        NOSE,
+      ) +
+      line("M50 32C50 22 54 14 60 8", "#8A6B3F") +
+      shape("M56 22C64 8 78 8 86 12C82 24 68 28 56 22Z", LIGHT) +
+      line("M24 52C24 44 28 38 34 36", "#fff", 4),
+    sos:
+      `<circle cx="50" cy="50" r="44" fill="${NOSE}"/>` +
+      `<text x="50" y="64" text-anchor="middle" font-family="Title" font-size="39" fill="#fff">112</text>`,
+    mower:
+      line("M8 14L18 18L40 62", INK, 6) +
+      shape("M30 58H84L92 80H28Z", LEAF) +
+      `<rect x="46" y="44" width="26" height="16" rx="4" fill="${NOSE}"/><circle cx="36" cy="84" r="11" fill="${INK}"/><circle cx="82" cy="84" r="11" fill="${INK}"/><circle cx="36" cy="84" r="4" fill="#fff"/><circle cx="82" cy="84" r="4" fill="#fff"/>` +
+      dots([
+        [86, 48],
+        [94, 34],
+        [80, 26],
+        [66, 30],
+        [92, 60],
+        [58, 18],
+      ]),
+  };
+  const SIGN = {
+    Speichern: "M5 2h14v20l-7-6-7 6z",
+    Folgen: "M12 3v18M3 12h18",
+    "Link im Profil": "M12 3v16M5 12l7 7 7-7",
   };
 
   // The same scatter in every run.
@@ -263,7 +547,7 @@
     data.scenes.forEach((s, i) => {
       const [ground, ink, accent] = GROUND[s.ground];
       const el = document.createElement("section");
-      el.className = `scene ${s.type}`;
+      el.className = `scene ${s.type}${data.paid[s.clip] ? " paid-clip" : ""}`;
       el.style.cssText = `background:${ground};color:${ink};z-index:${i}`;
       el.innerHTML = TYPES[s.type](s);
       accents(el, accent);
@@ -271,7 +555,13 @@
       s.el = el;
       // Shrink until every word fits and nothing runs into the picture.
       const box = el.querySelector(".words");
-      const limit = { app: 300, list: 760, end: 380, flower: 560 }[s.type];
+      const limit = {
+        app: data.paid[s.clip] ? 225 : 300,
+        list: 760,
+        end: 420,
+        flower: 560,
+        tip: 590,
+      }[s.type];
       let size = parseFloat(getComputedStyle(box).fontSize);
       const tall = () =>
         s.type === "app"
@@ -429,7 +719,17 @@
           finger.style.transform = `scale(${1.25 - 0.4 * press + 0.5 * smooth(d / 0.35)})`;
         }
       }
+      if (s.type === "tip") {
+        const grow = pop((local + 0.05) / 0.5);
+        el.querySelector(".disc").style.transform =
+          `scale(${grow}) rotate(${Math.sin(local * 2.1) * 1.4}deg)`;
+      }
       if (s.type === "end") {
+        // The button arrives with the last line and is pressed once.
+        const from = local - (s.say.at(-1).at - s.start) - 0.25;
+        const press = Math.exp(-(((from - 1.1) / 0.12) ** 2));
+        el.querySelector(".button").style.transform =
+          `translateX(-50%) scale(${pop(from / 0.4) * (1 - 0.1 * press)})`;
         el.querySelector(".icon").style.transform =
           `scale(${pop((local + 0.05) / 0.5)})`;
         el.querySelector(".small").style.opacity =

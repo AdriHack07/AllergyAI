@@ -290,6 +290,10 @@ Adrien saw only "Close pull request" on #50: main had moved on and branch protec
 
 **Needs Adrien:** Buffer, Instagram, TikTok and YouTube accounts, and the tone of the videos.
 
+## 2026-12-31: Videos that help first (Claude)
+
+- Adrien's feedback on the first videos: unclear what the app does and who it is for, no call to action, and more free helpful content. Three tip videos now come before each app video, the checks enforce the rest, and 12 new scripts replace the first eight (PR 145).
+
 ## 2026-12-31: store screenshots for the new design
 
 - All 12 App Store screenshots redrawn after #193 (warm faces, answer-first Analysis). The script now skips the setup questions that came with #183; without that it stopped.

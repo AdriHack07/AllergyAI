@@ -223,6 +223,7 @@ Adrien has no budget for an Anthropic key and asked for one of Google's free one
 - Sign-up list (AAI-041): links in the emails carry the entry id signed with a server secret, so no token is stored. Confirming and unsubscribing need a button press, because mail scanners open links. Unconfirmed addresses are deleted after 7 days, unsubscribed ones at once.
 - The forecast is one Open-Meteo request a week on the free tier. It moves to the commercial plan together with the app (D5).
 - Videos (2026-12-30, Adrien asked for a fully automated engine: research, content, filming, editing, posting): `marketing-video` makes two a week on a GitHub runner and posts them through Buffer, off until `MARKETING_VIDEO` is set. "Filming" means recording the real app, not a person. Voice, tune and editing run without paid services. Gemini writes scripts only after the hand-written ones, and only facts listed with a source get through. See `docs/marketing/VIDEO.md`.
+- Give, give, give, ask (Adrien, 2026-12-31): three videos with a sourced allergy tip, then one about the app. App videos have to say who it is for, what it is and what it shows, and end with a call to action. `MARKETING_STAGE` keeps that call true: follow us, sign up, or App Store.
 
 ## D28. First App Store release runs on the phone — Decided (Adrien), 2026-12-22
 

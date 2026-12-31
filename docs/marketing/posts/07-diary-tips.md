@@ -1,5 +1,5 @@
 ---
-from: 02-15
+from: 01-08
 until: 06-30
 ground: mint
 headline_de: Fünf Dinge fürs *Allergietagebuch*.
@@ -16,7 +16,7 @@ headline_en: Five things for your *allergy diary*.
 
 Das geht in jedem Notizbuch. Nimm es zum nächsten Arzttermin mit. Dort hilft es mehr als „irgendwann im Frühling“.
 
-Speichern für die Birkenzeit.
+Speichern für die Birkenzeit, folgen für mehr.
 
 ## EN
 
@@ -28,4 +28,4 @@ Speichern für die Birkenzeit.
 
 Any notebook will do. Take it to your next doctor's appointment, where it says more than "some time in spring".
 
-Save this for birch season.
+Save this for birch season, and follow for more.

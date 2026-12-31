@@ -5,6 +5,8 @@ import { describe, expect, it, vi } from "vitest";
 // @ts-expect-error -- plain ESM script without type declarations
 import * as checkModule from "../marketing/video/check.mjs";
 // @ts-expect-error -- plain ESM script without type declarations
+import * as endingModule from "../marketing/video/ending.mjs";
+// @ts-expect-error -- plain ESM script without type declarations
 import * as publishModule from "../marketing/video/publish.mjs";
 // @ts-expect-error -- plain ESM script without type declarations
 import * as weeklyModule from "../marketing/video/weekly.mjs";
@@ -21,6 +23,7 @@ interface Scene {
 }
 interface Script {
   id: string;
+  kind: string;
   title: string;
   caption: string;
   facts: string[];
@@ -41,7 +44,19 @@ const { createBuffer } = publishModule as {
     results: () => Promise<unknown[]>;
   };
 };
-const { chooseScript, dueAt, issueText } = weeklyModule as {
+const { endScene, fullCaption } = endingModule as {
+  endScene: (
+    script: Script,
+    stage: string,
+  ) => {
+    say: { text: string }[];
+    button: string;
+    small: string[];
+  };
+  fullCaption: (script: Script, stage: string) => string;
+};
+const { chooseScript, dueAt, dueKind, issueText } = weeklyModule as {
+  dueKind: (issues: object[]) => string;
   chooseScript: (input: object) => Promise<Script | null>;
   dueAt: (now: Date) => string;
   issueText: (input: object) => string;
@@ -51,8 +66,9 @@ const { writeScript } = writeModule as {
 };
 
 const scripts = loadScripts();
-const [first] = scripts;
-if (!first) throw new Error("no scripts");
+const first = scripts.find((s) => s.kind === "app");
+const tip = scripts.find((s) => s.kind === "tip");
+if (!first || !tip) throw new Error("no scripts");
 const change = (edit: (script: Script) => void): Script => {
   const copy = structuredClone(first);
   edit(copy);
@@ -89,13 +105,32 @@ describe("video scripts", () => {
     expect(problems(say("Die Birke?"))).toEqual([]);
     const backed = say("Die Birke beginnt Ende März.");
     backed.facts = ["birch-start"];
-    backed.caption = "Quelle: MedUni Wien, Pollenservice Wien";
     expect(problems(backed, "2027-03-20")).toEqual([]);
     expect(problems(backed, "2027-08-20").join()).toContain("out of season");
   });
 
-  it("refuses a missing ending and junk", () => {
-    expect(problems(change((s) => s.scenes.pop()))).not.toEqual([]);
+  it("refuses an app video that leaves out who, what or why", () => {
+    const without = (word: RegExp) =>
+      problems(
+        change((s) => {
+          for (const scene of s.scenes)
+            for (const line of scene.say)
+              line.text = line.text.replace(word, "etwas");
+        }),
+      ).join();
+    expect(without(/wovon/)).toContain("say who it is for");
+    expect(without(/Allergietagebuch/)).toContain("Allergietagebuch");
+    expect(without(/mögliche Auslöser/)).toContain("show what you get");
+  });
+
+  it("refuses a tip that has no source or sells the app", () => {
+    expect(problems({ ...tip, facts: [] }).join()).toContain("needs a fact");
+    expect(problems({ ...tip, caption: "Hol dir {{name}}." }).join()).toContain(
+      "doesn't show or name the app",
+    );
+  });
+
+  it("refuses junk", () => {
     expect(problems(null)).not.toEqual([]);
     expect(problems({ title: "x", scenes: [{}] })).not.toEqual([]);
   });
@@ -108,19 +143,37 @@ const answer = (draft: unknown) => ({
       candidates: [{ content: { parts: [{ text: JSON.stringify(draft) }] } }],
     }),
 });
-const draft = { ...first, scenes: first.scenes.slice(0, -1) };
+const draft = first;
+const covered = answer({ not_covered: [] });
+
+describe("the ending", () => {
+  it("asks only for what works at this stage", () => {
+    expect(endScene(first, "soon").button).toBe("Folgen");
+    expect(fullCaption(first, "soon")).not.toMatch(/Link|App Store/);
+    expect(fullCaption(first, "list")).toContain("Link im Profil");
+    expect(fullCaption(first, "store")).toContain("App Store");
+    expect(fullCaption(first, "soon")).toContain("kostenpflichtig");
+  });
+
+  it("names the source of a tip in the video and the caption", () => {
+    expect(endScene(tip, "soon").small.join()).toContain("Quelle: aponet.de");
+    expect(fullCaption(tip, "soon")).toContain("Quelle: aponet.de");
+    expect(endScene(tip, "store").button).toBe("Speichern");
+  });
+});
 
 describe("writing", () => {
-  const research = { date: "2027-06-15" };
+  const research = { date: "2027-06-15", kind: "app" };
 
   it("tells the model what was wrong and takes the corrected draft", async () => {
     const warn = vi.spyOn(console, "warn").mockReturnValue();
     const fetcher = vi
       .fn()
       .mockResolvedValueOnce(answer({ ...draft, title: "Gratis!" }))
-      .mockResolvedValueOnce(answer(draft));
+      .mockResolvedValueOnce(answer(draft))
+      .mockResolvedValueOnce(covered);
     const script = await writeScript(research, { key: "k", fetcher });
-    expect(script?.id).toBe("2027-06-15-hatschi-schon-wieder");
+    expect(script?.id).toBe("2027-06-15-du-niest-und-weisst-nicht-wovon");
     expect(problems(script)).toEqual([]);
     const body = (fetcher.mock.calls[1]?.[1] as { body: string }).body;
     expect(body).toContain("Gratis");
@@ -136,15 +189,49 @@ describe("writing", () => {
     warn.mockRestore();
   });
 
+  it("refuses a tip the fact check doesn't find in the sources", async () => {
+    const warn = vi.spyOn(console, "warn").mockReturnValue();
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(answer(tip))
+      .mockResolvedValueOnce(answer({ not_covered: ["Honig hilft."] }))
+      .mockResolvedValueOnce(answer(tip))
+      .mockResolvedValueOnce(covered);
+    const script = await writeScript(
+      { ...research, kind: "tip" },
+      { key: "k", fetcher },
+    );
+    expect(script?.kind).toBe("tip");
+    const retry = (fetcher.mock.calls[2]?.[1] as { body: string }).body;
+    expect(retry).toContain("Honig hilft.");
+    warn.mockRestore();
+  });
+
+  const input = { date: "2027-01-12", pollen: {}, results: [] };
+  const used = (id: string) => `Marketing post ${id} (2027)`;
+
   it("uses the hand-written scripts first, each once a year", async () => {
-    const input = { date: "2027-01-12", pollen: {}, results: [] };
-    const one = await chooseScript({ ...input, usedTitles: [] });
-    expect(one?.id).toBe("01-hatschi");
-    const two = await chooseScript({
-      ...input,
-      usedTitles: ["Marketing post 01-hatschi (2027)"],
+    const next = (kind: string, usedTitles: string[]) =>
+      chooseScript({ ...input, kind, usedTitles });
+    expect((await next("tip", []))?.id).toBe("tip-01-schnupfen");
+    expect((await next("tip", [used("tip-01-schnupfen")]))?.id).toBe(
+      "tip-02-vier-wellen",
+    );
+    expect((await next("app", []))?.id).toBe("app-01-wovon");
+    const apps = scripts.filter((s) => s.kind === "app").map((s) => used(s.id));
+    expect((await next("app", apps))?.kind).toBe("tip");
+  });
+
+  it("gives three times, then asks once", () => {
+    const tipIssue = { labels: [{ name: "marketing-video" }] };
+    const appIssue = { labels: [{ name: "marketing-video-app" }] };
+    const issues: object[] = [];
+    const kinds = Array.from({ length: 9 }, () => {
+      const kind = dueKind(issues);
+      issues.unshift(kind === "app" ? appIssue : tipIssue);
+      return kind;
     });
-    expect(two?.id).toBe("02-gute-tage");
+    expect(kinds.join(" ")).toBe("tip tip tip app tip tip tip app tip");
   });
 });
 
@@ -234,6 +321,7 @@ describe("posting", () => {
   it("writes an issue without placeholders", () => {
     const text = issueText({
       script: first,
+      stage: "soon",
       name: "Anther",
       posted: null,
       mode: "issue",

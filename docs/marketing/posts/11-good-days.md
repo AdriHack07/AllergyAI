@@ -1,5 +1,5 @@
 ---
-from: 04-01
+from: 02-05
 until: 08-31
 ground: mint
 headline_de: Auch *gute Tage* zählen.

@@ -1,9 +1,10 @@
 {
-  "id": "05-birke",
+  "id": "tip-06-birke",
+  "kind": "tip",
   "from": "02-20",
   "until": "04-05",
   "title": "Die Birke hat keinen Kalender.",
-  "caption": "Meist geht es in Wien Ende März los, bei mildem Wetter schon Mitte März, sonst im April. Die Birke richtet sich nach dem Wetter.\n\nQuelle: MedUni Wien, Pollenservice Wien.",
+  "caption": "Meist geht es in Wien Ende März los, bei mildem Wetter schon Mitte März, sonst im April. Die Birke richtet sich nach dem Wetter.\n\nPlagt dich der Frühling jedes Jahr? Dann mach den Arzttermin jetzt aus.",
   "facts": ["birch-start", "weather-not-calendar"],
   "scenes": [
     {
@@ -33,19 +34,9 @@
       ]
     },
     {
-      "type": "flower",
+      "type": "tip",
       "ground": "green",
-      "mood": 1,
-      "say": [
-        {
-          "text": "Kommt aufs *Jahr* an."
-        }
-      ]
-    },
-    {
-      "type": "flower",
-      "ground": "mint",
-      "mood": 2,
+      "icon": "birch",
       "say": [
         {
           "text": "Sie schaut aufs Wetter."
@@ -56,32 +47,27 @@
       ]
     },
     {
-      "type": "app",
+      "type": "tip",
       "ground": "yellow",
-      "clip": "log",
-      "taps": 2,
+      "icon": "calendar",
+      "n": 1,
       "say": [
         {
-          "text": "Also fang an,"
-        },
-        {
-          "text": "bevor sie anfängt."
-        },
-        {
-          "text": "Zwei *Fingertipps.*"
+          "text": "Darum: Arzttermin *jetzt* ausmachen."
         }
       ]
     },
     {
-      "type": "end",
-      "ground": "green",
+      "type": "tip",
+      "ground": "mint",
+      "icon": "notebook",
+      "n": 2,
       "say": [
         {
-          "text": "{{name}}.",
-          "voice": "Anter."
+          "text": "Und gute Tage notieren."
         },
         {
-          "text": "Bald fürs iPhone."
+          "text": "Die sind dein *Vergleich.*"
         }
       ]
     }

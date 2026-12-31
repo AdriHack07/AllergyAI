@@ -1,5 +1,5 @@
 ---
-from: 01-15
+from: 02-12
 until: 04-15
 ground: mint
 screen: log

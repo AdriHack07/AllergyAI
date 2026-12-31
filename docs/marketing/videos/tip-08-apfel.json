@@ -1,0 +1,68 @@
+{
+  "id": "tip-08-apfel",
+  "kind": "tip",
+  "from": "01-10",
+  "until": "12-31",
+  "title": "Der Apfel kitzelt im Mund?",
+  "caption": "Bei einer Birkenpollenallergie können auch rohe Äpfel Beschwerden machen, etwa Jucken am Gaumen. Das heißt Kreuzallergie. Lass es ärztlich abklären. Bei Atemnot oder Schwellungen im Hals: sofort 112.\n\nHast du davon schon einmal gehört?",
+  "facts": ["cross-apple"],
+  "scenes": [
+    {
+      "type": "flower",
+      "ground": "yellow",
+      "mood": 2,
+      "say": [
+        {
+          "text": "Der Apfel *kitzelt* im Mund?"
+        }
+      ]
+    },
+    {
+      "type": "tip",
+      "ground": "mint",
+      "icon": "apple",
+      "say": [
+        {
+          "text": "Das kann mit der *Birke* zu tun haben."
+        }
+      ]
+    },
+    {
+      "type": "tip",
+      "ground": "green",
+      "icon": "birch",
+      "say": [
+        {
+          "text": "Manche reagieren auf beides."
+        },
+        {
+          "text": "Das heißt *Kreuzallergie.*"
+        }
+      ]
+    },
+    {
+      "type": "tip",
+      "ground": "yellow",
+      "icon": "notebook",
+      "say": [
+        {
+          "text": "Sprich es beim Arzttermin *an.*"
+        }
+      ]
+    },
+    {
+      "type": "tip",
+      "ground": "mint",
+      "icon": "sos",
+      "say": [
+        {
+          "text": "Atemnot oder Schwellung im Hals?"
+        },
+        {
+          "text": "Sofort *112.*",
+          "voice": "Sofort eins eins zwei."
+        }
+      ]
+    }
+  ]
+}

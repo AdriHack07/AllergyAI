@@ -1,61 +1,133 @@
 {
-  "$comment": "The only facts a video may state. Each has a source that was opened. A script names the facts it uses; numbers and plant names that no named fact covers are refused (scripts/marketing/video/check.mjs).",
+  "$comment": "The only facts a video may state. Each has a source that was opened. A script names the facts it uses, and the source is added to the video and the caption (scripts/marketing/video/check.mjs, ending.mjs).",
   "facts": [
     {
       "id": "hazel-start",
       "from": "01-10",
       "until": "03-05",
       "text": "Die Hasel ist ab Ende Jänner blühbereit. Ein paar sonnige Tage um die 5 Grad können reichen.",
-      "source": "gesundheit.gv.at"
+      "source": "gesundheit.gv.at",
+      "url": "https://www.gesundheit.gv.at/krankheiten/allergie/pollenallergie/ausloeser"
     },
     {
       "id": "hazel-2026",
       "from": "01-10",
       "until": "03-05",
       "text": "2026 wurden in Wien die ersten Haselpollen am 5. Februar gemessen.",
-      "source": "MedUni Wien, Pollenservice Wien"
+      "source": "MedUni Wien, Pollenservice Wien",
+      "url": "https://www.meduniwien.ac.at/web/en/pollenservice-wien/pollensaison-was-kommt"
     },
     {
       "id": "alder-start",
       "from": "02-01",
       "until": "03-31",
       "text": "Die Erle blüht kurz nach der Hasel. 2026 kamen die ersten Pollen in Wien am 13. Februar.",
-      "source": "MedUni Wien, Pollenservice Wien"
+      "source": "MedUni Wien, Pollenservice Wien",
+      "url": "https://www.meduniwien.ac.at/web/en/pollenservice-wien/pollensaison-was-kommt"
     },
     {
       "id": "birch-start",
       "from": "03-01",
       "until": "05-15",
       "text": "Die Birke beginnt in Wien meist Ende März, bei mildem Wetter schon Mitte März, sonst im April.",
-      "source": "MedUni Wien, Pollenservice Wien"
+      "source": "MedUni Wien, Pollenservice Wien",
+      "url": "https://www.meduniwien.ac.at/web/en/pollenservice-wien/pollensaison-was-kommt"
     },
     {
       "id": "grass-start",
       "from": "04-20",
       "until": "07-31",
       "text": "Die Gräser beginnen in Wien meist in der ersten Maihälfte.",
-      "source": "MedUni Wien, Pollenservice Wien"
+      "source": "MedUni Wien, Pollenservice Wien",
+      "url": "https://www.meduniwien.ac.at/web/en/pollenservice-wien/pollensaison-was-kommt"
     },
     {
       "id": "mugwort-start",
       "from": "07-01",
       "until": "08-31",
       "text": "Beifuß beginnt im Juli und blüht vor allem im August.",
-      "source": "MedUni Wien, Pollenservice Wien"
+      "source": "MedUni Wien, Pollenservice Wien",
+      "url": "https://www.meduniwien.ac.at/web/en/pollenservice-wien/pollensaison-was-kommt"
     },
     {
       "id": "ragweed-start",
       "from": "08-01",
       "until": "09-30",
       "text": "Ragweed beginnt im August. Der Höhepunkt liegt Ende August bis Anfang September.",
-      "source": "MedUni Wien, Pollenservice Wien"
+      "source": "MedUni Wien, Pollenservice Wien",
+      "url": "https://www.meduniwien.ac.at/web/en/pollenservice-wien/pollensaison-was-kommt"
     },
     {
       "id": "weather-not-calendar",
       "from": "01-01",
       "until": "12-31",
       "text": "Pflanzen richten sich nach dem Wetter, nicht nach dem Kalender. Ein kalter März hält die Birke zurück.",
-      "source": "MedUni Wien, Pollenservice Wien"
+      "source": "MedUni Wien, Pollenservice Wien",
+      "url": "https://www.meduniwien.ac.at/web/en/pollenservice-wien/pollensaison-was-kommt"
+    },
+    {
+      "id": "cold-or-allergy",
+      "from": "01-01",
+      "until": "12-31",
+      "text": "Bei einer Erkältung ist das Nasensekret meist gelblich und dick, und nach etwa zwei Wochen ist sie vorbei. Bei einer Allergie ist es klar und flüssig, Nase und Augen können jucken, und es kann eine ganze Pollensaison dauern.",
+      "source": "aponet.de",
+      "url": "https://www.aponet.de/artikel/schnupfen-husten-muedigkeit-ist-das-erkaeltung-oder-allergie-31494"
+    },
+    {
+      "id": "evening",
+      "from": "01-10",
+      "until": "10-31",
+      "text": "Haare vor dem Schlafengehen waschen, Kleidung von draußen nicht ins Schlafzimmer legen und Wäsche drinnen trocknen: So kommen weniger Pollen ins Bett. Feuchter Stoff nimmt Pollen besonders gut auf.",
+      "source": "gesundheit.gv.at",
+      "url": "https://www.gesundheit.gv.at/krankheiten/allergie/Pollenallergie.html"
+    },
+    {
+      "id": "airing",
+      "from": "01-10",
+      "until": "10-31",
+      "text": "Auf dem Land fliegen morgens die meisten Pollen, in der Stadt abends. Bei starkem Pollenflug also auf dem Land abends lüften, in der Stadt morgens, jeweils kurz.",
+      "source": "kindergesundheit-info.de",
+      "url": "https://www.kindergesundheit-info.de/fileadmin/user_upload/kindergesundheit-info.de/Download/Gesundheitsrisiken_vorbeugen/Pollenbelastung-mindern_BZgA_kindergesundheit-info.pdf"
+    },
+    {
+      "id": "rain",
+      "from": "01-10",
+      "until": "10-31",
+      "text": "Bei Windstille und nach Regen fliegen weniger Pollen. Das ist eine gute Zeit, um rauszugehen.",
+      "source": "kindergesundheit-info.de",
+      "url": "https://www.kindergesundheit-info.de/fileadmin/user_upload/kindergesundheit-info.de/Download/Gesundheitsrisiken_vorbeugen/Pollenbelastung-mindern_BZgA_kindergesundheit-info.pdf"
+    },
+    {
+      "id": "mowing",
+      "from": "04-20",
+      "until": "08-31",
+      "text": "Rasenmähen wirbelt Pollen auf, also besser jemand anderen mähen lassen. Kurz geschnittenes Gras blüht weniger.",
+      "source": "Techniker Krankenkasse",
+      "url": "https://www.tk.de/techniker/gesundheit-und-medizin/behandlungen-und-medizin/allergien-und-unvertraeglichkeiten/leben-mit-heuschnupfen-2107792"
+    },
+    {
+      "id": "four-waves",
+      "from": "01-01",
+      "until": "12-31",
+      "text": "Pollen kommen in Österreich in vier Wellen: Hasel und Erle von Jänner bis März, Birke und Esche im April, Gräser von Mai bis Juli, Beifuß und Ragweed von August bis Oktober.",
+      "source": "gesundheit.gv.at",
+      "url": "https://www.gesundheit.gv.at/krankheiten/allergie/pollenallergie/ausloeser"
+    },
+    {
+      "id": "cross-apple",
+      "from": "01-01",
+      "until": "12-31",
+      "text": "Bei einer Birkenpollenallergie können auch rohe Äpfel Beschwerden machen, zum Beispiel Jucken am Gaumen. Das heißt Kreuzallergie und ist bei Erwachsenen die häufigste Form der Nahrungsmittelallergie. Atembeschwerden sind ein Notfall.",
+      "source": "gesundheit.gv.at",
+      "url": "https://www.gesundheit.gv.at/krankheiten/allergie/nahrungsmittelallergie/kreuzallergie"
+    },
+    {
+      "id": "diary",
+      "from": "01-01",
+      "until": "12-31",
+      "text": "Ein Allergietagebuch kann helfen, den Verlauf der Symptome festzuhalten und sie besser zuzuordnen.",
+      "source": "gesundheit.gv.at",
+      "url": "https://www.gesundheit.gv.at/krankheiten/allergie/Pollenallergie.html"
     }
   ]
 }

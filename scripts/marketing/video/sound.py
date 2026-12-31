@@ -19,7 +19,13 @@ END_HOLD = 1.6
 rng = np.random.default_rng(7)
 
 
+# Words the voice stresses wrongly, as phonemes. Without this it says "Allergie-ta-GE-buch".
+SAY = {"Allergietagebuch": "[[ˌalɜɡˈiːtˌɑːɡəbuːx]]"}
+
+
 def speak(voice, text, speed):
+    for word, phonemes in SAY.items():
+        text = text.replace(word, phonemes)
     config = SynthesisConfig(length_scale=1 / speed)
     chunks = list(voice.synthesize(text, config))
     audio = np.concatenate([c.audio_float_array for c in chunks])

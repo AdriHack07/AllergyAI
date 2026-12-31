@@ -1,0 +1,73 @@
+{
+  "id": "tip-04-bett",
+  "kind": "tip",
+  "from": "02-01",
+  "until": "10-15",
+  "title": "Wer schläft in deinem Bett?",
+  "caption": "Drei Handgriffe am Abend, damit weniger Pollen ins Bett kommen: Haare waschen, Gewand draußen lassen, Wäsche drinnen trocknen.\n\nWelcher davon ist dir neu?",
+  "facts": ["evening"],
+  "scenes": [
+    {
+      "type": "flower",
+      "ground": "green",
+      "mood": 1,
+      "say": [
+        {
+          "text": "Wer schläft in deinem *Bett?*"
+        },
+        {
+          "text": "Die Pollen."
+        }
+      ]
+    },
+    {
+      "type": "tip",
+      "ground": "mint",
+      "icon": "shower",
+      "n": 1,
+      "say": [
+        {
+          "text": "Abends *Haare waschen.*"
+        }
+      ]
+    },
+    {
+      "type": "tip",
+      "ground": "yellow",
+      "icon": "shirt",
+      "n": 2,
+      "say": [
+        {
+          "text": "Gewand *raus* aus dem Schlafzimmer."
+        }
+      ]
+    },
+    {
+      "type": "tip",
+      "ground": "mint",
+      "icon": "laundry",
+      "n": 3,
+      "say": [
+        {
+          "text": "Wäsche *drinnen* trocknen."
+        },
+        {
+          "text": "Feuchter Stoff fängt Pollen."
+        }
+      ]
+    },
+    {
+      "type": "flower",
+      "ground": "yellow",
+      "mood": 0,
+      "say": [
+        {
+          "text": "Gute Nacht."
+        },
+        {
+          "text": "Ihr bleibt *draußen.*"
+        }
+      ]
+    }
+  ]
+}

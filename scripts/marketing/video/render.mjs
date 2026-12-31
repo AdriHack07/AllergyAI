@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Turns one script into a finished vertical video.
-//   node scripts/marketing/video/render.mjs <script.json> <out dir> [de|en]
+//   node scripts/marketing/video/render.mjs <script.json> <out dir> [soon|list|store]
 // Needs the demo web build (`pnpm grind:build`), ffmpeg, Python with
 // scripts/marketing/video/requirements.txt, and PIPER_VOICE (docs/marketing/VIDEO.md).
 /* global document, seek, setup */
@@ -9,18 +9,15 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium } from "@playwright/test";
+import { endScene } from "./ending.mjs";
 import { film, FPS } from "./film.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "../../..");
 const WORKERS = 3;
-const SMALL = {
-  de: "Ersetzt keine ärztliche Abklärung.<br>Stimme: computererzeugt",
-  en: "Does not replace medical advice.<br>Voice: computer-generated",
-};
 /** How far the picture moves in on a clip whose point is small. */
-const ZOOM = { history: 1.5 };
-const PAID = { de: "Mit Premium", en: "With Premium" };
+const ZOOM = { history: 1.5, analysis: 1.35 };
+const PAID = { analysis: "Beispiel · kostenpflichtige Auswertung" };
 
 const inline = (path, type) =>
   `data:${type};base64,${readFileSync(join(ROOT, path)).toString("base64")}`;
@@ -30,13 +27,16 @@ function run(command, args) {
   if (done.status !== 0) throw new Error(`${command} failed`);
 }
 
-export async function render(script, out, lang = "de") {
+export async function render(script, out, stage = "soon") {
   const work = join(out, "work");
   mkdirSync(work, { recursive: true });
   const { name } = JSON.parse(
     readFileSync(join(ROOT, "apps/web/src/site.json"), "utf8"),
   );
-  const text = JSON.stringify(script).replaceAll("{{name}}", name);
+  const text = JSON.stringify({
+    ...script,
+    scenes: [...script.scenes, endScene(script, stage)],
+  }).replaceAll("{{name}}", name);
   writeFileSync(join(work, "script.json"), text);
   const voice = process.env.PIPER_VOICE;
   if (!voice) throw new Error("PIPER_VOICE is not set");
@@ -51,7 +51,7 @@ export async function render(script, out, lang = "de") {
   );
   const clips = await film(
     scenes.flatMap((s) => (s.clip ? [s.clip] : [])),
-    lang,
+    "de",
     work,
   );
   for (const scene of scenes.filter((s) => s.clip)) {
@@ -66,8 +66,7 @@ export async function render(script, out, lang = "de") {
     fps: FPS,
     zoom: ZOOM,
     icon: inline("apps/mobile/assets/icon.svg", "image/svg+xml"),
-    small: SMALL[lang],
-    paid: PAID[lang],
+    paid: PAID,
   };
   const fonts =
     `@font-face{font-family:Title;src:url(${inline("node_modules/@expo-google-fonts/fraunces/600SemiBold/Fraunces_600SemiBold.ttf", "font/ttf")})}` +
@@ -146,11 +145,11 @@ export async function render(script, out, lang = "de") {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
-  const [path, out, lang] = process.argv.slice(2);
+  const [path, out, stage] = process.argv.slice(2);
   const result = await render(
     JSON.parse(readFileSync(path, "utf8")),
     out,
-    lang,
+    stage,
   );
   console.log(`${result.file}: ${result.seconds.toFixed(1)} s`);
 }

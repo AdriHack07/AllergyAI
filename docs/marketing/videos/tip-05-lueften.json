@@ -1,0 +1,73 @@
+{
+  "id": "tip-05-lueften",
+  "kind": "tip",
+  "from": "02-15",
+  "until": "09-30",
+  "title": "Lüftest du zur falschen Zeit?",
+  "caption": "Auf dem Land fliegen morgens die meisten Pollen, in der Stadt abends. Bei starkem Pollenflug also: Land abends, Stadt morgens, jeweils kurz.\n\nStadt oder Land, wo wohnst du?",
+  "facts": ["airing", "rain"],
+  "scenes": [
+    {
+      "type": "flower",
+      "ground": "yellow",
+      "mood": 2,
+      "say": [
+        {
+          "text": "Lüftest du zur *falschen* Zeit?"
+        }
+      ]
+    },
+    {
+      "type": "tip",
+      "ground": "mint",
+      "icon": "field",
+      "say": [
+        {
+          "text": "Am Land fliegen Pollen vor allem *morgens.*"
+        },
+        {
+          "text": "Also abends lüften."
+        }
+      ]
+    },
+    {
+      "type": "tip",
+      "ground": "green",
+      "icon": "city",
+      "say": [
+        {
+          "text": "In der Stadt eher *abends.*"
+        },
+        {
+          "text": "Also morgens lüften."
+        }
+      ]
+    },
+    {
+      "type": "tip",
+      "ground": "yellow",
+      "icon": "window",
+      "say": [
+        {
+          "text": "Kurz auf."
+        },
+        {
+          "text": "Dann wieder *zu.*"
+        }
+      ]
+    },
+    {
+      "type": "tip",
+      "ground": "mint",
+      "icon": "rain",
+      "say": [
+        {
+          "text": "Und nach dem Regen?"
+        },
+        {
+          "text": "Da fliegt weniger. *Raus mit dir!*"
+        }
+      ]
+    }
+  ]
+}

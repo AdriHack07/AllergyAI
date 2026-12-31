@@ -1,9 +1,10 @@
 {
-  "id": "03-hasel",
+  "id": "tip-03-hasel",
+  "kind": "tip",
   "from": "01-20",
   "until": "02-28",
   "title": "Winter? Der Hasel ist das egal.",
-  "caption": "Ein paar sonnige Tage um die 5 Grad können reichen, und die Hasel beginnt zu blühen. Rinnt die Nase, kann es trotzdem einfach ein Schnupfen sein. Aufschreiben hilft beim Vergleichen.\n\nQuellen: gesundheit.gv.at; MedUni Wien, Pollenservice Wien.",
+  "caption": "Ein paar sonnige Tage um die 5 Grad können reichen, und die Hasel beginnt zu blühen. 2026 wurden in Wien die ersten Haselpollen am 5. Februar gemessen.\n\nRinnt die Nase schon im Winter, notier dir Tag und Ort. Das geht in jedem Notizbuch.",
   "facts": ["hazel-start", "hazel-2026"],
   "scenes": [
     {
@@ -28,9 +29,9 @@
       ]
     },
     {
-      "type": "list",
+      "type": "tip",
       "ground": "mint",
-      "mood": 1,
+      "icon": "catkin",
       "say": [
         {
           "text": "Ein paar Sonnentage."
@@ -49,37 +50,20 @@
       "mood": 2,
       "say": [
         {
-          "text": "Oder ist es doch nur ein *Schnupfen?*"
+          "text": "Du niest also schon jetzt?"
         }
       ]
     },
     {
-      "type": "app",
-      "ground": "mint",
-      "clip": "log",
-      "taps": 2,
+      "type": "tip",
+      "ground": "yellow",
+      "icon": "notebook",
       "say": [
         {
-          "text": "Gesicht antippen."
+          "text": "Schreib *Tag und Ort* auf."
         },
         {
-          "text": "Niesen antippen."
-        },
-        {
-          "text": "Dann kannst du *vergleichen.*"
-        }
-      ]
-    },
-    {
-      "type": "end",
-      "ground": "green",
-      "say": [
-        {
-          "text": "{{name}}.",
-          "voice": "Anter."
-        },
-        {
-          "text": "Bald fürs iPhone."
+          "text": "Im Frühling bist du froh darüber."
         }
       ]
     }

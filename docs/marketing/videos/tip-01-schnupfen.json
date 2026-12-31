@@ -1,0 +1,80 @@
+{
+  "id": "tip-01-schnupfen",
+  "kind": "tip",
+  "from": "01-10",
+  "until": "12-31",
+  "title": "Schnupfen oder Allergie?",
+  "caption": "Drei Fragen, die beim Sortieren helfen: Wie sieht das Taschentuch aus? Juckt es? Wie lange geht das schon? Sicher sagen kann es nur eine Ärztin oder ein Arzt.\n\nWer in deiner Familie niest am lautesten?",
+  "facts": ["cold-or-allergy"],
+  "scenes": [
+    {
+      "type": "flower",
+      "ground": "mint",
+      "mood": 2,
+      "action": "sneeze",
+      "say": [
+        {
+          "text": "*Hatschi!*"
+        },
+        {
+          "text": "Schnupfen oder Allergie?"
+        }
+      ]
+    },
+    {
+      "type": "tip",
+      "ground": "yellow",
+      "icon": "tissue",
+      "n": 1,
+      "say": [
+        {
+          "text": "Schau ins *Taschentuch.*"
+        },
+        {
+          "text": "Gelb und dick: eher Schnupfen."
+        },
+        {
+          "text": "Klar und flüssig: eher *Allergie.*"
+        }
+      ]
+    },
+    {
+      "type": "tip",
+      "ground": "green",
+      "icon": "eye",
+      "n": 2,
+      "say": [
+        {
+          "text": "Jucken Nase oder Augen?"
+        },
+        {
+          "text": "Auch eher *Allergie.*"
+        }
+      ]
+    },
+    {
+      "type": "tip",
+      "ground": "mint",
+      "icon": "calendar",
+      "n": 3,
+      "say": [
+        {
+          "text": "Schon länger als *zwei Wochen?*"
+        },
+        {
+          "text": "Dann auch."
+        }
+      ]
+    },
+    {
+      "type": "flower",
+      "ground": "yellow",
+      "mood": 1,
+      "say": [
+        {
+          "text": "Sicher weiß es nur die *Arztpraxis.*"
+        }
+      ]
+    }
+  ]
+}

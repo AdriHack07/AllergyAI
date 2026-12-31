@@ -55,8 +55,8 @@ describe("weekly marketing post", () => {
     }
     expect([...order].sort()).toEqual(posts.map((p) => p.id));
     expect(order.slice(0, 3)).toEqual([
+      "07-diary-tips",
       "01-hello",
-      "02-five-seconds",
       "03-hazel",
     ]);
   });

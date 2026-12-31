@@ -1,0 +1,91 @@
+{
+  "id": "tip-02-vier-wellen",
+  "kind": "tip",
+  "from": "01-10",
+  "until": "09-30",
+  "title": "In welchem Monat niest du?",
+  "caption": "Hasel und Erle von Jänner bis März. Birke und Esche im April. Gräser von Mai bis Juli. Beifuß und Ragweed von August bis Oktober. Dein Monat ist ein Hinweis fürs Arztgespräch, mehr nicht.\n\nWelcher Monat ist deiner?",
+  "facts": ["four-waves"],
+  "scenes": [
+    {
+      "type": "flower",
+      "ground": "yellow",
+      "mood": 2,
+      "say": [
+        {
+          "text": "In welchem *Monat* niest du?"
+        }
+      ]
+    },
+    {
+      "type": "tip",
+      "ground": "mint",
+      "icon": "catkin",
+      "n": 1,
+      "say": [
+        {
+          "text": "Jänner bis März:"
+        },
+        {
+          "text": "*Hasel und Erle.*"
+        }
+      ]
+    },
+    {
+      "type": "tip",
+      "ground": "green",
+      "icon": "birch",
+      "n": 2,
+      "say": [
+        {
+          "text": "April:"
+        },
+        {
+          "text": "*Birke und Esche.*"
+        }
+      ]
+    },
+    {
+      "type": "tip",
+      "ground": "yellow",
+      "icon": "grass",
+      "n": 3,
+      "say": [
+        {
+          "text": "Mai bis Juli:"
+        },
+        {
+          "text": "*Gräser.*"
+        }
+      ]
+    },
+    {
+      "type": "tip",
+      "ground": "mint",
+      "icon": "weed",
+      "n": 4,
+      "say": [
+        {
+          "text": "August bis Oktober:"
+        },
+        {
+          "text": "*Beifuß und Ragweed.*",
+          "voice": "Beifuß und Räggwied."
+        }
+      ]
+    },
+    {
+      "type": "flower",
+      "ground": "yellow",
+      "mood": 0,
+      "say": [
+        {
+          "text": "Dein Monat ist ein *Hinweis.*"
+        },
+        {
+          "text": "Kein Ergebnis."
+        }
+      ]
+    }
+  ]
+}

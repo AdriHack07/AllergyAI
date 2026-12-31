@@ -2,6 +2,8 @@
 
 A small routine that brings people to the sign-up list, timed by the pollen season. It costs nothing to run. DECISIONS D27.
 
+The rhythm is give, give, give, ask: most of what we publish helps people with an allergy whether or not they ever use the app.
+
 It has two parts: the videos, made and posted by a machine twice a week ([VIDEO.md](VIDEO.md)), and the older picture posts below, which a person pastes.
 
 ## How it runs
@@ -48,6 +50,7 @@ Timing: [MedUni Vienna, Pollenservice Wien](https://www.meduniwien.ac.at/web/en/
 
 - The safety rules in `AGENTS.md` apply. Marketing text helps define a product's intended purpose under EU medical device law, so one careless caption matters.
 - Never promise to find a cause, name an allergy, or suggest treatment. No invented reviews, numbers or users.
+- When a post is about the app, say what it is (an allergy diary), who it is for (people who don't know what sets off their symptoms) and what to do next.
 - Say the app is in development until it is in the store. The first version is iPhone only, keeps entries on the phone and has no AI report, so promise none of the rest.
 - The analysis of possible triggers is paid, and the price is open. Never call the app or the analysis free, and never sell it as finding out what someone is allergic to.
 - The app will collect usage data. Never write "no tracking"; post 08 must match the privacy policy before it goes out.

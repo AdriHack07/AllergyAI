@@ -45,6 +45,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           MARKETING_VIDEO: ${{ vars.MARKETING_VIDEO }}
+          MARKETING_STAGE: ${{ vars.MARKETING_STAGE }}
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PIPER_VOICE: voice/voice.onnx

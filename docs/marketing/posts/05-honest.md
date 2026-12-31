@@ -1,5 +1,5 @@
 ---
-from: 02-01
+from: 03-01
 until: 05-31
 ground: stone
 headline_de: Einmal niesen ist noch *kein Muster*.

@@ -1,0 +1,92 @@
+{
+  "id": "app-01-wovon",
+  "kind": "app",
+  "from": "01-10",
+  "until": "12-31",
+  "title": "Du niest und weißt nicht, wovon?",
+  "caption": "{{name}} ist ein Allergietagebuch für alle, die noch nicht wissen, was dahintersteckt. Du tippst an, wie es dir geht. Pollen, Wetter und Luft kommen von selbst dazu. Mit genug Einträgen siehst du mögliche Auslöser, und auch, was dagegen spricht.",
+  "facts": [],
+  "scenes": [
+    {
+      "type": "flower",
+      "ground": "mint",
+      "mood": 2,
+      "action": "sneeze",
+      "say": [
+        {
+          "text": "*Hatschi!*"
+        },
+        {
+          "text": "Und du weißt nicht, *wovon?*"
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "ground": "yellow",
+      "mood": 1,
+      "say": [
+        {
+          "text": "Pollen?"
+        },
+        {
+          "text": "Staub?"
+        },
+        {
+          "text": "Die Katze vom *Nachbarn?*"
+        }
+      ]
+    },
+    {
+      "type": "flower",
+      "ground": "green",
+      "mood": 0,
+      "say": [
+        {
+          "text": "Dafür gibt's *{{name}}.*",
+          "voice": "Dafür gibt's Anter."
+        },
+        {
+          "text": "Das *Allergietagebuch.*",
+          "voice": "Das Allergietagebuch."
+        }
+      ]
+    },
+    {
+      "type": "app",
+      "ground": "mint",
+      "clip": "log",
+      "taps": 2,
+      "say": [
+        {
+          "text": "Antippen, wie's dir geht."
+        },
+        {
+          "text": "Antippen, was dich plagt."
+        }
+      ]
+    },
+    {
+      "type": "app",
+      "ground": "yellow",
+      "clip": "history",
+      "taps": 1,
+      "say": [
+        {
+          "text": "Pollen und Wetter kommen *von selbst* dazu."
+        }
+      ]
+    },
+    {
+      "type": "app",
+      "ground": "mint",
+      "clip": "analysis",
+      "taps": 0,
+      "say": [
+        {
+          "text": "Mit der Zeit siehst du *mögliche Auslöser.*"
+        }
+      ]
+    }
+  ]
+}

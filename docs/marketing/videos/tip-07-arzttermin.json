@@ -1,10 +1,11 @@
 {
-  "id": "04-arzttermin",
+  "id": "tip-07-arzttermin",
+  "kind": "tip",
   "from": "01-10",
   "until": "12-31",
   "title": "Seit wann haben Sie das?",
-  "caption": "Fünf Dinge zum Aufschreiben, auch im Notizbuch: was du spürst, wie stark, seit wann, wo du warst, und die guten Tage.\n\nSpeichern für den nächsten Termin.",
-  "facts": [],
+  "caption": "Vier Dinge zum Aufschreiben: was du spürst, wie stark, wo du warst, und die guten Tage. Ein Notizbuch reicht.\n\nWer kennt jemanden mit Arzttermin? Schick es weiter.",
+  "facts": ["diary"],
   "scenes": [
     {
       "type": "flower",
@@ -30,8 +31,18 @@
       ]
     },
     {
-      "type": "list",
+      "type": "tip",
       "ground": "green",
+      "icon": "notebook",
+      "say": [
+        {
+          "text": "Schreib vorher *vier Dinge* auf."
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "ground": "mint",
       "mood": 1,
       "say": [
         {
@@ -49,36 +60,15 @@
       ]
     },
     {
-      "type": "app",
-      "ground": "mint",
-      "clip": "history",
-      "taps": 1,
-      "say": [
-        {
-          "text": "Dann steht es da. *Tag für Tag.*"
-        }
-      ]
-    },
-    {
       "type": "flower",
       "ground": "yellow",
       "mood": 0,
       "say": [
         {
-          "text": "Und du kannst einfach *zeigen.*"
-        }
-      ]
-    },
-    {
-      "type": "end",
-      "ground": "green",
-      "say": [
-        {
-          "text": "{{name}}.",
-          "voice": "Anter."
+          "text": "Ein Zettel reicht."
         },
         {
-          "text": "Bald fürs iPhone."
+          "text": "Hauptsache, er ist *dabei.*"
         }
       ]
     }

@@ -1,0 +1,61 @@
+{
+  "id": "tip-09-rasen",
+  "kind": "tip",
+  "from": "04-20",
+  "until": "08-20",
+  "title": "Endlich eine Ausrede gegen Rasenmähen",
+  "caption": "Rasenmähen wirbelt Pollen auf. Und kurz geschnittenes Gras blüht weniger. Also: mähen ja, aber lass andere ran.\n\nMarkier die Person, die jetzt mähen darf.",
+  "facts": ["mowing"],
+  "scenes": [
+    {
+      "type": "flower",
+      "ground": "mint",
+      "mood": 0,
+      "say": [
+        {
+          "text": "Endlich eine Ausrede gegen *Rasenmähen.*"
+        }
+      ]
+    },
+    {
+      "type": "tip",
+      "ground": "yellow",
+      "icon": "mower",
+      "say": [
+        {
+          "text": "Der Mäher wirbelt *Pollen* auf."
+        }
+      ]
+    },
+    {
+      "type": "tip",
+      "ground": "mint",
+      "icon": "grass",
+      "say": [
+        {
+          "text": "Aber kurzes Gras *blüht weniger.*"
+        }
+      ]
+    },
+    {
+      "type": "flower",
+      "ground": "green",
+      "mood": 1,
+      "say": [
+        {
+          "text": "Also muss gemäht werden."
+        }
+      ]
+    },
+    {
+      "type": "flower",
+      "ground": "yellow",
+      "mood": 0,
+      "say": [
+        {
+          "text": "Nur halt *nicht von dir.*"
+        }
+      ]
+    }
+  ]
+}
