@@ -102,6 +102,26 @@ describe("context snapshot service (local)", () => {
       expect(h1).toBeTruthy();
       expect(h1).toBe(h2);
 
+      // A failed lookup is tried again; an edited time is looked up again. Still one row.
+      const retried = await snapshotEpisode(
+        admin,
+        createMockProvider(),
+        second.value.id,
+      );
+      expect(retried).toEqual({
+        ok: true,
+        value: { created: true, status: "ok" },
+      });
+      const edited = await backend.updateEpisode(id, {
+        ...input(48.21),
+        started_at: "2026-04-15T07:30:00.000Z",
+      });
+      expect(edited.ok).toBe(true);
+      const redone = await snapshotEpisode(admin, createMockProvider(), id);
+      expect(redone.ok && redone.value.created).toBe(true);
+      const all = await user.from("context_snapshots").select("episode_id");
+      expect(all.data).toHaveLength(2);
+
       expect(
         await snapshotEpisode(admin, createMockProvider(), crypto.randomUUID()),
       ).toEqual({ ok: false, error: "not_found" });

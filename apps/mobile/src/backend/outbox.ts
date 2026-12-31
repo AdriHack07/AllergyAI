@@ -153,6 +153,11 @@ export function createOutboxBackend(
 
   return {
     mode: inner.mode,
+    // Weather lookups belong to the server copy; queued entries get theirs when they sync.
+    retryContext: () => inner.retryContext?.() ?? Promise.resolve(),
+    onContextChange: (listener) =>
+      inner.onContextChange?.(listener) ?? (() => {}),
+    contextSettled: () => inner.contextSettled?.() ?? Promise.resolve(),
     pendingCount: () => read().filter((i) => !i.failed).length,
     flush: () => flush(),
     async createEpisode(input) {

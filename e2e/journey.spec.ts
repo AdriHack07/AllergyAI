@@ -5,8 +5,8 @@ import { expect, test, type Page } from "@playwright/test";
 import {
   byTestId,
   expectNoSeriousA11yViolations,
+  expectSaved,
   openLog,
-  quickLog,
   skipSetup,
 } from "../e2e-mock/helpers.js";
 import {
@@ -16,8 +16,8 @@ import {
 } from "../supabase/integration/local.js";
 
 // AAI-037: the whole journey on the Supabase build. Steps the build does not support yet
-// (context snapshots, AI report, server export, account deletion: DECISIONS D22) are
-// checked for what the screens honestly do today. Update them when the endpoints exist.
+// (AI report, server export, account deletion: DECISIONS D22) are checked for what the
+// screens honestly do today. Update them when the endpoints exist.
 
 // Failed calls to the local stack show up in the CI log next to the failing step.
 test.beforeEach(({ page }) => {
@@ -92,6 +92,12 @@ function database() {
   };
 }
 
+// Only used when the person asks for their place (the itchy-eyes entry).
+test.use({
+  geolocation: { latitude: 48.2082, longitude: 16.3738 },
+  permissions: ["geolocation"],
+});
+
 test("signed out: health screens are closed", async ({ page }) => {
   await expectSignedOut(page);
   await expectNoSeriousA11yViolations(page);
@@ -157,7 +163,14 @@ test("onboarding, consent, three episodes, edit, delete, report, export, sign ou
       .toBe(1);
     await byTestId(page, "sheet-close").click();
 
-    await quickLog(page, "itchy_eyes", 2);
+    // This one gets a place, so the server looks up its weather (AAI-023).
+    await openLog(page, "itchy_eyes", 2);
+    await byTestId(page, "add-location").click();
+    await byTestId(page, "location-use-mine").click();
+    await expect(byTestId(page, "location-chosen")).toBeVisible();
+    await byTestId(page, "part-done").click();
+    await expectSaved(page);
+    await byTestId(page, "sheet-close").click();
 
     await openLog(page, "throat_swelling", 2);
     const banner = byTestId(page, "emergency-banner");
@@ -188,17 +201,29 @@ test("onboarding, consent, three episodes, edit, delete, report, export, sign ou
   const options = (name: string) =>
     page.getByRole("button", { name: `Options for ${name}` });
 
-  await test.step("History lists them; no weather context yet", async () => {
+  await test.step("History lists them; the one with a place has its weather", async () => {
+    const id = await idOf("itchy_eyes");
+    await expect
+      .poll(async () =>
+        (await rows("context_snapshots", "episode_id", id)).map(
+          (r) => r.status,
+        ),
+      )
+      .toEqual(["ok"]);
+
     await page.goto("/timeline");
     await expect(byTestId(page, "history-day")).toHaveText("Today");
     for (const name of ["Sneezing", "Itchy eyes", "Swelling of the throat"])
       await expect(options(name)).toBeVisible();
     await expect(page.getByText("⚠ Emergency message shown")).toBeVisible();
-    // No place was given, and the context-snapshot function is not deployed.
+    await expect(byTestId(page, "context-card")).toContainText("Pollen");
+    await expect(byTestId(page, "context-attribution")).toContainText(
+      "Open-Meteo",
+    );
+    // The other two have no place.
     await expect(
       page.getByText(/no weather, pollen or air-quality data/),
-    ).toHaveCount(3);
-    await expect(byTestId(page, "context-attribution")).toHaveCount(0);
+    ).toHaveCount(2);
     await expectNoSeriousA11yViolations(page);
   });
 

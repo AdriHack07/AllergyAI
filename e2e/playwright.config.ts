@@ -45,18 +45,32 @@ export default defineConfig({
     locale: "en-GB",
   },
   projects: [{ name: "phone", use: { ...devices["Pixel 7"] } }],
-  webServer: {
-    // --clear: Metro's cache may hold a bundle built with other EXPO_PUBLIC_* values.
-    command: `pnpm --filter mobile build:web --clear && PORT=${String(PORT)} pnpm grind:start`,
-    url: `${BASE_URL}/log`,
-    env: {
-      EXPO_PUBLIC_BACKEND: "supabase",
-      EXPO_PUBLIC_SUPABASE_URL: supabase.apiUrl,
-      EXPO_PUBLIC_SUPABASE_ANON_KEY: supabase.anonKey,
+  webServer: [
+    {
+      // The edge functions, which `supabase start` leaves off (config.toml), with fixture
+      // weather. Without a token the function answers 401, which means it is up.
+      command:
+        "pnpm functions:build && supabase functions serve --env-file e2e/functions.env",
+      url: `${supabase.apiUrl}/functions/v1/context-snapshot`,
+      reuseExistingServer: false,
+      gracefulShutdown: { signal: "SIGINT", timeout: 10_000 },
+      timeout: 180_000,
+      stdout: "pipe",
+      cwd: "..",
     },
-    reuseExistingServer: false,
-    timeout: 300_000,
-    stdout: "pipe",
-    cwd: "..",
-  },
+    {
+      // --clear: Metro's cache may hold a bundle built with other EXPO_PUBLIC_* values.
+      command: `pnpm --filter mobile build:web --clear && PORT=${String(PORT)} pnpm grind:start`,
+      url: `${BASE_URL}/log`,
+      env: {
+        EXPO_PUBLIC_BACKEND: "supabase",
+        EXPO_PUBLIC_SUPABASE_URL: supabase.apiUrl,
+        EXPO_PUBLIC_SUPABASE_ANON_KEY: supabase.anonKey,
+      },
+      reuseExistingServer: false,
+      timeout: 300_000,
+      stdout: "pipe",
+      cwd: "..",
+    },
+  ],
 });
