@@ -35,15 +35,16 @@ Every text/background pair meets WCAG AA (4.5:1 body, 3:1 for 24 pt+). Add a col
 | `focus` | `#E8A400` | `#F5C451` | Keyboard focus ring (web) |
 | `scrim`         | black 40 %                 | black 60 %            | Behind a sheet                                                                    |
 | `backdrop`      | `#D8E8DF`                  | `#0A1510`             | Behind the logging popup, with the flower on it                                   |
+| `symptoms`      | `#C4623A`                  | `#E9935F`             | Bars that count days with symptoms                                                |
 
-**Severity scale** (lightness rises with severity, so it never depends on hue alone; the word is always shown):
+**Severity scale** (warm, because green means "tap here"; lightness rises with severity, so it never depends on hue alone; the word is always shown):
 
 | Level | Light fill / text | Dark fill / text |
 |---|---|---|
 | 0 Fine  | `#FBE7A6` / `#4A3A05` | `#4A4326` / `#FBE7A6` |
-| 1 A bit | `#BFE0CD` / `#1C1C1E` | `#2F5A44` / `#F2F2EE` |
-| 2 Bad   | `#5FAE86` / `#1C1C1E` | `#4FA37A` / `#08261A` |
-| 3 Awful | `#1E5C40` / `#FFFFFF` | `#A6E3C2` / `#08261A` |
+| 1 A bit | `#F6C48F` / `#3F2408` | `#70482A` / `#FBE3CC` |
+| 2 Bad   | `#E58F62` / `#2B1205` | `#D9855A` / `#2B1205` |
+| 3 Awful | `#96432A` / `#FFFFFF` | `#F6C9AE` / `#3A1608` |
 
 Dark mode follows the system (`useColorScheme`).
 

@@ -268,3 +268,9 @@ Adrien saw only "Close pull request" on #50: main had moved on and branch protec
 - With Premium, History and Analysis waited for the weather service before showing an entry or a delete. They now show at once.
 - Tapping the daily reminder opens Today. Export files carry the person's own date.
 - German wording: "Eintrag" instead of "Episode" in logging and History, and smoother sentences. Consent, emergency and legal texts are untouched.
+
+## 2026-12-30 (night): design changes from the app comparison
+
+- AAI-190: Analysis opens with the answer, warm colours for symptoms, one clear button on "Where's home?", a new welcome title.
+- AAI-191: a sample analysis with made-up entries, one tap from Welcome.
+- AAI-192: the first five days, with a look back that names no trigger.

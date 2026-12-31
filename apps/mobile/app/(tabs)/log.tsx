@@ -14,6 +14,7 @@ import { Screen } from "../../src/components/Screen";
 import { Text } from "../../src/components/Text";
 import { startText, symptomLabel } from "../../src/features/episodes/format";
 import { episodeInputOf } from "../../src/features/episodes/input";
+import { FirstGoal } from "../../src/features/firstDays/FirstGoal";
 import { AroundYou, type Around } from "../../src/features/log/AroundYou";
 import { deviceTimezone } from "../../src/features/log/form";
 import { LogSheet } from "../../src/features/log/LogSheet";
@@ -287,6 +288,7 @@ export default function TodayScreen() {
           />
         </View>
       )}
+      {asks && <FirstGoal version={outcome.at} />}
       {asks && <AroundYou value={asks} onChange={(a) => void setAround(a)} />}
       {logging && (
         <LogSheet

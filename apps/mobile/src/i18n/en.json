@@ -20,9 +20,25 @@
     "settings": "Profile"
   },
   "onboarding": {
-    "title": "Welcome",
+    "title": "What might be behind your bad days?",
     "body": "Log symptoms and see possible patterns with weather, pollen and air quality. This app does not give medical advice.",
     "continue": "Continue"
+  },
+  "example": {
+    "open": "See an example",
+    "title": "A sample analysis",
+    "note": "Made-up entries, not yours. Your own analysis can look different, or find nothing clear.",
+    "back": "Back"
+  },
+  "firstDays": {
+    "open": "See your first five days",
+    "title": "Your first five days",
+    "progress": "Day {{count}} of {{need}}",
+    "symptomDays_one": "{{count}} day with symptoms",
+    "symptomDays_other": "{{count}} days with symptoms",
+    "most_one": "Most often: {{symptom}} (on {{count}} day)",
+    "most_other": "Most often: {{symptom}} (on {{count}} days)",
+    "next": "Next: enough to compare"
   },
   "placeholder": {
     "comingSoon": "This screen is not built yet."
@@ -569,6 +585,7 @@
     "noPollen": "no pollen data",
     "factor": "Possible trigger",
     "factors": "Possible triggers",
+    "otherFactors": "Other possible triggers",
     "noFactors": "Nothing stood out around these episodes yet. Add a place or what was around you when you log.",
     "showAll": "Show all {{count}}",
     "ofEpisodes_one": "{{with}} of {{count}} episode",

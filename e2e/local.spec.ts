@@ -137,7 +137,9 @@ test("first start to delete everything", async ({ page, context, network }) => {
 
   await test.step("onboarding, no sign-in; health consent only", async () => {
     await page.goto("/");
-    await expect(heading(page, "Welcome")).toBeVisible();
+    await expect(
+      heading(page, "What might be behind your bad days?"),
+    ).toBeVisible();
     await expectReleaseBuild(page);
     await page.getByRole("button", { name: "Continue" }).click();
     await expect(heading(page, "Your consent")).toBeVisible();
@@ -248,7 +250,9 @@ test("first start to delete everything", async ({ page, context, network }) => {
   await test.step("the next start opens Today, not the welcome screen", async () => {
     await page.goto("/");
     await expect(heading(page, "How are you feeling?")).toBeVisible();
-    await expect(heading(page, "Welcome")).toHaveCount(0);
+    await expect(
+      heading(page, "What might be behind your bad days?"),
+    ).toHaveCount(0);
   });
 
   await test.step("reload keeps everything; edit; delete", async () => {
@@ -346,7 +350,9 @@ test.describe("German", () => {
 
   test("first start, consent and the emergency message", async ({ page }) => {
     await page.goto("/");
-    await expect(heading(page, "Willkommen")).toBeVisible();
+    await expect(
+      heading(page, "Was könnte hinter deinen schlechten Tagen stecken?"),
+    ).toBeVisible();
     await page.getByRole("button", { name: "Weiter" }).click();
     await expect(byTestId(page, "consent-ai_processing")).toHaveCount(0);
     await byTestId(page, "consent-health_data").click();

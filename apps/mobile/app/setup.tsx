@@ -89,6 +89,7 @@ function HomeStep({ onDone }: { onDone: () => void }) {
         label={null}
         value={null}
         onChange={(place) => void choose(place)}
+        main
       />
       <Text variant="footnote" style={styles.note}>
         {t("log.location.privacy")}
@@ -101,7 +102,7 @@ function HomeStep({ onDone }: { onDone: () => void }) {
       <Flower level={0} />
       <Button
         label={t("setup.skip")}
-        variant="secondary"
+        variant="plain"
         onPress={onDone}
         testID="setup-skip"
       />
@@ -162,7 +163,7 @@ function ReminderStep({ onDone }: { onDone: () => void }) {
         />
         <Button
           label={t("setup.skip")}
-          variant="secondary"
+          variant="plain"
           onPress={onDone}
           testID="setup-skip"
         />

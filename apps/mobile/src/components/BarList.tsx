@@ -95,7 +95,7 @@ const makeStyles = ({ colors }: Theme) =>
     fill: {
       height: "100%",
       borderRadius: 5,
-      backgroundColor: colors.primary,
+      backgroundColor: colors.symptoms,
       transformOrigin: "left",
     },
     summary: { color: colors.textSecondary },

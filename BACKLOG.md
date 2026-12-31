@@ -778,3 +778,25 @@ AC:
 - [x] A tap on the reminder opens Today (`setup.test.tsx`).
 - [x] Export files carry the local date (`buildExport.test.ts`).
 - [x] With Premium, entries show and deletes take effect at once on a slow or missing connection; the air at home follows (`trends.test.tsx`, `homeDays.test.ts`).
+
+## Milestone Clarity — the answer at a glance
+
+### AAI-190 Answer first, warm colours, clear buttons
+Deps: 074, 180 · FLOW-V2.md §3, §6, §8
+- Asked for by Adrien on 2026-12-30, after the comparison with ten AI apps.
+AC:
+- [x] Analysis opens with the possible trigger that has the most evidence, or with none if the evidence is too thin; the free version shows no trigger (`trends.test.tsx`).
+- [x] Symptom levels and symptom bars are warm; green is only for what can be tapped; text on them has at least 4.5:1 (`tokens.test.ts`).
+- [x] "Where's home?" has one main button, and "Not now" is plain text.
+
+### AAI-191 Sample analysis
+Deps: 190 · FLOW-V2.md §8
+AC:
+- [x] One tap from Welcome, before consent, and from Analysis while it has no answer (`example.test.tsx`).
+- [x] Marked as an example with made-up entries; the "not a diagnosis" line and counterevidence are on it; nothing the person logged is read.
+
+### AAI-192 The first five days
+Deps: 190 · FLOW-V2.md §4
+AC:
+- [x] A day count after each entry, in a row or not, and a look back on the fifth day (`first-days.test.tsx`, `firstDays.test.ts`).
+- [x] The look back names no possible trigger, for free and paid users alike.

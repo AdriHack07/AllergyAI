@@ -35,7 +35,7 @@ One scale everywhere, stored as severity 0 to 3. The word is always shown with t
 | 2 | Bad | Schlimm | worried brows, wavy mouth |
 | 3 | Awful | Furchtbar | closed eyes, frown, two tears |
 
-Levels 1 to 3 use the severity scale colours. An episode always has level 1 to 3; "Fine" stores a symptom-free check-in, not an episode. Older episodes stored with level 0 stay readable.
+Levels 1 to 3 use the severity scale colours, from apricot to terracotta. Green means something to tap, so it never stands for symptoms. An episode always has level 1 to 3; "Fine" stores a symptom-free check-in, not an episode. Older episodes stored with level 0 stay readable.
 
 ## 4. Today and logging
 
@@ -43,6 +43,7 @@ Levels 1 to 3 use the severity scale colours. An episode always has level 1 to 3
 
 - **Fine:** one tap saves a check-in. The title says so. Tapping Fine again takes it back.
 - **After saving,** good day or bad: "What else was there today?" with the five "Around you" chips, "A cold", "Allergy medicine" (AAI-170) and "None of these". Optional, each tap saves at once, gone on the next visit (AAI-152). While it stands beside the "It's over" card, the flower steps aside so the page fits.
+- **The first goal** (AAI-192): until the fifth day with an entry, saving also shows a face for each day so far and "Day 2 of 5". The days need not be in a row, and a gap costs nothing. On the fifth day a button opens the look back (`/first-days`): the five faces, how many days were fine, the most frequent symptom, and what is still needed to compare. It uses only what the person entered and names nothing that could be a trigger. Free for everyone; gone from the sixth day.
 - **A bit, Bad, Awful:** opens the logging popup with that face chosen.
 
 **The logging popup** is a bottom sheet with an x (also: drag down, tap outside, Escape).
@@ -75,6 +76,7 @@ Behaviour:
 
 Descriptive numbers from code, no AI. Filters: symptom, and the last 4, 8 or 12 weeks.
 
+- **The answer first** (AAI-190): the possible trigger with the most evidence opens the page, with both counts, the dates covered and the confidence. Under it, always in view, the "not a diagnosis" line; then period, chart and the other possible triggers. Without enough evidence nothing is put forward: the page opens with what is still needed, or with the chart. The free version opens with its locked card instead.
 - **Weekly chart:** episodes a week, and under it the average of the main pollen type, meaning the one that stands out most in the period, on its own scale, sharing the time axis. Tapping a week shows its numbers.
 - **Possible triggers:** for each factor, two bars: how many episodes it was there for, and on how many fine days ("14 of 23", "2 of 11"). Always counts, never bare percentages, and only entries that recorded the factor count: an entry that never answered "Around you" says nothing about exposures. With fewer than 8 fine days, pollen, weather and air quality are also compared with days without an entry, shown as "2 of 31 other days". Next to the name, the confidence band in words.
 - **Detail page** (pushed, swipe back): both counts, how strong it felt at low, medium and high levels, what speaks against it, what it is hard to separate from, the dates covered, limits.
@@ -100,7 +102,9 @@ A short list without the profile card: language, units, home, reminder and known
 
 Welcome, consent, the usage question where counting is built in (AAI-114), then two optional questions, each on its own screen with **Not now**, then Today. Every later start opens Today directly.
 
-1. **Where's home?** Use my location, or search for a city. Choosing saves and goes on. It is asked because "Fine" is one tap and has no place of its own.
+Welcome also leads to a **sample analysis** (AAI-191), as does the Analysis tab until it has an answer of its own. Its entries are made up and it says so twice, in a tag and in the line under the title. They run through the same code as real ones, so the sample can't promise more than the app does. It never reads the person's entries, so it needs no consent.
+
+1. **Where's home?** "Use my location" is the one green button; or search for a city. Choosing saves and goes on. It is asked because "Fine" is one tap and has no place of its own.
 2. **When should we ask?** Four times to pick from, 6 PM chosen. Only the button "Remind me at 6 PM" opens the system's permission question. A "no" there goes on to Today without a reminder.
 
 The reminder is one notification a day, planned on the phone (no server, no push). A day with an entry stays quiet; an entry made in the widget (§9) counts once the app has been opened. The text names no symptom, because it can show on the lock screen. After 14 days without opening the app it stops. Profile > Reminder changes the time or switches it off. Tapping it opens Today, wherever the app was left. Where nothing can be planned (web), the question and the row are left out; the demo shows them and says that nothing will ring.

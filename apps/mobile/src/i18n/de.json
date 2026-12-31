@@ -20,9 +20,25 @@
     "settings": "Profil"
   },
   "onboarding": {
-    "title": "Willkommen",
+    "title": "Was könnte hinter deinen schlechten Tagen stecken?",
     "body": "Erfasse Symptome und sieh mögliche Muster mit Wetter, Pollen und Luftqualität. Diese App gibt keine medizinischen Ratschläge.",
     "continue": "Weiter"
+  },
+  "example": {
+    "open": "Beispiel ansehen",
+    "title": "Eine Beispiel-Analyse",
+    "note": "Erfundene Einträge, nicht deine. Deine eigene Analyse kann anders aussehen oder nichts Klares finden.",
+    "back": "Zurück"
+  },
+  "firstDays": {
+    "open": "Deine ersten fünf Tage ansehen",
+    "title": "Deine ersten fünf Tage",
+    "progress": "Tag {{count}} von {{need}}",
+    "symptomDays_one": "{{count}} Tag mit Beschwerden",
+    "symptomDays_other": "{{count}} Tage mit Beschwerden",
+    "most_one": "Am häufigsten: {{symptom}} (an {{count}} Tag)",
+    "most_other": "Am häufigsten: {{symptom}} (an {{count}} Tagen)",
+    "next": "Als Nächstes: genug für einen Vergleich"
   },
   "placeholder": {
     "comingSoon": "Dieser Bildschirm ist noch nicht fertig."
@@ -569,6 +585,7 @@
     "noPollen": "keine Pollendaten",
     "factor": "Möglicher Auslöser",
     "factors": "Mögliche Auslöser",
+    "otherFactors": "Weitere mögliche Auslöser",
     "noFactors": "Rund um diese Episoden ist noch nichts aufgefallen. Ergänze beim Eintragen den Ort oder was um dich herum war.",
     "showAll": "Alle {{count}} zeigen",
     "ofEpisodes_one": "{{with}} von {{count}} Episode",

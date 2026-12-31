@@ -5,7 +5,9 @@ import { byTestId, expectNoSeriousA11yViolations } from "./helpers.js";
 test("sign out, guarded routes, sign in with a code", async ({ page }) => {
   await page.goto("/settings");
   await byTestId(page, "sign-out").click();
-  await expect(page.getByRole("heading", { name: "Welcome" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "What might be behind your bad days?" }),
+  ).toBeVisible();
 
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
