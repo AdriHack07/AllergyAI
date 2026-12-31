@@ -1,12 +1,19 @@
 // AAI-039/040/043/055: runs after `astro build`; fails the build if a page, the sitemap or robots.txt misses something required.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import {
   checkHomeHtml,
+  checkLegalHtml,
   checkMotion,
   checkPageHtml,
   checkSitemap,
   clientJsBytes,
 } from "../src/html-check.js";
+import {
+  LEGAL_APPROVED,
+  LEGAL_PAGES,
+  builtLegalPages,
+  legalPaths,
+} from "../src/legal.js";
 import { HOME, PAGES, type Lang } from "../src/pages-list.js";
 import site from "../src/site.json" with { type: "json" };
 
@@ -40,6 +47,21 @@ for (const page of PAGES)
     if (path === HOME[lang]) found.push(...checkHomeHtml(html));
     problems.push(...found.map((p) => `${path}: ${p}`));
   }
+// AAI-042: drafts must not reach the published site, only a build made with LEGAL_PREVIEW=1.
+const built = builtLegalPages(process.env.LEGAL_PREVIEW);
+for (const page of LEGAL_PAGES)
+  for (const lang of langs) {
+    const path = legalPaths(page)[lang];
+    const file = `${path.slice(1)}index.html`;
+    if (built.includes(page))
+      problems.push(
+        ...checkLegalHtml(dist(file), lang, LEGAL_APPROVED).map(
+          (p) => `${path}: ${p}`,
+        ),
+      );
+    else if (existsSync(new URL(`../dist/${file}`, import.meta.url)))
+      problems.push(`${path}: a legal draft is in the build`);
+  }
 problems.push(
   ...checkSitemap(dist("sitemap.xml"), dist("robots.txt"), site.url, PAGES),
 );
@@ -48,5 +70,5 @@ if (problems.length > 0) {
   process.exit(1);
 }
 process.stdout.write(
-  `web build check ok (${String(PAGES.length * 2)} pages: lang + hreflang, one h1, one CTA, OG tags, hidden SVGs, reduced motion, at most ${String(largestJs)} bytes of client JS; sitemap + robots)\n`,
+  `web build check ok (${String(PAGES.length * 2)} pages: lang + hreflang, one h1, one CTA, OG tags, hidden SVGs, reduced motion, at most ${String(largestJs)} bytes of client JS; sitemap + robots; legal pages: ${built.length === 0 ? "left out, drafts" : LEGAL_APPROVED ? "approved" : "draft preview"})\n`,
 );
