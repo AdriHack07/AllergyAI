@@ -1,7 +1,7 @@
 import { StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Text } from "../components/Text";
-import { radii, type Theme } from "../theme/tokens";
+import { illustration, radii, type Theme } from "../theme/tokens";
 import { useStyles } from "../theme/useStyles";
 
 const BAD = { n: 7, total: 9 };
@@ -58,7 +58,7 @@ export function ExampleCard() {
   );
 }
 
-const makeStyles = ({ colors, severity }: Theme) =>
+const makeStyles = ({ colors }: Theme) =>
   StyleSheet.create({
     card: {
       gap: 10,
@@ -91,7 +91,7 @@ const makeStyles = ({ colors, severity }: Theme) =>
     fill: {
       height: 10,
       borderRadius: radii.full,
-      backgroundColor: severity[1].fill,
+      backgroundColor: illustration.pollen,
     },
-    strong: { backgroundColor: colors.primary },
+    strong: { backgroundColor: colors.symptoms },
   });

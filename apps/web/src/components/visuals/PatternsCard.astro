@@ -14,7 +14,7 @@ const x = (i: number) => 50 + i * 52;
   <div class="card chart">
     <div class="head"><b class="display">{t.title}</b><span class="quiet">{t.range}</span></div>
     <svg aria-hidden="true" viewBox="24 60 416 202">
-      {episodes.map((n, i) => <rect x={x(i) - 20} y={n ? 230 - n * 40 : 226} width="40" height={n ? n * 40 : 4} rx={n ? 8 : 2} fill={n ? "var(--color-primary)" : "var(--color-fill)"} />)}
+      {episodes.map((n, i) => <rect x={x(i) - 20} y={n ? 230 - n * 40 : 226} width="40" height={n ? n * 40 : 4} rx={n ? 8 : 2} fill={n ? "var(--color-symptoms)" : "var(--color-fill)"} />)}
       {episodes.map((_, i) => <text x={x(i)} y="256" text-anchor="middle">W{i + 1}</text>)}
     </svg>
   </div>

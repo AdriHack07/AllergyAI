@@ -13,6 +13,7 @@ import type { Backend, BackendError } from "../../backend";
 import type { Profile } from "../../profile";
 import { checkInStore } from "../../checkins/store";
 import { loadReminder } from "../../reminders/store";
+import { localDayKey } from "../episodes/format";
 import { loadReport, reportStore } from "../report/store";
 
 const EXPORT_SOURCE = {
@@ -75,7 +76,8 @@ export async function buildExport(
 }
 
 export function exportFileName(kind: "json" | "csv", now: Date): string {
-  const day = now.toISOString().slice(0, 10);
+  // The person's own date: in UTC an export after midnight would carry yesterday's.
+  const day = localDayKey(now);
   return kind === "json"
     ? `allergyai-export-${day}.json`
     : `allergyai-episodes-${day}.csv`;

@@ -4,6 +4,7 @@ import {
   renderRouter,
   screen,
   waitFor,
+  within,
 } from "expo-router/testing-library";
 import {
   type ContextSnapshot,
@@ -93,6 +94,7 @@ const episode = (over: Partial<EpisodeInput>): EpisodeInput => ({
 const mockHomeDays = jest.fn<Promise<HomeDays | null>, []>();
 jest.mock("../features/analysis/homeDays", () => ({
   loadHomeDays: () => mockHomeDays(),
+  cachedHomeDays: () => null,
 }));
 
 let premium = premiumStore(true);
@@ -214,6 +216,7 @@ describe("Analysis while locked", () => {
       /birch|pollen|outdoors|confidence|\d of \d/i,
     );
     expect(screen.queryByTestId("open-report")).toBeNull();
+    expect(screen.getByTestId("open-example")).toBeTruthy();
     expect(screen.queryByTestId("context-attribution")).toBeNull();
   });
 
@@ -270,6 +273,14 @@ describe("Progress to the first comparison (AAI-182)", () => {
 describe("Analysis (AAI-074)", () => {
   beforeEach(() => {
     premium = premiumStore(true);
+  });
+
+  it("shows entries at once while the air at home is still being looked up", async () => {
+    mockHomeDays.mockReturnValue(new Promise(() => undefined));
+    const backend = createMockBackend(memoryStore());
+    await backend.createEpisode(episode({}));
+    await renderAnalysis(backend);
+    expect(await screen.findByText("1 episode")).toBeTruthy();
   });
 
   it("credits the data source once under pollen values and triggers (AAI-024)", async () => {
@@ -331,6 +342,34 @@ describe("Analysis (AAI-074)", () => {
     expect(screen.getByText("no fine days yet")).toBeTruthy();
     expect(screen.getByText("Not enough evidence")).toBeTruthy();
     expect(screen.getByText(/^This is not a diagnosis\./)).toBeTruthy();
+  });
+
+  it("opens with the best supported trigger, and only with one that has evidence (AAI-190)", async () => {
+    await renderAnalysis(await pattern());
+    const answer = within(await screen.findByTestId("answer"));
+    expect(answer.getByText("Birch pollen")).toBeTruthy();
+    expect(answer.getByText("7 of 8 episodes")).toBeTruthy();
+    expect(answer.getByText("Moderate confidence")).toBeTruthy();
+    expect(answer.getByText(/^.+ to .+$/)).toBeTruthy();
+    expect(screen.getAllByTestId("factor-pollen.birch")).toHaveLength(1);
+    expect(screen.getByText("Other possible triggers")).toBeTruthy();
+    expect(screen.queryByTestId("open-example")).toBeNull();
+  });
+
+  it("puts no trigger forward while the evidence is too thin (AAI-190)", async () => {
+    await renderAnalysis(await pattern(0));
+    expect(await screen.findByTestId("factor-pollen.birch")).toBeTruthy();
+    expect(screen.queryByTestId("answer")).toBeNull();
+    expect(screen.getByTestId("progress")).toBeTruthy();
+  });
+
+  it("doesn't say that nothing stood out before there is enough to compare", async () => {
+    const backend = createMockBackend(memoryStore());
+    await backend.createEpisode(episode({}));
+    await renderAnalysis(backend);
+    expect(await screen.findByTestId("progress")).toBeTruthy();
+    expect(screen.queryByText(/^Nothing stood out/)).toBeNull();
+    expect(screen.getAllByText("Possible triggers")).toHaveLength(1);
   });
 
   it("claims nothing without fine days", async () => {
