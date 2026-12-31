@@ -9,7 +9,11 @@ const count = (html: string, re: RegExp) => html.match(re)?.length ?? 0;
  * AAI-055: every SVG is hidden from screen readers; the emergency number is on every page.
  * Used by scripts/check-build.ts after `astro build` and by unit tests.
  */
-export function checkPageHtml(html: string, lang: Lang): string[] {
+export function checkPageHtml(
+  html: string,
+  lang: Lang,
+  expectedCtas = 1,
+): string[] {
   const problems: string[] = [];
   const htmlLang = /<html[^>]*\slang="([^"]+)"/i.exec(html)?.[1];
   if (htmlLang !== lang)
@@ -32,8 +36,10 @@ export function checkPageHtml(html: string, lang: Lang): string[] {
   const h1s = count(html, /<h1\b/gi);
   if (h1s !== 1) problems.push(`expected exactly one h1, found ${String(h1s)}`);
   const ctas = count(html, /data-cta="primary"/g);
-  if (ctas !== 1)
-    problems.push(`expected exactly one primary CTA, found ${String(ctas)}`);
+  if (ctas !== expectedCtas)
+    problems.push(
+      `expected exactly ${expectedCtas === 1 ? "one" : "no"} primary CTA, found ${String(ctas)}`,
+    );
   for (const [tag] of html.matchAll(/<script\b[^>]*>/gi))
     if (/\ssrc="(?!\/[^/])/i.test(tag))
       problems.push(`script from another site: ${tag}`);
@@ -43,6 +49,24 @@ export function checkPageHtml(html: string, lang: Lang): string[] {
   if (!html.includes("112")) problems.push("missing the emergency number 112");
   if (html.includes("{{"))
     problems.push("unfilled {{placeholder}} in the copy");
+  return problems;
+}
+
+/** AAI-042: a legal page is complete; a draft shows its banner and is noindex, an approved one has no gaps. */
+export function checkLegalHtml(
+  html: string,
+  lang: Lang,
+  approved: boolean,
+): string[] {
+  const problems = checkPageHtml(html, lang, 0);
+  const banner = html.includes("data-legal-draft");
+  const noindex = /<meta[^>]*name="robots"[^>]*content="noindex"/i.test(html);
+  if (!approved && !banner) problems.push("draft banner missing");
+  if (!approved && !noindex) problems.push("draft page is not noindex");
+  if (approved && (banner || noindex))
+    problems.push("approved page is still marked as a draft");
+  if (approved && html.includes("<mark"))
+    problems.push("approved page has a missing detail");
   return problems;
 }
 
