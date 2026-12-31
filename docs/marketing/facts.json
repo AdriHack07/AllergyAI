@@ -1,0 +1,61 @@
+{
+  "$comment": "The only facts a video may state. Each has a source that was opened. A script names the facts it uses; numbers and plant names that no named fact covers are refused (scripts/marketing/video/check.mjs).",
+  "facts": [
+    {
+      "id": "hazel-start",
+      "from": "01-10",
+      "until": "03-05",
+      "text": "Die Hasel ist ab Ende Jänner blühbereit. Ein paar sonnige Tage um die 5 Grad können reichen.",
+      "source": "gesundheit.gv.at"
+    },
+    {
+      "id": "hazel-2026",
+      "from": "01-10",
+      "until": "03-05",
+      "text": "2026 wurden in Wien die ersten Haselpollen am 5. Februar gemessen.",
+      "source": "MedUni Wien, Pollenservice Wien"
+    },
+    {
+      "id": "alder-start",
+      "from": "02-01",
+      "until": "03-31",
+      "text": "Die Erle blüht kurz nach der Hasel. 2026 kamen die ersten Pollen in Wien am 13. Februar.",
+      "source": "MedUni Wien, Pollenservice Wien"
+    },
+    {
+      "id": "birch-start",
+      "from": "03-01",
+      "until": "05-15",
+      "text": "Die Birke beginnt in Wien meist Ende März, bei mildem Wetter schon Mitte März, sonst im April.",
+      "source": "MedUni Wien, Pollenservice Wien"
+    },
+    {
+      "id": "grass-start",
+      "from": "04-20",
+      "until": "07-31",
+      "text": "Die Gräser beginnen in Wien meist in der ersten Maihälfte.",
+      "source": "MedUni Wien, Pollenservice Wien"
+    },
+    {
+      "id": "mugwort-start",
+      "from": "07-01",
+      "until": "08-31",
+      "text": "Beifuß beginnt im Juli und blüht vor allem im August.",
+      "source": "MedUni Wien, Pollenservice Wien"
+    },
+    {
+      "id": "ragweed-start",
+      "from": "08-01",
+      "until": "09-30",
+      "text": "Ragweed beginnt im August. Der Höhepunkt liegt Ende August bis Anfang September.",
+      "source": "MedUni Wien, Pollenservice Wien"
+    },
+    {
+      "id": "weather-not-calendar",
+      "from": "01-01",
+      "until": "12-31",
+      "text": "Pflanzen richten sich nach dem Wetter, nicht nach dem Kalender. Ein kalter März hält die Birke zurück.",
+      "source": "MedUni Wien, Pollenservice Wien"
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "id": "06-kein-muster",
+  "from": "01-10",
+  "until": "12-31",
+  "title": "Einmal niesen ist noch kein Muster.",
+  "caption": "Viele Apps klingen gern sicher. Wir sagen lieber, was wir nicht wissen. Unter drei Einträgen steht in {{name}}: noch nicht genug Hinweise. Danach zeigt die kostenpflichtige Auswertung mögliche Auslöser, und auch, was dagegen spricht.",
+  "facts": [],
+  "scenes": [
+    {
+      "type": "flower",
+      "ground": "mint",
+      "mood": 2,
+      "action": "sneeze",
+      "say": [
+        {
+          "text": "*Hatschi!*"
+        }
+      ]
+    },
+    {
+      "type": "flower",
+      "ground": "yellow",
+      "mood": 1,
+      "say": [
+        {
+          "text": "Und? War's die *Birke?*"
+        }
+      ]
+    },
+    {
+      "type": "flower",
+      "ground": "green",
+      "mood": 1,
+      "say": [
+        {
+          "text": "Keine Ahnung."
+        },
+        {
+          "text": "Einmal niesen ist noch *kein Muster.*"
+        }
+      ]
+    },
+    {
+      "type": "app",
+      "ground": "mint",
+      "clip": "history",
+      "taps": 1,
+      "say": [
+        {
+          "text": "Erst sammeln. *Dann vergleichen.*"
+        }
+      ]
+    },
+    {
+      "type": "flower",
+      "ground": "yellow",
+      "mood": 0,
+      "say": [
+        {
+          "text": "Und wenn wir es nicht wissen,"
+        },
+        {
+          "text": "*sagen wir das.*"
+        }
+      ]
+    },
+    {
+      "type": "end",
+      "ground": "green",
+      "say": [
+        {
+          "text": "{{name}}.",
+          "voice": "Anter."
+        },
+        {
+          "text": "Bald fürs iPhone."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "id": "08-ragweed",
+  "from": "08-01",
+  "until": "09-20",
+  "title": "Der Sommer ist fast vorbei. Fast.",
+  "caption": "Ragweed beginnt im August, der Höhepunkt liegt Ende August bis Anfang September. Schreib mit, solange es passiert, dann musst du dich im Herbst nicht erinnern.\n\nQuelle: MedUni Wien, Pollenservice Wien.",
+  "facts": ["ragweed-start"],
+  "scenes": [
+    {
+      "type": "flower",
+      "ground": "yellow",
+      "mood": 0,
+      "say": [
+        {
+          "text": "Der Sommer ist fast *vorbei.*"
+        }
+      ]
+    },
+    {
+      "type": "flower",
+      "ground": "mint",
+      "mood": 2,
+      "action": "sneeze",
+      "say": [
+        {
+          "text": "Fast."
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "ground": "green",
+      "mood": 1,
+      "say": [
+        {
+          "text": "Im August kommt"
+        },
+        {
+          "text": "noch jemand:"
+        },
+        {
+          "text": "*Ragweed.*"
+        }
+      ]
+    },
+    {
+      "type": "app",
+      "ground": "mint",
+      "clip": "log",
+      "taps": 2,
+      "say": [
+        {
+          "text": "Gesicht antippen."
+        },
+        {
+          "text": "Niesen antippen."
+        },
+        {
+          "text": "*Gespeichert.*"
+        }
+      ]
+    },
+    {
+      "type": "flower",
+      "ground": "yellow",
+      "mood": 0,
+      "say": [
+        {
+          "text": "Dein Herbst-Ich sagt *danke.*"
+        }
+      ]
+    },
+    {
+      "type": "end",
+      "ground": "green",
+      "say": [
+        {
+          "text": "{{name}}.",
+          "voice": "Anter."
+        },
+        {
+          "text": "Bald fürs iPhone."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "id": "04-arzttermin",
+  "from": "01-10",
+  "until": "12-31",
+  "title": "Seit wann haben Sie das?",
+  "caption": "Fünf Dinge zum Aufschreiben, auch im Notizbuch: was du spürst, wie stark, seit wann, wo du warst, und die guten Tage.\n\nSpeichern für den nächsten Termin.",
+  "facts": [],
+  "scenes": [
+    {
+      "type": "flower",
+      "ground": "mint",
+      "mood": 1,
+      "say": [
+        {
+          "text": "„Seit wann haben Sie das?“"
+        }
+      ]
+    },
+    {
+      "type": "flower",
+      "ground": "yellow",
+      "mood": 2,
+      "say": [
+        {
+          "text": "„Ähm."
+        },
+        {
+          "text": "Irgendwann im *Frühling?*“"
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "ground": "green",
+      "mood": 1,
+      "say": [
+        {
+          "text": "Was du spürst."
+        },
+        {
+          "text": "Wie stark."
+        },
+        {
+          "text": "Wo du warst."
+        },
+        {
+          "text": "Auch die *guten Tage.*"
+        }
+      ]
+    },
+    {
+      "type": "app",
+      "ground": "mint",
+      "clip": "history",
+      "taps": 1,
+      "say": [
+        {
+          "text": "Dann steht es da. *Tag für Tag.*"
+        }
+      ]
+    },
+    {
+      "type": "flower",
+      "ground": "yellow",
+      "mood": 0,
+      "say": [
+        {
+          "text": "Und du kannst einfach *zeigen.*"
+        }
+      ]
+    },
+    {
+      "type": "end",
+      "ground": "green",
+      "say": [
+        {
+          "text": "{{name}}.",
+          "voice": "Anter."
+        },
+        {
+          "text": "Bald fürs iPhone."
+        }
+      ]
+    }
+  ]
+}

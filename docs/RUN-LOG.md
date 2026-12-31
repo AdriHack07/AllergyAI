@@ -166,6 +166,14 @@ Adrien saw only "Close pull request" on #50: main had moved on and branch protec
 - Fixed (AAI-033): after "Delete everything" the confirmation now shows on the consent screen; `delete.spec.ts` gives consent again before reopening health screens.
 - Open: the pollen note is only in the mock build; no save-label morph or severity ring spring; the 200% tab label fix is not checked on a device; Dynamic Type and the native splash are untested.
 
+## 2026-12-22 — marketing engine (Claude)
+
+- Added `docs/marketing/` (12 posts with images, 4 sign-up emails, DE and EN), the weekly post picker and the `marketing-weekly` workflow. Proposed as DECISIONS D27.
+- Added the sign-up list (AAI-041: table, service, emails, confirm and unsubscribe pages; not deployed) and two articles as website pages. The posts and emails match the first release: iPhone, entries on the phone, no AI report, paid analysis, two-tap logging.
+- Not checked: the live pollen request from the workflow (Open-Meteo is unreachable from Claude's container; tests use a stand-in response).
+
+**Needs Adrien:** review the copy and merge the PR. The engine stays off until `MARKETING_LINK` is set, after the trademark check, the sign-up list and legal notice are live.
+
 ## 2026-12-22 — App Store groundwork (Claude)
 
 - AAI-038 part 1 (#146): phone storage, location, city search, export, delete, iOS configuration, EAS profiles, `docs/APP-STORE.md`.
@@ -274,3 +282,10 @@ Adrien saw only "Close pull request" on #50: main had moved on and branch protec
 - AAI-190: Analysis opens with the answer, warm colours for symptoms, one clear button on "Where's home?", a new welcome title.
 - AAI-191: a sample analysis with made-up entries, one tap from Welcome.
 - AAI-192: the first five days, with a look back that names no trigger.
+
+## 2026-12-30 — Video machine (Claude)
+
+- Adrien asked for a fully automated marketing engine: research, content, filming, editing, posting. Built in PR 145: `scripts/marketing/video/`, workflow `marketing-video`, eight German scripts, `docs/marketing/VIDEO.md`. Off until the repo variable `MARKETING_VIDEO` is set.
+- Not yet tried for real: posting through Buffer and writing with Gemini. Both need a key.
+
+**Needs Adrien:** Buffer, Instagram, TikTok and YouTube accounts, and the tone of the videos.

@@ -1,0 +1,104 @@
+{
+  "id": "01-hatschi",
+  "from": "01-10",
+  "until": "05-31",
+  "title": "Hatschi. Schon wieder.",
+  "caption": "Mitten im Niesen führt niemand gern Tagebuch. Deshalb reichen in {{name}} zwei Fingertipps. Pollen, Wetter und Luft kommen von selbst dazu.\n\nWas ist dein erstes Zeichen: Nase oder Augen?",
+  "facts": [],
+  "scenes": [
+    {
+      "type": "flower",
+      "ground": "mint",
+      "mood": 2,
+      "action": "sneeze",
+      "say": [
+        {
+          "text": "*Hatschi!*"
+        },
+        {
+          "text": "Schon wieder."
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "ground": "yellow",
+      "mood": 1,
+      "say": [
+        {
+          "text": "Die Birke?"
+        },
+        {
+          "text": "Das Wetter?"
+        },
+        {
+          "text": "Die Katze vom *Nachbarn?*"
+        }
+      ]
+    },
+    {
+      "type": "flower",
+      "ground": "green",
+      "mood": 3,
+      "say": [
+        {
+          "text": "Merken kann sich das *keiner.*"
+        }
+      ]
+    },
+    {
+      "type": "app",
+      "ground": "mint",
+      "clip": "log",
+      "taps": 2,
+      "say": [
+        {
+          "text": "Gesicht antippen."
+        },
+        {
+          "text": "Niesen antippen."
+        },
+        {
+          "text": "*Gespeichert.*"
+        }
+      ]
+    },
+    {
+      "type": "app",
+      "ground": "green",
+      "clip": "history",
+      "taps": 1,
+      "say": [
+        {
+          "text": "Pollen, Wetter und Luft kommen *von selbst* dazu."
+        }
+      ]
+    },
+    {
+      "type": "flower",
+      "ground": "yellow",
+      "mood": 0,
+      "say": [
+        {
+          "text": "Und beim nächsten Arzttermin weißt du mehr als:"
+        },
+        {
+          "text": "*Hatschi.*"
+        }
+      ]
+    },
+    {
+      "type": "end",
+      "ground": "green",
+      "say": [
+        {
+          "text": "{{name}}.",
+          "voice": "Anter."
+        },
+        {
+          "text": "Bald fürs iPhone."
+        }
+      ]
+    }
+  ]
+}

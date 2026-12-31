@@ -1,0 +1,28 @@
+name: marketing-weekly
+
+# Opens the next ready-to-paste post as an issue (docs/marketing/README.md).
+# Does nothing until the repo variable MARKETING_LINK is set.
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: marketing-weekly
+
+jobs:
+  next-post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc }
+      - run: node scripts/marketing/weekly.mjs --open
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          MARKETING_LINK: ${{ vars.MARKETING_LINK }}

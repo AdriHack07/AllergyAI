@@ -31,6 +31,9 @@
     "sim:triggers": "tsx scripts/trigger-sim.ts",
     "store:screenshots": "tsx scripts/store/screenshots.ts",
     "seed:demo": "tsx scripts/seed/demo.ts",
+    "marketing:next": "node scripts/marketing/weekly.mjs",
+    "marketing:video": "node scripts/marketing/video/weekly.mjs",
+    "marketing:images": "node scripts/marketing/render-images.mjs",
     "iteration:weekly": "tsx scripts/iteration/weekly.ts"
   },
   "devDependencies": {

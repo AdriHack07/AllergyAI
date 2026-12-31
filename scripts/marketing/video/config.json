@@ -1,0 +1,9 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "maxOutputTokens": 4000,
+  "voice": {
+    "$comment": "Thorsten, CC0. Pinned to one revision and checked after download.",
+    "url": "https://huggingface.co/rhasspy/piper-voices/resolve/b35e8d70c72a6e090b48d2886a80bce91d8a9593/de/de_DE/thorsten/high/de_DE-thorsten-high.onnx",
+    "sha256": "9df1c43c61149ef9b39e618e2b861fbe41e1fcea9390b2dac62e8761573ea4f1"
+  }
+}
