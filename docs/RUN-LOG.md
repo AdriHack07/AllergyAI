@@ -289,3 +289,37 @@ Adrien saw only "Close pull request" on #50: main had moved on and branch protec
 - Not yet tried for real: posting through Buffer and writing with Gemini. Both need a key.
 
 **Needs Adrien:** Buffer, Instagram, TikTok and YouTube accounts, and the tone of the videos.
+
+## 2026-12-31: store screenshots for the new design
+
+- All 12 App Store screenshots redrawn after #193 (warm faces, answer-first Analysis). The script now skips the setup questions that came with #183; without that it stopped.
+- The listing texts still match the app. The privacy label says what the paid analysis sends since #184.
+
+## 2026-12-31 — weekly run, 00:23 Vienna (Claude)
+
+**Merged by this run**: nothing but this entry. #192 and #193 were merged by their own threads.
+
+**Waiting for Adrien** (one stack for the account version, all checks run in CI; merge in this order)
+- #194 AAI-023: an entry gets its weather from the server (`context-snapshot`).
+- #198 AAI-029: the AI report is made and shown in the account version (`generate-report`).
+- #199 AAI-032, AAI-033, AAI-037: export and account deletion (`export-data`, `delete-account`); `pnpm e2e` now walks the whole journey, from sign-in to deletion.
+- #200 AAI-044: "I felt fine" days are stored in the account. Not `needs-human` itself, but it builds on #199. Exports read all rows, not only the first 1000.
+- `needs-human` because the four functions check the sign-in token themselves (`verify_jwt = false`), like `weather`.
+- Older: #91, #145, #175, #189.
+
+Nothing was deployed. The first App Store release (on the phone, D28) and the demo behave as before.
+
+**Before the account version ships**
+- `supabase db push`, deploy the four functions, set `GEMINI_API_KEY` on a paid Google plan (D25).
+- The server doesn't check that a report was paid for; only the app does (D40). Build that check first.
+- The Privacy page still says that export and deletion "will be added here" (consent-related copy, so left alone).
+- A new check-in alone doesn't turn "Generate again" back on. Photos are not in the export.
+
+**Blocked**
+- AAI-021 (rest): where a photo goes in the logging popup is a design choice.
+- AAI-041, AAI-063, AAI-064: legal texts, domain, email sender, Open-Meteo plan.
+- AAI-131: App Store Connect account.
+
+**Open**: the nightly live AI check failed on 26, 29 and 30 December (on the 30th: missing information in G06 and G09, counterevidence in G16, three calls unanswered; the other two weren't read). #189 rewrites the prompt.
+
+**Needs Adrien** (new): a yes to the stack above.
