@@ -15,9 +15,7 @@ import {
   otpFromMailpit,
 } from "../supabase/integration/local.js";
 
-// AAI-037: the whole journey on the Supabase build. Steps the build does not support yet
-// (server export, account deletion) are checked for what the
-// screens honestly do today. Update them when the endpoints exist.
+// AAI-037: the whole journey on the Supabase build.
 
 // Failed calls to the local stack show up in the CI log next to the failing step.
 test.beforeEach(({ page }) => {
@@ -44,15 +42,19 @@ async function expectSignedOut(page: Page): Promise<void> {
   }
 }
 
-/** Signs in a fresh address with the emailed code and returns it. */
-async function signIn(page: Page): Promise<string> {
+/** Signs in with the emailed code (a fresh address unless one is given) and returns it. */
+async function signIn(page: Page, address?: string): Promise<string> {
   const { mailpitUrl } = localSupabase();
   await expect(heading(page, "Sign in")).toBeVisible();
   await expectNoSeriousA11yViolations(page);
   // Right after `supabase start` the auth service may still send its default link-only
   // email for a few seconds, so a new address is tried until a code arrives.
   for (let attempt = 0; attempt < 6; attempt++) {
-    const email = `e2e-${randomUUID()}@example.test`;
+    const email = address ?? `e2e-${randomUUID()}@example.test`;
+    // Only the code asked for now may be found.
+    await fetch(`${mailpitUrl}/api/v1/search?query=to:${email}`, {
+      method: "DELETE",
+    });
     await byTestId(page, "auth-email").fill(email);
     await byTestId(page, "auth-send").click();
     await expect(
@@ -100,18 +102,19 @@ test("signed out: health screens are closed", async ({ page }) => {
   await expectNoSeriousA11yViolations(page);
 });
 
-test("onboarding, consent, three episodes, edit, delete, report, export, sign out", async ({
+test("onboarding, consent, three episodes, edit, delete, report, export, delete account", async ({
   page,
 }) => {
   test.setTimeout(180_000);
   const rows = database();
   let userId = "";
+  let email = "";
 
   await test.step("onboarding and email-code sign-in", async () => {
     await page.goto("/");
     await expect(heading(page, "Welcome")).toBeVisible();
     await page.getByRole("button", { name: "Continue" }).click();
-    await signIn(page);
+    email = await signIn(page);
   });
 
   await test.step("consent: nothing pre-ticked, health and AI given", async () => {
@@ -273,7 +276,7 @@ test("onboarding, consent, three episodes, edit, delete, report, export, sign ou
     await expect(byTestId(page, "report-generate-again")).toBeDisabled();
   });
 
-  await test.step("export: a file built in the app from the database rows", async () => {
+  await test.step("export: the server's copy of the logged entries", async () => {
     await page.goto("/settings");
     await expectNoSeriousA11yViolations(page);
     await byTestId(page, "open-data").click();
@@ -296,12 +299,33 @@ test("onboarding, consent, three episodes, edit, delete, report, export, sign ou
     await expectNoSeriousA11yViolations(page);
   });
 
-  await test.step("no account deletion yet; sign out closes the app", async () => {
-    // The delete-account function is not deployed, so the app offers no button.
-    await expect(byTestId(page, "wipe")).toHaveCount(0);
-    await page.goto("/settings");
-    await byTestId(page, "sign-out").click();
-    await expect(heading(page, "Welcome")).toBeVisible();
+  await test.step("delete the account: nothing is left", async () => {
+    const ids = (await rows("episodes", "user_id", userId)).map((e) =>
+      String(e.id),
+    );
+    await byTestId(page, "wipe").click();
+    await expectNoSeriousA11yViolations(page);
+    await byTestId(page, "wipe-yes").click();
+    await expect(byTestId(page, "wipe-done")).toHaveText(
+      "Your account and your data were deleted.",
+    );
+    const tables = ["episodes", "profiles", "consents", "reports"];
+    for (const table of [...tables, "context_snapshots", "inference_audit"])
+      expect(await rows(table, "user_id", userId), table).toEqual([]);
+    for (const id of ids)
+      expect(await rows("episode_symptoms", "episode_id", id)).toEqual([]);
     await expectSignedOut(page);
+  });
+
+  await test.step("the same address starts with an empty app", async () => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Continue" }).click();
+    await signIn(page, email);
+    await expect(heading(page, "Your consent")).toBeVisible();
+    await byTestId(page, "consent-health_data").click();
+    await byTestId(page, "consent-continue").click();
+    await skipSetup(page, { reminder: false });
+    await page.goto("/timeline");
+    await expect(byTestId(page, "timeline-empty")).toBeVisible();
   });
 });

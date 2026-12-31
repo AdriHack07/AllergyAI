@@ -235,6 +235,9 @@
     "wipe": "Alles löschen",
     "wipeConfirm": "Alle deine Einträge, Berichte und Einstellungen von diesem Gerät löschen? Das kann nicht rückgängig gemacht werden.",
     "wipeSubscription": "Dein Premium-Abo wird dadurch nicht gekündigt. Kündigen kannst du es in deinen Apple-Kontoeinstellungen.",
+    "wipeHintAccount": "Löscht dein Konto und alle deine Einträge und Berichte, auf unserem Server und auf diesem Gerät. Exportiere vorher deine Daten, wenn du eine Kopie behalten möchtest.",
+    "wipeConfirmAccount": "Dein Konto und alle deine Einträge, Berichte und Einstellungen löschen? Das lässt sich nicht rückgängig machen.",
+    "wipeDoneAccount": "Dein Konto und deine Daten wurden gelöscht.",
     "legal": {
       "privacy": "Datenschutzerklärung",
       "imprint": "Impressum"

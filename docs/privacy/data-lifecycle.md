@@ -38,13 +38,13 @@ Legal bases (DECISIONS D6): **Art. 6(1)(b)** (contract) for the account; **Art. 
 ## Deletion
 
 - **One episode** (AAI-019, AAI-016, AAI-021): deletes its photos in Storage first, then the episode row, symptoms, exposures and context snapshot. If a photo can't be removed, the entry stays and the app reports the failure. A row deleted outside the app leaves its photos until account deletion.
-- **Account** (AAI-033): deletes every user-owned row and the user's Storage prefix, pseudonymises audit rows; an integration test asserts every user-owned table returns 0 rows afterwards.
+- **Account** (AAI-033): deletes every user-owned row and the user's Storage prefix, pseudonymises audit rows; an integration test asserts every user-owned table returns 0 rows afterwards. "Delete everything" calls the edge function `delete-account` first and only then removes the app's data from the device (including unsent entries) and signs out; if the call fails, nothing on the device is removed. It works after consent was withdrawn.
 - **Consent withdrawn** (AAI-013): processing of health data stops at once; the user is offered export and deletion.
 - **Demo preview**: nothing on a server. Settings → "Delete everything" (AAI-033, demo half) removes every `allergyai.*` key from this browser's storage and reloads the page; clearing site data does the same.
 
 ## Export
 
-- **Settings → Your data** (AAI-032): "all my data" as JSON (`schemas/export.schema.json`: profile, episodes with context, reports, data-source attribution) and "my entries" as CSV (one row per episode, metric units, UTC times; cells that a spreadsheet would run as a formula are prefixed with `'`). The file is made on the device and saved through the browser download or the share sheet; nothing is uploaded. The demo build exports what this browser holds (`source: "demo"`); the server export (edge function `export-data`) follows AAI-027.
+- **Settings → Your data** (AAI-032): "all my data" as JSON (`schemas/export.schema.json`: profile, episodes with context, reports, data-source attribution) and "my entries" as CSV (one row per episode, metric units, UTC times; cells that a spreadsheet would run as a formula are prefixed with `'`). The file is made on the device and saved through the browser download or the share sheet; nothing is uploaded. The demo build exports what this browser holds (`source: "demo"`) and the on-phone release what the phone holds (`source: "device"`). With an account the server builds it (edge function `export-data`, `source: "server"`, with the consent history), and the app adds what only this device holds: entries still waiting to be sent, check-ins and the reminder time. It works after consent was withdrawn.
 
 ## Processors
 

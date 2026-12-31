@@ -64,6 +64,10 @@ describe("export-data on local Supabase", () => {
             headers: { authorization: "Bearer token" },
           }),
         );
+      // A copy of one's data must not need consent (AAI-032).
+      expect(
+        (await createSupabaseConsentStore(mine).withdraw("health_data")).ok,
+      ).toBe(true);
       const body = (await (await get("")).json()) as Record<string, unknown[]>;
       const ajv = new Ajv2020({ strict: false });
       ajv.addFormat("date-time", (s: string) => !Number.isNaN(Date.parse(s)));

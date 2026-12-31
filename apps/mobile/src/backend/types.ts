@@ -1,4 +1,9 @@
-import { Episode, HypothesisReport, type Result } from "core";
+import {
+  Episode,
+  HypothesisReport,
+  type ExportBundle,
+  type Result,
+} from "core";
 import { z } from "zod";
 
 /** An episode as the app stores it: the core Episode plus server-side fields. */
@@ -79,6 +84,16 @@ export interface ReportApi {
   generate(locale: "en" | "de"): Promise<Result<StoredReport, ReportFailure>>;
 }
 
+export type AccountFailure = "offline" | "unavailable";
+
+/** The person's rights over what the server holds (AAI-032, AAI-033; accounts only). */
+export interface AccountApi {
+  /** Everything stored about them, plus entries still waiting on this device. */
+  exportData(): Promise<Result<ExportBundle, AccountFailure>>;
+  /** Deletes the account and signs this device out. Safe to repeat. */
+  deleteAccount(): Promise<Result<null, AccountFailure>>;
+}
+
 /**
  * Data access for the app (DECISIONS D13 "Mock backend"). Screens only talk to
  * this interface; the implementation is chosen at build time by EXPO_PUBLIC_BACKEND.
@@ -87,6 +102,7 @@ export interface Backend {
   readonly mode: BackendMode;
   /** Only with accounts; on-device builds draft reports themselves. */
   readonly reports?: ReportApi;
+  readonly account?: AccountApi;
   listEpisodes(): Promise<Result<StoredEpisode[], BackendError>>;
   getEpisode(id: string): Promise<Result<StoredEpisode, BackendError>>;
   createEpisode(

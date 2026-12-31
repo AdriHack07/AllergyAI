@@ -9,7 +9,12 @@ import {
 } from "core";
 import { File, Paths } from "expo-file-system";
 import { Platform, Share } from "react-native";
-import type { Backend, BackendError } from "../../backend";
+import type {
+  AccountApi,
+  AccountFailure,
+  Backend,
+  BackendError,
+} from "../../backend";
 import type { Profile } from "../../profile";
 import { checkInStore } from "../../checkins/store";
 import { loadReminder } from "../../reminders/store";
@@ -22,15 +27,18 @@ const EXPORT_SOURCE = {
 } as const;
 
 /**
- * AAI-032 on the demo build: everything this browser holds about the user, built from
- * the same Backend the screens use and validated against schemas/export.schema.json.
- * The server export is supabase/functions/export-data.
+ * AAI-032: everything held about the user, validated against schemas/export.schema.json.
+ * With an account it is the server's export (supabase/functions/export-data) plus what only
+ * this device holds; otherwise it is built here from the Backend the screens use.
  */
 export async function buildExport(
   backend: Backend,
   profile: Profile | null,
   now: Date = new Date(),
-): Promise<Result<ExportBundle, BackendError | "invalid_export">> {
+): Promise<
+  Result<ExportBundle, BackendError | AccountFailure | "invalid_export">
+> {
+  if (backend.account) return accountExport(backend.account);
   const episodes = await backend.listEpisodes();
   if (!episodes.ok) return episodes;
   const checkIns = await checkInStore().list();
@@ -54,11 +62,7 @@ export async function buildExport(
         ? { known_allergies: profile.knownAllergies }
         : {}),
     },
-    reminder:
-      reminder &&
-      [reminder.hour, reminder.minute]
-        .map((n) => String(n).padStart(2, "0"))
-        .join(":"),
+    reminder: reminderText(reminder),
     // Oldest first. Parsing drops device-only fields (sync flags).
     episodes: [...episodes.value].sort((a, b) =>
       a.started_at.localeCompare(b.started_at),
@@ -70,6 +74,36 @@ export async function buildExport(
       ? [{ created_at: saved.created_at, report: saved.report }]
       : [],
     attribution: exportAttribution([...episodes.value, ...checkIns.value]),
+  });
+  return bundle.success ? ok(bundle.data) : err("invalid_export");
+}
+
+const reminderText = (time: ReturnType<typeof loadReminder>): string | null =>
+  time &&
+  [time.hour, time.minute].map((n) => String(n).padStart(2, "0")).join(":");
+
+/** Check-ins and the reminder time are kept on the device in every build. */
+async function accountExport(
+  account: AccountApi,
+): ReturnType<typeof buildExport> {
+  const server = await account.exportData();
+  if (!server.ok) return server;
+  const local = await checkInStore().list();
+  if (!local.ok) return err("storage_unavailable");
+  const onServer = new Set(server.value.check_ins.map((c) => c.id));
+  const bundle = ExportBundle.safeParse({
+    ...server.value,
+    reminder: reminderText(loadReminder()),
+    check_ins: [
+      ...server.value.check_ins,
+      ...local.value.filter((c) => !onServer.has(c.id)),
+    ].sort((a, b) => a.checked_at.localeCompare(b.checked_at)),
+    attribution: [
+      ...new Set([
+        ...server.value.attribution,
+        ...exportAttribution(local.value),
+      ]),
+    ],
   });
   return bundle.success ? ok(bundle.data) : err("invalid_export");
 }

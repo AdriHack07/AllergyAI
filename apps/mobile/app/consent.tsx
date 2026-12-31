@@ -43,6 +43,7 @@ export default function ConsentScreen() {
   }, []);
 
   // Taking a copy or deleting must not need consent again after it was withdrawn.
+  // An account can always be deleted, so its page is always offered.
   const [hasData, setHasData] = useState(false);
   useEffect(() => {
     if (!isOnDevice(backend.mode)) return;
@@ -119,7 +120,7 @@ export default function ConsentScreen() {
         disabled={!canContinue}
         testID="consent-continue"
       />
-      {hasData && (
+      {(hasData || backend.account) && (
         <>
           <SectionHeader title={t("settings.yourData")} />
           <DataPage />

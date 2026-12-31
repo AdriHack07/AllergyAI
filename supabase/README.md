@@ -52,6 +52,12 @@ Locally, `LLM_PROVIDER=mock` in the env file answers with a stand-in that only s
 
 Shared by functions that act for a user, in `functions/_shared`: `authenticate()` (`runtime.ts`) and `hasHealthConsent` (`auth.ts`), `withCors` (`http.ts`), and the Open-Meteo call limits (`quota.ts`).
 
+## Export and account deletion (AAI-032, AAI-033)
+
+`export-data` and `delete-account` are for signed-in users and need no consent: both are legal rights that stay after it is withdrawn. They check the token themselves and take the user id from it only. `export-data` reads as that user, so Row Level Security decides what is in the file. `delete-account` takes `POST {"confirm":"delete"}`, removes the photos, then the auth user (which removes every row and clears the user id on audit rows); if it fails part-way, the same request finishes it. Logs hold codes only.
+
+Neither is deployed yet. They must be before a build with accounts ships: `pnpm functions:build`, then `supabase functions deploy export-data delete-account --project-ref ijpbphtgjmeofvrmhhww --use-api`.
+
 ## Demo data (AAI-034)
 
 `pnpm seed:demo` adds the local demo user `demo@allergyai.test` with 30 sample episodes and their context (a spring birch-season shape). Run it again and nothing is added. It refuses any non-local URL and any `SUPABASE_PROJECT_REF` equal to `PRODUCTION_PROJECT_REF`. Sign in as the demo user with a code from Mailpit (http://127.0.0.1:54324). The demo web build has the same entries behind Settings → "Add sample entries".

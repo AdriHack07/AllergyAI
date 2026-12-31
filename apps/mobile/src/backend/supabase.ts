@@ -12,6 +12,7 @@ import {
   type Result,
 } from "core";
 import { z } from "zod";
+import { createAccountApi } from "./account";
 import {
   StoredEpisode,
   type Backend,
@@ -291,6 +292,7 @@ export function createSupabaseBackend(client: SupabaseClient | null): Backend {
   return {
     mode: "supabase",
     reports: createReportApi(client),
+    account: createAccountApi(client),
     listEpisodes,
     async retryContext() {
       const stored = await listEpisodes();

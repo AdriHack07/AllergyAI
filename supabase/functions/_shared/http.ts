@@ -31,3 +31,26 @@ export const withCors =
       response.headers.set(name, value);
     return response;
   };
+
+/**
+ * What a function for signed-in users serves: CORS, errors as codes and replies that are
+ * never cached. Logs hold the function's name and a code only.
+ */
+export const guarded = (
+  name: string,
+  handler: (request: Request) => Promise<Response>,
+  log: (event: Record<string, string>) => void,
+) =>
+  withCors(async (request) => {
+    let response: Response;
+    try {
+      response = await handler(request);
+    } catch {
+      // The message could quote what was being processed, so only a code is logged.
+      response = json(500, { error: "internal" });
+    }
+    if (response.status >= 500)
+      log({ function: name, error: `http_${String(response.status)}` });
+    response.headers.set("cache-control", "no-store");
+    return response;
+  });
