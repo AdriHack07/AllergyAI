@@ -269,6 +269,10 @@
       "title": "Reports aren't available yet",
       "body": "Evidence reports are still being built. Keep logging: every episode makes a later report more useful."
     },
+    "reportLimit": {
+      "title": "Daily report limit reached",
+      "body": "You can create more reports tomorrow. Your entries are unchanged."
+    },
     "consentMissing": {
       "title": "Consent needed for reports",
       "body": "Reports send summaries of your entries to an AI provider, which needs your consent. You can give it in Profile. Logging works without it."

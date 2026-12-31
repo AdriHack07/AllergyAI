@@ -16,7 +16,7 @@ import {
 } from "../supabase/integration/local.js";
 
 // AAI-037: the whole journey on the Supabase build. Steps the build does not support yet
-// (AI report, server export, account deletion: DECISIONS D22) are checked for what the
+// (server export, account deletion) are checked for what the
 // screens honestly do today. Update them when the endpoints exist.
 
 // Failed calls to the local stack show up in the CI log next to the failing step.
@@ -253,14 +253,24 @@ test("onboarding, consent, three episodes, edit, delete, report, export, sign ou
     await expect(options("Sneezing")).toHaveCount(0);
   });
 
-  await test.step("Analysis counts them; the report says it isn't available", async () => {
+  await test.step("Analysis counts them; a report is written and kept", async () => {
     await page.goto("/trends");
     await expect(byTestId(page, "week-total")).toContainText("2");
     await expectNoSeriousA11yViolations(page);
+    // Buys Premium in the demo store (playwright.config.ts).
+    await page.evaluate(() => {
+      localStorage.setItem("allergyai.demo.v1.premium", "1");
+    });
     await page.goto("/report");
-    await expect(byTestId(page, "state-reportUnavailable")).toBeVisible();
-    await expect(byTestId(page, "report-create")).toHaveCount(0);
+    await byTestId(page, "report-create").click();
+    await expect(byTestId(page, "report-status")).toBeVisible();
+    await expect(byTestId(page, "emergency-banner")).toContainText("112");
+    await expect(byTestId(page, "report-footer")).toBeVisible();
     await expectNoSeriousA11yViolations(page);
+    expect(await rows("reports", "user_id", userId)).toHaveLength(1);
+    await page.reload();
+    await expect(byTestId(page, "report-status")).toBeVisible();
+    await expect(byTestId(page, "report-generate-again")).toBeDisabled();
   });
 
   await test.step("export: a file built in the app from the database rows", async () => {

@@ -12,15 +12,51 @@ const versions = {
   "@supabase/supabase-js":
     read("package.json").devDependencies["@supabase/supabase-js"],
   zod: read("packages/core/package.json").dependencies.zod,
+  "@anthropic-ai/sdk": read("packages/llm/package.json").dependencies[
+    "@anthropic-ai/sdk"
+  ],
 };
 
 const pinned = {
   name: "pinned-npm",
   setup(b) {
-    b.onResolve({ filter: /^(zod|@supabase\/supabase-js)$/ }, ({ path }) => ({
-      path: `npm:${path}@${versions[path]}`,
-      external: true,
-    }));
+    b.onResolve(
+      { filter: /^(zod|@supabase\/supabase-js|@anthropic-ai\/sdk(\/.*)?)$/ },
+      ({ path }) => {
+        const [, name, sub = ""] = /^(@[^/]+\/[^/]+|[^/]+)(\/.*)?$/.exec(path);
+        return { path: `npm:${name}@${versions[name]}${sub}`, external: true };
+      },
+    );
+  },
+};
+
+// packages/llm reads its prompt files from disk, which a deployed function doesn't have:
+// the bundle carries their text instead. Its test mock's reads are dropped with them.
+const prompts = {
+  name: "inline-prompts",
+  setup(b) {
+    b.onResolve({ filter: /^node:fs$/ }, ({ path, importer }) =>
+      /packages\/llm\/src\/(prompt|mock)\.ts$/.test(importer)
+        ? { path, namespace: "prompts" }
+        : { path, external: true },
+    );
+    b.onLoad({ filter: /.*/, namespace: "prompts" }, () => {
+      const dir = `${root}packages/llm/prompts`;
+      const files = Object.fromEntries(
+        readdirSync(dir, { recursive: true })
+          .filter((name) => name.endsWith(".md"))
+          .map((name) => [name, readFileSync(`${dir}/${name}`, "utf8")]),
+      );
+      return {
+        contents: `const files = ${JSON.stringify(files)};
+export const readFileSync = (url) => {
+  const text = files[String(url).split("/").slice(-2).join("/")];
+  if (text === undefined) throw new Error("prompt file not bundled");
+  return text;
+};
+export const readdirSync = () => [];`,
+      };
+    });
   },
 };
 
@@ -36,7 +72,7 @@ for (const name of readdirSync(functions)) {
     target: "es2023",
     minifySyntax: true,
     minifyWhitespace: true,
-    plugins: [pinned],
+    plugins: [pinned, prompts],
     metafile: true,
   });
   const [bytes] = Object.values(result.metafile.outputs).map((o) => o.bytes);

@@ -21,6 +21,7 @@ import {
   useKnownAllergies,
 } from "../src/features/analysis/useEntries";
 import { Attribution } from "../src/features/context/Attribution";
+import { AccountReport } from "../src/features/report/AccountReport";
 import { StateMessage } from "../src/components/StateMessage";
 import { formatDateTime } from "../src/features/episodes/format";
 import {
@@ -56,7 +57,7 @@ type State =
 /**
  * AAI-029 report, opened from Analysis (FLOW-V2.md §6). In the demo and the on-phone release the report is drafted on the
  * device by counting rules and passes the same safety engine as AI reports, so it needs no
- * AI consent on the phone. With Supabase it waits for AAI-027.
+ * AI consent on the phone. With accounts the server writes it (AccountReport).
  */
 export default function ReportScreen() {
   return (
@@ -117,12 +118,7 @@ function Report() {
       </Screen>
     );
 
-  if (!isOnDevice(backend.mode))
-    return (
-      <Screen title={t("nav.report")} back={back}>
-        <AppState kind="reportUnavailable" />
-      </Screen>
-    );
+  if (!isOnDevice(backend.mode)) return <AccountReport back={back} />;
   if (state.kind === "loading")
     return (
       <Screen title={t("nav.report")} back={back}>

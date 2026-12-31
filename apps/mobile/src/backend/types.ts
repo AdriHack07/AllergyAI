@@ -1,4 +1,4 @@
-import { Episode, type Result } from "core";
+import { Episode, HypothesisReport, type Result } from "core";
 import { z } from "zod";
 
 /** An episode as the app stores it: the core Episode plus server-side fields. */
@@ -57,12 +57,36 @@ export function buildMode(
 /** True when everything the app knows is stored on this device. */
 export const isOnDevice = (mode: BackendMode): boolean => mode !== "supabase";
 
+/** A report as the server stored it (AAI-029, accounts only). */
+export const StoredReport = z.object({
+  report: HypothesisReport,
+  created_at: z.iso.datetime({ offset: true }),
+});
+export type StoredReport = z.infer<typeof StoredReport>;
+
+export type ReportFailure =
+  | "consent_required"
+  | "no_episodes"
+  /** The daily limit (DECISIONS D4). */
+  | "rate_limited"
+  | "offline"
+  | "unavailable";
+
+/** Reports written and kept by the server. */
+export interface ReportApi {
+  /** The newest stored report, or null. */
+  latest(): Promise<Result<StoredReport | null, ReportFailure>>;
+  generate(locale: "en" | "de"): Promise<Result<StoredReport, ReportFailure>>;
+}
+
 /**
  * Data access for the app (DECISIONS D13 "Mock backend"). Screens only talk to
  * this interface; the implementation is chosen at build time by EXPO_PUBLIC_BACKEND.
  */
 export interface Backend {
   readonly mode: BackendMode;
+  /** Only with accounts; on-device builds draft reports themselves. */
+  readonly reports?: ReportApi;
   listEpisodes(): Promise<Result<StoredEpisode[], BackendError>>;
   getEpisode(id: string): Promise<Result<StoredEpisode, BackendError>>;
   createEpisode(
