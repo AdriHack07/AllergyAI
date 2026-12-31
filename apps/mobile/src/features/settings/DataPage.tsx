@@ -47,6 +47,23 @@ export function DataPage() {
   };
   const [confirmWipe, setConfirmWipe] = useState(false);
   const [wipeFailed, setWipeFailed] = useState(false);
+  const [wiping, setWiping] = useState(false);
+  const account = backend.account;
+  // With an account the server goes first: if that fails, nothing here is touched.
+  const wipe = async () => {
+    setWipeFailed(false);
+    if (account) {
+      setWiping(true);
+      const deleted = await account.deleteAccount();
+      setWiping(false);
+      if (!deleted.ok) {
+        track("error_shown", { where: "other" });
+        setWipeFailed(true);
+        return;
+      }
+    }
+    setWipeFailed(!deleteEverythingOnDevice());
+  };
 
   return (
     <>
@@ -74,13 +91,17 @@ export function DataPage() {
           </Text>
         )}
       </View>
-      {isOnDevice(backend.mode) && (
+      {(isOnDevice(backend.mode) || account) && (
         <View style={styles.group}>
           <ListGroup>
             {confirmWipe ? (
               <ListSection icon="trash">
                 <Text style={styles.body} role="alert">
-                  {t("settings.wipeConfirm")}
+                  {t(
+                    account
+                      ? "settings.wipeConfirmAccount"
+                      : "settings.wipeConfirm",
+                  )}
                 </Text>
                 {premium === "unlocked" && (
                   <Text style={styles.body} testID="wipe-subscription">
@@ -88,11 +109,10 @@ export function DataPage() {
                   </Text>
                 )}
                 <Button
-                  label={t("settings.wipeYes")}
+                  label={t(wiping ? "common.loading" : "settings.wipeYes")}
                   variant="danger"
-                  onPress={() => {
-                    setWipeFailed(!deleteEverythingOnDevice());
-                  }}
+                  disabled={wiping}
+                  onPress={() => void wipe()}
                   testID="wipe-yes"
                 />
                 <Button
@@ -116,7 +136,9 @@ export function DataPage() {
               />
             )}
           </ListGroup>
-          <Text style={styles.footnote}>{t("settings.wipeHint")}</Text>
+          <Text style={styles.footnote}>
+            {t(account ? "settings.wipeHintAccount" : "settings.wipeHint")}
+          </Text>
           {wipeFailed && (
             <Text style={styles.error} role="alert">
               {`⚠ ${t("settings.wipeFailed")}`}

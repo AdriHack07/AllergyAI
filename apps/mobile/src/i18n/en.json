@@ -250,6 +250,9 @@
     "wipe": "Delete everything",
     "wipeConfirm": "Delete all your entries, reports and settings from this device? This can't be undone.",
     "wipeSubscription": "This does not cancel your Premium subscription. You can cancel it in your Apple account settings.",
+    "wipeHintAccount": "Deletes your account and all your entries and reports, on our server and on this device. Export your data first if you want to keep a copy.",
+    "wipeConfirmAccount": "Delete your account and all your entries, reports and settings? This can't be undone.",
+    "wipeDoneAccount": "Your account and your data were deleted.",
     "legal": {
       "privacy": "Privacy policy",
       "imprint": "Legal notice"

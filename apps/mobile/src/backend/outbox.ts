@@ -1,8 +1,9 @@
-import { err, ok, type Result } from "core";
+import { err, ExportBundle, ok, type Result } from "core";
 import { z } from "zod";
 import type { KeyValueStore } from "./mock";
 import {
   StoredEpisode,
+  type AccountApi,
   type Backend,
   type BackendError,
   type EpisodeInput,
@@ -120,6 +121,18 @@ export function createOutboxBackend(
   const mark = (key: string, change: Partial<QueuedItem>) =>
     write(read().map((i) => (i.key === key ? { ...i, ...change } : i)));
   let flushing: Promise<{ synced: number; remaining: number }> | null = null;
+  /** Above 0 while the account is exported or deleted: nothing may be sent meanwhile. */
+  let held = 0;
+  const holding = async <T>(task: () => Promise<T>): Promise<T> => {
+    held += 1;
+    try {
+      await flushing;
+      await refreshOwner();
+      return await task();
+    } finally {
+      held -= 1;
+    }
+  };
   const flushOnce = async (skipKey?: string) => {
     await refreshOwner();
     let count = 0;
@@ -145,14 +158,42 @@ export function createOutboxBackend(
   };
 
   const flush = (skipKey?: string) => {
+    if (held > 0)
+      return Promise.resolve({ synced: 0, remaining: read().length });
     flushing ??= flushOnce(skipKey).finally(() => {
       flushing = null;
     });
     return flushing;
   };
 
+  /** Queued entries are part of the export, and go when the account goes. */
+  const withQueue = (account: AccountApi): AccountApi => ({
+    exportData: () =>
+      holding(async () => {
+        const r = await account.exportData();
+        if (!r.ok) return r;
+        const all = ExportBundle.safeParse({
+          ...r.value,
+          episodes: [...r.value.episodes, ...read().map((i) => i.episode)].sort(
+            (a, b) => a.started_at.localeCompare(b.started_at),
+          ),
+        });
+        return all.success ? ok(all.data) : err("unavailable" as const);
+      }),
+    deleteAccount: () =>
+      holding(async () => {
+        const mine = current;
+        const r = await account.deleteAccount();
+        // Signing out changes who is signed in, so the owner from before is put back.
+        current = mine;
+        if (r.ok) write([]);
+        return r;
+      }),
+  });
+
   return {
     mode: inner.mode,
+    ...(inner.account ? { account: withQueue(inner.account) } : {}),
     ...(inner.reports ? { reports: inner.reports } : {}),
     // Weather lookups belong to the server copy; queued entries get theirs when they sync.
     retryContext: () => inner.retryContext?.() ?? Promise.resolve(),
@@ -185,6 +226,7 @@ export function createOutboxBackend(
         // Can't queue on this device: fall back to a direct save.
         return inner.createEpisode(input, { idempotencyKey: key });
       }
+      if (held > 0) return pending;
       // Earlier entries go first so the server sees them in order.
       await flush(key);
       const r = await inner.createEpisode(input, { idempotencyKey: key });

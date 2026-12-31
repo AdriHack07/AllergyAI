@@ -1,8 +1,11 @@
 import { createClient } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
+import { createAccountApi } from "../../apps/mobile/src/backend/account";
 import { createSupabaseBackend } from "../../apps/mobile/src/backend/supabase";
 import { createSupabaseConsentStore } from "../../apps/mobile/src/consent/supabase";
 import { createSupabaseProfileStore } from "../../apps/mobile/src/profile/supabase";
+import { createAuthenticate } from "../functions/_shared/auth";
+import { createDeleteEndpoint } from "../functions/delete-account/endpoint";
 import {
   createDeleteHandler,
   deleteAccount,
@@ -108,6 +111,19 @@ describe("delete-account on local Supabase", () => {
           1,
         ]);
       }
+      // Deleting must not need consent (AAI-033).
+      expect(
+        (await createSupabaseConsentStore(user).withdraw("health_data")).ok,
+      ).toBe(true);
+      // Another person's entry has to survive.
+      const other = createClient(apiUrl, anonKey, options);
+      await signInFreshUser(other, mailpitUrl);
+      await createSupabaseConsentStore(other).grant(["health_data"]);
+      const theirs = await createSupabaseBackend(other).createEpisode({
+        ...created.value,
+        red_flag_rules: [],
+      });
+      expect(theirs.ok).toBe(true);
       expect((await post({})).status).toBe(400);
       expect((await post({ confirm: "delete" })).status).toBe(200);
 
@@ -129,6 +145,45 @@ describe("delete-account on local Supabase", () => {
         .single();
       expect(kept.data).toEqual({ user_id: null });
       expect((await deleteAccount(admin, id)).ok).toBe(true);
+      const left = await createSupabaseBackend(other).listEpisodes();
+      expect(left.ok && left.value).toHaveLength(1);
+    },
+  );
+
+  it(
+    "works from the app with the real token, also when the answer got lost",
+    { timeout: 90_000 },
+    async () => {
+      const { apiUrl, anonKey, mailpitUrl } = localSupabase();
+      const admin = createClient(apiUrl, localServiceRoleKey(), options);
+      const serve = createDeleteEndpoint({
+        admin,
+        authenticate: createAuthenticate(apiUrl, anonKey),
+        log: () => undefined,
+      });
+      // The function itself runs here; everything else goes to the local stack.
+      let lose = true;
+      const user = createClient(apiUrl, anonKey, {
+        ...options,
+        global: {
+          fetch: async (input: RequestInfo | URL, init?: RequestInit) => {
+            const request = new Request(input, init);
+            if (!request.url.includes("/functions/v1/")) return fetch(request);
+            const reply = await serve(request);
+            if (!lose) return reply;
+            lose = false;
+            throw new TypeError("connection lost");
+          },
+        },
+      });
+      await signInFreshUser(user, mailpitUrl);
+      const account = createAccountApi(user);
+      expect(await account.deleteAccount()).toEqual({
+        ok: false,
+        error: "offline",
+      });
+      expect((await account.deleteAccount()).ok).toBe(true);
+      expect((await user.auth.getSession()).data.session).toBeNull();
     },
   );
 });
